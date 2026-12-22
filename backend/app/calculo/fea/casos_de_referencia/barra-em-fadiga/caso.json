@@ -1,0 +1,65 @@
+{
+  "nome": "Barra com evento de fadiga de zero ao máximo",
+  "origem": "sintetico",
+  "descricao": "Barra com σvM de 100 a 300 MPa ao longo de X e um estudo de fadiga ligado a ela: um evento R = 0 com 50.000 ciclos, Goodman e Kf = 0,8. Curva S-N em reta log-log de 600 MPa em mil ciclos a 200 MPa em um milhão. Pacote da macro v3.",
+  "referencia": "Goodman: σeq = σa / (1 − σm/fu) / Kf. Curva: N = 10^(3 + 3·ln(600/σeq)/ln 3). Miner: D = n/N.",
+  "estudo": {
+    "escopo": {
+      "peca": "Barra de referência",
+      "uso": "Caso de referência",
+      "modos": [
+        "elastico",
+        "fadiga"
+      ]
+    },
+    "criterios": {
+      "fs_requerido": 1.1,
+      "ciclos_exigidos": 50000.0
+    }
+  },
+  "rodadas": {},
+  "esperado": [
+    {
+      "o_que": "Vida mínima lida",
+      "medir": "vida",
+      "valor": 117226.485,
+      "unidade": "ciclos",
+      "tolerancia_pct": 0.01,
+      "conta": "10^(3 + 3·ln(600/281,25)/ln 3)"
+    },
+    {
+      "o_que": "Parte da vida que os ciclos exigidos consomem",
+      "medir": "dano_exigido",
+      "valor": 42.652478,
+      "unidade": "%",
+      "tolerancia_pct": 0.01,
+      "conta": "50.000 / N"
+    },
+    {
+      "o_que": "Tensão que entra na curva S-N",
+      "medir": "tensao_na_curva",
+      "valor": 281.25,
+      "unidade": "MPa",
+      "tolerancia_pct": 0.01,
+      "conta": "150 / (1 − 150/450) / 0,8"
+    },
+    {
+      "o_que": "Vida refeita pela tensão do estudo",
+      "medir": "vida_pela_curva",
+      "valor": 117226.485,
+      "unidade": "ciclos",
+      "tolerancia_pct": 1,
+      "conta": "mesma curva, da tensão lida no estático"
+    },
+    {
+      "o_que": "Unidade do dano descoberta pela vida",
+      "medir": "unidade_do_dano",
+      "texto": "vida"
+    },
+    {
+      "o_que": "Fadiga contra os ciclos exigidos",
+      "medir": "status:fadiga",
+      "texto": "PASS"
+    }
+  ]
+}

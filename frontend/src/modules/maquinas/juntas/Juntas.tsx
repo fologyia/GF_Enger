@@ -1,5 +1,5 @@
 /** Juntas aparafusadas (Shigley, cap. 8): modelo, vistas, resultado e memorial de uma junta com um ou vários parafusos. */
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Botao } from "@/components/ui"
@@ -11,7 +11,20 @@ import { Avisos, abasDaJunta, CartaoDaJunta } from "./Abas"
 import { CorteDaPilha, Selecao, VistaXY } from "./Desenho"
 import { BarraDoDocumento } from "./Documento"
 import { Formulario } from "./Formulario"
-import { juntaInicial, useCatalogoDeJuntas, usePreviaDaJunta, type Junta } from "./modelo"
+import { juntaInicial, useCatalogoDeJuntas, usePreviaDaJunta, type Catalogo, type Junta } from "./modelo"
+import { useRepasseJunta, type RepasseDaJunta } from "./repasse"
+
+/** Um parafuso vindo de outra ferramenta: junta de um parafuso, com a rosca pelo diâmetro do nome e um caso por etapa. */
+function daOutraFerramenta(r: RepasseDaJunta, catalogo: Catalogo | undefined): Junta {
+  const base = juntaInicial()
+  const rosca = r.diametro_mm == null ? undefined
+    : catalogo?.roscas.find((x) => x.familia === "iso_grossa" && x.designacao.toLowerCase().startsWith(`m${r.diametro_mm}x`))
+  return {
+    ...base, nome: r.nome, cargas: r.cargas,
+    fixador: rosca ? { ...base.fixador, rosca: { ...base.fixador.rosca, familia: rosca.familia, designacao: rosca.designacao } } : base.fixador,
+    grupo: { ...base.grupo, tipo: "livre", parafusos: [{ id: "P1", x_mm: 0, y_mm: 0 }] },
+  }
+}
 
 export function Juntas() {
   const { t } = useTranslation()
@@ -20,6 +33,13 @@ export function Juntas() {
   const [caso, escolherCaso] = useState(0)
   const [parafuso, selecionar] = useState("")
   const previa = usePreviaDaJunta(junta)
+  const repasse = useRepasseJunta((s) => s.atual)
+  // Espera o catálogo para achar a rosca pelo diâmetro; sem catálogo, a rosca fica a de partida.
+  useEffect(() => {
+    if (!repasse || (catalogo.isPending && repasse.diametro_mm != null)) return
+    mudar(daOutraFerramenta(repasse, catalogo.data)); selecionar(""); escolherCaso(0)
+    useRepasseJunta.setState({ atual: null })
+  }, [repasse, catalogo.isPending, catalogo.data])
   const r = previa.resultado
   const nomeDoCaso = junta.cargas[Math.min(caso, junta.cargas.length - 1)]?.nome ?? ""
   const pronto = !!r && !previa.pendente && !previa.erro && r.conclusao !== "BLOQUEADO"

@@ -14,6 +14,7 @@ from app.dependencias_de_conta import UsuarioAtual
 from app.erros import FalhaDaApi
 from app.models import tabelas as t
 from app.modules.liberacao import exigir_modulo
+from app.modules.modelo import sequencia
 from app.modules.plataforma import documentos_projeto as dp
 from app.modules.plataforma.projeto_api import _executar
 from app.repositories.banco import Banco
@@ -80,6 +81,11 @@ def _objeto(texto: str) -> dict[str, Any]:
 @router.get("")
 def ler(projeto_id: str, banco: Banco, conta: UsuarioAtual) -> s.VistaModelo:
     return _vista(_projeto(banco, projeto_id, conta))
+
+
+@router.get("/sequence")
+def sequencia_da_estrutura(projeto_id: str, banco: Banco, conta: UsuarioAtual) -> s.SequenciaDaEstrutura:
+    return _executar(sequencia.montar, banco, _projeto(banco, projeto_id, conta))
 
 
 @router.get("/frame-skeleton", dependencies=[Depends(exigir_modulo("estruturas"))])

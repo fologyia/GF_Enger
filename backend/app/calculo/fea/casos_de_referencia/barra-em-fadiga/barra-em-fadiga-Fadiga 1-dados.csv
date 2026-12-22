@@ -1,0 +1,12 @@
+Dados do estudo do SolidWorks Simulation
+Nome do modelo: barra-em-fadiga
+Nome do estudo: Fadiga 1(-Default-)
+Tipo de plotagem: Fadiga - macro exportar_resultados_fea v3
+Estudos associados: Linear 1
+
+fadiga;1;1;0,8;0;
+evento;Evento-1;1;;5,000000E+04;
+evento_estudo;Evento-1;Linear 1;1,0;
+curva_sn;Aço de teste;0;-1;1,000000E+03:6,000000E+08 1,000000E+04:4,160168E+08 1,000000E+05:2,884499E+08 1,000000E+06:2,000000E+08
+fadiga_extremo;vida;101;1,172265E+05;1;1,000000E+06
+fadiga_extremo;dano;1;5,000000E+00;101;4,265248E+01

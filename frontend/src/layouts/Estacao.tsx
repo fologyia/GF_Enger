@@ -8,6 +8,7 @@
 import { useTranslation } from "react-i18next"
 import {
   FileBox,
+  ListChecks,
   PanelBottom,
   PanelLeft,
   PanelRight,
@@ -23,6 +24,7 @@ import { Panel, PanelGroup, PanelResizeHandle, type ImperativePanelHandle } from
 import { NomeEditavel, useMenuDeContexto } from "@/components/MenuDeContexto"
 import { BotaoIcone, cx, TituloDePainel, Vazio } from "@/components/ui"
 import { DialogoNovaMontagem } from "@/modules/formula-studio/NovaMontagem"
+import { FaixaDaEtapa, ListaDaSequencia, PAGINA_DA_SEQUENCIA, useSequencia } from "@/modules/modelo/Sequencia"
 import { useNovaMontagem } from "@/stores/novaMontagem"
 import { comandosDosModulos, telaDaVista } from "@/modules/registro"
 import { tituloNoIdioma } from "@/idioma"
@@ -170,6 +172,9 @@ export function Estacao() {
   const ferramentaAtual = moduloAtual?.ferramentas.find((f) => f.id === tela?.ferramenta)
   const emEngenharia = !!idDoModulo && idDoModulo !== "plataforma"
   const ferramentas = moduloAtual?.ferramentas.filter((f) => emEngenharia || f.area === ferramentaAtual?.area) ?? []
+  const sequencia = useSequencia()
+  /** As etapas no lugar das ferramentas do módulo, enquanto a tela aberta fizer parte delas. */
+  const guiada = estacao.passoAPasso && !!sequencia.dados && (!!sequencia.atual || modulo === PAGINA_DA_SEQUENCIA)
   const motivoAtual = moduloAtual && motivoDeBloqueio(moduloAtual)
   // A folha aberta usa a prancheta do Montador, mas a ferramenta dela é outra.
   const daFolha = moduloAtual?.ferramentas.find((f) => f.id === "formulas_de_artigos")
@@ -216,8 +221,16 @@ export function Estacao() {
     } else alternarPainel("explorador")
   }
 
+  function abrirSequencia() {
+    if (guiada) return alternarExplorador()
+    estacao.definirPassoAPasso(true)
+    if (!sequencia.atual) irPara(PAGINA_DA_SEQUENCIA)
+    if (!maximizado) alternarPainel("explorador", true)
+  }
+
   function selecionarModulo(manifesto: ModuloDoCatalogo) {
-    if (manifesto.id === idDoModulo) {
+    estacao.definirPassoAPasso(false)
+    if (manifesto.id === idDoModulo && !guiada) {
       // No Montador sem montagem aberta a lista do módulo é o único caminho: o clique de novo não a esconde.
       const montagemAberta = estacao.abas.some((a) => a.documentoId === estacao.abaAtiva && a.tipo === "formula")
       if (modulo === "formula" && !montagemAberta) return alternarPainel("explorador", true)
@@ -303,7 +316,12 @@ export function Estacao() {
           return <button key={id} type="button" aria-current={ativo ? "page" : undefined}
             className={cx("rounded px-3 py-1 text-[12px]", ativo ? "bg-accent-soft text-accent" : "text-muted hover:bg-surface")}
             title={ativo ? t("shell.toggleExplorerHint") : undefined}
-            onClick={() => ativo ? alternarExplorador() : id === "engenharia" ? irParaEngenharia() : irPara(id)}>
+            onClick={() => {
+              if (ativo) return alternarExplorador()
+              estacao.definirPassoAPasso(false)
+              if (id === "engenharia") irParaEngenharia()
+              else irPara(id)
+            }}>
             {t(titulo)}
           </button>
         })}
@@ -321,7 +339,14 @@ export function Estacao() {
       </nav>
       <div className="flex min-h-0 flex-1">
         <div className="flex w-11 shrink-0 flex-col items-center gap-1 border-r border-line bg-panel py-2">
-          {emEngenharia && <TrilhoDeModulos modulos={modulosDeEngenharia} ativo={idDoModulo} selecionar={selecionarModulo} />}
+          {sequencia.liberada && <BotaoIcone rotulo={t("model.flow.title")} ativo={guiada} data-testid="passo-a-passo"
+            className="h-9 w-9 shrink-0" onClick={abrirSequencia}>
+            <ListChecks size={18} />
+          </BotaoIcone>}
+          {(emEngenharia || guiada) && <>
+            {sequencia.liberada && <span aria-hidden className="my-0.5 h-px w-6 shrink-0 bg-line" />}
+            <TrilhoDeModulos modulos={modulosDeEngenharia} ativo={guiada ? undefined : idDoModulo} selecionar={selecionarModulo} />
+          </>}
           <div className="mt-auto flex flex-col items-center gap-1">
             <BotaoIcone rotulo={t("shell.explorer")} atalho="Ctrl+B" ativo={paineis.explorador} onClick={() => alternarPainel("explorador")}>
               <PanelLeft size={16} />
@@ -347,7 +372,7 @@ export function Estacao() {
             onExpand={() => !paineis.explorador && alternarPainel("explorador", true)}
             className="flex flex-col bg-panel"
           >
-            <Explorador aoNovaMontagem={novaMontagem} motivoNovaMontagem={motivoNovaMontagem} navegacao={moduloAtual &&
+            <Explorador aoNovaMontagem={novaMontagem} motivoNovaMontagem={motivoNovaMontagem} navegacao={guiada ? <ListaDaSequencia /> : moduloAtual &&
               <FerramentasDoModulo modulo={moduloAtual} ferramentas={ferramentas} vista={vistaAtiva} abrir={irPara} />}>
               {ConteudoDoExplorador && <ConteudoDoExplorador />}
             </Explorador>
@@ -356,6 +381,7 @@ export function Estacao() {
           <Panel id="centro" order={2} minSize={30} className="flex min-w-0 flex-col">
             <AbasDeDocumentos />
             {podeAbrir && <ModosDoDocumento />}
+            <FaixaDaEtapa />
             <PanelGroup direction="vertical" autoSaveId="gbenger-studio:paineis-v" className="min-h-0 flex-1">
               <Panel id="trabalho" order={1} minSize={25} className="min-h-0">
                 <main className="h-full min-h-0 bg-bg" aria-label={tituloNoIdioma(ferramentaAtual?.titulo ?? moduloAtual?.titulo)}>

@@ -21,7 +21,9 @@ test ! -e "$release"
 install -d -m 0755 "$release"
 tar -xzf "$pacote" -C "$release"
 cd "$release/backend"
-UV_PYTHON_INSTALL_DIR=/opt/gbenger/python uv sync --locked --no-dev --link-mode copy --python 3.12
+UV_PYTHON_INSTALL_DIR=/opt/gbenger/python UV_COMPILE_BYTECODE=1 uv sync --locked --no-dev --link-mode copy --python 3.12
+# O serviço não escreve no release: sem o bytecode pronto, cada partida compila tudo de novo (mais de 12 s).
+.venv/bin/python -m compileall -q -j 0 app core ../scripts >/dev/null
 chmod -R a+rX "$release"
 # As figuras do núcleo (memorial, mapas, diagramas) escrevem acentos e letras gregas com uma fonte
 # TrueType do sistema; sem nenhuma, o Pillow cai na embutida e "tração" sai "tra��o".
@@ -73,7 +75,7 @@ export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1
 runuser -u gbenger -- "$release/backend/.venv/bin/python" "$release/scripts/servir_online.py" \
     --frontend "$release/frontend/dist" --dados "$live" --somente-preparar
 systemctl start gbenger
-curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:18777/api/v1/system/health |
+curl -fsS --retry 60 --retry-connrefused --retry-all-errors --retry-delay 1 http://127.0.0.1:18777/api/v1/system/health |
     python3 -c 'import json, sys; assert json.load(sys.stdin)["situacao"] == "ok"'
 [[ "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:18777/api/v1/projects)" == 401 ]]
 [[ "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:18777/api/v1/assemblies/examples)" == 401 ]]

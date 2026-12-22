@@ -86,11 +86,11 @@ export function Explorador({ aoNovaMontagem, motivoNovaMontagem, navegacao, chil
                     "flex w-full items-center gap-1.5 py-1 pr-2 pl-5 text-left text-[12px] hover:bg-surface",
                     d.id === abaAtiva && "bg-accent-soft text-accent",
                   )}
-                  title={t("shell.explorerDoc", { tipo: t(`shortType.${d.tipo}`), versao: d.versao })}
+                  title={t("shell.explorerDoc", { tipo: t(`shortType.${d.tipo}`, { defaultValue: t(`type.${d.tipo}`) }), versao: d.versao })}
                 >
                   <FileText size={13} className="shrink-0" />
                   <span className="truncate">{d.nome}</span>
-                  <span className="ml-auto text-[10px] text-muted">{t(`shortType.${d.tipo}`)}</span>
+                  <span className="ml-auto text-[10px] text-muted">{t(`shortType.${d.tipo}`, { defaultValue: t(`type.${d.tipo}`) })}</span>
                 </button>
               )
             })}

@@ -46,16 +46,21 @@ ROTULOS: dict[str, str] = {
     "ures": "Deslocamento resultante", "outra": "Resultado não identificado",
     "deformacao_volta": "Deformação que volta no alívio", "deformacao_somada": "Deformação somada ao repetir a carga",
     "regime": "Regime nos ciclos",
+    "fadiga_vida": "Vida à fadiga", "fadiga_dano": "Dano de fadiga", "fadiga_fator": "Fator de carga à fadiga",
+    "fadiga_biaxialidade": "Indicador de biaxialidade",
 }
 UNIDADES: dict[str, str] = {
     **{g: "MPa" for g in ROTULOS if g.startswith("tensao_")}, "pressao_contato": "MPa", "erro_energia": "%",
     **{g: "%" for g in ROTULOS if g.startswith("deformacao_")},
     "fos": "", "ux": "mm", "uy": "mm", "uz": "mm", "ures": "mm", "outra": "", "regime": "",
+    "fadiga_vida": "ciclos", "fadiga_dano": "%", "fadiga_fator": "", "fadiga_biaxialidade": "",
 }
+#: Grandezas em que o menor valor é o pior.
+MENOR_E_PIOR = frozenset({"fos", "fadiga_vida", "fadiga_fator"})
 #: Componentes da deformação: entram nas contas dos ciclos e ficam fora da lista de campos da tela.
 COMPONENTES_DA_DEFORMACAO = ("deformacao_ex", "deformacao_ey", "deformacao_ez", "deformacao_gxy", "deformacao_gxz", "deformacao_gyz")
 #: Fator que leva o valor interno ao mostrado: a deformação é adimensional por dentro e % na tela.
-ESCALA_DE_TELA = {g: 100.0 if g.startswith("deformacao_") else 1.0 for g in ROTULOS}
+ESCALA_DE_TELA = {g: 100.0 if g.startswith("deformacao_") or g == "fadiga_dano" else 1.0 for g in ROTULOS}
 
 _TENSAO = {
     "n/m^2": 1e-6, "pa": 1e-6, "kpa": 1e-3, "mpa": 1.0, "gpa": 1e3, "n/mm^2": 1.0, "n/mm^2(mpa)": 1.0,
@@ -107,10 +112,25 @@ class DadosDoEstudo:
     interacoes: list[s.InteracaoDoEstudo] = field(default_factory=list)
     qualidade: s.QualidadeDaMalha | None = None
     opcoes: s.OpcoesDoEstudoFea | None = None
+    fadiga: DadosDaFadiga | None = None
     #: etapa → uma linha por nó: x, y, z, Fx, Fy, Fz.
     por_no: dict[int, Vetor] = field(default_factory=dict)
     #: etapa → a peça de cada linha de ``por_no``.
     pecas_dos_nos: dict[int, list[str]] = field(default_factory=dict)
+
+
+@dataclass(slots=True)
+class DadosDaFadiga:
+    """O que o arquivo de dados diz do estudo de fadiga: eventos, método, curvas e os extremos do modelo inteiro."""
+
+    opcoes: s.OpcoesDaFadiga | None = None
+    eventos: list[s.EventoDeFadiga] = field(default_factory=list)
+    curvas: list[s.CurvaSN] = field(default_factory=list)
+    #: grandeza → (nó do menor, menor, nó do maior, maior), como a API devolveu.
+    extremos: dict[str, tuple[int, float, int, float]] = field(default_factory=dict)
+
+    def estudos(self) -> list[str]:
+        return list(dict.fromkeys(e.estudo for ev in self.eventos for e in ev.estudos if e.estudo))
 
 
 def simples(texto: str) -> str:
@@ -147,6 +167,7 @@ _CHAVES = {
     "resultado": ("tipo de resultado", "result type"),
     "criterio": ("criterio", "criterion"),
     "distribuicao": ("distribuicao do fator de seguranca", "factor of safety distribution"),
+    "associados": ("estudos associados", "associated studies"),
 }
 _ETAPA = re.compile(r"(\d+)\D*?(?:tempo|time)\s*:?\s*([-+\d.,eE]+)", re.IGNORECASE)
 _PRIMEIRA = {"no": "no", "node": "no", "elemento": "elemento", "element": "elemento"}
@@ -182,6 +203,8 @@ def _unidade(rotulo: str) -> str:
 def grandeza(resultado: str, plotagem: str = "") -> s.Grandeza:
     """Grandeza pelo "Tipo de resultado" e, na deformação, pelo tipo escolhido na plotagem."""
     r, p = simples(resultado), simples(plotagem)
+    if (fadiga := _de_fadiga(r, p)) is not None:
+        return fadiga
     if re.search(r"\bvon\b|\bvonmises\b", r):
         return "tensao_vm"
     if re.search(r"\bfos\b|fator de seguranca|factor of safety", r):
@@ -207,6 +230,21 @@ def grandeza(resultado: str, plotagem: str = "") -> s.Grandeza:
     return "outra"
 
 
+def _de_fadiga(r: str, p: str) -> s.Grandeza | None:
+    """Vida, dano, fator de carga e biaxialidade. O tipo pode vir só na plotagem: "Fadiga(Danos) Resultados1"."""
+    do_estudo = bool(re.search(r"\bfadiga\b|\bfatigue\b", p))
+    for texto in (r, p) if do_estudo else (r,):
+        if re.search(r"\bdanos?\b|\bdamage\b", texto):
+            return "fadiga_dano"
+        if re.search(r"\bvida\b|\blife\b", texto):
+            return "fadiga_vida"
+        if re.search(r"biaxial", texto):
+            return "fadiga_biaxialidade"
+        if re.search(r"fator de carga|load factor", texto) or (do_estudo and re.search(r"fator de seguranca|factor of safety|\bfos\b", texto)):
+            return "fadiga_fator"
+    return None
+
+
 def _fator(g: str, unidade: str, rotulo: str) -> float:
     if g.startswith("tensao_") or g == "pressao_contato":
         if unidade not in _TENSAO:
@@ -220,7 +258,8 @@ def _fator(g: str, unidade: str, rotulo: str) -> float:
                 f"A coluna “{rotulo}” não traz uma unidade de comprimento conhecida. Exporte em mm."
             )
         return _COMPRIMENTO[unidade]
-    return 0.01 if g.startswith("deformacao_") and unidade == "%" else 1.0
+    # O dano sem unidade fica como veio: só com a vida ao lado se sabe se é fração ou porcentagem (fadiga.acertar_dano).
+    return 0.01 if (g.startswith("deformacao_") or g == "fadiga_dano") and unidade == "%" else 1.0
 
 
 def _analise(cab: dict[str, str], etapa: int | None) -> s.Analise:
@@ -254,11 +293,21 @@ def _ler_corpo(linhas: list[str], separador: str, colunas: int) -> pd.DataFrame:
 
 
 def _numerica(coluna: pd.Series[Any]) -> Vetor:
-    texto = coluna.astype("string").str.strip()
-    if texto.str.contains(",", regex=False).any():
-        texto = texto.str.replace(".", "", regex=False) if texto.str.contains(r"\.\d{3},").any() else texto
-        texto = texto.str.replace(",", ".", regex=False)
-    return np.asarray(pd.to_numeric(texto, errors="coerce").to_numpy(dtype=np.float64, na_value=np.nan), dtype=np.float64)
+    """Texto → número, com vírgula ou ponto decimal; o que não é número vira NaN.
+
+    Tudo em bloco, pelas funções de texto do numpy: pelos métodos ``.str`` do pandas, a leitura de um
+    pacote da macro levava meio minuto.
+    """
+    bruto = coluna.to_numpy(dtype=object)
+    texto = np.strings.strip(np.where(pd.isna(bruto), "", bruto).astype(np.str_))
+    if np.strings.find(texto, ",").max(initial=-1) >= 0:
+        if np.strings.find(texto, ".").max(initial=-1) >= 0 and re.search(r"\.\d{3},", "\n".join(texto.tolist())):
+            texto = np.strings.replace(texto, ".", "")
+        texto = np.strings.replace(texto, ",", ".")
+    try:
+        return np.where(texto == "", "nan", texto).astype(np.float64)
+    except ValueError:  # algum texto que não é número: só ele vira NaN
+        return np.asarray(pd.to_numeric(pd.Series(texto, dtype=object), errors="coerce"), dtype=np.float64)
 
 
 def _ler_campo(nome: str, dados: bytes, texto: str) -> Lido:
@@ -281,6 +330,9 @@ def _ler_campo(nome: str, dados: bytes, texto: str) -> Lido:
         raise ArquivoIlegivel("Faltam as coordenadas X, Y e Z. Exporte com as coordenadas dos nós.")
     i_comp = next((i for i, n in enumerate(nomes) if n.startswith("component")), None)
     ids = _numerica(quadro[0])
+    unidade_xyz = _unidade(colunas[eixos["x"]])  # type: ignore[index]
+    if unidade_xyz and unidade_xyz not in _COMPRIMENTO:
+        raise ArquivoIlegivel(f"As coordenadas vêm em “{unidade_xyz}”, unidade que não reconheço. Exporte em mm.")
     xyz = np.column_stack([
         _numerica(quadro[i]) * _COMPRIMENTO.get(_unidade(colunas[i]) or "mm", 1.0)
         for i in eixos.values() if i is not None
@@ -288,6 +340,7 @@ def _ler_campo(nome: str, dados: bytes, texto: str) -> Lido:
 
     resultado, plotagem = cab.get("resultado", ""), cab.get("plotagem", "")
     campos: dict[str, Vetor] = {}
+    originais: dict[str, tuple[str, float]] = {}
     lidas: list[s.ColunaLida] = []
     avisos: list[str] = []
     for i, rotulo in enumerate(colunas):
@@ -297,7 +350,9 @@ def _ler_campo(nome: str, dados: bytes, texto: str) -> Lido:
         g = grandeza(resultado if generica else re.sub(r"\(.*", "", rotulo), plotagem)
         if g in campos:
             continue
-        campos[g] = _numerica(quadro[i]) * _fator(g, _unidade(rotulo), rotulo)
+        bruta = re.search(r"\((.*)\)\s*$", rotulo)
+        originais[g] = (bruta.group(1).strip() if bruta else "", _fator(g, _unidade(rotulo), rotulo))
+        campos[g] = _numerica(quadro[i]) * originais[g][1]
         if g == "outra":
             avisos.append(f"Não reconheci o tipo de resultado “{resultado or rotulo}”. Escolha a grandeza na tabela de arquivos.")
     if not campos:
@@ -335,20 +390,23 @@ def _ler_campo(nome: str, dados: bytes, texto: str) -> Lido:
     for chave_do_campo, v in tabela.colunas.items():
         lidas.append(s.ColunaLida(
             grandeza=chave_do_campo, rotulo=ROTULOS[chave_do_campo], unidade=UNIDADES[chave_do_campo],  # type: ignore[arg-type]
-            minimo=float(v.min()), maximo=float(v.max())))
+            minimo=float(v.min()), maximo=float(v.max()),
+            unidade_original=originais.get(chave_do_campo, ("", 1.0))[0], fator=originais.get(chave_do_campo, ("", 1.0))[1]))
 
     etapa = tempo = None
     if (m := _ETAPA.search(cab.get("etapa", ""))):
         etapa, tempo = int(m.group(1)), numero(m.group(2))
     estudo, _, configuracao = cab.get("estudo", "").partition("(")
+    fadiga = any(g.startswith("fadiga_") for g in tabela.colunas) or bool(re.search(r"\bfadiga\b|\bfatigue\b", simples(plotagem)))
     minimo = re.search(r"=\s*([\d.,]+)", cab.get("distribuicao", ""))
     meta = s.ArquivoFea(
         sha256=hashlib.sha256(dados).hexdigest(), nome=nome, tamanho=len(dados), tipo="campo",
         modelo=cab.get("modelo", ""), estudo=estudo.strip(), configuracao=configuracao.strip(" -)"),
-        analise=_analise(cab, etapa), plotagem=re.sub(r"\s+", " ", plotagem).strip(), data=_data(cab.get("data", "")),
+        analise=None if fadiga else _analise(cab, etapa), plotagem=re.sub(r"\s+", " ", plotagem).strip(), data=_data(cab.get("data", "")),
+        fadiga=fadiga, estudos_da_fadiga=[x.strip() for x in cab.get("associados", "").split("|") if x.strip()],
         etapa=etapa, tempo_s=tempo, local=local, colunas=lidas, n=len(tabela.ids),  # type: ignore[arg-type]
         componentes=tabela.componentes, criterio_fos=cab.get("criterio", ""),
-        fos_minimo_informado=numero(minimo.group(1)) if minimo else None, avisos=avisos,
+        fos_minimo_informado=numero(minimo.group(1)) if minimo else None, avisos=avisos, unidade_das_coordenadas=unidade_xyz,
     )
     return Lido(meta=meta, tabela=tabela)
 
@@ -383,7 +441,8 @@ _VINCULOS = ("geometria fixa", "imóvel, sem translação", "simetria", "rolete"
 _DIRECOES = {7: ("radial", "circunferencial", "axial"), 8: ("radial", "longitudinal", "latitudinal"),
              6: ("direção 1", "direção 2", "normal à face")}
 _INTERACOES = ("contato sem penetração", "unida", "ajuste por contração", "livre", "parede virtual")
-_LINHAS = {"material", "malha", "reacao", "no", "conector", "contato", "peca", "carga", "vinculo", "interacao", "qualidade", "opcao"}
+_LINHAS = {"material", "malha", "reacao", "no", "conector", "contato", "peca", "carga", "vinculo", "interacao", "qualidade", "opcao",
+           "fadiga", "evento", "evento_estudo", "curva_sn", "fadiga_extremo"}
 
 
 def _curva(texto: str) -> list[tuple[float, float]]:
@@ -430,6 +489,49 @@ def _do_modelo(lido: DadosDoEstudo, tipo: str, n: list[str]) -> None:
             tempo_final_s=numero(n[3]) if n[3] else None, etapas=int(numero(n[4])) if n[4] else None)
 
 
+_TENSAO_DA_FADIGA: tuple[Any, ...] = ("intensidade", "von_mises", "principal")
+_MEDIA: tuple[Any, ...] = ("nenhuma", "goodman", "gerber", "soderberg")
+_EVENTOS: tuple[Any, ...] = ("alternado", "repetido", "razao", "picos", "variavel")
+_FONTE_DA_CURVA: tuple[Any, ...] = ("usuario", "asme_inox", "asme_carbono", "equacao")
+_EXTREMOS = {"vida": "fadiga_vida", "dano": "fadiga_dano", "fator": "fadiga_fator", "biaxialidade": "fadiga_biaxialidade"}
+
+
+def _qual(opcoes: tuple[Any, ...], texto: str) -> Any:
+    """Opção pelo código da API; vazio ou fora da lista fica sem valor."""
+    i = int(numero(texto)) if texto else -1
+    return opcoes[i] if 0 <= i < len(opcoes) else None
+
+
+def _da_fadiga(f: DadosDaFadiga, tipo: str, n: list[str]) -> None:
+    """Linhas do estudo de fadiga: método, eventos, estudos associados, curvas S-N e extremos."""
+    if tipo == "fadiga":
+        f.opcoes = s.OpcoesDaFadiga(
+            tensao=_qual(_TENSAO_DA_FADIGA, n[0]), media=_qual(_MEDIA, n[1]), kf=numero(n[2]) if n[2] else None,
+            interacao=_qual(("aleatoria", "nenhuma"), n[3]), vida_infinita=(numero(n[4]) or None) if n[4] else None)
+    elif tipo == "evento":
+        razao = {"alternado": -1.0, "repetido": 0.0}.get(qual := _qual(_EVENTOS, n[1]), numero(n[2]) if n[2] and qual == "razao" else None)
+        # O Simulation guarda a última razão digitada, mesmo com um tipo de carga que não a usa. −1 e 0 podem ser só o padrão.
+        digitada = numero(n[2]) if n[2] and qual in ("alternado", "repetido") else None
+        sem_uso = digitada if digitada is not None and min(abs(digitada), abs(digitada + 1)) > 0.01 else None
+        f.eventos.append(s.EventoDeFadiga(nome=n[0], tipo=qual, R=razao, R_sem_uso=sem_uso, ciclos=(numero(n[3]) or None) if n[3] else None,
+                                          repeticoes=(numero(n[4]) or None) if n[4] else None))
+    elif tipo == "evento_estudo":
+        dono = next((e for e in f.eventos if e.nome == n[0]), None)
+        if dono is None:
+            raise ValueError("evento desconhecido")
+        dono.estudos.append(s.EstudoDoEvento(estudo=n[1], escala=numero(n[2]) if n[2] else None,
+                                             etapa=(int(numero(n[3])) or None) if n[3] else None))
+    elif tipo == "curva_sn":
+        pares = sorted(_curva(n[3]))
+        ciclos, tensao = [a for a, _ in pares], [b for _, b in pares]
+        # A API não diz a unidade da curva. Tensão de fadiga em MPa não chega a um milhão: acima disso, é Pa.
+        fator = 1e-6 if max(tensao, default=0.0) > 1e6 else 1.0
+        f.curvas.append(s.CurvaSN(material=n[0], origem=_qual(_FONTE_DA_CURVA, n[1]), R=numero(n[2]) if n[2] else None,
+                                  ciclos=ciclos, tensao_MPa=[x * fator for x in tensao]))
+    else:
+        f.extremos[_EXTREMOS[simples(n[0])]] = int(numero(n[1])), numero(n[2]), int(numero(n[3])), numero(n[4])
+
+
 def _ler_estudo(nome: str, dados: bytes, texto: str) -> Lido:
     """Uma linha por item, com ponto e vírgula. O que a macro grava está descrito na própria macro."""
     lido = DadosDoEstudo()
@@ -470,6 +572,9 @@ def _ler_estudo(nome: str, dados: bytes, texto: str) -> Lido:
             elif tipo == "conector":
                 v, a, f, q = (abs(numero(x)) if x else 0.0 for x in n[2:6])
                 lido.conectores.append(s.ConectorDoEstudo(etapa=int(numero(n[0])), nome=n[1], cortante_N=v, axial_N=a, fletor_Nm=f, torque_Nm=q))
+            elif tipo in ("fadiga", "evento", "evento_estudo", "curva_sn", "fadiga_extremo"):
+                lido.fadiga = lido.fadiga or DadosDaFadiga()
+                _da_fadiga(lido.fadiga, tipo, n)
             elif tipo != "contato":
                 _do_modelo(lido, tipo, n)
             else:
@@ -477,19 +582,24 @@ def _ler_estudo(nome: str, dados: bytes, texto: str) -> Lido:
                 lido.contatos.append(s.ContatoDoEstudo(
                     etapa=int(numero(n[0])), nome=n[1], forca_N=(x, y, z),
                     normal_N=abs(numero(n[5])) if n[5] else float(np.linalg.norm([x, y, z])), atrito_N=abs(numero(n[6])) if n[6] else None))
-        except (ValueError, ValidationError):
+        except (ValueError, KeyError, ValidationError):
             avisos.append(f"Linha {i} ({partes[0]}) sem número válido: ficou de fora.")
     lido.por_no = {k: np.asarray(v, dtype=np.float64) for k, v in nos.items()}
     total = len(lido.materiais) + len(lido.reacoes) + len(lido.conectores) + len(lido.contatos) + len(nos) + len(lido.pecas) + len(lido.cargas)
+    fad = lido.fadiga
+    if fad is not None:
+        total += len(fad.eventos) + len(fad.curvas) + len(fad.extremos)
     if not total and not lido.nos:
         raise ArquivoIlegivel("O arquivo de dados do estudo não tem nenhuma linha de material, malha, reacao, conector ou contato.")
     estudo, _, configuracao = cab.get("estudo", "").partition("(")
     partes_lidas = [f"{n} {nome_}" for n, nome_ in (
         (len(lido.pecas), "peça(s)"), (len(lido.cargas), "carga(s)"), (len(lido.vinculos), "vínculo(s)"), (len(lido.materiais), "material(is)"), (len(lido.reacoes), "reação(ões)"), (len(lido.conectores), "linha(s) de conector"),
-        (len(lido.contatos), "linha(s) de contato")) if n]
+        (len(lido.contatos), "linha(s) de contato"), (len(fad.eventos) if fad else 0, "evento(s) de fadiga"),
+        (sum(bool(c.ciclos) for c in fad.curvas) if fad else 0, "curva(s) S-N")) if n]
     return Lido(estudo=lido, meta=s.ArquivoFea(
         sha256=hashlib.sha256(dados).hexdigest(), nome=nome, tamanho=len(dados), tipo="estudo", modelo=cab.get("modelo", ""),
-        estudo=estudo.strip(), configuracao=configuracao.strip(" -)"), analise=_analise(cab, None),
+        estudo=estudo.strip(), configuracao=configuracao.strip(" -)"), analise=None if fad else _analise(cab, None),
+        fadiga=fad is not None, estudos_da_fadiga=fad.estudos() if fad else [],
         plotagem="Dados do estudo: " + ", ".join(partes_lidas or ["malha"]), n=total, avisos=avisos))
 
 

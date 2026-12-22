@@ -44,6 +44,8 @@ interface EstadoDaEstacao {
   abaAtiva: string | null
   paineis: { explorador: boolean; inspetor: boolean; inferior: boolean }
   maximizado: boolean
+  /** A estrutura metálica passo a passo: o painel da esquerda mostra as etapas em vez das ferramentas do módulo. */
+  passoAPasso: boolean
   vistas: Record<string, Vista>
   volta: VoltaDaSecao | null
   definirVolta: (volta: VoltaDaSecao | null) => void
@@ -60,6 +62,7 @@ interface EstadoDaEstacao {
   renomearAba: (documentoId: string, nome: string) => void
   alternarPainel: (painel: keyof EstadoDaEstacao["paineis"], aberto?: boolean) => void
   alternarMaximizado: () => void
+  definirPassoAPasso: (passoAPasso: boolean) => void
 }
 
 /** A viga (``beam``) abre em Estruturas, junto com o conjunto (``assembly``): uma ferramenta só. */
@@ -79,6 +82,7 @@ export const useEstacao = create<EstadoDaEstacao>()(
       abaAtiva: null,
       paineis: { explorador: true, inspetor: true, inferior: true },
       maximizado: false,
+      passoAPasso: false,
       definirTema: (tema) => set({ tema }),
       vistas: {},
       volta: null,
@@ -128,6 +132,7 @@ export const useEstacao = create<EstadoDaEstacao>()(
       alternarPainel: (painel, aberto) =>
         set((s) => ({ paineis: { ...s.paineis, [painel]: aberto ?? !s.paineis[painel] } })),
       alternarMaximizado: () => set((s) => ({ maximizado: !s.maximizado })),
+      definirPassoAPasso: (passoAPasso) => set({ passoAPasso }),
     }),
     {
       name: CHAVE_DA_ESTACAO,

@@ -726,6 +726,8 @@ def resumo(projeto: Mapping[str, Any]) -> dict[str, Any]:
     dados = em.esforcos_do_projeto(projeto)
     g = ld.geometria_do_projeto(projeto)
     remessa = robot.modelo_do_projeto(projeto)
+    acoes = {a.codigo: a.nome for a in pc.plano_do_projeto(projeto).acoes}
+    itens = lm.lista_do_projeto(projeto).itens
     return {
         "origem": robot.ROBOT if robot.ativo(projeto) else robot.SOLIDWORKS,
         "eixo": dados.eixo_vertical, "geometria": g.arquivo if g.corpos else "",
@@ -733,7 +735,14 @@ def resumo(projeto: Mapping[str, Any]) -> dict[str, Any]:
         "robot": remessa.get("nome", ""), "revisao_robot": remessa.get("revisao", ""),
         "barras_robot": len(remessa.get("barras", {})), "casos_robot": len(remessa.get("casos", {})),
         "codigos_robot": list(remessa.get("casos", {})), "casos_plano": list(pc.plano_do_projeto(projeto).codigos),
-        "sensores": not sm.quadro_do_projeto(projeto).vazio, "materiais": bool(lm.lista_do_projeto(projeto).itens),
+        "sensores": not sm.quadro_do_projeto(projeto).vazio, "materiais": bool(itens),
+        "corpos": len(g.corpos), "itens_da_lista": len(itens),
+        "ensaios": [
+            {"codigo": codigo, "nome": acoes.get(codigo, ""), "no_plano": codigo in acoes,
+             "forcas": caso.arquivo if caso else "", "barras": len(caso.membros) if caso else 0,
+             "reacoes": caso.arquivo_reacoes if caso and caso.reacoes is not None else ""}
+            for codigo in dict.fromkeys([*acoes, *dados.casos]) for caso in [dados.casos.get(codigo)]
+        ],
         "plano": bool(projeto.get("plano_de_cargas")),
     }
 

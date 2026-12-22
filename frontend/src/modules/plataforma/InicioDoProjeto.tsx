@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { Botao } from "@/components/ui"
 import { tituloNoIdioma } from "@/idioma"
 import { vistaDaFerramenta } from "@/layouts/NavegacaoDeModulos"
+import { CartaoDaSequencia } from "@/modules/modelo/Sequencia"
 import { useModulos } from "@/services/consultas"
 import { useEstacao } from "@/stores/workspace"
 
@@ -24,6 +25,7 @@ export function InicioDoProjeto() {
       id: `${m.id}/${f.id}`, nome: tituloNoIdioma(f.titulo), vista: vistaDaFerramenta(m, f),
     }))) ?? []
   return <div className="mt-4 grid gap-4 lg:grid-cols-2">
+    <CartaoDaSequencia />
     <ListaDaCarteira resumida />
     <Caixa nome="project.agenda">
       <TabelaProjeto colunas={["project.tasks", "project.name", "project.deadline"]}

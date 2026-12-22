@@ -1,0 +1,73 @@
+{
+  "nome": "Barra elastoplástica em dois ciclos iguais",
+  "origem": "sintetico",
+  "descricao": "Barra de 100 × 20 × 10 mm com 72 kN em X na curva 0-1-0-1-0 (360 MPa no pico). Aço bilinear com fy = 350 MPa e Et = 800 MPa, encruamento isotrópico. Pacote da macro v2, com a deformação por elemento.",
+  "referencia": "Lei bilinear: εp = (σ − fy)·(1/Et − 1/E). Com encruamento isotrópico o novo fy é 360 MPa: a segunda subida é elástica e a deformação que sobra não cresce.",
+  "estudo": {
+    "escopo": {
+      "peca": "Barra de referência",
+      "uso": "Caso de referência",
+      "modos": [
+        "plastico"
+      ],
+      "justificativa_plastica": "Limite de 5 % adotado no caso de referência"
+    }
+  },
+  "rodadas": {},
+  "esperado": [
+    {
+      "o_que": "Carga de início do escoamento",
+      "medir": "carga_do_escoamento",
+      "valor": 70.0,
+      "unidade": "kN",
+      "tolerancia_pct": 0.05,
+      "conta": "fy·A = 350 × 200"
+    },
+    {
+      "o_que": "Deformação plástica no pico",
+      "medir": "plastica",
+      "valor": 1.2451219512195122,
+      "unidade": "%",
+      "tolerancia_pct": 0.5,
+      "conta": "(360 − 350)·(1/800 − 1/205000)",
+      "intervalo": true
+    },
+    {
+      "o_que": "Deformação que sobra no 1º alívio",
+      "medir": "residual:1",
+      "valor": 1.2451219512195122,
+      "unidade": "%",
+      "tolerancia_pct": 0.05,
+      "conta": "ESTRN no alívio = εp"
+    },
+    {
+      "o_que": "Deformação que sobra no 2º alívio",
+      "medir": "residual:2",
+      "valor": 1.2451219512195122,
+      "unidade": "%",
+      "tolerancia_pct": 0.05,
+      "conta": "a 2ª subida é elástica"
+    },
+    {
+      "o_que": "Deslocamento que sobra no 1º alívio",
+      "medir": "deslocamento_residual:1",
+      "valor": 1.252879795441803,
+      "unidade": "mm",
+      "tolerancia_pct": 0.05,
+      "conta": "εp·√(100² + 10² + 5²), canto oposto ao apoio"
+    },
+    {
+      "o_que": "Elementos que se acomodam",
+      "medir": "acomodou_pct",
+      "valor": 100.0,
+      "unidade": "%",
+      "tolerancia_abs": 0.01,
+      "conta": "toda a barra escoa no 1º pico e não escoa no 2º"
+    },
+    {
+      "o_que": "Equilíbrio entre carga e reação",
+      "medir": "status:equilibrio",
+      "texto": "PASS"
+    }
+  ]
+}

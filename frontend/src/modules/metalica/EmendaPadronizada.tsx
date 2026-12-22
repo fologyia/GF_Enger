@@ -33,10 +33,11 @@ export function TalasSugeridas({ repasse, entrada, adotar }: {
   const formato = useFormato()
   const detalhes = objeto(repasse.detalhes)
   const talas = objeto(detalhes.talas_sugeridas)
-  if (texto(detalhes.tipo) !== "padronizada") return null
+  // A placa de base também tem repasse padronizado, o dos pés: só o das emendas traz talas.
+  if (texto(detalhes.tipo) !== "padronizada" || !Array.isArray(detalhes.emendas)) return null
   const n = (chave: string) => typeof talas[chave] === "number" ? formato(talas[chave] as number, 1) : "—"
   const emUso = Object.keys(talas).length > 0 && Object.entries(talas).every(([k, v]) => entrada[k] === v)
-  const emendas = Array.isArray(detalhes.emendas) ? detalhes.emendas.map(String) : []
+  const emendas = detalhes.emendas.map(String)
   return <Caixa nome="steel.spliceStandard"><div data-testid="talas-sugeridas" className="space-y-2">
     <p className="text-muted">{t("steel.spliceStandardHelp", { perfis: perfisDaEmenda(detalhes, t), count: emendas.length,
       emendas: emendas.join("; ") })}</p>

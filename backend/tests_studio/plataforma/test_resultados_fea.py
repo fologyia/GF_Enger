@@ -4,20 +4,27 @@ from __future__ import annotations
 
 import json
 from base64 import b64decode
+from collections.abc import Callable
+from io import BytesIO
 from pathlib import Path
 
 import numpy as np
 import pytest
+from docx import Document
 
 from app.calculo.fea import (
     analise,
     campos,
     cena,
+    convergencia,
+    criterios,
     entrada,
     historico,
     leitura,
+    linearizacao,
     malha,
     memorial,
+    parecer,
     verificacoes,
 )
 from app.schemas import resultados_fea as s
@@ -31,7 +38,14 @@ class _Guardados(dict[str, tuple[str, bytes]]):
         return s.ArquivoDoEstudo(sha256=sha, nome=nome, **extra)  # type: ignore[arg-type]
 
 
+def _escopo(*modos: s.ModoDeFalha, peca: str = "Chave de contra-aperto") -> s.EscopoDoEstudo:
+    """Escopo de teste: o limite plástico adotado com justificativa, para a não linear poder decidir."""
+    return s.EscopoDoEstudo(peca=peca, uso="Teste do programa", modos=list(modos), justificativa_plastica="Limite de 5 % adotado no teste")
+
+
 def _analisar(arquivos: _Guardados, *rodadas: s.Rodada, **estudo: object) -> s.ResultadoFea:
+    if "escopo" not in estudo:
+        estudo["escopo"] = _escopo("elastico" if all(r.analise == "linear" for r in rodadas) else "plastico")
     return analise.analisar(s.EstudoFea(rodadas=list(rodadas), **estudo), arquivos.__getitem__)  # type: ignore[arg-type]
 
 
@@ -189,14 +203,16 @@ def test_pico_so_no_fos_vale_na_verificacao() -> None:
     assert "cobertura" in {p.codigo for p in r.pendencias}
 
 
-def _barra(elastica: bool, maximo: float = 1200) -> tuple[_Guardados, list[s.ArquivoDoEstudo]]:
+def _barra(elastica: bool, maximo: float = 1200, deformacao: tuple[str, float] = ("", 1.0)) -> tuple[_Guardados, list[s.ArquivoDoEstudo]]:
     xyz = d.grade(60, 10)
     imposta = np.interp(xyz[:, 0], [0, 118], [20, maximo])
     tensao, e = (imposta, imposta / d.RAZAO) if elastica else d.bilinear(imposta)
     g = _Guardados()
     ids = np.arange(len(xyz)) + 1
+    unidade, fator = deformacao
     return g, [g.por("t.csv", d.csv(ids, xyz, tensao)),
-               g.por("e.csv", d.csv(ids, xyz + [0.1, 0.1, 0], e, resultado="ESTRN", unidade="", elemento=True, plotagem="Total Deformação Deformação1"))]
+               g.por("e.csv", d.csv(ids, xyz + [0.1, 0.1, 0], e * fator, resultado="ESTRN", unidade=unidade, elemento=True,
+                                    plotagem="Total Deformação Deformação1"))]
 
 
 def test_nao_linear_que_escoa_e_aprovada() -> None:
@@ -345,6 +361,10 @@ def _ciclos(**opcoes: float) -> tuple[_Guardados, s.EstudoFea, s.ResultadoDaRoda
         metas.append(meta)
     estudo, avisos = entrada.juntar(s.EstudoFea(), metas, g.__getitem__)
     assert not avisos
+    estudo.escopo = _escopo("plastico")
+    for r in estudo.rodadas:
+        for p in r.pecas:
+            p.justificativa = "" if p.verificar else "Modelada como elástica; transmite o torque à chave."
     return g, estudo, analise.analisar(estudo, g.__getitem__).rodadas[0]
 
 
@@ -401,6 +421,9 @@ def test_regime_separa_quem_acomodou_de_quem_soma_deformacao(monkeypatch: pytest
     cena_ = cena.montar(s.PedidoDeCampo(estudo=estudo, rodada=estudo.rodadas[0].chave, grandeza="regime", etapa=5), g.__getitem__)
     cores = np.frombuffer(b64decode(cena_.valores), "<f4")
     assert cena_.superficie == "stl" and set(cores.tolist()) == {0.0, 1.0}  # sem meio-termo na divisa das peças
+    tri = np.frombuffer(b64decode(cena_.triangulos), "<u4").reshape(-1, 3)
+    assert (cores[tri] == cores[tri][:, :1]).all()  # cada triângulo tem uma classe só
+    assert len(cores) < 1.2 * (tri.max() + 1) and len(cores) < 3 * len(tri) / 2  # dentro da mancha, vértices partilhados
 
     soma = _ciclos(residual=0.02)[2]
     assert soma.regime is not None and soma.regime.pecas[0].acumula_pct == 100
@@ -416,7 +439,7 @@ def test_vinculo_que_empurra_bloqueia_a_conclusao() -> None:
     _, _, r = _ciclos(imposto_mm=1.0, porca_sem_carga=2000.0)
     assert "1,000 mm na direção radial" in _verificacao(r, "vinculo").substituicao
     assert "Porca-1: 2.000 MPa" in _verificacao(r, "sem_carga").substituicao
-    assert r.conclusao == "BLOQUEADO" and "Ponha zero no vínculo" in r.bloqueios[0]
+    assert r.conclusao == "BLOQUEADO" and "ponha zero no vínculo" in r.bloqueios[0] and "declare e justifique" in r.bloqueios[0]
 
 
 def test_sem_o_pico_da_carga_nada_se_conclui_da_subida_nem_do_alivio() -> None:
@@ -439,7 +462,14 @@ def test_ciclos_exigidos_decidem_a_conclusao() -> None:
     g, estudo, _ = _ciclos(residual=0.02)
     estudo.criterios.ciclos_exigidos = 100_000
     r = analise.analisar(estudo, g.__getitem__).rodadas[0]
-    assert _verificacao(r, "baixo_ciclo").status == "FAIL" and r.conclusao == "REPROVADO"
+    # A vida estimada é indicador: falha, mas não reprova nem encerra a fadiga.
+    assert _verificacao(r, "baixo_ciclo").status == "FAIL" and not _verificacao(r, "baixo_ciclo").obrigatoria and r.conclusao == "APROVADO"
+    estudo.escopo.modos.append("fadiga")
+    r = analise.analisar(estudo, g.__getitem__).rodadas[0]
+    assert _verificacao(r, "fadiga").status == "NOT_EVALUATED" and r.conclusao == "INCOMPLETO"
+    estudo.escopo.fadiga = "nao_atende"
+    r = analise.analisar(estudo, g.__getitem__).rodadas[0]
+    assert r.conclusao == "REPROVADO" and r.governa == "fadiga"
 
 
 def test_vida_da_lei_uniforme_fecha_na_propria_equacao() -> None:
@@ -547,6 +577,27 @@ def test_numeros_dos_arquivos_reais() -> None:
             assert any(abs(m.valor_mm - valor) < 0.01 for m in r.medidas)
 
 
+def test_cena_nao_repete_a_forma_que_a_tela_ja_tem_e_so_manda_deslocamento_se_pedido() -> None:
+    g = _Guardados()
+    estudo = _pacote(g)
+    chave = estudo.rodadas[0].chave
+    primeira = cena.montar(s.PedidoDeCampo(estudo=estudo, rodada=chave, grandeza="tensao_vm", etapa=2), g.__getitem__)
+    assert primeira.geometria and not primeira.geometria_repetida and primeira.vertices and primeira.deslocamento
+
+    pedido = s.PedidoDeCampo(estudo=estudo, rodada=chave, grandeza="ures", etapa=2, geometrias=[primeira.geometria], com_deslocamento=False)
+    outra = cena.montar(pedido, g.__getitem__)
+    assert outra.geometria == primeira.geometria and outra.geometria_repetida
+    assert outra.vertices == outra.triangulos == outra.faces == outra.contorno == "" and not outra.nomes_das_faces
+    assert outra.valores and len(_reais(outra.valores)) == len(_reais(primeira.vertices)) // 3
+    assert outra.deslocamento == outra.pontos_deslocamento == "" and outra.deslocamento_maximo_mm == primeira.deslocamento_maximo_mm
+
+    # Outro nome de face muda a forma: ela vai de novo, com o nome novo.
+    face = primeira.faces_dos_pontos[0].id
+    renomeado = estudo.model_copy(update={"nomes_das_faces": {f"{chave}:{face}": "Raiz R20"}})
+    nova = cena.montar(pedido.model_copy(update={"estudo": renomeado}), g.__getitem__)
+    assert not nova.geometria_repetida and nova.geometria != primeira.geometria and "Raiz R20" in nova.nomes_das_faces
+
+
 def test_fator_de_seguranca_mostra_o_valor_medido_contra_o_requerido() -> None:
     v = verificacoes.fator_de_seguranca(1.11, 1.5, 0, 10, None, obrigatoria=True)
     assert (v.status, v.demanda, v.capacidade) == ("FAIL", 1.11, 1.5)
@@ -563,3 +614,429 @@ def test_figura_do_word_fica_na_pagina_da_legenda() -> None:
     doc = Document(BytesIO(memorial.word(estudo, analise.analisar(estudo, g.__getitem__), g.__getitem__)))
     figuras = [p for p in doc.paragraphs if p._p.xpath(".//w:drawing")]
     assert figuras and all(p.paragraph_format.keep_with_next for p in figuras)
+
+
+@pytest.mark.parametrize(("textos", "esperado"), [
+    (["1,5", " 2,25E+03", "-3,1E-05"], [1.5, 2250.0, -3.1e-05]),
+    (["1.234,5", "2,0"], [1234.5, 2.0]),
+    (["1.5", "2e3", " 7 "], [1.5, 2000.0, 7.0]),
+    (["4,0", "", None, "abc"], [4.0, np.nan, np.nan, np.nan]),
+])
+def test_numeros_com_virgula_ponto_e_vazios(textos: list[str | None], esperado: list[float]) -> None:
+    import pandas as pd
+
+    from app.calculo.fea.leitura import _numerica
+
+    assert _numerica(pd.Series(textos)) == pytest.approx(esperado, nan_ok=True)
+
+
+def test_uso_acima_de_999_pct_nao_mostra_o_numero() -> None:
+    assert verificacoes.uso(None) == "—"
+    assert verificacoes.uso(1.26) == "126\u00a0%"
+    assert verificacoes.uso(19.54) == "> 999\u00a0%"
+
+
+# --------------------------------------------------------------------------- critérios do projeto (C1 a C7)
+
+#: Nós 1 (x = 0) e 151 (x = 100) da Chave: a deformação uniforme em X abre o par em 100·εx.
+_BOCA = s.ParDeNos(nome="Boca", e=1, d=151)
+
+
+def _com_criterios(**projeto: object) -> tuple[_Guardados, s.EstudoFea, s.ResultadoDaRodada]:
+    g, estudo, _ = _ciclos(**{k: projeto.pop(k) for k in ("residual",) if k in projeto})  # type: ignore[arg-type]
+    estudo = estudo.model_copy(update={"projeto": s.CriteriosDoProjeto(usar=True, pares=[_BOCA], **projeto)})  # type: ignore[arg-type]
+    return g, estudo, analise.analisar(estudo, g.__getitem__).rodadas[0]
+
+
+def test_criterios_do_projeto_medem_a_boca_pelo_par_de_nos() -> None:
+    _, _, r = _com_criterios(entre_cantos_mm=157.6, boca_inicial_mm=137, prototipo="atende")
+    (a,) = r.aberturas_da_boca
+    deformacao = [x[3] for x in d.CICLOS]
+    assert a.distancia_mm == pytest.approx(100) and a.abertura_mm == pytest.approx([100 * e for e in deformacao], rel=1e-6)
+    c1, c2, c5 = (_verificacao(r, x) for x in ("c1", "c2", "c5"))
+    assert c1.status == "PASS" and c1.demanda == pytest.approx(100 * (0.0086 - 0.0085), rel=1e-6)
+    assert c2.status == "PASS" and c2.demanda == pytest.approx(0.86, rel=1e-6)
+    # O pior pico da nominal decide: 1,02 mm na segunda subida.
+    assert c5.status == "PASS" and c5.capacidade == pytest.approx(20.6 / 1.02, rel=1e-6)
+    assert _verificacao(r, "c4").status == "NOT_APPLICABLE" and _verificacao(r, "c7").demanda == pytest.approx(0, abs=1e-6)
+    c6 = _verificacao(r, "c6")
+    assert c6.status == "PASS" and not c6.obrigatoria
+
+
+def test_c1_e_c2_reprovam_a_boca_que_nao_volta() -> None:
+    _, _, r = _com_criterios(residual=0.04)
+    assert _verificacao(r, "c1").status == "FAIL" and _verificacao(r, "c1").demanda == pytest.approx(100 * (0.04 - 0.0085), rel=1e-6)
+    assert _verificacao(r, "c2").status == "FAIL" and _verificacao(r, "c2").demanda == pytest.approx(4.0, rel=1e-6)
+    assert r.conclusao == "REPROVADO"
+
+
+def test_c3_cruza_a_reta_de_metade_da_rigidez_inicial() -> None:
+    _, _, r = _com_criterios()
+    a1, a2 = 100 * d.CICLOS[0][3], 100 * d.CICLOS[1][3]
+    k0 = 0.5 / a1
+    folga1, folga2 = 0.5 - 0.5 * k0 * a1, 1.0 - 0.5 * k0 * a2
+    esperado = 0.5 + 0.5 * folga1 / (folga1 - folga2)
+    assert r.tes is not None and r.tes.rigidez == pytest.approx(k0, rel=1e-6) and r.tes.carga_tes == pytest.approx(esperado, rel=1e-6)
+    c3 = _verificacao(r, "c3")
+    assert c3.status == "FAIL" and c3.capacidade == pytest.approx(esperado, rel=1e-6) and r.conclusao == "REPROVADO"
+    # Sem cruzar até a sobrecarga pedida, atende; a sobrecarga acima da subida fica sem avaliar.
+    _, _, baixo = _com_criterios(sobrecarga=0.55)
+    assert _verificacao(baixo, "c3").status == "PASS"
+    _, _, alto = _com_criterios(sobrecarga=2)
+    assert _verificacao(alto, "c3").status == "FAIL"
+
+
+def test_c3_sem_cruzar_pede_a_rampa_ate_a_sobrecarga() -> None:
+    r = s.ResultadoDaRodada(chave="a", nome="a", analise="nao_linear", evolucao=[
+        s.PontoDaEvolucao(etapa=e, tempo_s=e, carga=c, fase="carga", valores={}) for e, c in ((1, 10.0), (2, 20.0))])
+    r.aberturas_da_boca = [s.AberturaDoPar(nome="P", e=1, d=2, distancia_mm=137, etapas=[1, 2], abertura_mm=[0.1, 0.2])]
+    r.tes = criterios.curva_tes(r, None)
+    assert r.tes is not None and r.tes.carga_tes is None and r.tes.rigidez == pytest.approx(100)
+    v = criterios.sobrecarga(r, 34.5, "kN·m")
+    assert v.status == "NOT_EVALUATED" and "até 34,50 kN·m" in v.texto
+    assert criterios.sobrecarga(r, 20, "kN·m").status == "PASS"
+
+
+def test_c4_refaz_as_taxas_do_pino_do_memorial_rev_c() -> None:
+    """P1/J2 do memorial: V = 31,78 kN, N = −11,58 kN e M = 1,042 kN·m na nominal; γq = 1,5 dá 0,65, 0,26 e 0,87."""
+    r = s.ResultadoDaRodada(chave="a", nome="a", analise="nao_linear", evolucao=[
+        s.PontoDaEvolucao(etapa=e, tempo_s=e, carga=c, fase="carga", valores={}) for e, c in ((1, 23.0), (2, 34.5))])
+    r.solver.conectores = [s.ConectorDoEstudo(etapa=1, nome="Conector de pino-1", cortante_N=31780, axial_N=-11580, fletor_Nm=1042, torque_Nm=0),
+                           s.ConectorDoEstudo(etapa=1, nome="Mola-1", cortante_N=9e9, axial_N=0, fletor_Nm=0, torque_Nm=0)]
+    projeto = s.CriteriosDoProjeto(usar=True, pino_diametro_mm=40, pino_fy_MPa=350)
+    (p,) = r.pinos = criterios.pinos(r, projeto, None, 23.0)
+    assert p.fator == pytest.approx(1.5) and (p.flexao, p.cisalhamento, p.combinada) == (
+        pytest.approx(1.563 / 2.399, abs=1e-3), pytest.approx(47.67 / 179.9, abs=1e-3), pytest.approx(276.8 / 318.2, abs=2e-3))
+    v = criterios.verificar_pinos(r, projeto, None)
+    assert v.status == "PASS" and v.demanda == pytest.approx(p.combinada)
+
+
+@pytest.mark.parametrize(("boca", "giro"), [(137.0, 0.38), (139.8, 2.51), (140.0, 2.66), (141.12, 3.56)])
+def test_giro_livre_da_porca_como_no_memorial(boca: float, giro: float) -> None:
+    assert criterios.giro_livre(boca, 157.6) == pytest.approx(giro, abs=0.01)
+
+
+def test_criterios_sem_par_de_nos_ficam_sem_avaliar_e_desligados_nao_aparecem() -> None:
+    g, estudo, r = _com_criterios()
+    sem = estudo.model_copy(update={"projeto": s.CriteriosDoProjeto(usar=True)})
+    x = analise.analisar(sem, g.__getitem__).rodadas[0]
+    assert all(_verificacao(x, c).status == "NOT_EVALUATED" for c in ("c1", "c2", "c3", "c5")) and x.conclusao == "INCOMPLETO"
+    desligado = estudo.model_copy(update={"projeto": s.CriteriosDoProjeto(pares=[_BOCA])})
+    y = analise.analisar(desligado, g.__getitem__).rodadas[0]
+    assert not any(v.codigo in criterios.TITULOS for v in y.verificacoes) and not y.aberturas_da_boca and y.conclusao == "APROVADO"
+
+
+def test_memorial_traz_o_capitulo_dos_criterios() -> None:
+    from io import BytesIO
+
+    from docx import Document
+
+    g, estudo, _ = _com_criterios(entre_cantos_mm=157.6, boca_inicial_mm=137)
+    doc = Document(BytesIO(memorial.word(estudo, analise.analisar(estudo, g.__getitem__), g.__getitem__)))
+    assert any("Critérios do projeto" in p.text for p in doc.paragraphs)
+    celulas = {c.text for t in doc.tables for linha in t.rows for c in linha.cells}
+    assert {"C1 · Acomodação", "C3 · Sobrecarga (TES)", "Limite do C5", "0,38°"} <= celulas
+
+
+# --------------------------------------------------------------------------- linearização na espessura
+
+
+def _placa(tensor: object, nos_no_meio: bool = True) -> tuple[leitura.Tabela, np.ndarray]:
+    """Placa de 20 mm em Z com nós a cada 1 mm; ``tensor(u)`` dá [xx, yy, zz, xy, yz, xz] com u = 2z/t − 1."""
+    x, y, z = np.meshgrid(np.arange(-4.0, 5), np.arange(-4.0, 5), np.arange(0.0, 21), indexing="ij")
+    xyz = np.c_[x.ravel(), y.ravel(), z.ravel()]
+    if not nos_no_meio:
+        xyz = xyz[(xyz[:, 2] <= 1) | (xyz[:, 2] >= 19)]
+    valores = np.array([tensor(2 * p[2] / 20 - 1) for p in xyz])  # type: ignore[operator]
+    ids = np.arange(1, len(xyz) + 1)
+    return leitura.Tabela(ids=ids, xyz=xyz, colunas={}, componentes=[], componente=np.zeros(len(ids), dtype=np.int64), local="no"), valores
+
+
+def _linha(t: leitura.Tabela) -> s.LinhaNaEspessura:
+    def no(p: tuple[float, float, float]) -> int:
+        return int(t.ids[int(np.argmin(np.linalg.norm(t.xyz - np.array(p), axis=1)))])
+
+    return s.LinhaNaEspessura(inicio=no((0, 0, 0)), fim=no((0, 0, 20)))
+
+
+def test_linearizacao_separa_membrana_flexao_e_pico() -> None:
+    """σxx = 100 − 50·u + 40·P2(u): membrana 100, flexão 50 e pico 40 nas faces (P2 não tem média nem momento)."""
+    t, v = _placa(lambda u: [100 - 50 * u + 40 * (3 * u * u - 1) / 2, 0, 30 * u, 0, 0, 0])
+    x = linearizacao.linearizar(_linha(t), "L", 1, t, v)
+    assert x.avaliada and x.espessura_mm == pytest.approx(20) and x.cobertura_pct == 100
+    # σzz, na direção da linha, entra na membrana (média zero) mas não flete.
+    assert x.membrana_MPa == pytest.approx(100, rel=2e-3) and x.flexao_MPa == pytest.approx(50, rel=2e-3)
+    assert x.membrana_flexao_MPa == pytest.approx(150, rel=2e-3)
+    assert x.pico_MPa == pytest.approx(float(np.sqrt(40**2 + 30**2 - 40 * -30)), rel=5e-3)
+    assert x.total_max_MPa == pytest.approx(float(np.sqrt(190**2 + 30**2 + 190 * 30)), rel=5e-3)
+
+
+def test_linearizacao_sem_nos_no_interior_nao_conclui() -> None:
+    t, v = _placa(lambda u: [100, 0, 0, 0, 0, 0], nos_no_meio=False)
+    x = linearizacao.linearizar(_linha(t), "L", 34, t, v)
+    assert not x.avaliada and x.cobertura_pct < 90 and "P;I34" in x.motivo
+
+
+def test_linearizacao_entra_como_alerta_e_no_memorial() -> None:
+    from io import BytesIO
+
+    from docx import Document
+
+    g, estudo, _ = _ciclos()
+    # Chave-1: 11 × 5 × 3 nós (x de 0 a 100, y de 0 a 20, z de 0 a 10); a linha atravessa Y no meio.
+    estudo = estudo.model_copy(update={"linhas": [s.LinhaNaEspessura(nome="Meio", inicio=1 + 5 * 15 + 1, fim=1 + 5 * 15 + 4 * 3 + 1, etapa=2)]})
+    resultado = analise.analisar(estudo, g.__getitem__)
+    (x,) = resultado.rodadas[0].linearizacoes
+    assert x.avaliada and x.espessura_mm == pytest.approx(20) and x.etapa == 2
+    # Tensão uniforme: tudo é membrana.
+    assert x.flexao_MPa == pytest.approx(0, abs=1e-6) and x.membrana_MPa == pytest.approx(x.total_max_MPa, rel=1e-6)
+    v = _verificacao(resultado.rodadas[0], "linearizacao")
+    assert not v.obrigatoria and v.status == "FAIL"  # 352 MPa de membrana passa de fy/FS = 233 MPa
+    doc = Document(BytesIO(memorial.word(estudo, resultado, g.__getitem__)))
+    assert any("Linearização na espessura" in p.text for p in doc.paragraphs)
+    assert any(t.rows[0].cells[0].text == "Linha" and t.rows[1].cells[0].text == "Meio" for t in doc.tables)
+
+
+# --------------------------------------------------------------------------- parecer (plano FEA Rev. A, testes T01 a T08)
+
+
+def test_t01_sem_escopo_nada_aprova() -> None:
+    g, estudo, r = _ciclos()
+    assert r.conclusao == "APROVADO"
+    sem = analise.analisar(estudo.model_copy(update={"escopo": s.EscopoDoEstudo()}), g.__getitem__).rodadas[0]
+    v = _verificacao(sem, "escopo")
+    assert v.status == "NOT_EVALUATED" and v.obrigatoria and v.regra == "FEA-00" and "Preencha o escopo" in v.proxima_acao
+    assert sem.conclusao == "INCOMPLETO" and not any(x.obrigatoria for x in sem.verificacoes if x.codigo not in ("escopo", "pecas_fora", "pecas_sem_dado"))
+    assert v.texto.endswith("Falta a peça, o uso previsto e os modos de falha.")
+
+
+def test_t02_limite_plastico_por_analogia_so_informa() -> None:
+    g, estudo, _ = _ciclos()
+    estudo.escopo = _escopo("local")
+    estudo.escopo.justificativa_plastica = ""
+    estudo.criterios.limite_plastico_pct = 0.01
+    r = analise.analisar(estudo, g.__getitem__).rodadas[0]
+    p = _verificacao(r, "plastica")
+    assert p.status == "FAIL" and not p.obrigatoria and p.natureza == "analogia"
+    local = _verificacao(r, "falha_local")
+    assert local.status == "NOT_EVALUATED" and local.obrigatoria and r.conclusao == "INCOMPLETO"
+    # Com a justificativa, o limite passa a decidir: a mesma falha reprova e governa.
+    estudo.escopo.justificativa_plastica = "Limite aceito pelo cliente para esta peça"
+    r = analise.analisar(estudo, g.__getitem__).rodadas[0]
+    assert _verificacao(r, "plastica").obrigatoria and _verificacao(r, "plastica").natureza == "projeto"
+    assert not any(v.codigo == "falha_local" for v in r.verificacoes) and r.conclusao == "REPROVADO" and r.governa == "plastica"
+
+
+def test_inicio_do_escoamento_so_reprova_com_resposta_elastica_exigida() -> None:
+    g, estudo, _ = _ciclos()
+    estudo.criterios.limite_plastico_pct = 50
+    estudo.rodadas[0].carga_nominal = 10  # acima do primeiro escoamento
+    r = analise.analisar(estudo, g.__getitem__).rodadas[0]
+    assert _verificacao(r, "inicio").status == "FAIL" and not _verificacao(r, "inicio").obrigatoria and r.conclusao != "REPROVADO"
+    estudo.escopo.modos.append("elastico")
+    r = analise.analisar(estudo, g.__getitem__).rodadas[0]
+    assert _verificacao(r, "inicio").obrigatoria and r.conclusao == "REPROVADO"
+
+
+def test_t05_vinculo_declarado_tira_o_bloqueio_so_da_copia() -> None:
+    g, estudo, original = _ciclos(imposto_mm=1.0, porca_sem_carga=2000.0)
+    assert original.conclusao == "BLOQUEADO"
+    nome = next(v.nome for v in original.solver.vinculos if any(x for x in v.imposto_mm))
+    copia = estudo.model_copy(deep=True)
+    copia.rodadas[0].vinculos_declarados = [s.VinculoDeclarado(nome=nome, intencao="montagem", justificativa="Interferência da porca na montagem")]
+    r = analise.analisar(copia, g.__getitem__).rodadas[0]
+    assert r.conclusao != "BLOQUEADO" and _verificacao(r, "vinculo").status == "PASS" and "montagem" in _verificacao(r, "vinculo").texto
+    assert _verificacao(r, "sem_carga").status == "FAIL"  # a coerência física continua avaliada
+    # O original não muda, e "erro" ou montagem sem justificativa continuam bloqueando.
+    assert analise.analisar(estudo, g.__getitem__).rodadas[0].conclusao == "BLOQUEADO"
+    for declarado in (s.VinculoDeclarado(nome=nome, intencao="erro"), s.VinculoDeclarado(nome=nome, intencao="montagem")):
+        copia.rodadas[0].vinculos_declarados = [declarado]
+        assert analise.analisar(copia, g.__getitem__).rodadas[0].conclusao == "BLOQUEADO"
+
+
+def test_t06_faixa_sai_da_diferenca_dos_tensores_e_so_entre_ciclos_iguais() -> None:
+    mais, menos = np.array([[300.0, 0, 0, 0, 0, 0]]), np.array([[-300.0, 0, 0, 0, 0, 0]])
+    assert historico.von_mises(mais)[0] == pytest.approx(300) == historico.von_mises(menos)[0]
+    assert historico.von_mises(mais - menos)[0] == pytest.approx(600)
+    ciclos = [s.CicloDoEstudo(pico=p, alivio=a, carga_do_pico=c, carga_do_alivio=0, deformacao_residual_pct=x)
+              for p, a, c, x in ((2, 3, 23, 1.0), (4, 5, 23, 1.05), (6, 7, 34.5, 9.0))]
+    peca = s.PecaLida(nome="Chave-1", material="aço", fy_MPa=350, elastica=False, verificada=True, n=1, etapas=[], tensao_MPa=[], deformacao_pct=[],
+                     deslocamento_mm=[], plastica_min_pct=[], plastica_max_pct=[])
+    v = verificacoes.deformacao_progressiva(ciclos, peca)
+    assert "etapa 3" in v.substituicao and "etapa 5" in v.substituicao and "etapa 7" not in v.substituicao and v.status == "PASS"
+
+
+def test_t08_limite_novo_vale_na_tela_e_no_word_e_o_parecer_antigo_guarda_o_seu() -> None:
+    g, estudo, _ = _ciclos()
+    antes = analise.analisar(estudo, g.__getitem__)
+    estudo_novo = estudo.model_copy(deep=True)
+    estudo_novo.criterios.limite_plastico_pct = 3
+    depois = analise.analisar(estudo_novo, g.__getitem__)
+    assert _verificacao(antes.rodadas[0], "plastica").capacidade == 5 and _verificacao(depois.rodadas[0], "plastica").capacidade == 3
+    assert antes.revisao_das_regras == depois.revisao_das_regras == parecer.REVISAO_DAS_REGRAS and antes.hash_entrada != depois.hash_entrada
+    doc = Document(BytesIO(memorial.word(estudo_novo, depois, g.__getitem__)))
+    quadro = next(t for t in doc.tables if t.rows[0].cells[0].text == "Regra")
+    linha = next(r for r in quadro.rows if r.cells[1].text == "Deformação plástica máxima")
+    assert linha.cells[0].text == "FEA-20" and linha.cells[4].text == "3,000 %" and linha.cells[2].text.startswith("obrigatória")
+    texto = "\n".join(p.text for p in doc.paragraphs) + "\n".join(c.text for t in doc.tables for row in t.rows for c in row.cells)
+    assert parecer.REVISAO_DAS_REGRAS in texto and "Escopo do estudo" in texto
+
+
+def test_criterios_da_chave_so_informam_em_outra_peca() -> None:
+    g, estudo, r = _com_criterios()
+    assert _verificacao(r, "c2").obrigatoria
+    outra = estudo.model_copy(update={"escopo": _escopo("plastico", peca="Suporte de mancal")})
+    x = analise.analisar(outra, g.__getitem__).rodadas[0]
+    c2 = _verificacao(x, "c2")
+    assert not c2.obrigatoria and "Rev. C" in c2.texto
+
+
+def test_peca_fora_da_verificacao_pede_justificativa() -> None:
+    g, estudo, _ = _ciclos()
+    for p in estudo.rodadas[0].pecas:
+        p.justificativa = ""
+    r = analise.analisar(estudo, g.__getitem__).rodadas[0]
+    v = _verificacao(r, "pecas_fora")
+    assert v.status == "NOT_EVALUATED" and "Porca-1" in v.substituicao and r.conclusao == "INCOMPLETO"
+
+
+# --------------------------------------------------------------------------- inventário e unidades (plano FEA Rev. A, item 02 e T03)
+
+
+def _placa_com_furo(unidade: str, fator: float) -> tuple[_Guardados, s.Rodada]:
+    xyz, vm = d.placa_com_furo()
+    g = _Guardados()
+    a = g.por("vm.csv", d.csv(np.arange(len(xyz)) + 1, xyz, vm * fator, unidade=unidade, plotagem="Estático tensão nodal Tensão1",
+                              etapa=None, estudo="Estático 1"))
+    return g, s.Rodada(chave="a", analise="linear", arquivos=[a])
+
+
+def test_t03_tensao_em_pa_e_em_mpa_da_o_mesmo_parecer() -> None:
+    a = _analisar(*_placa_com_furo("N/mm^2 (MPa)", 1.0), material=MATERIAL).rodadas[0]
+    b = _analisar(*_placa_com_furo("N/m^2", 1e6), material=MATERIAL).rodadas[0]
+    assert a.tensao_maxima_MPa == pytest.approx(b.tensao_maxima_MPa) and a.conclusao == b.conclusao
+    assert [(v.codigo, v.status) for v in a.verificacoes] == [(v.codigo, v.status) for v in b.verificacoes]
+    assert b.inventario[0].unidades == ["N/m^2 → MPa (× 1e-06)"] and a.inventario[0].unidades == ["N/mm^2 (MPa) → MPa"]
+    assert b.inventario[0].coordenadas == "mm" and _verificacao(b, "unidades").status == "PASS"
+
+
+def _rodada_da_barra(arquivos: list[s.ArquivoDoEstudo]) -> s.Rodada:
+    return s.Rodada(chave="a", arquivos=arquivos, carga_de_verificacao=30, etapas=[s.Etapa(etapa=13, carga=30)])
+
+
+def test_t03_deformacao_em_porcento_e_em_fracao_dao_o_mesmo_parecer() -> None:
+    g1, a1 = _barra(False)
+    g2, a2 = _barra(False, deformacao=("%", 100))
+    r1 = _analisar(g1, _rodada_da_barra(a1), material=MATERIAL).rodadas[0]
+    r2 = _analisar(g2, _rodada_da_barra(a2), material=MATERIAL).rodadas[0]
+    assert _verificacao(r1, "plastica").demanda == pytest.approx(_verificacao(r2, "plastica").demanda) and r1.conclusao == r2.conclusao == "APROVADO"
+    assert next(x for x in r2.inventario if x.arquivo == "e.csv").unidades == ["% → fração (× 0.01)"]
+    assert next(x for x in r1.inventario if x.arquivo == "e.csv").unidades == ["fração (assumida)"]
+    assert "e.csv" in _verificacao(r1, "unidades").texto and _verificacao(r1, "unidades").status == "PASS"
+
+
+def test_deformacao_em_porcento_lida_como_fracao_bloqueia() -> None:
+    g, a = _barra(False, deformacao=("", 100))
+    r = _analisar(g, _rodada_da_barra(a), material=MATERIAL).rodadas[0]
+    v = _verificacao(r, "unidades")
+    assert v.status == "FAIL" and "parece estar em %" in v.texto and v.regra == "FEA-89" and "Opções do sistema" in v.proxima_acao
+    assert r.conclusao == "BLOQUEADO" and "unidade da exportação" in r.bloqueios[0]
+
+
+def test_peca_verificada_sem_resultado_impede_aprovar() -> None:
+    g, estudo, r = _ciclos()
+    assert _verificacao(r, "pecas_sem_dado").status == "PASS" and r.conclusao == "APROVADO"
+    estudo.rodadas[0].pecas.append(s.PecaDaRodada(nome="Pino-1", material=MATERIAL))
+    x = analise.analisar(estudo, g.__getitem__).rodadas[0]
+    v = _verificacao(x, "pecas_sem_dado")
+    assert v.status == "NOT_EVALUATED" and v.obrigatoria and "Pino-1" in v.substituicao and x.conclusao == "INCOMPLETO"
+    assert x.cobertura is not None and x.cobertura.pecas_sem_tensao == ["Pino-1"]
+
+
+def test_csv_de_uma_face_so_e_cobertura_parcial() -> None:
+    g = _Guardados()
+    stl = g.por("caixa.stl", d.stl(d.caixa((0, 0, 0), (40, 20, 10))))
+    topo = d.grade(21, 11, z=10.0)
+    vm = g.por("vm.csv", d.csv(np.arange(len(topo)) + 1, topo, 50 + topo[:, 0], plotagem="Estático tensão nodal Tensão1",
+                               etapa=None, estudo="Estático 1"))
+    r = _analisar(g, s.Rodada(chave="a", analise="linear", arquivos=[vm], stl=stl.sha256, stl_nome="caixa.stl"), material=MATERIAL).rodadas[0]
+    assert r.cobertura is not None and r.cobertura.superficie_coberta_pct is not None and r.cobertura.superficie_coberta_pct < 80
+    v = _verificacao(r, "cobertura")
+    assert v.status == "FAIL" and "da superfície" in v.texto and not v.obrigatoria
+    assert [x.tipo for x in r.inventario] == ["campo", "stl"] and r.inventario[1].coordenadas == "mm"
+    assert r.cobertura.grandezas == ["tensao_vm"] and r.cobertura.pontos == [[len(topo)]]
+
+
+# --------------------------------------------------------------------------- convergência de malha (Richardson e GCI)
+
+
+def test_richardson_recupera_ordem_e_valor_exato() -> None:
+    h = [2.0, 3.0, 4.5]
+    x = convergencia.richardson(h, [300 + 2 * v**2 for v in h], 5)
+    assert x.comportamento == "monotona" and x.ordem_p == pytest.approx(2, rel=1e-6) and x.extrapolado == pytest.approx(300, rel=1e-9)
+    # GCI = 1,25 · (10/308) / (1,5² − 1)
+    assert x.gci_fino_pct == pytest.approx(100 * 1.25 * (10 / 308) / 1.25, rel=1e-9) and x.atende
+    assert x.assintotico == pytest.approx(1, rel=0.05)
+
+
+def test_richardson_separa_divergencia_e_oscilacao() -> None:
+    h = [1.0, 2.0, 4.0]
+    diverge = convergencia.richardson(h, [300 + 50 / v for v in h], 5)
+    assert diverge.comportamento == "diverge" and not diverge.atende and diverge.extrapolado is None
+    oscila = convergencia.richardson(h, [300, 310, 305], 5)
+    assert oscila.comportamento == "oscilante" and oscila.gci_fino_pct == pytest.approx(50 * 10 / 300) and oscila.atende
+    perto = convergencia.richardson([1.0, 1.1, 1.21], [300 + 2 * v**2 for v in [1.0, 1.1, 1.21]], 5)
+    assert any("Razão de refino" in a for a in perto.avisos)
+
+
+def _malhas(campo: Callable[[np.ndarray, float], np.ndarray], tamanhos: tuple[float, ...] = (1.0, 2.0, 4.0)) -> tuple[_Guardados, list[s.Rodada]]:
+    g, rodadas = _Guardados(), []
+    for h in tamanhos:
+        xyz = d.grade(int(40 / h) + 1, int(20 / h) + 1, dx=h)
+        a = g.por(f"vm-{h:g}.csv", d.csv(np.arange(len(xyz)) + 1, xyz, campo(xyz, h)))
+        rodadas.append(s.Rodada(chave=f"h{h:g}", nome=f"malha de {h:g} mm", arquivos=[a], tamanho_do_elemento_mm=h,
+                                carga_de_verificacao=30, etapas=[s.Etapa(etapa=13, carga=30)]))
+    return g, rodadas
+
+
+def test_tres_malhas_convergem_e_viram_requisito_pelo_escopo() -> None:
+    g, rodadas = _malhas(lambda xyz, h: np.full(len(xyz), 300 + 2 * h**2))
+    escopo = _escopo("plastico")
+    r = _analisar(g, *rodadas, material=MATERIAL, escopo=escopo)
+    assert r.convergencia is not None and [m.h_mm for m in r.convergencia.malhas] == [1, 2, 4]
+    pico = next(x for x in r.convergencia.resultados if x.grandeza == "maximo")
+    assert pico.comportamento == "monotona" and pico.ordem_p == pytest.approx(2, rel=1e-6) and pico.extrapolado == pytest.approx(300)
+    v = _verificacao(r.rodadas[0], "convergencia")
+    assert v.status == "PASS" and not v.obrigatoria and v.regra == "FEA-41" and v.natureza == "exploratorio"
+    escopo.convergencia = True
+    exigida = _analisar(g, *rodadas, material=MATERIAL, escopo=escopo)
+    v = _verificacao(exigida.rodadas[0], "convergencia")
+    assert v.obrigatoria and v.natureza == "projeto"
+    # Só a malha mais fina: a convergência exigida fica pendente e o parecer não aprova.
+    so_uma = _analisar(g, rodadas[0], material=MATERIAL, escopo=escopo).rodadas[0]
+    v = _verificacao(so_uma, "convergencia")
+    assert v.status == "NOT_EVALUATED" and v.obrigatoria and "três" in v.texto and so_uma.conclusao == "INCOMPLETO"
+
+
+def test_pico_que_cresce_com_o_refino_e_singularidade() -> None:
+    def campo(xyz: np.ndarray, h: float) -> np.ndarray:
+        v = np.full(len(xyz), 200.0)
+        v[np.argmin(np.linalg.norm(xyz[:, :2] - [20, 10], axis=1))] = 300 + 50 / h
+        return v
+
+    g, rodadas = _malhas(campo)
+    r = _analisar(g, *rodadas, material=MATERIAL)
+    assert r.convergencia is not None
+    maximo = next(x for x in r.convergencia.resultados if x.grandeza == "maximo")
+    media = next(x for x in r.convergencia.resultados if x.grandeza == "media")
+    assert maximo.comportamento == "diverge" and media.comportamento == "monotona" and media.atende
+    v = _verificacao(r.rodadas[0], "convergencia")
+    assert v.status == "FAIL" and "singularidade" in v.texto and "linearização" in v.proxima_acao
+
+
+def test_memorial_traz_a_convergencia() -> None:
+    g, rodadas = _malhas(lambda xyz, h: np.full(len(xyz), 300 + 2 * h**2))
+    estudo = s.EstudoFea(rodadas=rodadas, material=MATERIAL, escopo=_escopo("plastico"))
+    doc = Document(BytesIO(memorial.word(estudo, analise.analisar(estudo, g.__getitem__), g.__getitem__)))
+    tabela = next(t for t in doc.tables if t.rows[0].cells[0].text == "Região")
+    assert tabela.rows[1].cells[0].text == "Pico" and "300" in " ".join(c.text for c in tabela.rows[1].cells)

@@ -108,6 +108,28 @@ def soltar_do_projeto(banco: Session, projeto: t.Projeto) -> None:
     for doc in dp.todos_do_tipo(banco, projeto.id, s.FEA_STUDY):
         for conteudo in (doc.conteudo, *(r.conteudo for r in doc.revisoes)):
             usados |= entrada.referencias(s.EstudoFea.model_validate(conteudo["estudo"])).keys()
+            if aceite := conteudo.get("aceite"):
+                usados.add(str(aceite["memorial_sha256"]))
     for arquivo in dp.todos_do_tipo(banco, projeto.id, s.FEA_FILE):
         if arquivo.nome not in usados:
             banco.delete(arquivo)
+
+
+def guardar_memorial(banco: Session, projeto: t.Projeto, sha: str, nome: str, dados: bytes) -> None:
+    """O Word emitido no aceite: um arquivo imutável do projeto, como os resultados."""
+    if banco.scalars(select(t.Documento.id).where(t.Documento.projeto_id == projeto.id, t.Documento.tipo == s.FEA_FILE,
+                                                  t.Documento.nome == sha)).first() is None:
+        dp.salvar(banco, projeto, s.FEA_FILE, None, 0,
+                  {"arquivo": nome, "tamanho": len(dados), "dados": b64encode(gzip.compress(dados, 9, mtime=0)).decode("ascii")}, nome=sha)
+
+
+def memorial(banco: Session, projeto: t.Projeto, sha: str) -> bytes:
+    doc = banco.scalars(select(t.Documento).where(t.Documento.projeto_id == projeto.id, t.Documento.tipo == s.FEA_FILE,
+                                                  t.Documento.nome == sha)).first()
+    if doc is None:
+        raise FalhaDaApi(404, "memorial_ausente", "O memorial do aceite não está mais guardado no projeto.")
+    return _abrir(b64decode(doc.conteudo["dados"]), sha)
+
+
+def modelos_da_conta(banco: Session, conta: t.Usuario) -> list[t.Documento]:
+    return list(banco.scalars(select(t.Documento).join(t.Projeto).where(t.Documento.tipo == s.FEA_TEMPLATE, _visivel(conta))))

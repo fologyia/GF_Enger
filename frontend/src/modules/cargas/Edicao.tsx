@@ -280,6 +280,7 @@ function Importador({ arquivo, carregar }: { arquivo: unknown; carregar: (a: Fil
       if (a) carregar(a)
       e.currentTarget.value = ""
     }} />
-    {Boolean(arquivo) && <span role="status" className="text-muted">{t("loads.modelLoaded")}</span>}
+    {Boolean(arquivo) && <span role="status" className="text-ok">
+      {t("loads.modelLoaded", { arquivo: String(objeto(arquivo).arquivo ?? "") })}</span>}
   </div>
 }

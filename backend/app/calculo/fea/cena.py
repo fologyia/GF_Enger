@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from base64 import b64encode
 from typing import Any
 
@@ -11,7 +12,7 @@ from scipy.spatial import cKDTree
 
 from app.calculo.fea import analise, campos, historico, malha, solver, verificacoes
 from app.calculo.fea.analise import Campo, Carregar, Conteudo
-from app.calculo.fea.leitura import ESCALA_DE_TELA, ROTULOS, UNIDADES, Tabela, Vetor
+from app.calculo.fea.leitura import ESCALA_DE_TELA, MENOR_E_PIOR, ROTULOS, UNIDADES, Tabela, Vetor
 from app.schemas import resultados_fea as s
 
 
@@ -86,6 +87,16 @@ def descontar(campo: Campo, outro: Campo) -> tuple[Campo, int]:
     return Campo(campo.grandeza, campo.etapa, campo.tempo, tabela, campo.valores[tem] - menos[tem], campo.arquivos, campo.sha), int((~tem).sum())
 
 
+def _sem_repetir_a_forma(saida: s.CampoNaPeca, guardadas: list[str]) -> None:
+    """Dá o resumo da forma e, se a tela já a tem, deixa de mandar: são uns 70 % do campo e não mudam entre etapas."""
+    partes = (saida.vertices, saida.triangulos, saida.faces, saida.contorno, "\n".join(saida.nomes_das_faces))
+    saida.geometria = hashlib.blake2b("\x00".join(partes).encode(), digest_size=12).hexdigest()
+    if saida.geometria in guardadas:
+        saida.geometria_repetida = True
+        saida.vertices = saida.triangulos = saida.faces = saida.contorno = ""
+        saida.nomes_das_faces = []
+
+
 def montar(pedido: s.PedidoDeCampo, carregar: Carregar) -> s.CampoNaPeca:
     estudo = pedido.estudo
     rodada = next((r for r in estudo.rodadas if r.chave == pedido.rodada), None)
@@ -104,6 +115,8 @@ def montar(pedido: s.PedidoDeCampo, carregar: Carregar) -> s.CampoNaPeca:
                                    analise.fy_do_estudo(conteudo, pedido.etapa, fy))
     if campo is None:
         raise ValueError("Este campo não foi enviado nesta etapa.")
+    if campo.grandeza.startswith("fadiga_") and pedido.comparar is not None:
+        raise ValueError("A diferença entre rodadas não vale para a fadiga: compare a vida mínima de cada uma.")
     diferenca_de, sem_par = "", 0
     if pedido.comparar is not None:
         ref = next((r for r in estudo.rodadas if r.chave == pedido.comparar.rodada), None)
@@ -121,11 +134,13 @@ def montar(pedido: s.PedidoDeCampo, carregar: Carregar) -> s.CampoNaPeca:
             sup = recortar(sup, por_no.tabela, pedido.pecas)
         campo = so
     t, escala = campo.tabela, ESCALA_DE_TELA[campo.grandeza]
-    v: Vetor = campo.valores * escala
+    # A vida vai de milhares a milhões de ciclos: a cor segue o logaritmo, e a tela mostra os ciclos.
+    logaritmica = campo.grandeza == "fadiga_vida"
+    v: Vetor = np.log10(np.maximum(campo.valores, 1e-3)) if logaritmica else campo.valores * escala
     # A peça fora da verificação aparece, mas não estica a escala nem leva o marcador do pico.
     conta = historico.da_peca(t, analise.verificadas(rodada))
     na_escala = v[conta] if conta.any() else v
-    i = int(np.argmin(v)) if campo.grandeza == "fos" and not diferenca_de else int(np.argmax(np.where(conta, np.abs(v), -1.0) if conta.any() else np.abs(v)))
+    i = int(np.argmin(np.where(conta, v, np.inf) if conta.any() else v)) if campo.grandeza in MENOR_E_PIOR and not diferenca_de else int(np.argmax(np.where(conta, np.abs(v), -1.0) if conta.any() else np.abs(v)))
     if campo.grandeza == "regime":
         # Muitos pontos têm a mesma classe: o marcador vai no que mais soma deformação entre os da pior.
         soma = dos_ciclos["deformacao_somada"]
@@ -136,7 +151,7 @@ def montar(pedido: s.PedidoDeCampo, carregar: Carregar) -> s.CampoNaPeca:
         local=t.local,  # type: ignore[arg-type]
         minimo=float(na_escala.min()), maximo=float(na_escala.max()), pecas=todas, superficie="pontos", pontos=b64(t.xyz), pontos_valor=b64(v),
         pontos_id=b64(t.ids, "<u4"), caixa_min=campos.ponto(t.xyz.min(axis=0)), caixa_max=campos.ponto(t.xyz.max(axis=0)),
-        espacamento_mm=campos.espacamento(t.xyz), pico=campos.medido(t, v, i), diferenca_de=diferenca_de, sem_par=sem_par,
+        espacamento_mm=campos.espacamento(t.xyz), pico=campos.medido(t, v, i), diferenca_de=diferenca_de, sem_par=sem_par, logaritmica=logaritmica,
         apoios=[a for a in conteudo.solver.apoios if a.etapa == pedido.etapa],
     )
     nomes = analise.nomes_da_rodada(estudo, rodada.chave)
@@ -162,20 +177,22 @@ def montar(pedido: s.PedidoDeCampo, carregar: Carregar) -> s.CampoNaPeca:
         linhas = malha.contorno(sup, do_triangulo)
         saida.contorno = b64(linhas)
         saida.caixa_min, saida.caixa_max = campos.ponto(sup.vertices.min(axis=0)), campos.ponto(sup.vertices.max(axis=0))
+        _sem_repetir_a_forma(saida, pedido.geometrias)
     elif sup is not None:
         saida.aviso = "stl_fora_de_posicao"
     else:
         saida.aviso = "sem_stl"
     if (lido := solver.deslocamento(conteudo, pedido.etapa)) is not None:
         base, u = lido
-
-        def mover(xyz: Vetor) -> Vetor:
-            return np.column_stack([campos.na_posicao(base.tabela, u[:, k], xyz, np.inf)[0] for k in range(3)])
-
-        saida.pontos_deslocamento = b64(mover(t.xyz))
-        if saida.superficie == "stl":
-            saida.deslocamento, saida.contorno_deslocamento = b64(mover(fina.vertices)), b64(mover(linhas.reshape(-1, 3)))
         saida.deslocamento_maximo_mm = float(np.linalg.norm(u, axis=1).max())
+        if pedido.com_deslocamento:
+
+            def mover(xyz: Vetor) -> Vetor:
+                return np.column_stack([campos.na_posicao(base.tabela, u[:, k], xyz, np.inf)[0] for k in range(3)])
+
+            saida.pontos_deslocamento = b64(mover(t.xyz))
+            if saida.superficie == "stl":
+                saida.deslocamento, saida.contorno_deslocamento = b64(mover(fina.vertices)), b64(mover(linhas.reshape(-1, 3)))
     if fy and not diferenca_de and campo.grandeza in {"tensao_vm", "deformacao_total", "deformacao_plastica"}:
         limite = {"tensao_vm": fy, "deformacao_total": 100 * verificacoes.deformacao_de_escoamento(estudo.material, fy),
                   "deformacao_plastica": 0.001}[campo.grandeza]

@@ -1,0 +1,17 @@
+Dados do estudo do SolidWorks Simulation
+Nome do modelo: barra
+Nome do estudo: NL 1(-Default-)
+Tipo de plotagem: Nao linear - macro exportar_resultados_fea v2
+
+malha;165;165;10;0
+qualidade;100;0;2;1;0;0;0;1
+opcao;0;0;0;4;5
+material;Aço de referência;2,050000000E+11;0,29;3,500000000E+08;4,500000000E+08;8,000000000E+08
+peca;Barra-1;Aço de referência;4;2,050000000E+11;0,29;3,500000000E+08;4,500000000E+08;8,000000000E+08;165
+carga;Força-1;forca;7,200000000E+04;1;0;0;1,000000000E+02;10;5;Barra-1;0:0 1:1 2:0 3:1 4:0
+vinculo;Rolete-1;3;0;;;Barra-1;0:0 1:1
+reacao;1;5,000000000E-01;-3,600000000E+04;0;0;3,600000000E+04;0;0;0;0
+reacao;2;1,000000000E+00;-7,200000000E+04;0;0;7,200000000E+04;0;0;0;0
+reacao;3;2,000000000E+00;-0,000000000E+00;0;0;0,000000000E+00;0;0;0;0
+reacao;4;3,000000000E+00;-7,200000000E+04;0;0;7,200000000E+04;0;0;0;0
+reacao;5;4,000000000E+00;-0,000000000E+00;0;0;0,000000000E+00;0;0;0;0

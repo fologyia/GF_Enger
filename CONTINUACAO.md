@@ -1743,8 +1743,8 @@ extras de deslocamentos e fundações. A página **Esforços do modelo** mostra 
 SolidWorks com o que corrigir e as correções de um clique (nomes e bases), a tabela das barras
 (filtro, busca, sugestões de comprimentos, seção e material do Robot, aviso quando o perfil da
 verificação difere da seção do Robot), os parâmetros por tipo e a norma, e a síntese da verificação
-com o detalhe da barra. Um painel "Do modelo ao memorial" (`SequenciaDoModelo.tsx`) mostra os seis
-passos com o estado de cada um e leva ao próximo.
+com o detalhe da barra. O painel "Do modelo ao memorial" que mostrava os seis passos deu lugar à
+sequência da seção 11.41.
 
 O memorial geral (`POST /api/v1/projects/{id}/report/{docx,pdf}`, opções em `GET .../report-options`)
 tem os perfis da Central de relatórios do original (menos o Anglo, que pede o molde Word da Anglo),
@@ -1791,7 +1791,7 @@ aplica e recalcula. **Dispensas do responsável técnico**: o resultado lista `d
 (`dispensas` da entrada; a linha passa a ALERTA com o texto). **Memorial com todas as combinações**:
 `combinacoes_completas` põe o Anexo A.
 
-No painel "Do modelo ao memorial" entrou o passo **Placas de base**: os pés com pilar e combinações
+Na sequência da estrutura entrou o passo **Placas de base**: os pés com pilar e combinações
 no ELU normal, cobertos por uma placa gravada e atual (do pé ou padronizada) e registrada na versão
 gravada; placas desatualizadas pela mudança do modelo e pés sem dados aparecem no passo. Testes:
 `test_placa_padronizada_com_os_pes_do_modelo_pe_a_pe_e_memorial`,
@@ -1902,6 +1902,97 @@ foi integrada em 14/12/2026.
 - Publicado na VPS: release `r1797792887179` (commit `6348178`), saúde ok, projetos protegidos (401),
   2 projetos e 4 documentos mantidos. Backup em `/var/backups/gbenger/r1797792887179/dados.tar.gz`.
   O `main` foi avançado até este ponto.
+- Melhorias de 20/12/2026, commits `c3e4e10` a `bf48582`, publicadas na VPS no release `r1797814834080`
+  (commit `778a8bc`; backup em `/var/backups/gbenger/r1797814834080/dados.tar.gz`). O `main` foi avançado até este ponto:
+  - cada arquivo é lido uma vez e os números saem em bloco (49 CSVs: de 17 s para 4,5 s);
+  - o 3D manda a forma da peça uma vez: trocar de etapa baixa 0,6 MB em vez de 6,2 MB;
+  - as abas das telas de cálculo quebram linha; o uso acima de 999 % aparece como "> 999 %";
+  - o Word sai em cerca de 4 s em vez de 11 s, desenhando cada vista numa passada só;
+  - critérios do projeto C1 a C7 do memorial Rev. C (`criterios.py`): abertura da boca por par de
+    nós, acomodação, residual, sobrecarga pelo método TES, pinos, engajamento com giro livre,
+    protótipo e equilíbrio nos picos, com aba, campos no inspetor e capítulo no memorial;
+  - linearização na espessura (`linearizacao.py`): membrana, flexão e pico numa linha de um nó a
+    outro, como no Anexo 5-A da ASME VIII-2, por analogia. A macro ganhou `I` e o número da etapa
+    (`P;I34`), que grava todos os nós dessa etapa. Essa mudança na macro ainda não rodou no
+    SolidWorks do usuário.
+
+- Parecer pelo escopo (21/12/2026, itens 01 e 03 do plano FEA Rev. A, com os testes T01, T02, T05, T06
+  e T08): `parecer.py` dá a cada regra ID, natureza e revisão (`FEA-R1`). Sem escopo (peça, uso, modos
+  de falha), nada é obrigatório e o parecer fica INCOMPLETO. O limite plástico de 5 % é analogia e só
+  decide com justificativa; falha local e fadiga ficam pendentes sem método; C1 a C7 só valem para a
+  peça do projeto. Vínculo imposto declarado como montagem ou operação, com justificativa, deixa de
+  bloquear. Tela (grupo Escopo do estudo, vínculos, justificativa das peças fora, regra e próxima ação
+  na tabela) e Word (capítulo Escopo do estudo, quadro com regra e papel no parecer). Publicado na
+  VPS no release `r1797855810794` (commit `10fb636`; backup em
+  `/var/backups/gbenger/r1797855810794/dados.tar.gz`; 2 projetos e 7 documentos mantidos). O `main`
+  foi avançado até este ponto. Próximos itens do plano: 02 (inventário e unidades), 04 (pendências acionáveis), 05
+  (comparador de malhas).
+- Consolidação (21/12/2026), três itens, cada um com testes:
+  - inventário, unidades e cobertura (`inventario.py`, commit `284080a`): aba Arquivos com a unidade
+    lida e a usada por arquivo, pontos por grandeza e etapa, superfície coberta; "Unidades" (FEA-89)
+    bloqueia número que não cabe na unidade e "Peças sem resultado" (FEA-02) impede aprovar (T03);
+  - convergência de malha (`convergencia.py`, commit `0a22558`): Richardson e GCI de Celik (2008) com
+    três malhas, no máximo e na média de cada esfera; máximo divergente com média convergente vira
+    singularidade. Exigível pelo escopo (FEA-41). Rodadas sem carga informada passaram a ser comparáveis;
+  - casos de referência (`referencia.py` e `casos_de_referencia/`, commit `f0f9cf1`): placa com furo
+    em três malhas, viga em balanço e barra elastoplástica em ciclos, com o esperado de fórmula. O
+    memorial ganhou "Verificação do programa" e a aba Arquivos roda os casos sob pedido. Os arquivos
+    são sintéticos; quando houver os mesmos casos rodados no SolidWorks, entram no lugar deles.
+  - Validação: 7.654 testes de backend (4 pulados), 342 unitários, typecheck, build e 3 e2e da
+    ferramenta; tela conferida em 1920 e 2560. Publicado na VPS no release `r1797858926193` (commit
+    `367a135`; backup em `/var/backups/gbenger/r1797858926193/dados.tar.gz`; 2 projetos e 7 documentos
+    mantidos; os três casos de referência atendem lá, em 4,1 s). O `main` foi avançado até este ponto.
+- Consolidação, segunda parte (21/12/2026; itens 4 a 6 da lista):
+  - roteiro para fechar o estudo: cada verificação e pendência com destino no inspetor; botão Resolver
+    abre o grupo e foca o campo; capítulo "Roteiro para fechar o estudo" no Word (substitui Pendências);
+  - modelos de escopo (`modelos.py`, tipo `fea_template`): o da chave Rev. C vem com o programa; os
+    gravados valem em todos os projetos da conta; o estudo guarda o modelo aplicado e mostra as mudanças;
+  - aceite e revisões: só parecer fechado; o Word do aceite é guardado e volta byte a byte; o estudo
+    aceito não é regravado nem excluído; nova revisão aponta para a de origem (T08 do plano).
+  - O explorador do projeto passou a usar o nome do tipo quando falta o nome curto (antes mostrava
+    `shortType.fea_study`).
+  - Validação: 7.661 testes de backend (4 pulados), 342 unitários, typecheck, build e 3 e2e da
+    ferramenta; tela conferida em 1920 e 2560 com o estudo da chave.
+  - Publicação: a primeira tentativa (`r1797871106614`) não subiu a tempo e voltou sozinha à versão
+    anterior. O serviço não escreve no release, e sem bytecode pronto a partida fria levava mais de 12 s.
+    `vps_ativar.sh` agora compila o bytecode antes da troca e espera até 60 s pela saúde (commit
+    `1503be1`). Publicado no release `r1797871298825` (backup em
+    `/var/backups/gbenger/r1797871298825/dados.tar.gz`; 2 projetos e 7 documentos mantidos). O `main`
+    foi avançado até este ponto.
+- Ligação com a Análise de fadiga e as Juntas aparafusadas (21/12/2026; item 8 da lista):
+  - ponto da fadiga por peça (`ligacoes.py`): pelo tensor do pico e do alívio (Goodman decide o ponto) ou,
+    sem alívio, de zero ao pico; enviado com o registro da versão gravada; o resultado volta pelo
+    `GET .../links` e entra no parecer por `escopo.fadiga_ligada`, conferido contra o ponto atual e no aceite;
+  - parafusos (conectores que não são pino) vão às Juntas com um caso por pico; as juntas feitas com essas
+    cargas voltam listadas na aba Forças;
+  - a tela reabre o estudo ao voltar de outra ferramenta;
+  - no estudo da chave, só há pinos: o envio às Juntas foi conferido com um pacote de teste com parafuso.
+  - Validação: 7.667 testes de backend (4 pulados), 342 unitários, typecheck, build e 3 e2e; tela
+    conferida em 1920 e 2560 com o estudo da chave. Publicado no release `r1797875395694` (commit
+    `9e14fb7`; backup em `/var/backups/gbenger/r1797875395694/dados.tar.gz`; 2 projetos e 7 documentos
+    mantidos). O `main` foi avançado até este ponto.
+- Fadiga do SolidWorks (21/12/2026; item 2 da lista nova: usar o que o SolidWorks calcula em vez de refazer):
+  - macro v3: exporta vida, dano, fator de carga, biaxialidade, eventos, método e curva S-N dos estudos de
+    fadiga que usam o estudo aberto. Compilada contra a API do SolidWorks 2026 e rodada contra um Simulation
+    simulado em 6 cenários. **Falta rodar no SolidWorks do usuário**: o formato de `GetFatigueForEntities` não
+    está documentado, e a macro confere os valores contra os extremos do modelo antes de aceitar;
+  - `fadiga.py`: vida contra a exigida, ressalvas, conferência do ponto na curva; a fadiga do SolidWorks decide
+    no parecer, e a Análise de fadiga do programa vira a conferência à mão, com o ciclo do evento;
+  - aba Fadiga, vida no 3D em escala logarítmica, capítulo no Word e quarto caso de referência.
+  - Validação: 7.678 testes de backend (4 pulados), 342 unitários, typecheck, build e 4 e2e; tela conferida em 1920
+    e 2560, em português e inglês, com dados sintéticos.
+  - Publicado no release `r1797888565107` (commit `5104a7e`; backup em
+    `/var/backups/gbenger/r1797888565107/dados.tar.gz`; 2 projetos e 8 documentos mantidos). O `main` foi
+    avançado até este ponto.
+- Fadiga com peça real e macro v5 (22/12/2026):
+  - a v4 leu a fadiga de uma cantoneira real (9.282 nós, extremos iguais aos do modelo); a v5 exporta o estudo
+    associado também pela aba da fadiga. A v5 rodou no SolidWorks pela aba do estudo; pela aba da fadiga, ainda não;
+  - o ponto para a Análise de fadiga usa o ciclo do evento mesmo com curva S-N ASME (antes caía em zero ao máximo,
+    com metade da amplitude); razão de carga digitada e não usada pelo evento vira aviso; a lei do material voltou
+    a ser medida no estudo linear, em que a macro marca toda peça como elástica.
+  - Validação: 7.703 testes de backend (4 pulados), 342 unitários, typecheck, build e 4 e2e.
+  - Publicado no release `r1797942297405` (commit `0904cbc`; backup em
+    `/var/backups/gbenger/r1797942297405/dados.tar.gz`; 2 projetos e 8 documentos mantidos).
 
 ### 11.39. Fórmulas de artigos (20/12/2026)
 
@@ -1925,3 +2016,24 @@ foi integrada em 14/12/2026.
 - Publicado na VPS: release `r1797810666541` (commit `dc1990d`), saúde ok, rotas protegidas (401),
   projetos e documentos mantidos. Backup em `/var/backups/gbenger/r1797810666541/dados.tar.gz`.
 - A VPS está à frente do `main` e da `codex/frente-m` de novo.
+
+### 11.41. Estrutura metálica passo a passo (22/12/2026)
+
+- Pedido do usuário: seguir a ordem de trabalho dele, sem ferramentas seguidas em lugares distantes. A lista de
+  corte e o esqueleto entram, as cargas saem para o SolidWorks, os resultados voltam e o programa verifica.
+- `app/modules/modelo/sequencia.py` monta as 15 etapas (11 com o Robot) e a situação de cada uma
+  (`GET /api/v1/modelo/projects/{id}/sequence`). A tela só mostra: `modules/modelo/Sequencia.tsx` tem a página
+  (no lugar do Roteiro do projeto), a lista no painel da esquerda, a faixa no alto das ferramentas e o cartão
+  na tela do projeto. O ícone do trilho liga o passo a passo; o de um módulo devolve a lista de ferramentas.
+- **Origem do modelo** recebe a lista de corte e o esqueleto num envio só e mostra a peça. **Rodar no
+  SolidWorks** é nova: casos do plano, macro, envio dos resultados e o que já voltou, caso a caso.
+- As cargas, o vento e o plano abrem com o esqueleto do projeto, já calculados. "Enviar ao plano" calcula,
+  salva e envia num clique.
+- O plano novo segue o eixo vertical do modelo. Antes nascia com Z para cima mesmo com a peça em Y: o peso e o
+  vento em X saíam iguais, mas W90 e W270 saíam com o sentido trocado no `solidworks-casos.csv`. Plano gravado
+  com o eixo antigo não é alterado; a etapa Plano de cargas avisa (`planAxis`).
+- Placas de base deixou de mostrar o quadro das talas de emenda, que é só da Emenda de pilar.
+- Testes: `backend/tests_studio/plataforma/test_sequencia_da_estrutura.py` e
+  `frontend/tests/e2e/passo-a-passo.spec.ts`.
+- Validação: 1.810 testes do Studio no backend (`tests_studio`; a pasta `tests`, do original, não foi repetida porque o núcleo não mudou), 342 unitários, typecheck, build e 133 e2e.
+- Falta publicar na VPS.

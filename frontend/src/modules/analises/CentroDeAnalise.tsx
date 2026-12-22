@@ -96,6 +96,7 @@ export function CentroDeAnalise({ ferramenta }: { ferramenta: FerramentaAnalise 
       nomear(d.documento.nome)
       void cache.invalidateQueries({ queryKey: chaveDoc })
       void cache.invalidateQueries({ queryKey: ["projetos"] })
+      void cache.invalidateQueries({ queryKey: ["ligacoes-fea"] })
     },
   })
   const exportar = useMutation({

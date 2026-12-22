@@ -135,30 +135,54 @@ def preencher(estudo: s.EstudoFea, rodada: s.Rodada, d: leitura.DadosDoEstudo) -
     return estudo
 
 
+def _rodada_da_fadiga(rodadas: list[s.Rodada], m: s.ArquivoFea, principal: str) -> s.Rodada | None:
+    """A rodada do estudo que a fadiga usa. O arquivo da macro diz qual é; no CSV da plotagem, vale a do mesmo modelo."""
+    do_modelo = [r for r in rodadas if simples(r.modelo) == simples(m.modelo)]
+    usados = [simples(x) for x in m.estudos_da_fadiga]
+    if usados:
+        return next((r for x in usados for r in do_modelo if simples(r.estudo) == x), None)
+    return next((r for r in do_modelo if r.chave == principal), do_modelo[0] if do_modelo else None)
+
+
 def juntar(estudo: s.EstudoFea, novos: list[s.ArquivoFea], carregar: Carregar) -> tuple[s.EstudoFea, list[str]]:
     """Estudo com os arquivos novos no lugar. O que o usuário já preencheu fica como está."""
     rodadas = [r.model_copy(deep=True) for r in estudo.rodadas]
     avisos: list[str] = []
-    for m in novos:
+    # A fadiga entra na rodada do estudo que ela usa: primeiro os outros arquivos do mesmo envio.
+    for m in sorted(novos, key=lambda x: x.fadiga):
         if m.tipo == "stl":
             continue
-        alvo = next((r for r in rodadas if simples(r.modelo) == simples(m.modelo) and simples(r.estudo) == simples(m.estudo)), None)
-        if alvo is None:
+        if m.fadiga:
+            alvo = _rodada_da_fadiga(rodadas, m, estudo.principal)
+            if alvo is None and not m.estudos_da_fadiga:
+                avisos.append(f"{m.nome}: é de um estudo de fadiga. Envie antes os resultados do estudo estático ou não linear que ele usa.")
+                continue
+        else:
+            alvo = next((r for r in rodadas if simples(r.modelo) == simples(m.modelo) and simples(r.estudo) == simples(m.estudo)), None)
+        if alvo is None and m.fadiga:
+            # A rodada fica à espera dos resultados do estudo, que podem vir no próximo lote.
+            usado = m.estudos_da_fadiga[0]
+            alvo = s.Rodada(chave=_chave({r.chave for r in rodadas}, m.modelo, usado), modelo=m.modelo, estudo=usado,
+                            nome=" · ".join(x for x in (m.modelo, usado) if x))
+            rodadas.append(alvo)
+        elif alvo is None:
             alvo = s.Rodada(chave=_chave({r.chave for r in rodadas}, m.modelo, m.estudo), modelo=m.modelo, estudo=m.estudo,
                             nome=" · ".join(x for x in (m.modelo, m.estudo) if x), analise=m.analise or "nao_linear")
             rodadas.append(alvo)
         if any(a.sha256 == m.sha256 for a in alvo.arquivos):
             avisos.append(f"{m.nome} já estava no estudo.")
             continue
+        if not m.fadiga and m.analise and not alvo.etapas and all(leitura.ler_uma_vez(a.sha256, *carregar(a.sha256)).meta.fadiga for a in alvo.arquivos):
+            alvo.analise = m.analise  # é o primeiro arquivo do estudo: o tipo de análise vem dele
         alvo.arquivos.append(s.ArquivoDoEstudo(sha256=m.sha256, nome=m.nome))
-        if m.tipo != "estudo" and not any(e.etapa == m.etapa for e in alvo.etapas):
+        if m.tipo != "estudo" and not m.fadiga and not any(e.etapa == m.etapa for e in alvo.etapas):
             alvo.etapas.append(s.Etapa(etapa=m.etapa, tempo_s=m.tempo_s))
             alvo.etapas.sort(key=lambda e: -1 if e.etapa is None else e.etapa)
     # Os arquivos grandes chegam em lotes: a cada um, o que ainda está vazio é preenchido de novo.
     for r in rodadas:
         for arquivo in r.arquivos:
             lido = leitura.ler_uma_vez(arquivo.sha256, *carregar(arquivo.sha256))
-            if lido.estudo is None:
+            if lido.estudo is None or lido.meta.fadiga:
                 continue
             estudo = preencher(estudo, r, lido.estudo)
             if len(lido.estudo.materiais) > 1 and not r.pecas and any(m.sha256 == arquivo.sha256 for m in novos):

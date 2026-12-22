@@ -14,14 +14,23 @@ from app.calculo.fea import (
     METODO,
     VERSAO_DO_MOTOR,
     campos,
+    convergencia,
+    criterios,
+    fadiga,
     historico,
+    inventario,
+    ligacoes,
+    linearizacao,
     malha,
+    modelos,
+    parecer,
     solver,
     verificacoes,
 )
 from app.calculo.fea.leitura import (
     COMPONENTES_DA_DEFORMACAO,
     ESCALA_DE_TELA,
+    MENOR_E_PIOR,
     ROTULOS,
     UNIDADES,
     DadosDoEstudo,
@@ -29,6 +38,7 @@ from app.calculo.fea.leitura import (
     Tabela,
     Vetor,
     ler_uma_vez,
+    simples,
 )
 from app.calculo.fea.verificacoes import num, pct
 from app.schemas import resultados_fea as s
@@ -41,6 +51,11 @@ REFERENCIAS = [
     verificacoes.EN_1993 + ": limite de 5 % para a deformação principal de membrana em análise por elementos finitos",
     "Bäumel, A.; Seeger, T. Materials Data for Cyclic Loading, Supplement 1. Elsevier, 1990: lei uniforme de materiais (baixo ciclo)",
     "Neuber, H. Theory of stress concentration for shear-strained prismatical bodies. J. Appl. Mech., 1961",
+]
+#: Só entram quando há um estudo de fadiga do SolidWorks.
+REFERENCIAS_DA_FADIGA = [
+    "SolidWorks Simulation, ajuda: estudos de fadiga (vida, dano, fator de carga, correção da tensão média e Kf)",
+    "Miner, M. A. Cumulative damage in fatigue. J. Appl. Mech., 1945",
 ]
 
 
@@ -64,8 +79,12 @@ class Conteudo:
     avisos: list[str]
     fos_informado: float | None = None
     solver: s.DadosDoSolver = field(default_factory=s.DadosDoSolver)
+    #: Estudos de fadiga ligados à rodada, com o de maior dano na frente. Os campos deles não têm etapa e ficam fora de ``campos``.
+    fadigas: list[fadiga.FadigaLida] = field(default_factory=list)
 
     def campo(self, grandeza: str, etapa: int | None) -> Campo | None:
+        if grandeza.startswith("fadiga_"):
+            return next((f.campos[grandeza] for f in self.fadigas if grandeza in f.campos), None)
         return next((c for c in self.campos if c.grandeza == grandeza and c.etapa == etapa), None)
 
     def etapas(self) -> list[int | None]:
@@ -89,9 +108,14 @@ def abrir(rodada: s.Rodada, carregar: Carregar) -> Conteudo:
     avisos: list[str] = []
     fos_informado: float | None = None
     dados_do_estudo: list[DadosDoEstudo] = []
+    fadigas: dict[str, fadiga.FadigaLida] = {}
     for item in rodada.arquivos:
         nome, dados = carregar(item.sha256)
         lido: Lido = ler_uma_vez(item.sha256, nome, dados)
+        if lido.meta.fadiga or (item.grandeza or "").startswith("fadiga_"):
+            avisos += [f"{nome}: {a}" for a in lido.meta.avisos]
+            _da_fadiga(fadigas.setdefault(simples(lido.meta.estudo), fadiga.FadigaLida(lido.meta.estudo or nome)), item, lido, nome)
+            continue
         if lido.estudo is not None:
             dados_do_estudo.append(lido.estudo)
             avisos += [f"{nome}: {a}" for a in lido.meta.avisos]
@@ -117,7 +141,29 @@ def abrir(rodada: s.Rodada, carregar: Carregar) -> Conteudo:
         fator = {"mm": 1.0, "cm": 10.0, "m": 1000.0, "in": 25.4}[rodada.stl_unidade]
         superficie = superficie_guardada(rodada.stl, fator, carregar)
     etapa_unica = bool(juntos) and all(c.etapa is None for c in juntos.values())
-    return Conteudo(list(juntos.values()), superficie, avisos, fos_informado, solver.resumir(dados_do_estudo, etapa_unica))
+    for f in fadigas.values():
+        fadiga.acertar_dano(f)
+    return Conteudo(list(juntos.values()), superficie, avisos, fos_informado, solver.resumir(dados_do_estudo, etapa_unica),
+                    sorted(fadigas.values(), key=lambda f: -fadiga.gravidade_dos_campos(f)))
+
+
+def _da_fadiga(f: fadiga.FadigaLida, item: s.ArquivoDoEstudo, lido: Lido, nome: str) -> None:
+    """Põe um arquivo no estudo de fadiga dele: os dados do estudo ou um ou mais campos por nó."""
+    f.arquivos.append(nome)
+    if lido.estudo is not None:
+        f.dados = lido.estudo.fadiga or f.dados
+    if lido.tabela is None:
+        return
+    for coluna in lido.meta.colunas:
+        v = lido.tabela.colunas[coluna.grandeza]
+        g = item.grandeza if item.grandeza and len(lido.meta.colunas) == 1 else coluna.grandeza
+        if not g.startswith("fadiga_"):
+            continue
+        if g == "fadiga_dano" and coluna.unidade_original == "%":
+            f.dano_em_pct = True
+            v = v if coluna.grandeza == g else v * 0.01
+        atual = f.campos.get(g)
+        f.campos[g] = Campo(g, None, None, lido.tabela, v, [nome], item.sha256) if atual is None else juntar_campos(atual, lido.tabela, v, nome)
 
 
 _SUPERFICIES: dict[tuple[str, float], malha.Superficie] = {}
@@ -232,12 +278,14 @@ def _resumir(c: Campo, fy: float | None) -> s.CampoLido:
     limites = None
     if c.grandeza == "tensao_vm" and fy:
         limites = [k * fy for k in (0.1, 0.25, 0.5, 0.75, 1.0, 1.5, 2, 3, 5, 8) if v.min() < k * fy < v.max()]
+    elif c.grandeza == "fadiga_vida":  # a vida se espalha por ordens de grandeza: uma faixa por década
+        limites = [10.0**k for k in range(0, 13) if v.min() < 10.0**k < v.max()]
     return s.CampoLido(
         grandeza=c.grandeza, rotulo=ROTULOS[c.grandeza], unidade=UNIDADES[c.grandeza],  # type: ignore[arg-type]
         etapa=c.etapa, tempo_s=c.tempo, local=c.tabela.local,  # type: ignore[arg-type]
         arquivo="; ".join(c.arquivos), sha256=c.sha, estatistica=campos.estatistica(v),
         maximo=campos.medido(c.tabela, v, int(np.argmax(v))), minimo=campos.medido(c.tabela, v, int(np.argmin(v))),
-        histograma=campos.histograma(v, limites), piores=campos.piores(c.tabela, v, menor=c.grandeza == "fos"),
+        histograma=campos.histograma(v, limites), piores=campos.piores(c.tabela, v, menor=c.grandeza in MENOR_E_PIOR),
     )
 
 
@@ -350,7 +398,9 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
     conteudo = abrir(rodada, carregar)
     r = s.ResultadoDaRodada(chave=rodada.chave, nome=nome, analise=rodada.analise, avisos=conteudo.avisos)
     if not conteudo.campos:
-        r.conclusao, r.bloqueios = "BLOQUEADO", ["Nenhum CSV de resultados foi enviado para esta rodada."]
+        r.conclusao, r.bloqueios = "BLOQUEADO", [
+            f"Só veio o estudo de fadiga. Envie também os resultados do estudo “{rodada.estudo}”, que ele usa." if conteudo.fadigas
+            else "Nenhum CSV de resultados foi enviado para esta rodada."]
         r.resumo = r.bloqueios[0]
         return r
     m = estudo.material
@@ -379,6 +429,9 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
                                     next((p.material for p in rodada.pecas if p.nome == dona_ciclos.nome), m))
     dos_ciclos, r.regime = historico.derivados(rodada, m, conteudo)
     r.campos += [_resumir(c, None) for x in dos_ciclos.values() if (c := so_das_pecas(x, quais)) is not None]
+    r.campos += [_resumir(so, None) for f in conteudo.fadigas[:1] for c in f.campos.values() if (so := so_das_pecas(c, quais)) is not None]
+    r.fadigas = fadiga.avaliar(estudo, rodada, conteudo, etapa, fy, dos_ciclos.get("regime"))
+    r.avisos += [f"Estudo de fadiga “{f.estudo}”: {a}" for f in r.fadigas for a in f.avisos]
     r.solver = conteudo.solver
     nomes = nomes_da_rodada(estudo, rodada.chave)
     faces: list[campos.Face] = []
@@ -413,21 +466,34 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
         r.aberturas = solver.aberturas(conteudo, base.tabela.ids.tolist(), faces, descritas)
     if vm is not None and vm.tabela.local == "no":
         r.mohr = solver.mohr(conteudo, vm)
+    r.para_fadiga = ligacoes.para_fadiga(rodada, conteudo, m, etapa, r.ciclos, fy, r.fadigas)
+    r.para_juntas = ligacoes.para_juntas(conteudo.solver, r.ciclos)
 
     _achar_zonas(r, rodada, m, fy, vm, total, plastica)
-    # A lei se mede nas peças que têm o material do estudo; a elástica não segue a curva de propósito.
-    do_material = [p.nome for p in rodada.pecas if p.verificar and not p.elastica and p.material.fy_MPa == fy] if rodada.pecas else None
+    # A lei se mede nas peças que têm o material do estudo; na não linear, a elástica não segue a curva de propósito.
+    nao_linear = rodada.analise == "nao_linear"
+    do_material = [p.nome for p in rodada.pecas if p.verificar and not (nao_linear and p.elastica) and p.material.fy_MPa == fy] if rodada.pecas else None
     r.lei = _lei(m, fy, so_das_pecas(vm, do_material), so_das_pecas(total, do_material))
     r.evolucao = _evolucao(rodada, conteudo)
     r.verificacoes = _verificar(estudo, rodada, r, conteudo, fy, fora, teto, (vm, fos, total))
+    _inventariar(rodada, r, conteudo, carregar, fy)
     if vm is not None:
         depois = next(i for i, v in enumerate(r.verificacoes) if v.codigo == "cobertura") + 1
         r.verificacoes.insert(depois, verificacoes.pico_localizado(
             r.decaimento, float(vm.valores.max()), estudo.criterios.raio_do_pico_mm, _aresta_do_pico(vm, faces, nomes)))
+    if estudo.projeto.usar:
+        criterios.aplicar(estudo, rodada, r, conteudo, fy)
+    if estudo.linhas:
+        linearizacao.aplicar(estudo, r, conteudo)
+        if (v := linearizacao.verificar(r, fy, estudo.criterios.fs_requerido, rodada.analise == "nao_linear")) is not None:
+            r.verificacoes.append(v)
+    _declarar_vinculos(rodada, r)
     r.bloqueios = _bloquear(r, m, vm, fy, historico.maior_pico_que_falta(rodada, r.solver))
+    parecer.aplicar(estudo, rodada, r)
     r.pendencias = _pender(r, rodada, estudo, conteudo)
-    r.conclusao = verificacoes.concluir(r.verificacoes, r.bloqueios)
+    r.conclusao, r.governa = parecer.concluir(r.verificacoes, r.bloqueios)
     r.resumo = _resumo(r)
+    r.roteiro = parecer.roteiro(r)
     return r
 
 
@@ -528,16 +594,57 @@ def _verificar(estudo: s.EstudoFea, rodada: s.Rodada, r: s.ResultadoDaRodada, co
     return lista
 
 
+def _inventariar(rodada: s.Rodada, r: s.ResultadoDaRodada, conteudo: Conteudo, carregar: Carregar, fy: float | None) -> None:
+    """Lista os arquivos com as unidades, mede a cobertura e confere a ordem de grandeza."""
+    r.inventario = inventario.linhas(rodada, carregar)
+    r.cobertura = cob = inventario.cobertura(rodada, conteudo, r.etapa_avaliada)
+    depois = next((i for i, v in enumerate(r.verificacoes) if v.codigo == "cobertura"), len(r.verificacoes) - 1) + 1
+    novas = [inventario.unidades(conteudo, fy, inventario.assumidas(r.inventario))]
+    if (sem := inventario.pecas_sem_dado(cob, rodada)) is not None:
+        novas.append(sem)
+    r.verificacoes[depois:depois] = novas
+    v = next((x for x in r.verificacoes if x.codigo == "cobertura"), None)
+    parcial = cob.superficie_coberta_pct is not None and cob.superficie_coberta_pct < inventario.COBERTURA_MINIMA_PCT
+    if v is not None and parcial:
+        antes = v.texto if v.status == "FAIL" else ""
+        v.status = "FAIL"
+        v.texto = f"{cob.avisos[0]} {antes}".strip()
+        v.demanda, v.capacidade, v.unidade = cob.superficie_coberta_pct, inventario.COBERTURA_MINIMA_PCT, "%"
+
+
+def _declarar_vinculos(rodada: s.Rodada, r: s.ResultadoDaRodada) -> None:
+    """Deslocamento imposto declarado como montagem ou operação, com justificativa, deixa de ser erro do modelo."""
+    v = next((x for x in r.verificacoes if x.codigo == "vinculo" and x.status == "FAIL"), None)
+    if v is None:
+        return
+    impostos = {x.nome for x in r.solver.vinculos if any(d for d in x.imposto_mm)}
+    declarados = {d.nome: d for d in rodada.vinculos_declarados if d.nome in impostos}
+    validos = [d for d in declarados.values() if d.intencao != "erro" and d.justificativa.strip()]
+    if impostos and len(validos) == len(impostos):
+        v.status = "PASS"
+        v.texto = "Deslocamento imposto declarado: " + "; ".join(
+            f"“{d.nome}” representa {'a montagem' if d.intencao == 'montagem' else 'a operação'} ({d.justificativa.strip()})" for d in validos) + \
+            ". A coerência física e os demais requisitos são avaliados com ele."
+        if (sem := next((x for x in r.verificacoes if x.codigo == "sem_carga" and x.status == "FAIL"), None)) is not None:
+            sem.texto += " Parte disso pode vir do deslocamento imposto declarado."
+    elif any(d.intencao == "erro" for d in declarados.values()):
+        v.texto = "Declarado como erro: corrija o vínculo no Simulation e envie a rodada nova. Esta rodada continua bloqueada."
+
+
 def _na_etapa(p: s.PecaLida, etapa: int | None) -> float | None:
     return p.tensao_MPa[p.etapas.index(etapa)]
 
 
 def _bloquear(r: s.ResultadoDaRodada, m: s.Material, vm: Campo | None, fy: float | None, falta: float | None) -> list[str]:
-    """Na não linear, dado que desmente o próprio modelo de material impede qualquer conclusão."""
-    if r.analise != "nao_linear":
-        return []
+    """Unidade trocada, e na não linear dado que desmente o próprio modelo de material, impedem qualquer conclusão."""
     falhas = {v.codigo for v in r.verificacoes if v.status == "FAIL"}
     bloqueios = []
+    if "unidades" in falhas:
+        v = next(x for x in r.verificacoes if x.codigo == "unidades")
+        bloqueios.append(f"Os valores não cabem nas unidades lidas: {v.substituicao}. Confira a unidade da exportação no "
+                         "Simulation e envie os arquivos de novo.")
+    if r.analise != "nao_linear":
+        return bloqueios
     if falta is not None:
         etapas = [str(e.etapa) for e in r.evolucao if e.etapa is not None]
         quais = "só a etapa " + etapas[0] if len(etapas) == 1 else "só as etapas " + ", ".join(etapas[:-1]) + f" e {etapas[-1]}" if etapas else "outras etapas"
@@ -555,7 +662,8 @@ def _bloquear(r: s.ResultadoDaRodada, m: s.Material, vm: Campo | None, fy: float
     if {"vinculo", "sem_carga"} <= falhas:
         vinculo = next(v for v in r.verificacoes if v.codigo == "vinculo")
         bloqueios.append(f"O vínculo {vinculo.substituicao}, e a tensão cresce mesmo sem carga. O resultado mistura a carga com esse "
-                         "empurrão. Ponha zero no vínculo e rode o estudo de novo antes de concluir.")
+                         "empurrão. Se ele representa a montagem ou a operação, declare e justifique em “Vínculos com deslocamento imposto”; "
+                         "se for erro, ponha zero no vínculo e rode o estudo de novo.")
     if fy and vm is not None and (r.lei is None or r.lei.comportamento == "indefinido"):
         maximo = float(vm.valores.max())
         exigida = verificacoes.plastica_na_bilinear(m, fy, maximo)
@@ -573,7 +681,8 @@ def _pender(r: s.ResultadoDaRodada, rodada: s.Rodada, estudo: s.EstudoFea, conte
     lista: list[s.PendenciaFea] = []
 
     def falta(codigo: str, texto: str, como: str = "") -> None:
-        lista.append(s.PendenciaFea(codigo=codigo, texto=texto, como=como))
+        alvo, campo = parecer.destino(codigo, pendencia=True)
+        lista.append(s.PendenciaFea(codigo=codigo, texto=texto, como=como, destino=alvo, campo=campo))
 
     salvar = "Botão direito na plotagem › Sonda › Em entidades selecionadas › Atualizar › Salvar."
     if "tensao_vm" not in tem:
@@ -622,10 +731,16 @@ def _resumo(r: s.ResultadoDaRodada) -> str:
     obrigatorias = [v for v in r.verificacoes if v.obrigatoria]
     falhas = [v.titulo for v in obrigatorias if v.status == "FAIL"]
     ausentes = [v.titulo for v in obrigatorias if v.status == "NOT_EVALUATED"]
+    if falhas:
+        dona = next(v for v in obrigatorias if v.codigo == r.governa)
+        uso_ = f", com {pct(100 * dona.utilizacao, 1)} do limite" if dona.utilizacao is not None else ""
+        cabeca = f"Não atende: {dona.titulo}{uso_}." if len(falhas) == 1 else "Não atende: " + "; ".join(falhas) + f". Governa: {dona.titulo}{uso_}."
+        return (cabeca
+                + (" Ainda falta avaliar: " + "; ".join(ausentes) + "." if ausentes else ""))
     governa = max((v for v in obrigatorias if v.utilizacao is not None), key=lambda v: v.utilizacao or 0, default=None)
     cauda = f" Governa: {governa.titulo}, com {pct(100 * (governa.utilizacao or 0), 1)} do limite." if governa else ""
-    if falhas:
-        return "Não atende: " + "; ".join(falhas) + "." + cauda
+    if not obrigatorias:
+        return "Nenhum requisito obrigatório definido: defina o escopo do estudo."
     if ausentes:
         return "Falta avaliar: " + "; ".join(ausentes) + "." + cauda
     return "Todas as verificações obrigatórias atendem." + cauda
@@ -655,9 +770,10 @@ def _comparar(estudo: s.EstudoFea, rodadas: list[s.ResultadoDaRodada],
             motivo = "outro modelo"
         elif e.analise != ref.analise:
             motivo = "outro tipo de análise"
-        elif carga is None or carga_ref is None:
+        elif (carga is None) != (carga_ref is None):
             motivo = "carga não informada"
-        elif e.unidade_da_carga != ref.unidade_da_carga or abs(carga - carga_ref) > 0.01 * abs(carga_ref):
+        elif carga is not None and carga_ref is not None and (
+                e.unidade_da_carga != ref.unidade_da_carga or abs(carga - carga_ref) > 0.01 * abs(carga_ref)):
             motivo = "outra carga"
         diferenca = None
         if r.tensao_maxima_MPa and principal.tensao_maxima_MPa and r.chave != principal.chave:
@@ -671,6 +787,24 @@ def _comparar(estudo: s.EstudoFea, rodadas: list[s.ResultadoDaRodada],
     return saida
 
 
+def _malhas(estudo: s.EstudoFea, comparacao: list[s.LinhaDeComparacao], principal: s.ResultadoDaRodada,
+            carregar: Carregar) -> list[tuple[s.LinhaDeComparacao, Campo | None]]:
+    """A tensão de cada rodada comparável (e da principal) na etapa avaliada, só nas peças verificadas."""
+    linhas = [x for x in comparacao if x.comparavel or x.chave == principal.chave]
+    if not linhas:
+        rodada = next(x for x in estudo.rodadas if x.chave == principal.chave)
+        linhas = [s.LinhaDeComparacao(chave=principal.chave, nome=principal.nome, etapa=principal.etapa_avaliada, carga=None,
+                                      unidade_da_carga=rodada.unidade_da_carga, n=0, media=None, p95=None,
+                                      tensao_maxima_MPa=principal.tensao_maxima_MPa, deformacao_maxima=None, fos_minimo=None,
+                                      tamanho_do_elemento_mm=rodada.tamanho_do_elemento_mm)]
+    saida = []
+    for linha in linhas:
+        rodada = next(x for x in estudo.rodadas if x.chave == linha.chave)
+        conteudo = abrir(rodada, carregar)
+        saida.append((linha, so_das_pecas(conteudo.campo("tensao_vm", linha.etapa), verificadas(rodada))))
+    return saida
+
+
 def analisar(estudo: s.EstudoFea, carregar: Carregar) -> s.ResultadoFea:
     from app.calculo.fea import interpretacao
 
@@ -681,13 +815,22 @@ def analisar(estudo: s.EstudoFea, carregar: Carregar) -> s.ResultadoFea:
     rodadas = [avaliar(estudo, r, carregar) for r in estudo.rodadas]
     principal = next((r for r in rodadas if r.chave == estudo.principal), rodadas[0])
     comparacao = _comparar(estudo, rodadas, principal) if len(rodadas) > 1 else []
-    if comparacao:
-        principal.verificacoes.append(verificacoes.entre_malhas(comparacao, estudo.criterios.tolerancia_entre_malhas_pct))
+    tolerancia = estudo.criterios.tolerancia_entre_malhas_pct
+    novas = [verificacoes.entre_malhas(comparacao, tolerancia)] if comparacao else []
+    conv = None
+    if comparacao or estudo.escopo.convergencia:
+        conv = convergencia.avaliar(estudo, _malhas(estudo, comparacao, principal, carregar), principal)
+        novas.append(convergencia.verificar(conv, tolerancia))
+    if novas:
+        parecer.acrescentar(estudo, principal, novas)
+        principal.resumo = _resumo(principal)
+        principal.roteiro = parecer.roteiro(principal)
     entrada = json.dumps(estudo.model_dump(mode="json"), sort_keys=True, ensure_ascii=False)
     resultado = s.ResultadoFea(
         conclusao=principal.conclusao, resumo=principal.resumo, principal=principal.chave, rodadas=rodadas,
-        comparacao=comparacao, referencias=REFERENCIAS, motor={"metodo": METODO, "versao": VERSAO_DO_MOTOR},
-        hash_entrada=hashlib.sha256(entrada.encode()).hexdigest(),
+        comparacao=comparacao, referencias=REFERENCIAS + (REFERENCIAS_DA_FADIGA if any(r.fadigas for r in rodadas) else []), motor={"metodo": METODO, "versao": VERSAO_DO_MOTOR},
+        hash_entrada=hashlib.sha256(entrada.encode()).hexdigest(), revisao_das_regras=parecer.REVISAO_DAS_REGRAS, convergencia=conv,
+        mudancas_do_modelo=modelos.diferencas(estudo),
     )
     resultado.interpretacao = interpretacao.escrever(estudo, resultado, principal)
     resultado.hipoteses = interpretacao.hipoteses(estudo, principal)

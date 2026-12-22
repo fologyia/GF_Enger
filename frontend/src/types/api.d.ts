@@ -2800,6 +2800,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/modelo/projects/{projeto_id}/sequence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sequencia Da Estrutura */
+        get: operations["sequencia_da_estrutura_api_v1_modelo_projects__projeto_id__sequence_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/modelo/projects/{projeto_id}/frame-skeleton": {
         parameters: {
             query?: never;
@@ -3758,6 +3775,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analysis/solidworks-results/reference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Casos De Referencia
+         * @description Os casos com resposta exata, rodados pela versão que está no ar.
+         */
+        get: operations["casos_de_referencia_api_v1_analysis_solidworks_results_reference_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analysis/solidworks-results/preview": {
         parameters: {
             query?: never;
@@ -3786,6 +3823,26 @@ export interface paths {
         put?: never;
         /** Campo Na Peca */
         post: operations["campo_na_peca_api_v1_analysis_solidworks_results_field_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/{doc_id}/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ligacoes
+         * @description As análises de fadiga e as juntas aparafusadas feitas a partir deste estudo.
+         */
+        get: operations["ligacoes_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__links_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3828,6 +3885,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/{doc_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aceitar
+         * @description Aceita o estudo como está gravado: refaz o parecer, emite o memorial, guarda o Word e trava o estudo.
+         */
+        post: operations["aceitar_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/{doc_id}/revision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Nova Revisao
+         * @description Um estudo novo, com os mesmos dados, que aponta para este. O de origem fica como está.
+         */
+        post: operations["nova_revisao_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__revision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/{doc_id}/memorial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Memorial Aceito
+         * @description O Word emitido no aceite, byte a byte: não é gerado de novo.
+         */
+        get: operations["memorial_aceito_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__memorial_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analysis/solidworks-results/report/{formato}": {
         parameters: {
             query?: never;
@@ -3840,6 +3957,63 @@ export interface paths {
         /** Emitir */
         post: operations["emitir_api_v1_analysis_solidworks_results_report__formato__post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analysis/solidworks-results/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Modelos
+         * @description Os do programa e os gravados em qualquer projeto que a conta enxerga.
+         */
+        get: operations["listar_modelos_api_v1_analysis_solidworks_results_templates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gravar Modelo */
+        post: operations["gravar_modelo_api_v1_analysis_solidworks_results_projects__projeto_id__templates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/templates/{doc_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Apagar Modelo
+         * @description Apagar o modelo não muda os estudos: cada um guarda o modelo como estava ao ser aplicado.
+         */
+        delete: operations["apagar_modelo_api_v1_analysis_solidworks_results_projects__projeto_id__templates__doc_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4267,6 +4441,24 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * AberturaDoPar
+         * @description Abertura entre os dois nós do par em cada etapa: Δa = ‖(r_D + u_D) − (r_E + u_E)‖ − ‖r_D − r_E‖.
+         */
+        AberturaDoPar: {
+            /** Nome */
+            nome: string;
+            /** E */
+            e: number;
+            /** D */
+            d: number;
+            /** Distancia Mm */
+            distancia_mm: number;
+            /** Etapas */
+            etapas: (number | null)[];
+            /** Abertura Mm */
+            abertura_mm: number[];
+        };
+        /**
          * AberturaEntreFaces
          * @description Variação da distância entre duas faces planas paralelas, etapa a etapa.
          */
@@ -4407,6 +4599,59 @@ export interface components {
             x?: number | null;
             /** Y */
             y?: number | null;
+        };
+        /**
+         * Aceite
+         * @description Quem aceitou o estudo, quando e o que aceitou. Depois do aceite, o estudo fica travado e o memorial emitido é guardado.
+         */
+        Aceite: {
+            /** Nome */
+            nome: string;
+            /**
+             * Funcao
+             * @default
+             */
+            funcao: string;
+            /**
+             * Registro
+             * @default
+             */
+            registro: string;
+            /**
+             * Observacao
+             * @default
+             */
+            observacao: string;
+            /** Conta */
+            conta: string;
+            /**
+             * Em
+             * Format: date-time
+             */
+            em: string;
+            /**
+             * Conclusao
+             * @enum {string}
+             */
+            conclusao: "APROVADO" | "REPROVADO" | "INCOMPLETO" | "BLOQUEADO";
+            /**
+             * Resumo
+             * @default
+             */
+            resumo: string;
+            /** Revisao Das Regras */
+            revisao_das_regras: string;
+            /** Versao Do Motor */
+            versao_do_motor: string;
+            /** Hash Entrada */
+            hash_entrada: string;
+            /** Memorial Sha256 */
+            memorial_sha256: string;
+            /**
+             * Memorial Nome
+             * @default
+             */
+            memorial_nome: string;
         };
         /** AchadoParaChecklist */
         AchadoParaChecklist: {
@@ -4710,7 +4955,7 @@ export interface components {
              */
             nome: string;
             /** Grandeza */
-            grandeza?: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime") | null;
+            grandeza?: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "fadiga_vida" | "fadiga_dano" | "fadiga_fator" | "fadiga_biaxialidade" | "deformacao_volta" | "deformacao_somada" | "regime") | null;
             /** Etapa */
             etapa?: number | null;
             /** Tempo S */
@@ -4787,6 +5032,21 @@ export interface components {
             criterio_fos: string;
             /** Fos Minimo Informado */
             fos_minimo_informado?: number | null;
+            /**
+             * Unidade Das Coordenadas
+             * @default
+             */
+            unidade_das_coordenadas: string;
+            /**
+             * Fadiga
+             * @default false
+             */
+            fadiga: boolean;
+            /**
+             * Estudos Da Fadiga
+             * @default []
+             */
+            estudos_da_fadiga: string[];
             /**
              * Avisos
              * @default []
@@ -5362,7 +5622,7 @@ export interface components {
              * Grandeza
              * @enum {string}
              */
-            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime";
+            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "fadiga_vida" | "fadiga_dano" | "fadiga_fator" | "fadiga_biaxialidade" | "deformacao_volta" | "deformacao_somada" | "regime";
             /** Rotulo */
             rotulo: string;
             /** Unidade */
@@ -5449,7 +5709,7 @@ export interface components {
              * Grandeza
              * @enum {string}
              */
-            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime";
+            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "fadiga_vida" | "fadiga_dano" | "fadiga_fator" | "fadiga_biaxialidade" | "deformacao_volta" | "deformacao_somada" | "regime";
             /** Rotulo */
             rotulo: string;
             /** Unidade */
@@ -5552,6 +5812,11 @@ export interface components {
              * @default 0
              */
             sem_par: number;
+            /**
+             * Logaritmica
+             * @default false
+             */
+            logaritmica: boolean;
             /** Caixa Min */
             caixa_min: [
                 number,
@@ -5581,6 +5846,16 @@ export interface components {
              * @default []
              */
             pecas: string[];
+            /**
+             * Geometria
+             * @default
+             */
+            geometria: string;
+            /**
+             * Geometria Repetida
+             * @default false
+             */
+            geometria_repetida: boolean;
         };
         /** CampoVinculavel */
         CampoVinculavel: {
@@ -5842,6 +6117,44 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        /** CasoDeReferencia */
+        CasoDeReferencia: {
+            /** Pasta */
+            pasta: string;
+            /** Nome */
+            nome: string;
+            /**
+             * Origem
+             * @default sintetico
+             * @enum {string}
+             */
+            origem: "sintetico" | "solidworks";
+            /**
+             * Descricao
+             * @default
+             */
+            descricao: string;
+            /**
+             * Referencia
+             * @default
+             */
+            referencia: string;
+            /**
+             * Itens
+             * @default []
+             */
+            itens: components["schemas"]["ItemDeReferencia"][];
+            /**
+             * Atende
+             * @default false
+             */
+            atende: boolean;
+            /**
+             * Erro
+             * @default
+             */
+            erro: string;
+        };
         /** CasoMaquina */
         CasoMaquina: {
             /** Id */
@@ -5854,6 +6167,36 @@ export interface components {
             resumo: string;
             /** Busca */
             busca: string;
+        };
+        /** CasoNoSolidWorks */
+        CasoNoSolidWorks: {
+            /** Codigo */
+            codigo: string;
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /**
+             * No Plano
+             * @default false
+             */
+            no_plano: boolean;
+            /**
+             * Forcas
+             * @default
+             */
+            forcas: string;
+            /**
+             * Barras
+             * @default 0
+             */
+            barras: number;
+            /**
+             * Reacoes
+             * @default
+             */
+            reacoes: string;
         };
         /** Catalogo */
         Catalogo: {
@@ -6438,6 +6781,18 @@ export interface components {
             avisos: string[];
         };
         /**
+         * CicloDaFadiga
+         * @description Tensão alternada e média do evento no ponto de menor vida, antes da correção da média e do Kf.
+         */
+        CicloDaFadiga: {
+            /** Evento */
+            evento: string;
+            /** Sigma A Mpa */
+            sigma_a_MPa: number;
+            /** Sigma M Mpa */
+            sigma_m_MPa: number;
+        };
+        /**
          * CicloDoEstudo
          * @description Um pico e o alívio depois dele, com as medidas da peça que mais deforma.
          */
@@ -6563,6 +6918,39 @@ export interface components {
             /** Fonte */
             fonte: string;
         };
+        /**
+         * CoberturaDaRodada
+         * @description O que a rodada tem: pontos por grandeza e etapa, peças sem dado e quanto da superfície o CSV de tensão cobre.
+         */
+        CoberturaDaRodada: {
+            /**
+             * Grandezas
+             * @default []
+             */
+            grandezas: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "fadiga_vida" | "fadiga_dano" | "fadiga_fator" | "fadiga_biaxialidade" | "deformacao_volta" | "deformacao_somada" | "regime")[];
+            /**
+             * Etapas
+             * @default []
+             */
+            etapas: (number | null)[];
+            /**
+             * Pontos
+             * @default []
+             */
+            pontos: number[][];
+            /**
+             * Pecas Sem Tensao
+             * @default []
+             */
+            pecas_sem_tensao: string[];
+            /** Superficie Coberta Pct */
+            superficie_coberta_pct?: number | null;
+            /**
+             * Avisos
+             * @default []
+             */
+            avisos: string[];
+        };
         /** ColunaDeCasos */
         ColunaDeCasos: {
             /** Nome */
@@ -6593,7 +6981,7 @@ export interface components {
              * Grandeza
              * @enum {string}
              */
-            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime";
+            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "fadiga_vida" | "fadiga_dano" | "fadiga_fator" | "fadiga_biaxialidade" | "deformacao_volta" | "deformacao_somada" | "regime";
             /**
              * Rotulo
              * @default
@@ -6608,6 +6996,16 @@ export interface components {
             minimo: number;
             /** Maximo */
             maximo: number;
+            /**
+             * Unidade Original
+             * @default
+             */
+            unidade_original: string;
+            /**
+             * Fator
+             * @default 1
+             */
+            fator: number;
         };
         /** ColunaMaquina */
         ColunaMaquina: {
@@ -6738,6 +7136,38 @@ export interface components {
             fletor_Nm: number;
             /** Torque Nm */
             torque_Nm: number;
+        };
+        /**
+         * ConectorParaJunta
+         * @description Um parafuso do estudo e os esforços dele nas etapas que vão para as Juntas aparafusadas.
+         */
+        ConectorParaJunta: {
+            /** Nome */
+            nome: string;
+            /** Diametro Mm */
+            diametro_mm?: number | null;
+            /** Casos */
+            casos: components["schemas"]["ConectorDoEstudo"][];
+        };
+        /**
+         * ConferenciaDaFadiga
+         * @description A tensão do ponto crítico no estudo associado, levada à curva S-N, contra a vida que o Simulation deu.
+         */
+        ConferenciaDaFadiga: {
+            /** Evento */
+            evento: string;
+            /** Sigma A Mpa */
+            sigma_a_MPa: number;
+            /** Sigma M Mpa */
+            sigma_m_MPa: number;
+            /** Sigma Eq Mpa */
+            sigma_eq_MPa: number;
+            /** Sigma Da Curva Mpa */
+            sigma_da_curva_MPa: number;
+            /** Vida Pela Curva */
+            vida_pela_curva: number;
+            /** Confere */
+            confere: boolean;
         };
         /** ConferenciaDoConjunto */
         ConferenciaDoConjunto: {
@@ -6995,6 +7425,24 @@ export interface components {
              */
             validacao: string;
         };
+        /** ConvergenciaDaMalha */
+        ConvergenciaDaMalha: {
+            /**
+             * Malhas
+             * @default []
+             */
+            malhas: components["schemas"]["MalhaComparada"][];
+            /**
+             * Resultados
+             * @default []
+             */
+            resultados: components["schemas"]["ResultadoDaConvergencia"][];
+            /**
+             * Avisos
+             * @default []
+             */
+            avisos: string[];
+        };
         /** ConversaoDeUnidade */
         ConversaoDeUnidade: {
             /** Resultado */
@@ -7123,6 +7571,88 @@ export interface components {
             raio_do_pico_mm: number;
             /** Ciclos Exigidos */
             ciclos_exigidos?: number | null;
+            /**
+             * Limite De Dano Pct
+             * @default 100
+             */
+            limite_de_dano_pct: number;
+            /** Fator De Fadiga Requerido */
+            fator_de_fadiga_requerido?: number | null;
+        };
+        /**
+         * CriteriosDoProjeto
+         * @description C1 a C7: os critérios propostos no memorial da ferramenta (Rev. C). Os valores padrão são os de lá;
+         *     a aprovação dos limites é do responsável técnico.
+         */
+        CriteriosDoProjeto: {
+            /**
+             * Usar
+             * @default false
+             */
+            usar: boolean;
+            /**
+             * Peca
+             * @default Chave de contra-aperto
+             */
+            peca: string;
+            /**
+             * Revisao
+             * @default Rev. C
+             */
+            revisao: string;
+            /** Pares */
+            pares?: components["schemas"]["ParDeNos"][];
+            /**
+             * Acomodacao Mm
+             * @default 0.05
+             */
+            acomodacao_mm: number;
+            /**
+             * Abertura Residual Mm
+             * @default 3
+             */
+            abertura_residual_mm: number;
+            /** Sobrecarga */
+            sobrecarga?: number | null;
+            /** Pino Diametro Mm */
+            pino_diametro_mm?: number | null;
+            /** Pino Fy Mpa */
+            pino_fy_MPa?: number | null;
+            /**
+             * Gama Q
+             * @default 1.5
+             */
+            gama_q: number;
+            /**
+             * Gama A1
+             * @default 1.1
+             */
+            gama_a1: number;
+            /** Entre Cantos Mm */
+            entre_cantos_mm?: number | null;
+            /** Boca Inicial Mm */
+            boca_inicial_mm?: number | null;
+            /**
+             * Engajamento Minimo
+             * @default 5
+             */
+            engajamento_minimo: number;
+            /**
+             * Prototipo
+             * @default pendente
+             * @enum {string}
+             */
+            prototipo: "pendente" | "atende" | "nao_atende";
+            /**
+             * Evidencia Do Prototipo
+             * @default
+             */
+            evidencia_do_prototipo: string;
+            /**
+             * Equilibrio Pct
+             * @default 5
+             */
+            equilibrio_pct: number;
         };
         /** CroquiMaquina */
         CroquiMaquina: {
@@ -7157,6 +7687,45 @@ export interface components {
             classe: string;
             /** Valores Kn M2 */
             valores_kN_m2: number[];
+        };
+        /** CurvaSN */
+        CurvaSN: {
+            /** Material */
+            material: string;
+            /** Origem */
+            origem?: ("usuario" | "asme_inox" | "asme_carbono" | "equacao") | null;
+            /** R */
+            R?: number | null;
+            /**
+             * Ciclos
+             * @default []
+             */
+            ciclos: number[];
+            /**
+             * Tensao Mpa
+             * @default []
+             */
+            tensao_MPa: number[];
+        };
+        /**
+         * CurvaTes
+         * @description Carga × abertura na primeira subida e a reta com metade da rigidez inicial (método TES).
+         */
+        CurvaTes: {
+            /** Par */
+            par: string;
+            /** Carga */
+            carga: number[];
+            /** Abertura Mm */
+            abertura_mm: number[];
+            /** Rigidez */
+            rigidez: number;
+            /** Origem Mm */
+            origem_mm: number;
+            /** Carga Tes */
+            carga_tes?: number | null;
+            /** Abertura Tes Mm */
+            abertura_tes_mm?: number | null;
         };
         /** Curvas */
         Curvas: {
@@ -7397,6 +7966,18 @@ export interface components {
             /** Unidade */
             unidade: string;
         };
+        /**
+         * DetalheDaEtapa
+         * @description Um texto da etapa: a chave ``model.flow.<chave>`` do catálogo de idiomas e os valores dele.
+         */
+        DetalheDaEtapa: {
+            /** Chave */
+            chave: string;
+            /** Valores */
+            valores?: {
+                [key: string]: string | number;
+            };
+        };
         /** Diagnostico */
         Diagnostico: {
             /**
@@ -7560,7 +8141,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "fea_template" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Nome */
             nome: string;
             /** Versao */
@@ -7604,6 +8185,10 @@ export interface components {
              * @default false
              */
             base_desatualizada: boolean;
+            /** Esqueleto */
+            esqueleto?: {
+                [key: string]: unknown;
+            } | null;
         };
         /**
          * DocumentoGravado
@@ -7629,7 +8214,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "fea_template" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Nome */
             nome: string;
             /**
@@ -7656,7 +8241,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "fea_template" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Nome */
             nome: string;
             /**
@@ -9276,6 +9861,62 @@ export interface components {
             };
         };
         /**
+         * EscopoDoEstudo
+         * @description O que o engenheiro define antes do parecer: a peça, o uso, as cargas e os modos de falha que precisam ser verificados.
+         *     Sem peça, uso e ao menos um modo de falha, o parecer fica INCOMPLETO.
+         */
+        EscopoDoEstudo: {
+            /**
+             * Peca
+             * @default
+             */
+            peca: string;
+            /**
+             * Uso
+             * @default
+             */
+            uso: string;
+            /**
+             * Combinacoes
+             * @default
+             */
+            combinacoes: string;
+            /** Modos */
+            modos?: ("elastico" | "plastico" | "local" | "fadiga" | "deslocamento")[];
+            /**
+             * Responsavel
+             * @default
+             */
+            responsavel: string;
+            /**
+             * Justificativa Plastica
+             * @default
+             */
+            justificativa_plastica: string;
+            /**
+             * Fadiga
+             * @default pendente
+             * @enum {string}
+             */
+            fadiga: "pendente" | "atende" | "nao_atende";
+            /**
+             * Evidencia Da Fadiga
+             * @default
+             */
+            evidencia_da_fadiga: string;
+            fadiga_ligada?: components["schemas"]["FadigaLigada"] | null;
+            /**
+             * Justificativa Da Fadiga
+             * @default
+             */
+            justificativa_da_fadiga: string;
+            /**
+             * Convergencia
+             * @default false
+             */
+            convergencia: boolean;
+        };
+        /**
          * EsforcoDaEstrutura
          * @description Um número da estrutura resolvida que pode ir para um campo da marca (base: N, N·mm, mm).
          */
@@ -9508,6 +10149,18 @@ export interface components {
             /** Maximo */
             maximo: number;
         };
+        /**
+         * EstudoDoEvento
+         * @description Estudo estático ou não linear que o evento de fadiga repete.
+         */
+        EstudoDoEvento: {
+            /** Estudo */
+            estudo: string;
+            /** Escala */
+            escala?: number | null;
+            /** Etapa */
+            etapa?: number | null;
+        };
         /** EstudoFea */
         EstudoFea: {
             /**
@@ -9543,10 +10196,47 @@ export interface components {
              *       "tolerancia_material_pct": 2,
              *       "tolerancia_equilibrio_pct": 5,
              *       "tolerancia_entre_malhas_pct": 5,
-             *       "raio_do_pico_mm": 5
+             *       "raio_do_pico_mm": 5,
+             *       "limite_de_dano_pct": 100
              *     }
              */
             criterios: components["schemas"]["Criterios"];
+            /**
+             * @default {
+             *       "usar": false,
+             *       "peca": "Chave de contra-aperto",
+             *       "revisao": "Rev. C",
+             *       "pares": [],
+             *       "acomodacao_mm": 0.05,
+             *       "abertura_residual_mm": 3,
+             *       "gama_q": 1.5,
+             *       "gama_a1": 1.1,
+             *       "engajamento_minimo": 5,
+             *       "prototipo": "pendente",
+             *       "evidencia_do_prototipo": "",
+             *       "equilibrio_pct": 5
+             *     }
+             */
+            projeto: components["schemas"]["CriteriosDoProjeto"];
+            /**
+             * @default {
+             *       "peca": "",
+             *       "uso": "",
+             *       "combinacoes": "",
+             *       "modos": [],
+             *       "responsavel": "",
+             *       "justificativa_plastica": "",
+             *       "fadiga": "pendente",
+             *       "evidencia_da_fadiga": "",
+             *       "justificativa_da_fadiga": "",
+             *       "convergencia": false
+             *     }
+             */
+            escopo: components["schemas"]["EscopoDoEstudo"];
+            /** Linhas */
+            linhas?: components["schemas"]["LinhaNaEspessura"][];
+            /** Regioes De Malha */
+            regioes_de_malha?: components["schemas"]["RegiaoDeMalha"][];
             /** Rodadas */
             rodadas?: components["schemas"]["Rodada"][];
             /**
@@ -9558,6 +10248,7 @@ export interface components {
             nomes_das_faces?: {
                 [key: string]: string;
             };
+            modelo?: components["schemas"]["ModeloAplicado"] | null;
         };
         /** EstudoMaquina */
         EstudoMaquina: {
@@ -9585,6 +10276,59 @@ export interface components {
             fase: "carga" | "alivio";
             /** Reacao */
             reacao?: number | null;
+        };
+        /** EtapaDaSequencia */
+        EtapaDaSequencia: {
+            /** Id */
+            id: string;
+            /**
+             * Fase
+             * @enum {string}
+             */
+            fase: "preparar" | "cargas" | "solidworks" | "verificar" | "memorial";
+            /** Modulo */
+            modulo: string;
+            /** Ferramenta */
+            ferramenta: string;
+            /**
+             * Estado
+             * @enum {string}
+             */
+            estado: "ok" | "atencao" | "erro" | "pendente";
+            /** Detalhes */
+            detalhes?: components["schemas"]["DetalheDaEtapa"][];
+            /**
+             * Opcional
+             * @default false
+             */
+            opcional: boolean;
+            /**
+             * Desatualizada
+             * @default false
+             */
+            desatualizada: boolean;
+            /** Outras */
+            outras?: components["schemas"]["FerramentaDaEtapa"][];
+        };
+        /** EventoDeFadiga */
+        EventoDeFadiga: {
+            /** Nome */
+            nome: string;
+            /** Tipo */
+            tipo?: ("alternado" | "repetido" | "razao" | "picos" | "variavel") | null;
+            /** R */
+            R?: number | null;
+            /** R Sem Uso */
+            R_sem_uso?: number | null;
+            /** Ciclos */
+            ciclos?: number | null;
+            /** Repeticoes */
+            repeticoes?: number | null;
+            /**
+             * Estudos
+             * @default []
+             */
+            estudos: components["schemas"]["EstudoDoEvento"][];
         };
         /** ExecucaoDeDocumentos */
         ExecucaoDeDocumentos: {
@@ -9634,6 +10378,27 @@ export interface components {
             capitulo: components["schemas"]["CapituloExterno"];
             /** Registro Id */
             registro_id: string | null;
+        };
+        /**
+         * ExtremoDaFadiga
+         * @description O pior ponto de uma grandeza da fadiga. Sem posição quando o nó não está em nenhum arquivo enviado.
+         */
+        ExtremoDaFadiga: {
+            /** Valor */
+            valor: number;
+            /** No */
+            no: number;
+            /** Ponto */
+            ponto?: [
+                number,
+                number,
+                number
+            ] | null;
+            /**
+             * Componente
+             * @default
+             */
+            componente: string;
         };
         /** ExtremoDaViga */
         ExtremoDaViga: {
@@ -9760,6 +10525,163 @@ export interface components {
             P_max_N?: number | null;
         };
         /**
+         * FadigaDoEstudo
+         * @description Análise de fadiga gravada que partiu deste estudo.
+         */
+        FadigaDoEstudo: {
+            /** Documento Id */
+            documento_id: string;
+            /** Versao */
+            versao: number;
+            /** Nome */
+            nome: string;
+            /** Versao Do Estudo */
+            versao_do_estudo: number;
+            /** Status */
+            status: string;
+            /** Sigma A Mpa */
+            sigma_a_MPa: number;
+            /** Sigma M Mpa */
+            sigma_m_MPa: number;
+            /** Fator */
+            fator?: number | null;
+            /**
+             * Vida
+             * @default
+             */
+            vida: string;
+        };
+        /**
+         * FadigaDoSolid
+         * @description Um estudo de fadiga do SolidWorks: o que ele calculou, como, e se cobre a vida exigida.
+         */
+        FadigaDoSolid: {
+            /** Estudo */
+            estudo: string;
+            /**
+             * Arquivos
+             * @default []
+             */
+            arquivos: string[];
+            /**
+             * Eventos
+             * @default []
+             */
+            eventos: components["schemas"]["EventoDeFadiga"][];
+            opcoes?: components["schemas"]["OpcoesDaFadiga"] | null;
+            /**
+             * Curvas
+             * @default []
+             */
+            curvas: components["schemas"]["CurvaSN"][];
+            /**
+             * Unidade Da Vida
+             * @default ciclos
+             * @enum {string}
+             */
+            unidade_da_vida: "ciclos" | "blocos";
+            vida?: components["schemas"]["ExtremoDaFadiga"] | null;
+            /**
+             * Vida No Teto
+             * @default false
+             */
+            vida_no_teto: boolean;
+            dano?: components["schemas"]["ExtremoDaFadiga"] | null;
+            /**
+             * Unidade Do Dano
+             * @default
+             * @enum {string}
+             */
+            unidade_do_dano: "" | "arquivo" | "vida" | "ajuda";
+            fator?: components["schemas"]["ExtremoDaFadiga"] | null;
+            /** Vida Exigida */
+            vida_exigida?: number | null;
+            /**
+             * Origem Da Exigida
+             * @default
+             * @enum {string}
+             */
+            origem_da_exigida: "" | "criterio" | "evento";
+            /** Dano Exigido Pct */
+            dano_exigido_pct?: number | null;
+            /**
+             * Status
+             * @default NOT_EVALUATED
+             * @enum {string}
+             */
+            status: "PASS" | "FAIL" | "NOT_APPLICABLE" | "NOT_EVALUATED";
+            /**
+             * Texto
+             * @default
+             */
+            texto: string;
+            /**
+             * Substituicao
+             * @default
+             */
+            substituicao: string;
+            /**
+             * Proxima Acao
+             * @default
+             */
+            proxima_acao: string;
+            /**
+             * Ressalvas
+             * @default []
+             */
+            ressalvas: components["schemas"]["RessalvaDaFadiga"][];
+            ciclo?: components["schemas"]["CicloDaFadiga"] | null;
+            conferencia?: components["schemas"]["ConferenciaDaFadiga"] | null;
+            /**
+             * Sem Conferencia
+             * @default
+             */
+            sem_conferencia: string;
+            /**
+             * Avisos
+             * @default []
+             */
+            avisos: string[];
+        };
+        /**
+         * FadigaLigada
+         * @description Resultado de uma Análise de fadiga gravada, feita com o ponto crítico deste estudo.
+         */
+        FadigaLigada: {
+            /** Documento Id */
+            documento_id: string;
+            /** Versao */
+            versao: number;
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /**
+             * Rodada
+             * @default
+             */
+            rodada: string;
+            /**
+             * Peca
+             * @default
+             */
+            peca: string;
+            /** Status */
+            status: string;
+            /** Sigma A Mpa */
+            sigma_a_MPa: number;
+            /** Sigma M Mpa */
+            sigma_m_MPa: number;
+            /** Fator */
+            fator?: number | null;
+            /**
+             * Vida
+             * @default
+             */
+            vida: string;
+        };
+        /**
          * Faixa
          * @description Fração acumulada e contagem por faixa de valor.
          */
@@ -9858,6 +10780,34 @@ export interface components {
              * @default false
              */
             desatualizado: boolean;
+            /**
+             * Revisao
+             * @default 0
+             */
+            revisao: number;
+            /**
+             * Origem
+             * @default
+             */
+            origem: string;
+            aceite?: components["schemas"]["Aceite"] | null;
+            /**
+             * Substituido
+             * @default false
+             */
+            substituido: boolean;
+        };
+        /** FerramentaDaEtapa */
+        FerramentaDaEtapa: {
+            /** Modulo */
+            modulo: string;
+            /** Ferramenta */
+            ferramenta: string;
+            /**
+             * Quantidade
+             * @default 0
+             */
+            quantidade: number;
         };
         /** FerramentaDoModulo */
         FerramentaDoModulo: {
@@ -11000,6 +11950,32 @@ export interface components {
             id_original: string;
             pacote: components["schemas"]["PacoteDeProjeto"];
         };
+        /**
+         * ItemDeReferencia
+         * @description Um número de um caso de referência: o que a fórmula dá e o que o programa leu e calculou.
+         */
+        ItemDeReferencia: {
+            /** O Que */
+            o_que: string;
+            /**
+             * Conta
+             * @default
+             */
+            conta: string;
+            /** Esperado */
+            esperado: string;
+            /** Obtido */
+            obtido: string;
+            /** Desvio Pct */
+            desvio_pct?: number | null;
+            /**
+             * Tolerancia
+             * @default
+             */
+            tolerancia: string;
+            /** Atende */
+            atende: boolean;
+        };
         /** ItemDoCatalogoDeRoscas */
         ItemDoCatalogoDeRoscas: {
             /**
@@ -11134,6 +12110,24 @@ export interface components {
              */
             contato: components["schemas"]["Contato"];
         };
+        /**
+         * JuntaDoEstudo
+         * @description Junta aparafusada gravada com cargas vindas deste estudo.
+         */
+        JuntaDoEstudo: {
+            /** Documento Id */
+            documento_id: string;
+            /** Versao */
+            versao: number;
+            /** Nome */
+            nome: string;
+            /** Conclusao */
+            conclusao: string;
+            /** Versao Do Estudo */
+            versao_do_estudo: number | null;
+            /** Conectores */
+            conectores: string[];
+        };
         /** JuntaGravada */
         JuntaGravada: {
             documento: components["schemas"]["ResumoDeDocumento"];
@@ -11244,6 +12238,19 @@ export interface components {
             /** Unidade */
             unidade: string;
         };
+        /** LigacoesDoEstudo */
+        LigacoesDoEstudo: {
+            /**
+             * Fadiga
+             * @default []
+             */
+            fadiga: components["schemas"]["FadigaDoEstudo"][];
+            /**
+             * Juntas
+             * @default []
+             */
+            juntas: components["schemas"]["JuntaDoEstudo"][];
+        };
         /**
          * LimiteDoCriterio
          * @description Um critério num caso: o trecho admissível da incógnita e o uso na solução.
@@ -11300,6 +12307,58 @@ export interface components {
         LimitesDaIncognita: {
             de?: components["schemas"]["ValorComUnidade"] | null;
             ate?: components["schemas"]["ValorComUnidade"] | null;
+        };
+        /**
+         * Linearizacao
+         * @description Tensão ao longo da linha e as parcelas de membrana, flexão e pico, em von Mises (MPa).
+         */
+        Linearizacao: {
+            /** Nome */
+            nome: string;
+            /** Inicio */
+            inicio: number;
+            /** Fim */
+            fim: number;
+            /** Etapa */
+            etapa: number | null;
+            /** Espessura Mm */
+            espessura_mm: number;
+            /** Cobertura Pct */
+            cobertura_pct: number;
+            /** Nos */
+            nos: number;
+            /** Avaliada */
+            avaliada: boolean;
+            /**
+             * Motivo
+             * @default
+             */
+            motivo: string;
+            /**
+             * S Mm
+             * @default []
+             */
+            s_mm: number[];
+            /**
+             * Total Mpa
+             * @default []
+             */
+            total_MPa: number[];
+            /**
+             * Linear Mpa
+             * @default []
+             */
+            linear_MPa: number[];
+            /** Membrana Mpa */
+            membrana_MPa?: number | null;
+            /** Flexao Mpa */
+            flexao_MPa?: number | null;
+            /** Membrana Flexao Mpa */
+            membrana_flexao_MPa?: number | null;
+            /** Pico Mpa */
+            pico_MPa?: number | null;
+            /** Total Max Mpa */
+            total_max_MPa?: number | null;
         };
         /** LinhaDaComparacao */
         LinhaDaComparacao: {
@@ -11420,6 +12479,83 @@ export interface components {
             /** Passa */
             passa: boolean;
         };
+        /**
+         * LinhaDoInventario
+         * @description Um arquivo da rodada: o que ele traz, de onde vem cada unidade e quanto da peça ele cobre.
+         */
+        LinhaDoInventario: {
+            /** Arquivo */
+            arquivo: string;
+            /** Sha256 */
+            sha256: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "campo" | "stl" | "superficie" | "forcas" | "estudo";
+            /**
+             * Grandezas
+             * @default []
+             */
+            grandezas: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "fadiga_vida" | "fadiga_dano" | "fadiga_fator" | "fadiga_biaxialidade" | "deformacao_volta" | "deformacao_somada" | "regime")[];
+            /** Etapa */
+            etapa?: number | null;
+            /** Local */
+            local?: ("no" | "elemento") | null;
+            /**
+             * N
+             * @default 0
+             */
+            n: number;
+            /**
+             * Unidades
+             * @default []
+             */
+            unidades: string[];
+            /**
+             * Coordenadas
+             * @default
+             */
+            coordenadas: string;
+            /**
+             * Pecas
+             * @default []
+             */
+            pecas: string[];
+            /**
+             * Corrigido
+             * @default false
+             */
+            corrigido: boolean;
+            /**
+             * Avisos
+             * @default []
+             */
+            avisos: string[];
+        };
+        /**
+         * LinhaNaEspessura
+         * @description Linha de classificação: de um nó a outro, atravessando a espessura. Zero: ainda não escolhido.
+         */
+        LinhaNaEspessura: {
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /**
+             * Inicio
+             * @default 0
+             */
+            inicio: number;
+            /**
+             * Fim
+             * @default 0
+             */
+            fim: number;
+            /** Etapa */
+            etapa?: number | null;
+        };
         /** LinhaPorParafuso */
         LinhaPorParafuso: {
             /** Caso */
@@ -11489,6 +12625,20 @@ export interface components {
             origem: string;
             /** Tabela */
             tabela: string;
+        };
+        /** MalhaComparada */
+        MalhaComparada: {
+            /** Chave */
+            chave: string;
+            /** Nome */
+            nome: string;
+            /** H Mm */
+            h_mm: number;
+            /**
+             * N
+             * @default 0
+             */
+            n: number;
         };
         /** MaoFrancesaDaColuna */
         MaoFrancesaDaColuna: {
@@ -11988,6 +13138,73 @@ export interface components {
              */
             casas: number;
         };
+        /**
+         * ModeloAplicado
+         * @description O modelo como estava ao ser aplicado: o estudo fica legível sem ele e mostra o que mudou depois.
+         */
+        ModeloAplicado: {
+            /** Nome */
+            nome: string;
+            /**
+             * Revisao
+             * @default
+             */
+            revisao: string;
+            /**
+             * Descricao
+             * @default
+             */
+            descricao: string;
+            /**
+             * @default {
+             *       "peca": "",
+             *       "uso": "",
+             *       "combinacoes": "",
+             *       "modos": [],
+             *       "responsavel": "",
+             *       "justificativa_plastica": "",
+             *       "fadiga": "pendente",
+             *       "evidencia_da_fadiga": "",
+             *       "justificativa_da_fadiga": "",
+             *       "convergencia": false
+             *     }
+             */
+            escopo: components["schemas"]["EscopoDoEstudo"];
+            /**
+             * @default {
+             *       "fs_requerido": 1.5,
+             *       "limite_plastico_pct": 5,
+             *       "tolerancia_material_pct": 2,
+             *       "tolerancia_equilibrio_pct": 5,
+             *       "tolerancia_entre_malhas_pct": 5,
+             *       "raio_do_pico_mm": 5,
+             *       "limite_de_dano_pct": 100
+             *     }
+             */
+            criterios: components["schemas"]["Criterios"];
+            /**
+             * @default {
+             *       "usar": false,
+             *       "peca": "Chave de contra-aperto",
+             *       "revisao": "Rev. C",
+             *       "pares": [],
+             *       "acomodacao_mm": 0.05,
+             *       "abertura_residual_mm": 3,
+             *       "gama_q": 1.5,
+             *       "gama_a1": 1.1,
+             *       "engajamento_minimo": 5,
+             *       "prototipo": "pendente",
+             *       "evidencia_do_prototipo": "",
+             *       "equilibrio_pct": 5
+             *     }
+             */
+            projeto: components["schemas"]["CriteriosDoProjeto"];
+            /**
+             * Id
+             * @default
+             */
+            id: string;
+        };
         /** ModeloChecklist */
         ModeloChecklist: {
             /** Versao */
@@ -12056,6 +13273,69 @@ export interface components {
              */
             hipoteses: string[];
         };
+        /**
+         * ModeloDeEscopo
+         * @description O escopo, os critérios e os limites de uma peça, com a revisão a que pertencem: aplicados a um estudo novo com um clique.
+         *     Os pares de nós ficam de fora, porque a numeração dos nós muda com a malha.
+         */
+        ModeloDeEscopo: {
+            /** Nome */
+            nome: string;
+            /**
+             * Revisao
+             * @default
+             */
+            revisao: string;
+            /**
+             * Descricao
+             * @default
+             */
+            descricao: string;
+            /**
+             * @default {
+             *       "peca": "",
+             *       "uso": "",
+             *       "combinacoes": "",
+             *       "modos": [],
+             *       "responsavel": "",
+             *       "justificativa_plastica": "",
+             *       "fadiga": "pendente",
+             *       "evidencia_da_fadiga": "",
+             *       "justificativa_da_fadiga": "",
+             *       "convergencia": false
+             *     }
+             */
+            escopo: components["schemas"]["EscopoDoEstudo"];
+            /**
+             * @default {
+             *       "fs_requerido": 1.5,
+             *       "limite_plastico_pct": 5,
+             *       "tolerancia_material_pct": 2,
+             *       "tolerancia_equilibrio_pct": 5,
+             *       "tolerancia_entre_malhas_pct": 5,
+             *       "raio_do_pico_mm": 5,
+             *       "limite_de_dano_pct": 100
+             *     }
+             */
+            criterios: components["schemas"]["Criterios"];
+            /**
+             * @default {
+             *       "usar": false,
+             *       "peca": "Chave de contra-aperto",
+             *       "revisao": "Rev. C",
+             *       "pares": [],
+             *       "acomodacao_mm": 0.05,
+             *       "abertura_residual_mm": 3,
+             *       "gama_q": 1.5,
+             *       "gama_a1": 1.1,
+             *       "engajamento_minimo": 5,
+             *       "prototipo": "pendente",
+             *       "evidencia_do_prototipo": "",
+             *       "equilibrio_pct": 5
+             *     }
+             */
+            projeto: components["schemas"]["CriteriosDoProjeto"];
+        };
         /** ModeloDeSecao */
         ModeloDeSecao: {
             /** Id */
@@ -12072,6 +13352,32 @@ export interface components {
             /** Descricao */
             descricao: string;
             modelo: components["schemas"]["ModeloDaViga"];
+        };
+        /** ModeloGravado */
+        ModeloGravado: {
+            /** Id */
+            id: string;
+            /**
+             * Origem
+             * @enum {string}
+             */
+            origem: "programa" | "projeto";
+            /**
+             * Projeto
+             * @default
+             */
+            projeto: string;
+            /**
+             * Projeto Id
+             * @default
+             */
+            projeto_id: string;
+            /**
+             * Versao
+             * @default 0
+             */
+            versao: number;
+            modelo: components["schemas"]["ModeloDeEscopo"];
         };
         /** ModeloMaquina */
         ModeloMaquina: {
@@ -12478,6 +13784,22 @@ export interface components {
             limite_vertical: string;
         };
         /**
+         * OpcoesDaFadiga
+         * @description Como o Simulation calculou a fadiga.
+         */
+        OpcoesDaFadiga: {
+            /** Tensao */
+            tensao?: ("intensidade" | "von_mises" | "principal") | null;
+            /** Media */
+            media?: ("nenhuma" | "goodman" | "gerber" | "soderberg") | null;
+            /** Kf */
+            kf?: number | null;
+            /** Interacao */
+            interacao?: ("aleatoria" | "nenhuma") | null;
+            /** Vida Infinita */
+            vida_infinita?: number | null;
+        };
+        /**
          * OpcoesDaViga
          * @description O que os seletores da barra oferecem.
          */
@@ -12851,6 +14173,27 @@ export interface components {
         };
         /** @enum {string} */
         Papel: "admin" | "usuario";
+        /**
+         * ParDeNos
+         * @description Dois nós frente a frente na boca. A abertura é quanto a distância entre eles muda com a carga. Zero: ainda não escolhido.
+         */
+        ParDeNos: {
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /**
+             * E
+             * @default 0
+             */
+            e: number;
+            /**
+             * D
+             * @default 0
+             */
+            d: number;
+        };
         /** ParTestado */
         ParTestado: {
             /** X */
@@ -13010,6 +14353,47 @@ export interface components {
             /** Pontos */
             pontos: number[][];
         };
+        /**
+         * PassoDoRoteiro
+         * @description Um passo para fechar o estudo: o que falta, como fazer e onde. Bloqueios primeiro, depois o que o escopo exige.
+         */
+        PassoDoRoteiro: {
+            /** Codigo */
+            codigo: string;
+            /**
+             * Origem
+             * @enum {string}
+             */
+            origem: "verificacao" | "pendencia";
+            /**
+             * Prioridade
+             * @enum {string}
+             */
+            prioridade: "bloqueia" | "obrigatoria" | "complementa";
+            /** Titulo */
+            titulo: string;
+            /**
+             * Acao
+             * @default
+             */
+            acao: string;
+            /**
+             * Destino
+             * @default arquivos
+             * @enum {string}
+             */
+            destino: "escopo" | "identificacao" | "material" | "criterios" | "projeto" | "rodada" | "linhas" | "regioes" | "arquivos";
+            /**
+             * Campo
+             * @default
+             */
+            campo: string;
+            /**
+             * Onde
+             * @default
+             */
+            onde: string;
+        };
         /** Peca */
         Peca: {
             /** Id */
@@ -13068,6 +14452,11 @@ export interface components {
              * @default true
              */
             verificar: boolean;
+            /**
+             * Justificativa
+             * @default
+             */
+            justificativa: string;
         };
         /**
          * PecaLida
@@ -13156,6 +14545,28 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** PedidoDeAceite */
+        PedidoDeAceite: {
+            /** Versao */
+            versao: number;
+            /** Nome */
+            nome: string;
+            /**
+             * Funcao
+             * @default
+             */
+            funcao: string;
+            /**
+             * Registro
+             * @default
+             */
+            registro: string;
+            /**
+             * Observacao
+             * @default
+             */
+            observacao: string;
+        };
         /** PedidoDeAnalise */
         PedidoDeAnalise: {
             fundo?: components["schemas"]["Fundo"] | null;
@@ -13196,7 +14607,7 @@ export interface components {
              * Grandeza
              * @enum {string}
              */
-            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime";
+            grandeza: "tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "fadiga_vida" | "fadiga_dano" | "fadiga_fator" | "fadiga_biaxialidade" | "deformacao_volta" | "deformacao_somada" | "regime";
             /** Etapa */
             etapa?: number | null;
             /**
@@ -13207,6 +14618,13 @@ export interface components {
             comparar?: components["schemas"]["ReferenciaDeCampo"] | null;
             /** Pecas */
             pecas?: string[];
+            /**
+             * Com Deslocamento
+             * @default true
+             */
+            com_deslocamento: boolean;
+            /** Geometrias */
+            geometrias?: string[];
         };
         /** PedidoDeCasos */
         PedidoDeCasos: {
@@ -13549,6 +14967,11 @@ export interface components {
             /** No */
             no: string;
         };
+        /** PedidoDeRevisao */
+        PedidoDeRevisao: {
+            /** Versao */
+            versao: number;
+        };
         /** PedidoDeRoteiro */
         PedidoDeRoteiro: {
             /** Objetivo */
@@ -13875,6 +15298,13 @@ export interface components {
              * @default
              */
             como: string;
+            /** Destino */
+            destino?: ("escopo" | "identificacao" | "material" | "criterios" | "projeto" | "rodada" | "linhas" | "regioes" | "arquivos") | null;
+            /**
+             * Campo
+             * @default
+             */
+            campo: string;
         };
         /** PerfilDaLista */
         PerfilDaLista: {
@@ -13910,6 +15340,32 @@ export interface components {
             desce: number | null;
             /** Manda Depois */
             manda_depois: string | null;
+        };
+        /**
+         * PinoNaEtapa
+         * @description Esforços de cálculo de um conector de pino num pico e as taxas da triagem do C4.
+         */
+        PinoNaEtapa: {
+            /** Nome */
+            nome: string;
+            /** Etapa */
+            etapa: number;
+            /** Carga */
+            carga?: number | null;
+            /** Fator */
+            fator: number;
+            /** Cortante Kn */
+            cortante_kN: number;
+            /** Axial Kn */
+            axial_kN: number;
+            /** Fletor Knm */
+            fletor_kNm: number;
+            /** Flexao */
+            flexao: number;
+            /** Cisalhamento */
+            cisalhamento: number;
+            /** Combinada */
+            combinada: number;
         };
         /** Planejamento */
         Planejamento: {
@@ -14048,6 +15504,56 @@ export interface components {
              * @default
              */
             origem: string;
+        };
+        /**
+         * PontoParaFadiga
+         * @description O ponto que governa a fadiga numa peça. σa e σm em von Mises; no método evento, na tensão que o estudo de fadiga usa.
+         */
+        PontoParaFadiga: {
+            /** Peca */
+            peca: string;
+            /** No */
+            no: number;
+            /** Ponto */
+            ponto: [
+                number,
+                number,
+                number
+            ];
+            /**
+             * Metodo
+             * @enum {string}
+             */
+            metodo: "ciclo" | "pulsante" | "evento";
+            /**
+             * Evento
+             * @default
+             */
+            evento: string;
+            /** Pico */
+            pico: number | null;
+            /** Alivio */
+            alivio?: number | null;
+            /** Sigma A Mpa */
+            sigma_a_MPa: number;
+            /** Sigma M Mpa */
+            sigma_m_MPa: number;
+            /** Sigma Max Mpa */
+            sigma_max_MPa: number;
+            /**
+             * Material
+             * @default
+             */
+            material: string;
+            /** Sut Mpa */
+            Sut_MPa?: number | null;
+            /** Sy Mpa */
+            Sy_MPa?: number | null;
+            /**
+             * Escoa
+             * @default false
+             */
+            escoa: boolean;
         };
         /**
          * PortaFisica
@@ -14653,6 +16159,28 @@ export interface components {
             origem: string;
         };
         /**
+         * RegiaoDeMalha
+         * @description Esfera em volta de um ponto onde a convergência de malha é medida. Sem ponto: o pico da rodada principal.
+         */
+        RegiaoDeMalha: {
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /** Ponto */
+            ponto?: [
+                number,
+                number,
+                number
+            ] | null;
+            /**
+             * Raio Mm
+             * @default 5
+             */
+            raio_mm: number;
+        };
+        /**
          * RegimeDaPeca
          * @description Parte dos elementos da peça em cada regime, em %, e o maior acréscimo de deformação ao repetir a carga.
          */
@@ -14748,6 +16276,19 @@ export interface components {
             forca_N?: number | null;
             /** Momento Nmm */
             momento_Nmm?: number | null;
+        };
+        /**
+         * RessalvaDaFadiga
+         * @description O que impede de aceitar uma vida que atende, até ser resolvido ou justificado.
+         */
+        RessalvaDaFadiga: {
+            /**
+             * Codigo
+             * @enum {string}
+             */
+            codigo: "escoa" | "media" | "kf" | "metodo" | "conferencia" | "estudo";
+            /** Texto */
+            texto: string;
         };
         /** RestauracaoDoHistorico */
         RestauracaoDoHistorico: {
@@ -14915,6 +16456,83 @@ export interface components {
             /** Travamentos Exigidos */
             travamentos_exigidos: components["schemas"]["TravamentoExigido"][];
             contencao?: components["schemas"]["ContencaoDaColuna"] | null;
+        };
+        /**
+         * ResultadoDaConvergencia
+         * @description O máximo ou a média de uma região em cada malha, da mais fina para a mais grossa, e o que Richardson diz deles.
+         */
+        ResultadoDaConvergencia: {
+            /**
+             * Regiao
+             * @default
+             */
+            regiao: string;
+            /**
+             * Grandeza
+             * @default maximo
+             * @enum {string}
+             */
+            grandeza: "maximo" | "media";
+            /** Ponto */
+            ponto?: [
+                number,
+                number,
+                number
+            ] | null;
+            /**
+             * Raio Mm
+             * @default 0
+             */
+            raio_mm: number;
+            /**
+             * H Mm
+             * @default []
+             */
+            h_mm: number[];
+            /**
+             * Valores
+             * @default []
+             */
+            valores: number[];
+            /**
+             * Nos
+             * @default []
+             */
+            nos: number[];
+            /**
+             * Razoes
+             * @default []
+             */
+            razoes: number[];
+            /**
+             * Comportamento
+             * @default insuficiente
+             * @enum {string}
+             */
+            comportamento: "monotona" | "oscilante" | "diverge" | "insuficiente";
+            /** Ordem P */
+            ordem_p?: number | null;
+            /** Extrapolado */
+            extrapolado?: number | null;
+            /** Gci Fino Pct */
+            gci_fino_pct?: number | null;
+            /** Assintotico */
+            assintotico?: number | null;
+            /**
+             * Atende
+             * @default false
+             */
+            atende: boolean;
+            /**
+             * Texto
+             * @default
+             */
+            texto: string;
+            /**
+             * Avisos
+             * @default []
+             */
+            avisos: string[];
         };
         /** ResultadoDaJunta */
         ResultadoDaJunta: {
@@ -15129,7 +16747,7 @@ export interface components {
             /** Zonas Limite */
             zonas_limite?: number | null;
             /** Zonas Grandeza */
-            zonas_grandeza?: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "deformacao_volta" | "deformacao_somada" | "regime") | null;
+            zonas_grandeza?: ("tensao_vm" | "tensao_p1" | "tensao_p2" | "tensao_p3" | "tensao_int" | "tensao_tri" | "tensao_sx" | "tensao_sy" | "tensao_sz" | "tensao_txy" | "tensao_tyz" | "tensao_txz" | "pressao_contato" | "erro_energia" | "deformacao_total" | "deformacao_plastica" | "deformacao_elastica" | "deformacao_ex" | "deformacao_ey" | "deformacao_ez" | "deformacao_gxy" | "deformacao_gxz" | "deformacao_gyz" | "fos" | "ux" | "uy" | "uz" | "ures" | "outra" | "fadiga_vida" | "fadiga_dano" | "fadiga_fator" | "fadiga_biaxialidade" | "deformacao_volta" | "deformacao_somada" | "regime") | null;
             /**
              * Zonas Total
              * @default 0
@@ -15221,13 +16839,49 @@ export interface components {
              * @default []
              */
             aberturas: components["schemas"]["AberturaEntreFaces"][];
+            /**
+             * Aberturas Da Boca
+             * @default []
+             */
+            aberturas_da_boca: components["schemas"]["AberturaDoPar"][];
+            tes?: components["schemas"]["CurvaTes"] | null;
+            /**
+             * Pinos
+             * @default []
+             */
+            pinos: components["schemas"]["PinoNaEtapa"][];
+            /**
+             * Linearizacoes
+             * @default []
+             */
+            linearizacoes: components["schemas"]["Linearizacao"][];
             mohr?: components["schemas"]["EstadoNoPonto"] | null;
+            /**
+             * Para Fadiga
+             * @default []
+             */
+            para_fadiga: components["schemas"]["PontoParaFadiga"][];
+            /**
+             * Para Juntas
+             * @default []
+             */
+            para_juntas: components["schemas"]["ConectorParaJunta"][];
+            /**
+             * Fadigas
+             * @default []
+             */
+            fadigas: components["schemas"]["FadigaDoSolid"][];
             /**
              * Conclusao
              * @default INCOMPLETO
              * @enum {string}
              */
             conclusao: "APROVADO" | "REPROVADO" | "INCOMPLETO" | "BLOQUEADO";
+            /**
+             * Governa
+             * @default
+             */
+            governa: string;
             /**
              * Resumo
              * @default
@@ -15248,6 +16902,17 @@ export interface components {
              * @default []
              */
             pendencias: components["schemas"]["PendenciaFea"][];
+            /**
+             * Roteiro
+             * @default []
+             */
+            roteiro: components["schemas"]["PassoDoRoteiro"][];
+            /**
+             * Inventario
+             * @default []
+             */
+            inventario: components["schemas"]["LinhaDoInventario"][];
+            cobertura?: components["schemas"]["CoberturaDaRodada"] | null;
         };
         /** ResultadoDaVerificacaoMetalica */
         ResultadoDaVerificacaoMetalica: {
@@ -15874,6 +17539,21 @@ export interface components {
              * @default
              */
             hash_entrada: string;
+            /**
+             * Revisao Das Regras
+             * @default
+             */
+            revisao_das_regras: string;
+            convergencia?: components["schemas"]["ConvergenciaDaMalha"] | null;
+            /**
+             * Mudancas Do Modelo
+             * @default []
+             */
+            mudancas_do_modelo: [
+                string,
+                string,
+                string
+            ][];
         };
         /** ResultadoMaquina */
         ResultadoMaquina: {
@@ -16025,7 +17705,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "fea_template" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Nome */
             nome: string;
             /** Versao */
@@ -16286,6 +17966,8 @@ export interface components {
             tamanho_do_elemento_mm?: number | null;
             /** Pecas */
             pecas?: components["schemas"]["PecaDaRodada"][];
+            /** Vinculos Declarados */
+            vinculos_declarados?: components["schemas"]["VinculoDeclarado"][];
         };
         /** RodadaDaBusca */
         RodadaDaBusca: {
@@ -16567,6 +18249,22 @@ export interface components {
             status_baixo: string;
             /** Status Alto */
             status_alto: string;
+        };
+        /** SequenciaDaEstrutura */
+        SequenciaDaEstrutura: {
+            /**
+             * Origem
+             * @enum {string}
+             */
+            origem: "SolidWorks" | "Robot";
+            /** Etapas */
+            etapas: components["schemas"]["EtapaDaSequencia"][];
+            /** Proxima */
+            proxima: string;
+            /** Concluidas */
+            concluidas: number;
+            /** Total */
+            total: number;
         };
         /** SerieDeExploracao */
         SerieDeExploracao: {
@@ -17045,7 +18743,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "fea_template" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Chave */
             chave: string;
             /** Rotulo */
@@ -17289,6 +18987,29 @@ export interface components {
             /** Amplificacao */
             amplificacao?: number | null;
         };
+        /**
+         * VerificacaoDoPrograma
+         * @description Casos com resposta conhecida, rodados pela versão que está no ar.
+         */
+        VerificacaoDoPrograma: {
+            /** Revisao Das Regras */
+            revisao_das_regras: string;
+            /**
+             * Versao
+             * @default
+             */
+            versao: string;
+            /**
+             * Casos
+             * @default []
+             */
+            casos: components["schemas"]["CasoDeReferencia"][];
+            /**
+             * Atende
+             * @default false
+             */
+            atende: boolean;
+        };
         /** VerificacaoFea */
         VerificacaoFea: {
             /** Codigo */
@@ -17336,6 +19057,46 @@ export interface components {
              * @default
              */
             texto: string;
+            /**
+             * Regra
+             * @default
+             */
+            regra: string;
+            /**
+             * Natureza
+             * @default controle
+             * @enum {string}
+             */
+            natureza: "normativo" | "projeto" | "analogia" | "exploratorio" | "controle";
+            /**
+             * Revisao
+             * @default
+             */
+            revisao: string;
+            /**
+             * Peca
+             * @default
+             */
+            peca: string;
+            /** Etapa */
+            etapa?: number | null;
+            /**
+             * Evidencia
+             * @default
+             */
+            evidencia: string;
+            /**
+             * Proxima Acao
+             * @default
+             */
+            proxima_acao: string;
+            /** Destino */
+            destino?: ("escopo" | "identificacao" | "material" | "criterios" | "projeto" | "rodada" | "linhas" | "regioes" | "arquivos") | null;
+            /**
+             * Campo
+             * @default
+             */
+            campo: string;
         };
         /** VerificacaoMetalicaGravada */
         VerificacaoMetalicaGravada: {
@@ -17418,6 +19179,25 @@ export interface components {
             vigas: components["schemas"]["VigaDePisoGravada"][];
             padrao: components["schemas"]["EntradaDaVigaDePiso"];
             base: components["schemas"]["LegendaDaBase"] | null;
+        };
+        /**
+         * VinculoDeclarado
+         * @description O que o engenheiro diz de um vínculo com deslocamento imposto: montagem e operação valem com justificativa; erro bloqueia.
+         */
+        VinculoDeclarado: {
+            /** Nome */
+            nome: string;
+            /**
+             * Intencao
+             * @default erro
+             * @enum {string}
+             */
+            intencao: "montagem" | "operacao" | "erro";
+            /**
+             * Justificativa
+             * @default
+             */
+            justificativa: string;
         };
         /** VinculoDoEstudo */
         VinculoDoEstudo: {
@@ -17561,6 +19341,18 @@ export interface components {
              * @default false
              */
             plano: boolean;
+            /**
+             * Corpos
+             * @default 0
+             */
+            corpos: number;
+            /**
+             * Itens Da Lista
+             * @default 0
+             */
+            itens_da_lista: number;
+            /** Ensaios */
+            ensaios?: components["schemas"]["CasoNoSolidWorks"][];
             /** Arquivos */
             arquivos?: {
                 [key: string]: string;
@@ -24156,6 +25948,46 @@ export interface operations {
             };
         };
     };
+    sequencia_da_estrutura_api_v1_modelo_projects__projeto_id__sequence_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SequenciaDaEstrutura"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
     esqueleto_para_portico_api_v1_modelo_projects__projeto_id__frame_skeleton_get: {
         parameters: {
             query?: {
@@ -26973,6 +28805,44 @@ export interface operations {
             };
         };
     };
+    casos_de_referencia_api_v1_analysis_solidworks_results_reference_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificacaoDoPrograma"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
     analisar_estudo_api_v1_analysis_solidworks_results_preview_post: {
         parameters: {
             query?: never;
@@ -27035,6 +28905,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CampoNaPeca"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    ligacoes_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__links_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LigacoesDoEstudo"];
                 };
             };
             /** @description Módulo não liberado para esta conta. */
@@ -27227,6 +29138,137 @@ export interface operations {
             };
         };
     };
+    aceitar_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeAceite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeaGravado"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    nova_revisao_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__revision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDeRevisao"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeaGravado"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    memorial_aceito_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__memorial_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
     emitir_api_v1_analysis_solidworks_results_report__formato__post: {
         parameters: {
             query?: never;
@@ -27251,6 +29293,129 @@ export interface operations {
                     "text/csv": unknown;
                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
                 };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    listar_modelos_api_v1_analysis_solidworks_results_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModeloGravado"][];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    gravar_modelo_api_v1_analysis_solidworks_results_projects__projeto_id__templates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModeloDeEscopo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModeloGravado"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    apagar_modelo_api_v1_analysis_solidworks_results_projects__projeto_id__templates__doc_id__delete: {
+        parameters: {
+            query: {
+                versao: number;
+            };
+            header?: never;
+            path: {
+                projeto_id: string;
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Módulo não liberado para esta conta. */
             403: {

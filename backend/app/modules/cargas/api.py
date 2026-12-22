@@ -12,6 +12,7 @@ from app.calculo import cargas as motor
 from app.dependencias_de_conta import UsuarioAtual
 from app.erros import FalhaDaApi
 from app.models import tabelas as t
+from app.modules.modelo.sequencia import eixos_do_plano, esqueleto_do_projeto
 from app.modules.plataforma import documentos_projeto as dp
 from app.modules.plataforma.projeto_api import _executar
 from app.repositories.banco import Banco
@@ -33,9 +34,17 @@ def _vista(projeto: t.Projeto, ferramenta: s.Ferramenta) -> s.DocumentoDeCargas:
     plano = dp.do_tipo(projeto, s.TIPOS["plano_cargas"])
     conteudo = doc.conteudo if doc else {}
     origem_base = conteudo.get("base_versao")
+    dados = conteudo["entrada"] if doc else _executar(motor.catalogo, ferramenta).padrao
+    modelo = dp.mapa(projeto, incluir_modelo=True)
+    if not doc and ferramenta == "plano_cargas":
+        dados = {**dados, "eixos": eixos_do_plano(modelo)}
+    geometria, eixo = esqueleto_do_projeto(modelo)
+    trazido = motor.com_o_esqueleto(ferramenta, dados, geometria, eixo) if geometria else dados
+    if not doc:
+        dados = trazido
     return s.DocumentoDeCargas(
         documento=ResumoDeDocumento.model_validate(doc) if doc else None,
-        dados=conteudo["entrada"] if doc else _executar(motor.catalogo, ferramenta).padrao,
+        dados=dados, esqueleto={k: v for k, v in trazido.items() if v != dados.get(k)} or None,
         resultado=conteudo.get("resultado"), versao_plano=plano.versao if plano else 0,
         base_versao=base_versao, base_disponivel=base is not None, usar_base=origem_base is not None,
         base_desatualizada=bool(doc and dp.fonte_de_carga_desatualizada(doc)),
@@ -140,7 +149,7 @@ def enviar(
         raise FalhaDaApi(409, "dados_projeto_alterados", "Recalcule e salve as ações antes de enviar ao plano.")
     atual = dp.do_tipo(projeto, "load_plan")
     dp.conferir_versao(atual, pedido.versao_plano)
-    anteriores = atual.conteudo if atual else {}
+    anteriores = atual.conteudo if atual else {"entrada": {"eixos": eixos_do_plano(dp.mapa(projeto, incluir_modelo=True))}}
     dados, codigos = _executar(
         motor.enviar_ao_plano, ferramenta, fonte.conteudo["entrada"], anteriores.get("entrada", {}), pedido.forma,
     )

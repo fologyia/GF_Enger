@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.calculo.fea import historico
+from app.calculo.fea import fadiga, historico
 from app.calculo.fea import verificacoes as v
 from app.calculo.fea.verificacoes import num, pct
 from app.schemas import resultados_fea as s
@@ -114,6 +114,21 @@ def _zonas(r: s.ResultadoDaRodada) -> str | None:
             f"({num(x, 1)}; {num(y, 1)}; {num(w, 1)}) mm.")
 
 
+def _da_fadiga(f: s.FadigaDoSolid) -> str:
+    metodo = fadiga.descrever_metodo(f)
+    texto = f"O estudo de fadiga “{f.estudo}” do SolidWorks ({metodo}) dá " if f.vida or f.dano else ""
+    if f.vida is not None:
+        texto += (f"todos os pontos com vida de pelo menos {num(f.vida.valor, 0)} {f.unidade_da_vida}, o fim da curva S-N" if f.vida_no_teto else
+                  f"vida mínima de {num(f.vida.valor, 0)} {f.unidade_da_vida} no nó {f.vida.no}" + (f" ({f.vida.componente})" if f.vida.componente else ""))
+    elif f.dano is not None:
+        texto += f"dano máximo de {pct(f.dano.valor, 1)} no nó {f.dano.no}" + (f" ({f.dano.componente})" if f.dano.componente else "")
+    if texto and f.dano_exigido_pct is not None:
+        texto += f". A exigência consome {'até ' if f.vida_no_teto else ''}{pct(f.dano_exigido_pct, 1)} da vida"
+    if (c := f.conferencia) is not None and c.confere:
+        texto += (f". A tensão do ponto, {num(c.sigma_eq_MPa, 1)} MPa já corrigida, bate com a curva S-N na vida lida")
+    return texto + "." if texto else ""
+
+
 def escrever(estudo: s.EstudoFea, resultado: s.ResultadoFea, r: s.ResultadoDaRodada) -> list[str]:
     m = estudo.material
     fy = m.fy_MPa or r.fy_deduzido_MPa
@@ -167,6 +182,7 @@ def escrever(estudo: s.EstudoFea, resultado: s.ResultadoFea, r: s.ResultadoDaRod
     elif total is not None and r.analise == "nao_linear":
         textos.append(f"A deformação total chega a {pct(total.estatistica.maximo, 3)} em {lugar(total.maximo)}. "
                       "O CSV não separa a parte plástica.")
+    textos += [_da_fadiga(f) for f in r.fadigas]
     outras = [x for x in resultado.comparacao if x.chave != r.chave]
     iguais = [x for x in outras if x.comparavel and x.diferenca_pct is not None]
     if iguais:
@@ -191,6 +207,8 @@ def hipoteses(estudo: s.EstudoFea, r: s.ResultadoDaRodada) -> list[str]:
         lista.append(f"Análise linear: critério de von Mises com FS requerido de {num(c.fs_requerido, 2)}.")
     else:
         lista.append(f"Análise não linear: deformação plástica limitada a {pct(c.limite_plastico_pct, 1)} e carga de verificação atingida.")
+    if r.fadigas:
+        lista.append("Fadiga: a vida e o dano são os calculados pelo SolidWorks Simulation; o programa compara com a exigência e não refaz a conta.")
     if estudo.material.origem.strip():
         lista.append(f"Origem dos dados do material: {estudo.material.origem.strip()}.")
     elif estudo.material.fy_MPa is None and r.fy_deduzido_MPa:
