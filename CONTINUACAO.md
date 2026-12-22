@@ -1986,6 +1986,8 @@ foi integrada em 14/12/2026.
     com metade da amplitude); razão de carga digitada e não usada pelo evento vira aviso; a lei do material voltou
     a ser medida no estudo linear, em que a macro marca toda peça como elástica.
   - Validação: 7.703 testes de backend (4 pulados), 342 unitários, typecheck, build e 4 e2e.
+  - Publicado no release `r1797942297405` (commit `0904cbc`; backup em
+    `/var/backups/gbenger/r1797942297405/dados.tar.gz`; 2 projetos e 8 documentos mantidos).
 
 ### 11.39. Fórmulas de artigos (20/12/2026)
 
