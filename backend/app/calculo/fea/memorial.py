@@ -1113,7 +1113,7 @@ def _ligacoes(e: s.EscopoDoEstudo, r: s.ResultadoDaRodada) -> list[Bloco]:
             _p("Ponto de cada peça que governa a fadiga. Com pico e alívio, σa = vM(σ_pico − σ_alívio)/2 e "
                "σm = vM((σ_pico + σ_alívio)/2), no ponto de maior tensão alternada equivalente de Goodman. Só com o pico, a carga "
                "vai de zero a ele (R = 0) e σa = σm = σmáx/2. A tensão do modelo já inclui a concentração de tensão."
-               + (" Onde aparece o nome de um evento, o ponto e o ciclo são os do estudo de fadiga do SolidWorks."
+               + (" Onde aparece o nome de um evento, o ponto, o ciclo e a tensão (von Mises, P1 − P3 ou principal) são os do estudo de fadiga do SolidWorks."
                   if any(x.metodo == "evento" for x in r.para_fadiga) else "")),
             _tabela("Ponto para a Análise de fadiga", ["Peça", "Nó", "Etapas", "σa (MPa)", "σm (MPa)", "σmáx (MPa)", "Observação"], [
                 [x.peca or "—", str(x.no), f"{x.pico} → {x.alivio}" if x.metodo == "ciclo" else x.evento if x.metodo == "evento" else f"0 → {x.pico if x.pico is not None else 'carga'}",

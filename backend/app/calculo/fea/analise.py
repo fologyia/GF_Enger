@@ -470,8 +470,9 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, carregar: Carregar) -> s.Resu
     r.para_juntas = ligacoes.para_juntas(conteudo.solver, r.ciclos)
 
     _achar_zonas(r, rodada, m, fy, vm, total, plastica)
-    # A lei se mede nas peças que têm o material do estudo; a elástica não segue a curva de propósito.
-    do_material = [p.nome for p in rodada.pecas if p.verificar and not p.elastica and p.material.fy_MPa == fy] if rodada.pecas else None
+    # A lei se mede nas peças que têm o material do estudo; na não linear, a elástica não segue a curva de propósito.
+    nao_linear = rodada.analise == "nao_linear"
+    do_material = [p.nome for p in rodada.pecas if p.verificar and not (nao_linear and p.elastica) and p.material.fy_MPa == fy] if rodada.pecas else None
     r.lei = _lei(m, fy, so_das_pecas(vm, do_material), so_das_pecas(total, do_material))
     r.evolucao = _evolucao(rodada, conteudo)
     r.verificacoes = _verificar(estudo, rodada, r, conteudo, fy, fora, teto, (vm, fos, total))

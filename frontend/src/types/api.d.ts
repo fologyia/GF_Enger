@@ -6734,6 +6734,18 @@ export interface components {
             avisos: string[];
         };
         /**
+         * CicloDaFadiga
+         * @description Tensão alternada e média do evento no ponto de menor vida, antes da correção da média e do Kf.
+         */
+        CicloDaFadiga: {
+            /** Evento */
+            evento: string;
+            /** Sigma A Mpa */
+            sigma_a_MPa: number;
+            /** Sigma M Mpa */
+            sigma_m_MPa: number;
+        };
+        /**
          * CicloDoEstudo
          * @description Um pico e o alívio depois dele, com as medidas da peça que mais deforma.
          */
@@ -10210,6 +10222,8 @@ export interface components {
             tipo?: ("alternado" | "repetido" | "razao" | "picos" | "variavel") | null;
             /** R */
             R?: number | null;
+            /** R Sem Uso */
+            R_sem_uso?: number | null;
             /** Ciclos */
             ciclos?: number | null;
             /** Repeticoes */
@@ -10520,6 +10534,7 @@ export interface components {
              * @default []
              */
             ressalvas: components["schemas"]["RessalvaDaFadiga"][];
+            ciclo?: components["schemas"]["CicloDaFadiga"] | null;
             conferencia?: components["schemas"]["ConferenciaDaFadiga"] | null;
             /**
              * Sem Conferencia
@@ -15384,7 +15399,7 @@ export interface components {
         };
         /**
          * PontoParaFadiga
-         * @description O ponto que governa a fadiga numa peça, com as tensões alternada e média em von Mises.
+         * @description O ponto que governa a fadiga numa peça. σa e σm em von Mises; no método evento, na tensão que o estudo de fadiga usa.
          */
         PontoParaFadiga: {
             /** Peca */

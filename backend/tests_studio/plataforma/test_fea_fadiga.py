@@ -171,6 +171,44 @@ def test_curva_asme_nao_sai_do_solidworks_e_dispensa_o_kf() -> None:
     assert f.conferencia is None and "ASME" in f.sem_conferencia and "kf" not in [x.codigo for x in f.ressalvas]
 
 
+def test_curva_asme_ainda_manda_o_ciclo_do_evento() -> None:
+    """Alternado (R = −1) sem pontos da curva: σa é a tensão inteira, e não a metade do zero ao máximo."""
+    r = _rodar(d.pacote_de_fadiga(fonte=2, tipo=0))[1]
+    (p,) = r.para_fadiga
+    assert r.fadigas[0].conferencia is None
+    assert (p.metodo, p.evento, p.no, p.sigma_a_MPa, p.sigma_m_MPa) == ("evento", "Evento-1", 101, pytest.approx(300), pytest.approx(0))
+
+
+@pytest.mark.parametrize(("tipo", "razao", "avisa"), [(0, "0,5", True), (1, "0,5", True), (0, "-1", False), (0, "0", False), (2, "0,5", False)])
+def test_razao_digitada_que_o_evento_nao_usa_vira_aviso(tipo: int, razao: str, avisa: bool) -> None:
+    pacote = {n: b.replace(f"evento;Evento-1;{tipo};;".encode(), f"evento;Evento-1;{tipo};{razao};".encode())
+              for n, b in d.pacote_de_fadiga(tipo=tipo).items()}
+    f = _rodar(pacote)[1].fadigas[0]
+    assert any("razão de carga 0,5" in a for a in f.avisos) is avisa
+    assert f.eventos[0].R == {0: -1, 1: 0, 2: 0.5}[tipo]
+
+
+def test_lei_do_material_na_linear_vale_para_peca_elastica() -> None:
+    """A macro marca toda peça do estudo linear como elástica: a lei se mede nela mesmo assim."""
+    from app.calculo.fea import verificacoes
+    pacote = d.pacote_de_fadiga()
+    campo = next(n for n in pacote if "etapa-1" in n)
+    linhas = pacote[campo].decode("cp1252").splitlines()
+    i = next(k for k, x in enumerate(linhas) if x.startswith("No;"))
+    razao = verificacoes.razao_teorica(s.Material(E_MPa=d.E_MPA, nu=0.29))
+    elementos = [*linhas[:i], "Elemento;ESTRN;X (mm);Y (mm);Z (mm);Componente"]
+    for x in linhas[i + 1:]:
+        c = x.split(";")
+        elementos.append(";".join([c[0], f"{float(c[1].replace(',', '.')) / 1e6 / razao:.6E}".replace(".", ","), *c[5:]]))
+    pacote[campo.replace(".csv", "-elementos.csv")] = "\r\n".join(elementos).encode("cp1252")
+    dados = next(n for n in pacote if n.endswith("Linear 1-dados.csv"))
+    material = next(x for x in pacote[dados].decode("cp1252").splitlines() if x.startswith("material;")).split(";")
+    pacote[dados] += ("peca;Barra-1;" + ";".join([material[1], "0", *material[2:6], "", "105"]) + "\r\n").encode("cp1252")
+    r = _rodar(pacote)[1]
+    lei = next(v for v in r.verificacoes if v.codigo == "lei")
+    assert lei.status == "PASS" and r.lei and r.lei.razao_elastica_MPa == pytest.approx(razao, rel=1e-3)
+
+
 @pytest.mark.parametrize(("status", "kf", "esperado"), [("Atende", 1.0, "PASS"), ("Não atende", 0.8, "FAIL"), ("Inconclusivo", 1.0, "NOT_EVALUATED")])
 def test_analise_de_fadiga_ligada_confere_o_solidworks(status: str, kf: float, esperado: str) -> None:
     """A conta à mão resolve a ressalva que ela mesma trata; se reprova, vale o desfavorável."""

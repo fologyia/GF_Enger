@@ -26,7 +26,11 @@ associado, na mesma pasta; só sai a fadiga sozinha se esse estudo estiver sem r
 eventos, sai o primeiro, e a macro avisa para rodar na aba dos outros.
 
 No evento, o tipo de carga manda: com "totalmente reversível" o Simulation usa R = −1, e a razão que fica
-guardada no evento (0,5, por exemplo) não entra na conta. Conferido numa cantoneira real em 22/12/2026.
+guardada no evento (0,5, por exemplo) não entra na conta. O programa
+avisa quando ela existe e não é −1 nem 0. Conferido numa cantoneira real em 22/12/2026.
+
+O ponto mandado para a Análise de fadiga usa o ciclo do evento mesmo com a curva S-N ASME, que não sai do
+SolidWorks: só a conferência na curva precisa dos pontos dela.
 
 **Etapas.** Na não linear ela sugere `P`: os picos e alívios da curva da carga e alguns pontos da
 primeira subida. Exportar todas as etapas só custa tempo.

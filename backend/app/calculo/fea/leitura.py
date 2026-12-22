@@ -510,7 +510,10 @@ def _da_fadiga(f: DadosDaFadiga, tipo: str, n: list[str]) -> None:
             interacao=_qual(("aleatoria", "nenhuma"), n[3]), vida_infinita=(numero(n[4]) or None) if n[4] else None)
     elif tipo == "evento":
         razao = {"alternado": -1.0, "repetido": 0.0}.get(qual := _qual(_EVENTOS, n[1]), numero(n[2]) if n[2] and qual == "razao" else None)
-        f.eventos.append(s.EventoDeFadiga(nome=n[0], tipo=qual, R=razao, ciclos=(numero(n[3]) or None) if n[3] else None,
+        # O Simulation guarda a última razão digitada, mesmo com um tipo de carga que não a usa. −1 e 0 podem ser só o padrão.
+        digitada = numero(n[2]) if n[2] and qual in ("alternado", "repetido") else None
+        sem_uso = digitada if digitada is not None and min(abs(digitada), abs(digitada + 1)) > 0.01 else None
+        f.eventos.append(s.EventoDeFadiga(nome=n[0], tipo=qual, R=razao, R_sem_uso=sem_uso, ciclos=(numero(n[3]) or None) if n[3] else None,
                                           repeticoes=(numero(n[4]) or None) if n[4] else None))
     elif tipo == "evento_estudo":
         dono = next((e for e in f.eventos if e.nome == n[0]), None)

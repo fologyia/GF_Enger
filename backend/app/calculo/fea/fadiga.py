@@ -254,6 +254,23 @@ def _alternada_e_media(conteudo: Conteudo, rodada: s.Rodada, ev: s.EventoDeFadig
     return abs(tensao) * abs(1 - ev.R) / 2, tensao * (1 + ev.R) / 2
 
 
+def _ciclo(saida: s.FadigaDoSolid, conteudo: Conteudo, rodada: s.Rodada, p: _Ponto) -> s.CicloDaFadiga | None:
+    """O ciclo do único evento no ponto de menor vida. Não precisa da curva S-N."""
+    if len(saida.eventos) != 1 or saida.vida is None or saida.opcoes is None or saida.opcoes.tensao is None:
+        return None
+    ev = saida.eventos[0]
+    if ev.tipo == "variavel":
+        return None
+    lido = _alternada_e_media(conteudo, rodada, ev, saida.opcoes.tensao, p)
+    return None if isinstance(lido, str) else s.CicloDaFadiga(evento=ev.nome, sigma_a_MPa=lido[0], sigma_m_MPa=lido[1])
+
+
+def _razoes_sem_uso(eventos: list[s.EventoDeFadiga]) -> list[str]:
+    return [f"o evento “{ev.nome}” guarda a razão de carga {num(ev.R_sem_uso, 2)}, mas o tipo de carga dele é {EVENTO[ev.tipo]}, e o SolidWorks "
+            f"calculou assim. Se a carga real tem R = {num(ev.R_sem_uso, 2)}, troque o tipo do evento para razão de carga e rode a fadiga de novo."
+            for ev in eventos if ev.R_sem_uso is not None and ev.tipo is not None]
+
+
 def _conferir(saida: s.FadigaDoSolid, conteudo: Conteudo, rodada: s.Rodada, p: _Ponto) -> s.ConferenciaDaFadiga | str:
     """Leva a tensão do ponto à curva S-N. A comparação é em tensão: na vida, 10 % de tensão viram um fator de 2 ou mais."""
     if len(saida.eventos) != 1 or saida.vida is None:
@@ -457,7 +474,9 @@ def avaliar(estudo: s.EstudoFea, rodada: s.Rodada, conteudo: Conteudo, avaliada:
             ponto = _Ponto(pior.no, pior.ponto, material, material.fy_MPa or fy)
         teto = _teto(lida, saida, ponto.material.nome if ponto else "")
         saida.vida_no_teto = bool(saida.vida is not None and teto is not None and saida.vida.valor >= 0.999 * teto)
+        saida.avisos += _razoes_sem_uso(saida.eventos)
         if ponto is not None:
+            saida.ciclo = _ciclo(saida, conteudo, rodada, ponto)
             conferida = _conferir(saida, conteudo, rodada, ponto)
             if isinstance(conferida, str):
                 saida.sem_conferencia = conferida

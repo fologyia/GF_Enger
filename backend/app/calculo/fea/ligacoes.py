@@ -4,8 +4,8 @@ Fadiga: com pico e alívio exportados, a tensão alternada e a média saem do te
 σa = vM(σ_pico − σ_alívio)/2 e σm = vM((σ_pico + σ_alívio)/2), e o ponto escolhido é o de maior tensão alternada
 equivalente de Goodman, σa/(1 − σm/Sut). Sem o alívio, a carga vai de zero ao pico (R = 0): σa = σm = σmáx/2.
 A média em von Mises não tem sinal; uma média de compressão entra como tração, a favor da segurança.
-Com um estudo de fadiga do SolidWorks conferido, vai o ponto de menor vida dele, com o ciclo do evento: a Análise de
-fadiga é a conferência à mão, e as duas contas precisam ser do mesmo caso.
+Com um estudo de fadiga do SolidWorks, vai o ponto de menor vida dele, com o ciclo do evento e a tensão que o estudo usa:
+a Análise de fadiga é a conferência à mão, e as duas contas precisam ser do mesmo caso, mesmo sem os pontos da curva S-N.
 """
 
 from __future__ import annotations
@@ -76,8 +76,8 @@ def para_fadiga(rodada: s.Rodada, conteudo: Conteudo, m: s.Material, etapa: int 
     for nome, material, filtro in _da_peca(rodada, m):
         sut, sy = material.fu_MPa, material.fy_MPa or fy
         melhor: tuple[float, s.PontoParaFadiga] | None = None
-        do_evento = next((f for f in fadigas or [] if f.conferencia and f.vida and f.vida.ponto and (not nome or f.vida.componente == nome)), None)
-        if do_evento is not None and (c := do_evento.conferencia) and (v := do_evento.vida) and v.ponto:
+        do_evento = next((f for f in fadigas or [] if f.ciclo and f.vida and f.vida.ponto and (not nome or f.vida.componente == nome)), None)
+        if do_evento is not None and (c := do_evento.ciclo) and (v := do_evento.vida) and v.ponto:
             melhor = 0.0, s.PontoParaFadiga(
                 peca=nome, no=v.no, ponto=v.ponto, metodo="evento", evento=c.evento, pico=None,
                 sigma_a_MPa=c.sigma_a_MPa, sigma_m_MPa=c.sigma_m_MPa, sigma_max_MPa=c.sigma_a_MPa + abs(c.sigma_m_MPa),

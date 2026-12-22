@@ -23395,6 +23395,30 @@
         ],
         "title": "CenaParaVisualizar"
       },
+      "CicloDaFadiga": {
+        "properties": {
+          "evento": {
+            "type": "string",
+            "title": "Evento"
+          },
+          "sigma_a_MPa": {
+            "type": "number",
+            "title": "Sigma A Mpa"
+          },
+          "sigma_m_MPa": {
+            "type": "number",
+            "title": "Sigma M Mpa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "evento",
+          "sigma_a_MPa",
+          "sigma_m_MPa"
+        ],
+        "title": "CicloDaFadiga",
+        "description": "Tensão alternada e média do evento no ponto de menor vida, antes da correção da média e do Kf."
+      },
       "CicloDoEstudo": {
         "properties": {
           "pico": {
@@ -30644,6 +30668,17 @@
             ],
             "title": "R"
           },
+          "R_sem_uso": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "R Sem Uso"
+          },
           "ciclos": {
             "anyOf": [
               {
@@ -31382,6 +31417,16 @@
             "type": "array",
             "title": "Ressalvas",
             "default": []
+          },
+          "ciclo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CicloDaFadiga"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "conferencia": {
             "anyOf": [
@@ -42924,7 +42969,7 @@
           "sigma_max_MPa"
         ],
         "title": "PontoParaFadiga",
-        "description": "O ponto que governa a fadiga numa peça, com as tensões alternada e média em von Mises."
+        "description": "O ponto que governa a fadiga numa peça. σa e σm em von Mises; no método evento, na tensão que o estudo de fadiga usa."
       },
       "PortaFisica": {
         "properties": {

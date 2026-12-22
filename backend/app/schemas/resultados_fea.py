@@ -462,6 +462,8 @@ class EventoDeFadiga(_Modelo):
     tipo: TipoDeEvento | None = None
     #: Razão entre a menor e a maior carga do ciclo.
     R: float | None = None
+    #: Razão digitada no evento que o tipo de carga dele não usa.
+    R_sem_uso: float | None = None
     ciclos: float | None = None
     #: Só na amplitude variável: quantas vezes o histórico se repete.
     repeticoes: float | None = None
@@ -502,6 +504,14 @@ class RessalvaDaFadiga(_Modelo):
 
     codigo: Literal["escoa", "media", "kf", "metodo", "conferencia", "estudo"]
     texto: str
+
+
+class CicloDaFadiga(_Modelo):
+    """Tensão alternada e média do evento no ponto de menor vida, antes da correção da média e do Kf."""
+
+    evento: str
+    sigma_a_MPa: float
+    sigma_m_MPa: float
 
 
 class ConferenciaDaFadiga(_Modelo):
@@ -545,6 +555,8 @@ class FadigaDoSolid(_Modelo):
     substituicao: str = ""
     proxima_acao: str = ""
     ressalvas: list[RessalvaDaFadiga] = []
+    #: Existe mesmo sem os pontos da curva S-N (as ASME não saem do SolidWorks).
+    ciclo: CicloDaFadiga | None = None
     conferencia: ConferenciaDaFadiga | None = None
     sem_conferencia: str = ""
     avisos: list[str] = []
@@ -554,7 +566,7 @@ class FadigaDoSolid(_Modelo):
 
 
 class PontoParaFadiga(_Modelo):
-    """O ponto que governa a fadiga numa peça, com as tensões alternada e média em von Mises."""
+    """O ponto que governa a fadiga numa peça. σa e σm em von Mises; no método evento, na tensão que o estudo de fadiga usa."""
 
     peca: str
     no: int

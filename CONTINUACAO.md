@@ -1979,6 +1979,13 @@ foi integrada em 14/12/2026.
   - Publicado no release `r1797888565107` (commit `5104a7e`; backup em
     `/var/backups/gbenger/r1797888565107/dados.tar.gz`; 2 projetos e 8 documentos mantidos). O `main` foi
     avançado até este ponto.
+- Fadiga com peça real e macro v5 (22/12/2026):
+  - a v4 leu a fadiga de uma cantoneira real (9.282 nós, extremos iguais aos do modelo); a v5 exporta o estudo
+    associado também pela aba da fadiga. A v5 rodou no SolidWorks pela aba do estudo; pela aba da fadiga, ainda não;
+  - o ponto para a Análise de fadiga usa o ciclo do evento mesmo com curva S-N ASME (antes caía em zero ao máximo,
+    com metade da amplitude); razão de carga digitada e não usada pelo evento vira aviso; a lei do material voltou
+    a ser medida no estudo linear, em que a macro marca toda peça como elástica.
+  - Validação: 7.703 testes de backend (4 pulados), 342 unitários, typecheck, build e 4 e2e.
 
 ### 11.39. Fórmulas de artigos (20/12/2026)
 
