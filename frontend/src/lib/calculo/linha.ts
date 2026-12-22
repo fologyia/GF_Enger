@@ -8,7 +8,8 @@ import { lerUnidade } from "./unidades"
 
 export type LinhaLida =
   | { tipo: "vazia" }
-  | { tipo: "titulo" | "texto"; texto: string }
+  | { tipo: "titulo"; texto: string }
+  | { tipo: "texto"; texto: string }
   /** `em`: a unidade pedida para o resultado. */
   | { tipo: "conta"; nome?: string; expressao: string; em?: string }
 

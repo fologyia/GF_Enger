@@ -9,7 +9,7 @@ import { escreverNumero } from "./escrever"
 import { chaveDoNome, lerNumero, nomeDeFormula, renomearNaFormula, type Escrita } from "./ler"
 import { comporLinha, lerLinha } from "./linha"
 import { semAcento } from "./texto"
-import { ehPura, levarPara, lerUnidade, mesmaGrandeza, MOEDAS, semNada, textoDaUnidade } from "./unidades"
+import { CONTAGENS, ehPura, levarPara, lerUnidade, mesmaGrandeza, MOEDAS, semNada, textoDaUnidade } from "./unidades"
 import { comparar, dataIso, Falha, lerData, lerIso, type Valor } from "./valores"
 
 export interface CelulaLida { valor: Celula; tipo: TipoDeColuna; /** A unidade escrita junto do número: "R$ 12,50", "6 m". */ unidade?: string }
@@ -101,8 +101,8 @@ export function colar(t: TabelaDoCaderno, linhas: readonly number[], daColuna: n
 export function nomeEUnidade(titulo: string): { nome: string; unidade?: string } {
   const m = /^(.*?)\s*[([]([^()[\]]+)[)\]]\s*$/.exec(titulo.trim())
   if (!m?.[1]) return { nome: titulo.trim() }
-  const u = lerUnidade(m[2]!)
-  return u.rotulo && !u.pct ? { nome: titulo.trim() } : { nome: m[1], unidade: textoDaUnidade(u) }
+  const u = lerUnidade(m[2]!), conta = CONTAGENS.has(m[2]!.trim().toLocaleLowerCase("pt-BR"))
+  return u.rotulo && !u.pct && !conta ? { nome: titulo.trim() } : { nome: m[1], unidade: textoDaUnidade(u) }
 }
 export function nomeLivre(base: string, usados: readonly string[]): string {
   const chaves = new Set(usados.map(chaveDoNome))

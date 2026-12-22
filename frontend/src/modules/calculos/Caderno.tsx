@@ -2,7 +2,7 @@
  * Um caderno aberto: à esquerda as contas, uma por linha; à direita os estudos delas, em matriz e em curva.
  * Tudo se refaz enquanto se digita, e o caderno se guarda sozinho.
  */
-import { ArrowRight, ChevronLeft, ClipboardPaste, CloudAlert, CloudCheck, FolderOpen, Grid3x3, Loader2, Redo2, RotateCcw, Table2, Undo2 } from "lucide-react"
+import { ArrowRight, ChevronLeft, ClipboardPaste, CloudAlert, CloudCheck, FileSpreadsheet, FolderOpen, Grid3x3, Loader2, Redo2, RotateCcw, Table2, Undo2 } from "lucide-react"
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels"
@@ -10,11 +10,13 @@ import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels"
 import { Botao, BotaoIcone, cx, Vazio } from "@/components/ui"
 import { calcular, nomesDe, numeroDe, type ColunaDeTabela, type LinhaDeConta, type TabelaDoCaderno } from "@/lib/calculo/caderno"
 import { estudoSugerido, matrizDe, type Estudo, type Fonte } from "@/lib/calculo/estudo"
+import { planilhaDoCaderno, type Rotulos } from "@/lib/calculo/excel/planilha"
 import { nomeDaFuncao } from "@/lib/calculo/funcoes"
 import { lerFormula, nomeDeFormula } from "@/lib/calculo/ler"
 import { guardarFormula, guardarLinha, lerLinha, trocarNumero } from "@/lib/calculo/linha"
 import { nomeLivre, pareceTabela, renomearColuna, renomearTabela, resumirPor, tabelaDeCelulas } from "@/lib/calculo/tabela"
 import { textoDaUnidade } from "@/lib/calculo/unidades"
+import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { lerPlanilha } from "@/modules/formula-studio/lib/planilha"
 import { vistaDaArea } from "@/modules/inicio/areas"
 import { mensagemDoErro } from "@/services/api"
@@ -25,7 +27,7 @@ import { useEstacao } from "@/stores/workspace"
 import { Balao, NomeBonito, useEscrita } from "./comum"
 import { Contas, type Edicao } from "./Contas"
 import type { CampoDeContaRef } from "./ContaBonita"
-import { novoId, useAtualizarLista, useCadernos, type Bloco } from "./dados"
+import { baixarPlanilha, novoId, useAtualizarLista, useCadernos, type Bloco } from "./dados"
 import { definirResumo, ficarComEsta, salvarAgora, useCaderno, type Situacao } from "./estado"
 import { BlocoDeEstudo, nomeDaConta } from "./Estudo"
 import { MiniMatriz } from "./Matriz"
@@ -133,6 +135,22 @@ function Mesa() {
     mudar((c) => ({ ...c, contas: c.contas.map((l) => { const v = valores.get(l.id), d = agora.get(l.id); return v === undefined || !d || numeroDe(d) === v ? l : { ...l, texto: trocarNumero(l.texto, v, textoDaUnidade(d.u)) } }) }))
   }, [mudar, tabelas, escrita])
 
+  const [baixando, marcarBaixa] = useState(false)
+  async function baixar() {
+    if (!aberto) return
+    marcarBaixa(true)
+    try {
+      const rotulos = Object.fromEntries((["contas", "nome", "valor", "unidade", "conta", "estudo", "total"] as const).map((k) => [k, t(`calc.sheet.${k}`)])) as unknown as Rotulos
+      const planilha = planilhaDoCaderno(aberto.nome, { contas, blocos: conteudo.blocos.map((b) => tabelas.find((x) => x.id === b.id) ?? b) }, base, escrita, rotulos)
+      baixarArquivo(await baixarPlanilha(planilha), `${aberto.nome.replace(/[\\/:*?"<>|]+/g, " ").trim() || "caderno"}.xlsx`)
+      if (planilha.semFormula.length) avisar("info", t("calc.xlsx.someAsValue", { count: planilha.semFormula.length, nomes: planilha.semFormula.slice(0, 4).join(", ") }))
+    } catch (erro) {
+      avisar("erro", mensagemDoErro(erro))
+    } finally {
+      marcarBaixa(false)
+    }
+  }
+
   if (!aberto) return null
   const mudou = temMudanca(conteudo.contas, referencia.contas), principal = contaPrincipal({ ...conteudo, contas }, base)
   return <div className="flex h-full flex-col" data-testid="caderno" onPaste={(e) => { if (!(e.target as Element).closest("input, textarea") && colarTabela(e.clipboardData.getData("text/plain"))) e.preventDefault() }}>
@@ -147,6 +165,7 @@ function Mesa() {
         {mudou && <span className="mr-2 flex items-center gap-1.5 text-[12.5px] text-warn" data-testid="mudancas">{t("calc.changedValues")}
           <Botao onClick={() => mudar((c) => ({ ...c, contas: c.contas.map((l) => referencia.contas.find((x) => x.id === l.id) ?? l) }))}><RotateCcw size={13} aria-hidden />{t("calc.backToStart")}</Botao>
           <Botao onClick={compararDaqui}>{t("calc.compareFromHere")}</Botao></span>}
+        <Botao className="mr-1" disabled={baixando || !conteudo.contas.length && !conteudo.blocos.length} onClick={() => void baixar()}><FileSpreadsheet size={14} aria-hidden />{t("calc.xlsx.download")}</Botao>
         <BotaoIcone rotulo={t("shell.undo")} atalho="Ctrl+Z" disabled={!passado.length} onClick={desfazer}><Undo2 size={16} /></BotaoIcone>
         <BotaoIcone rotulo={t("shell.redo")} atalho="Ctrl+Y" disabled={!futuro.length} onClick={refazer}><Redo2 size={16} /></BotaoIcone>
       </span>

@@ -14,6 +14,7 @@ import { nomeDeFormula } from "@/lib/calculo/ler"
 import { guardarLinha } from "@/lib/calculo/linha"
 import { Falha } from "@/lib/calculo/valores"
 import { quando } from "@/lib/quando"
+import { AbrirPlanilha } from "@/modules/calculos/AbrirPlanilha"
 import { BarraDaConta } from "@/modules/calculos/BarraDaConta"
 import { EscolherPasta } from "@/modules/calculos/Caderno"
 import { textoDoErro, useEscrita } from "@/modules/calculos/comum"
@@ -94,7 +95,7 @@ function Lista({ cadernos, filtro, criar }: { cadernos: readonly CadernoNaLista[
     <div className="mb-2 flex flex-wrap items-center gap-2">
       <h2 className="mr-2 flex items-center gap-2 text-[13px] font-semibold"><NotebookPen size={15} aria-hidden className="text-muted" />{t("calc.yours")}</h2>
       {pastas.length > 0 && [null, ...pastas].map((p) => <button key={p ?? ""} type="button" aria-pressed={p === naPasta} onClick={() => escolher(p)} className={cx("h-6 rounded-full border px-2.5 text-[12px]", p === naPasta ? "border-(--cor) font-semibold" : "border-line text-muted hover:text-text")}>{p ?? t("calc.all")}</button>)}
-      <Botao className="ml-auto" onClick={() => void criar("", { contas: [], blocos: [] })}><FilePlus2 size={14} aria-hidden />{t("calc.blank")}</Botao>
+      <span className="ml-auto flex items-center gap-2"><AbrirPlanilha criar={criar} /><Botao onClick={() => void criar("", { contas: [], blocos: [] })}><FilePlus2 size={14} aria-hidden />{t("calc.blank")}</Botao></span>
     </div>
     {excluido && <p role="status" className="mb-2 flex items-center gap-3 rounded-md border border-line bg-surface px-3 py-1.5 text-[13px]">{t("calc.deleted", { nome: excluido.nome })}
       <Botao onClick={() => fazer(async () => { await restaurarCaderno(excluido.id); marcar(null) })}><Undo2 size={14} aria-hidden />{t("calc.undoDelete")}</Botao></p>}
@@ -138,7 +139,7 @@ export const Calculos: Casa = ({ modulos, filtro }) => {
   if (motivo) return <p className="text-muted">{motivo}</p>
   return <>
     {!filtro && <ContaRapida {...novo} />}
-    {isError ? <p role="alert" className="text-err">{mensagemDoErro(error)}</p> : isPending ? <p role="status" className="text-muted">{t("calc.loadingList")}</p> : (data.length > 0 || !!filtro) && <Lista cadernos={data} filtro={filtro} criar={novo.criar} />}
+    {isError ? <p role="alert" className="text-err">{mensagemDoErro(error)}</p> : isPending ? <p role="status" className="text-muted">{t("calc.loadingList")}</p> : <Lista cadernos={data} filtro={filtro} criar={novo.criar} />}
     <Modelos filtro={filtro} criar={novo.criar} />
   </>
 }

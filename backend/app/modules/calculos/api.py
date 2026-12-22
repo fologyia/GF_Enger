@@ -1,10 +1,15 @@
 """Cadernos de Cálculos: guardar, listar e abrir. A conta é do navegador."""
 
-from fastapi import APIRouter, Response
+from typing import Annotated
+
+from fastapi import APIRouter, File, Response, UploadFile
+from fastapi.concurrency import run_in_threadpool
 
 from app.dependencias_de_conta import Configuracao, UsuarioAtual
-from app.modules.calculos import armazem
+from app.modules.calculos import armazem, excel, ler_excel
 from app.schemas import cadernos as s
+
+EXCEL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 router = APIRouter(prefix="/notebooks", tags=["cálculos"])
 
@@ -18,6 +23,19 @@ def listar(conta: UsuarioAtual, config: Configuracao) -> list[s.CadernoNaLista]:
 @router.post("", status_code=201)
 def criar(pedido: s.NovoCaderno, conta: UsuarioAtual, config: Configuracao) -> s.Caderno:
     return armazem.criar(config.data_dir, conta, pedido)
+
+
+@router.post("/excel", response_class=Response, responses={200: {"content": {EXCEL: {}}}})
+def baixar_em_excel(planilha: s.PlanilhaDoCaderno, conta: UsuarioAtual) -> Response:
+    """O caderno em .xlsx: as fórmulas que o navegador escreveu, com os valores já calculados."""
+    return Response(excel.montar(planilha), media_type=EXCEL)
+
+
+@router.post("/read-excel")
+async def ler_do_excel(arquivo: Annotated[UploadFile, File()], conta: UsuarioAtual) -> s.PlanilhaLida:
+    """Abre uma planilha e devolve as células, com valor, fórmula e formato. Nada é gravado."""
+    dados = await arquivo.read(ler_excel.MAIOR_ARQUIVO + 1)
+    return await run_in_threadpool(ler_excel.ler, arquivo.filename or "", dados)
 
 
 @router.get("/{id_}")

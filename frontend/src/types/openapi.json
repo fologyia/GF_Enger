@@ -7615,6 +7615,116 @@
         ]
       }
     },
+    "/api/v1/notebooks/excel": {
+      "post": {
+        "tags": [
+          "cálculos"
+        ],
+        "summary": "Baixar Em Excel",
+        "description": "O caderno em .xlsx: as fórmulas que o navegador escreveu, com os valores já calculados.",
+        "operationId": "baixar_em_excel_api_v1_notebooks_excel_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanilhaDoCaderno"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/notebooks/read-excel": {
+      "post": {
+        "tags": [
+          "cálculos"
+        ],
+        "summary": "Ler Do Excel",
+        "description": "Abre uma planilha e devolve as células, com valor, fórmula e formato. Nada é gravado.",
+        "operationId": "ler_do_excel_api_v1_notebooks_read_excel_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_ler_do_excel_api_v1_notebooks_read_excel_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanilhaLida"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/notebooks/{id_}": {
       "get": {
         "tags": [
@@ -17715,6 +17825,27 @@
   },
   "components": {
     "schemas": {
+      "AbaLida": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "celulas": {
+            "items": {
+              "$ref": "#/components/schemas/CelulaLida"
+            },
+            "type": "array",
+            "title": "Celulas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "celulas"
+        ],
+        "title": "AbaLida"
+      },
       "AberturaDoPar": {
         "properties": {
           "nome": {
@@ -20162,6 +20293,20 @@
           "arquivo"
         ],
         "title": "Body_incluir_pdf_api_v1_platform_library_standards_pdfs_post"
+      },
+      "Body_ler_do_excel_api_v1_notebooks_read_excel_post": {
+        "properties": {
+          "arquivo": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Arquivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arquivo"
+        ],
+        "title": "Body_ler_do_excel_api_v1_notebooks_read_excel_post"
       },
       "Body_preencher_solidworks_api_v1_loads_solidworks_fill_post": {
         "properties": {
@@ -23003,6 +23148,160 @@
           "padrao"
         ],
         "title": "CategoriaDeUnidade"
+      },
+      "CelulaDaPlanilha": {
+        "properties": {
+          "l": {
+            "type": "integer",
+            "maximum": 60000.0,
+            "minimum": 1.0,
+            "title": "L"
+          },
+          "c": {
+            "type": "integer",
+            "maximum": 400.0,
+            "minimum": 0.0,
+            "title": "C"
+          },
+          "v": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "V"
+          },
+          "f": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 8000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "F"
+          },
+          "n": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N"
+          },
+          "e": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "titulo",
+                  "secao",
+                  "cabeca",
+                  "nota",
+                  "dado",
+                  "conta",
+                  "total",
+                  "porCima"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "E"
+          }
+        },
+        "type": "object",
+        "required": [
+          "l",
+          "c"
+        ],
+        "title": "CelulaDaPlanilha",
+        "description": "Uma célula: o valor e, quando é conta, a fórmula do Excel sem o \"=\"."
+      },
+      "CelulaLida": {
+        "properties": {
+          "l": {
+            "type": "integer",
+            "title": "L"
+          },
+          "c": {
+            "type": "integer",
+            "title": "C"
+          },
+          "v": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "V"
+          },
+          "f": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "F"
+          },
+          "n": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N"
+          },
+          "d": {
+            "type": "boolean",
+            "title": "D",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "l",
+          "c",
+          "v"
+        ],
+        "title": "CelulaLida"
       },
       "CenaEmJson-Input": {
         "properties": {
@@ -33233,6 +33532,77 @@
         ],
         "title": "FluidoTipico"
       },
+      "FolhaDaPlanilha": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 31,
+            "minLength": 1,
+            "pattern": "^[^\\[\\]:*?/\\\\]+$",
+            "title": "Nome"
+          },
+          "larguras": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 401,
+            "title": "Larguras"
+          },
+          "celulas": {
+            "items": {
+              "$ref": "#/components/schemas/CelulaDaPlanilha"
+            },
+            "type": "array",
+            "maxItems": 1000000,
+            "title": "Celulas"
+          },
+          "congelar": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Congelar"
+          },
+          "filtro": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z]{1,3}\\d{1,6}:[A-Z]{1,3}\\d{1,6}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filtro"
+          },
+          "cores": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z]{1,3}\\d{1,6}:[A-Z]{1,3}\\d{1,6}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cores"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "larguras",
+          "celulas"
+        ],
+        "title": "FolhaDaPlanilha"
+      },
       "Fonte": {
         "properties": {
           "id": {
@@ -39465,6 +39835,28 @@
         ],
         "title": "NoCalculado"
       },
+      "NomeDaPlanilha": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^\\w+$",
+            "title": "Nome"
+          },
+          "onde": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Onde"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "onde"
+        ],
+        "title": "NomeDaPlanilha"
+      },
       "NormaComparada": {
         "properties": {
           "norma": {
@@ -43819,6 +44211,69 @@
         "additionalProperties": false,
         "type": "object",
         "title": "Planejamento"
+      },
+      "PlanilhaDoCaderno": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "folhas": {
+            "items": {
+              "$ref": "#/components/schemas/FolhaDaPlanilha"
+            },
+            "type": "array",
+            "maxItems": 250,
+            "minItems": 1,
+            "title": "Folhas"
+          },
+          "nomes": {
+            "items": {
+              "$ref": "#/components/schemas/NomeDaPlanilha"
+            },
+            "type": "array",
+            "maxItems": 3000,
+            "title": "Nomes",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "folhas"
+        ],
+        "title": "PlanilhaDoCaderno"
+      },
+      "PlanilhaLida": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "abas": {
+            "items": {
+              "$ref": "#/components/schemas/AbaLida"
+            },
+            "type": "array",
+            "title": "Abas"
+          },
+          "nomes": {
+            "items": {
+              "$ref": "#/components/schemas/NomeDaPlanilha"
+            },
+            "type": "array",
+            "title": "Nomes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "abas",
+          "nomes"
+        ],
+        "title": "PlanilhaLida"
       },
       "PlanoDeSigma": {
         "properties": {

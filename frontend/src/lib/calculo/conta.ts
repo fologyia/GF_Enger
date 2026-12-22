@@ -234,8 +234,8 @@ function comoData(p: Pronta, outra: Pronta): Rodar {
   return data === null ? p.f : () => data
 }
 
-const temPi = (no: No) => { let achou = false; percorrer(no, (x) => { achou ||= (x.t === "fn" && x.nome === "pi") || (x.t === "nome" && /^(pi|π)$/i.test(x.nome)) }); return achou }
-const semAngulo = (u: Unidade): Unidade => ({ ...u, reais: Object.fromEntries(Object.entries(u.reais).filter(([x]) => x !== "rad" && x !== "°")) })
+export const temPi = (no: No) => { let achou = false; percorrer(no, (x) => { achou ||= (x.t === "fn" && x.nome === "pi") || (x.t === "nome" && /^(pi|π)$/i.test(x.nome)) }); return achou }
+export const semAngulo = (u: Unidade): Unidade => ({ ...u, reais: Object.fromEntries(Object.entries(u.reais).filter(([x]) => x !== "rad" && x !== "°")) })
 
 function multiplicar(no: Extract<No, { t: "op" }>, a: Pronta, b: Pronta): Pick<Pronta, "f" | "u" | "tipo"> {
   const divide = no.op === "/"

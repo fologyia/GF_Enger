@@ -3,7 +3,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 
 import type { Estudo } from "@/lib/calculo/estudo"
 import type { LinhaDeConta, TabelaDoCaderno } from "@/lib/calculo/caderno"
-import { api, dados } from "@/services/api"
+import type { PlanilhaLida } from "@/lib/calculo/excel/importar"
+import type { Planilha } from "@/lib/calculo/excel/planilha"
+import { api, dados, ErroDaApi } from "@/services/api"
 import type { components } from "@/types/api"
 
 export type CadernoNaLista = components["schemas"]["CadernoNaLista"]
@@ -38,3 +40,16 @@ export async function excluirCaderno(id: string) {
 export const restaurarCaderno = (id: string) => dados(api.POST("/api/v1/notebooks/{id_}/restore", { params: { path: { id_: id } } }), "calc.deleteError")
 /** Relê a lista depois de mexer num caderno. */
 export const useAtualizarLista = () => { const cliente = useQueryClient(); return () => cliente.invalidateQueries({ queryKey: CHAVE }) }
+/** O caderno em .xlsx. As fórmulas já vão escritas; o servidor só monta o arquivo. */
+export async function baixarPlanilha({ semFormula: _, ...planilha }: Planilha): Promise<Blob> {
+  const resposta = await fetch("/api/v1/notebooks/excel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(planilha) })
+  if (!resposta.ok) throw new ErroDaApi(await resposta.json(), resposta.status, "calc.xlsx.downloadError")
+  return resposta.blob()
+}
+export async function lerDoExcel(arquivo: File): Promise<PlanilhaLida> {
+  const corpo = new FormData()
+  corpo.append("arquivo", arquivo)
+  const resposta = await fetch("/api/v1/notebooks/read-excel", { method: "POST", body: corpo }), json = await resposta.json()
+  if (!resposta.ok) throw new ErroDaApi(json, resposta.status, "calc.xlsx.readError")
+  return json as PlanilhaLida
+}

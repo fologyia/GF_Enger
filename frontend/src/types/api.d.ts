@@ -2241,6 +2241,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notebooks/excel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Baixar Em Excel
+         * @description O caderno em .xlsx: as fórmulas que o navegador escreveu, com os valores já calculados.
+         */
+        post: operations["baixar_em_excel_api_v1_notebooks_excel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notebooks/read-excel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ler Do Excel
+         * @description Abre uma planilha e devolve as células, com valor, fórmula e formato. Nada é gravado.
+         */
+        post: operations["ler_do_excel_api_v1_notebooks_read_excel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notebooks/{id_}": {
         parameters: {
             query?: never;
@@ -4527,6 +4567,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AbaLida */
+        AbaLida: {
+            /** Nome */
+            nome: string;
+            /** Celulas */
+            celulas: components["schemas"]["CelulaLida"][];
+        };
         /**
          * AberturaDoPar
          * @description Abertura entre os dois nós do par em cada etapa: Δa = ‖(r_D + u_D) − (r_E + u_E)‖ − ‖r_D − r_E‖.
@@ -5424,6 +5471,11 @@ export interface components {
         };
         /** Body_incluir_pdf_api_v1_platform_library_standards_pdfs_post */
         Body_incluir_pdf_api_v1_platform_library_standards_pdfs_post: {
+            /** Arquivo */
+            arquivo: string;
+        };
+        /** Body_ler_do_excel_api_v1_notebooks_read_excel_post */
+        Body_ler_do_excel_api_v1_notebooks_read_excel_post: {
             /** Arquivo */
             arquivo: string;
         };
@@ -6583,6 +6635,42 @@ export interface components {
                 string,
                 string
             ];
+        };
+        /**
+         * CelulaDaPlanilha
+         * @description Uma célula: o valor e, quando é conta, a fórmula do Excel sem o "=".
+         */
+        CelulaDaPlanilha: {
+            /** L */
+            l: number;
+            /** C */
+            c: number;
+            /** V */
+            v?: boolean | number | string | null;
+            /** F */
+            f?: string | null;
+            /** N */
+            n?: string | null;
+            /** E */
+            e?: ("titulo" | "secao" | "cabeca" | "nota" | "dado" | "conta" | "total" | "porCima") | null;
+        };
+        /** CelulaLida */
+        CelulaLida: {
+            /** L */
+            l: number;
+            /** C */
+            c: number;
+            /** V */
+            v: boolean | number | string | null;
+            /** F */
+            f?: string | null;
+            /** N */
+            n?: string | null;
+            /**
+             * D
+             * @default false
+             */
+            d: boolean;
         };
         /**
          * CenaEmJson
@@ -11123,6 +11211,21 @@ export interface components {
             /** Mu */
             mu: number;
         };
+        /** FolhaDaPlanilha */
+        FolhaDaPlanilha: {
+            /** Nome */
+            nome: string;
+            /** Larguras */
+            larguras: number[];
+            /** Celulas */
+            celulas: components["schemas"]["CelulaDaPlanilha"][];
+            /** Congelar */
+            congelar?: number | null;
+            /** Filtro */
+            filtro?: string | null;
+            /** Cores */
+            cores?: string | null;
+        };
         /**
          * Fonte
          * @description Uma ação conhecida ou variável, aplicada num ponto de uma instância.
@@ -13851,6 +13954,13 @@ export interface components {
             /** Pressao Kpa */
             pressao_kPa: number;
         };
+        /** NomeDaPlanilha */
+        NomeDaPlanilha: {
+            /** Nome */
+            nome: string;
+            /** Onde */
+            onde: string;
+        };
         /**
          * NormaComparada
          * @description Uma linha de “Comparar normas” (``column_buckling.comparar_normas``).
@@ -15685,6 +15795,27 @@ export interface components {
              * @default
              */
             projetistas: string;
+        };
+        /** PlanilhaDoCaderno */
+        PlanilhaDoCaderno: {
+            /** Nome */
+            nome: string;
+            /** Folhas */
+            folhas: components["schemas"]["FolhaDaPlanilha"][];
+            /**
+             * Nomes
+             * @default []
+             */
+            nomes: components["schemas"]["NomeDaPlanilha"][];
+        };
+        /** PlanilhaLida */
+        PlanilhaLida: {
+            /** Nome */
+            nome: string;
+            /** Abas */
+            abas: components["schemas"]["AbaLida"][];
+            /** Nomes */
+            nomes: components["schemas"]["NomeDaPlanilha"][];
         };
         /**
          * PlanoDeSigma
@@ -24931,6 +25062,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Caderno"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    baixar_em_excel_api_v1_notebooks_excel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanilhaDoCaderno"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    ler_do_excel_api_v1_notebooks_read_excel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_ler_do_excel_api_v1_notebooks_read_excel_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanilhaLida"];
                 };
             };
             /** @description Módulo não liberado para esta conta. */

@@ -27,7 +27,7 @@ export interface ContaCalculada {
   tipo: Tipo
   erro?: ErroDeFormula
   avisos: Aviso[]
-  /** Um número escrito, que se pode variar num estudo. */
+  /** Um número escrito, que se pode variar num estudo. `25 °C em °F` já é conta. */
   dado: boolean
   /** As contas que esta usa, diretamente ou não. */
   usa: string[]
@@ -316,7 +316,7 @@ function montar(contas: readonly LinhaDeConta[], tabelasDoCaderno: readonly Tabe
     const doResultado = new Map<string, ContaCalculada>()
     for (const { l, lida, alvo, e } of linhas) {
       if (so && e.indice < 0) continue
-      doResultado.set(l.id, { id: l.id, ...(lida.nome ? { nome: lida.nome } : {}), valor: alvo.valor, u: alvo.u, tipo: alvo.tipo, ...(e.erro ? { erro: e.erro } : {}), avisos: e.avisos, dado: !!e.formula && !!numeroSozinho(e.formula), usa: usadas(e) })
+      doResultado.set(l.id, { id: l.id, ...(lida.nome ? { nome: lida.nome } : {}), valor: alvo.valor, u: alvo.u, tipo: alvo.tipo, ...(e.erro ? { erro: e.erro } : {}), avisos: e.avisos, dado: !!e.formula && e.declarada === undefined && !!numeroSozinho(e.formula), usa: usadas(e) })
     }
     return { contas: doResultado, tabelas: new Map(calculadas.map(({ t, pronta, deles }) => [t.id, { id: t.id, n: pronta.n, colunas: new Map(deles.map(({ c, alvo, e }) => {
       const porCima = c.formula ? (e.digitados ?? []).flatMap((v, i) => (v !== undefined && v !== null && v !== "" ? [i] : [])) : []
