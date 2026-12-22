@@ -13,6 +13,9 @@ const icones = {
   droplet: Droplet, layout: LayoutGrid, sigma: Sigma, thermometer: Thermometer, variable: Variable, wind: Wind,
 }
 
+export const iconeDoModulo = (modulo: Pick<ModuloDoCatalogo, "icone">) =>
+  Object.hasOwn(icones, modulo.icone) ? icones[modulo.icone as keyof typeof icones] : LayoutGrid
+
 export function situacaoDaFerramenta(situacao: FerramentaDoModulo["situacao"], motivo?: string | null) {
   if (situacao === "disponivel") return motivo ? traduzir("shell.notAllowed") : traduzir("shell.unavailable")
   return situacao === "em_migracao" ? traduzir("shell.migrating") : traduzir("shell.planned")
@@ -30,7 +33,7 @@ export function TrilhoDeModulos({ modulos, ativo, selecionar }: {
   return (
     <nav aria-label={t("shell.engineeringModules")} className="flex min-h-0 flex-col gap-1 overflow-y-auto">
       {modulos.map((modulo) => {
-        const Icone = Object.hasOwn(icones, modulo.icone) ? icones[modulo.icone as keyof typeof icones] : LayoutGrid
+        const Icone = iconeDoModulo(modulo)
         const motivo = motivoDeBloqueio(modulo)
         return (
           <BotaoIcone key={modulo.id} rotulo={tituloNoIdioma(modulo.titulo)!} ativo={ativo === modulo.id}

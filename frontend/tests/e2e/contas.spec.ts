@@ -3,8 +3,8 @@ import { expect, test } from "@playwright/test"
 test("abre como administrador local e grava as liberações de uma nova conta", async ({ page, request }) => {
   const sessao = await request.get("/api/v1/auth/session")
   expect(await sessao.json()).toMatchObject({ local: true, conta: { papel: "admin" } })
-  await page.goto("/")
-  await page.getByRole("navigation", { name: "Navegação global" }).getByRole("button", { name: "Conta", exact: true }).click()
+  await page.goto("/#overview")
+  await page.getByRole("banner").getByRole("button", { name: "Conta", exact: true }).click()
   await expect(page.getByText("O Studio neste computador abre na sua conta local de administrador.")).toBeVisible()
   await page.getByRole("button", { name: "Administração", exact: true }).click()
   await expect(page.getByRole("heading", { name: "Administração" })).toBeVisible()
@@ -34,10 +34,10 @@ test("mostra o login sem sessão e apresenta a recusa da API", async ({ page }) 
     status: 401,
     json: { codigo: "credenciais_invalidas", mensagem: "E-mail ou senha inválidos." },
   }))
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByLabel("E-mail").fill("teste@example.invalid")
   await page.getByLabel("Senha").fill("Credencial sintética de teste")
   await page.getByRole("button", { name: "Entrar", exact: true }).click()
   await expect(page.getByRole("alert")).toHaveText("E-mail ou senha inválidos.")
-  await expect(page.getByRole("navigation", { name: "Navegação global" })).toHaveCount(0)
+  await expect(page.getByRole("banner")).toHaveCount(0)
 })

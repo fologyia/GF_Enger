@@ -1,5 +1,6 @@
 /**
- * A estação de trabalho do GBEnger Studio: barra de menus, trilho de módulos, explorador, abas de
+ * A estação de trabalho do GBEnger Studio: a tela de entrada, a primeira tela de cada área e, com uma
+ * ferramenta aberta, a barra do alto, o trilho com os módulos da área, explorador, abas de
  * documentos, área central, inspetor, painel inferior e barra de status.
  *
  * Os painéis são redimensionáveis, recolhíveis e lembrados entre sessões (autoSaveId). Cada
@@ -8,14 +9,12 @@
 import { useTranslation } from "react-i18next"
 import {
   FileBox,
+  LayoutGrid,
   ListChecks,
   PanelBottom,
   PanelLeft,
   PanelRight,
   Pencil,
-  Search,
-  Settings,
-  UserRound,
   X,
 } from "lucide-react"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
@@ -24,6 +23,9 @@ import { Panel, PanelGroup, PanelResizeHandle, type ImperativePanelHandle } from
 import { NomeEditavel, useMenuDeContexto } from "@/components/MenuDeContexto"
 import { BotaoIcone, cx, TituloDePainel, Vazio } from "@/components/ui"
 import { DialogoNovaMontagem } from "@/modules/formula-studio/NovaMontagem"
+import { AREAS, areaDaVista, areaDoModulo, modulosDaArea, vistaDaArea } from "@/modules/inicio/areas"
+import { CasaDaArea } from "@/modules/inicio/CasaDaArea"
+import { Inicio } from "@/modules/inicio/Inicio"
 import { FaixaDaEtapa, ListaDaSequencia, PAGINA_DA_SEQUENCIA, useSequencia } from "@/modules/modelo/Sequencia"
 import { useNovaMontagem } from "@/stores/novaMontagem"
 import { comandosDosModulos, telaDaVista } from "@/modules/registro"
@@ -34,21 +36,28 @@ import { motivoDeBloqueio, motivoDoModulo } from "@/services/liberacao"
 import { useRenomearDocumento } from "@/services/renomear"
 import { executarComando } from "@/stores/comandos"
 import { useMensagens } from "@/stores/mensagens"
-import { MODOS_DA_FORMULA, moduloDaAba, useEstacao } from "@/stores/workspace"
-import { useNaFolha } from "@/stores/formulas"
+import { MODOS_DA_FORMULA, moduloDaAba, useEstacao, type Modulo } from "@/stores/workspace"
+import { useNaFolha, useParteAberta } from "@/stores/formulas"
 
-import { BarraDeMenus } from "./BarraDeMenus"
 import { BarraDeStatus } from "./BarraDeStatus"
 import { BuscaDeFerramentas } from "./BuscaDeFerramentas"
+import { Cabecalho } from "./Cabecalho"
+import { acompanharEndereco } from "./endereco"
 import { Explorador } from "./Explorador"
 import { FerramentasDoModulo, TrilhoDeModulos, vistaDaFerramenta } from "./NavegacaoDeModulos"
 
-const areas = [
-  ["overview", "shell.projects", "projetos"],
-  ["engenharia", "shell.engineering", null],
-  ["library", "shell.libraries", "bibliotecas"],
-  ["documentation", "shell.documentation", "documentacao"],
-] as const
+const DA_PARTE: Record<string, { modulo: string; ferramenta: string }> = {
+  fluidos: { modulo: "fluidos", ferramenta: "montador_fluidos" }, termico: { modulo: "termica", ferramenta: "montador_termico" },
+  processos: { modulo: "termica", ferramenta: "montador_processos" },
+}
+
+/** De que módulo é o que está na prancheta do Montador. Sem o módulo da parte liberado, fica no Montador. */
+function donoDaPrancheta(vista: Modulo, naFolha: boolean, parte: string | undefined, modulos: readonly ModuloDoCatalogo[]) {
+  if (vista !== "formula") return undefined
+  if (naFolha) return { modulo: "formulas", ferramenta: "formulas_de_artigos" }
+  const dono = DA_PARTE[parte ?? ""]
+  return dono && modulos.find((m) => m.id === dono.modulo)?.liberado ? dono : undefined
+}
 
 function ModosDoDocumento() {
   const { modulo, abaAtiva, vistas, definirModo, alternarPainel, maximizado, alternarMaximizado } = useEstacao()
@@ -162,12 +171,12 @@ export function Estacao() {
   const { tema, modulo, irPara, paineis, alternarPainel, maximizado, alternarMaximizado } = estacao
   const catalogo = useModulos()
   const modulos = catalogo.data ?? []
-  const modulosDeEngenharia = modulos.filter((m) => m.id !== "plataforma")
   const naFolha = useNaFolha()
   const tela = telaDaVista(modulo)
-  // A folha das Fórmulas usa a prancheta do Montador, mas pertence ao módulo Fórmulas.
-  const idDoModulo = naFolha && modulo === "formula" ? "formulas"
-    : tela?.modulo ?? (modulo.startsWith("modulo:") ? modulo.slice("modulo:".length) : undefined)
+  // A prancheta do Montador é uma só, mas a folha é das Fórmulas e a montagem de fluidos, de Fluidos.
+  const daPrancheta = donoDaPrancheta(modulo, naFolha, useParteAberta(), modulos)
+  const idDoModulo = daPrancheta?.modulo
+    ?? tela?.modulo ?? (modulo.startsWith("modulo:") ? modulo.slice("modulo:".length) : undefined)
   const moduloAtual = modulos.find((m) => m.id === idDoModulo)
   const ferramentaAtual = moduloAtual?.ferramentas.find((f) => f.id === tela?.ferramenta)
   const emEngenharia = !!idDoModulo && idDoModulo !== "plataforma"
@@ -175,10 +184,13 @@ export function Estacao() {
   const sequencia = useSequencia()
   /** As etapas no lugar das ferramentas do módulo, enquanto a tela aberta fizer parte delas. */
   const guiada = estacao.passoAPasso && !!sequencia.dados && (!!sequencia.atual || modulo === PAGINA_DA_SEQUENCIA)
+  const naEntrada = modulo === "inicio"
+  /** A primeira tela de uma área, com tudo o que ela tem. */
+  const casa = areaDaVista(modulo)
+  const area = casa ?? (guiada ? AREAS.find((a) => a.id === "estruturas_metalicas") : areaDoModulo(moduloAtual, estacao.area))
   const motivoAtual = moduloAtual && motivoDeBloqueio(moduloAtual)
-  // A folha aberta usa a prancheta do Montador, mas a ferramenta dela é outra.
-  const daFolha = moduloAtual?.ferramentas.find((f) => f.id === "formulas_de_artigos")
-  const vistaAtiva = (naFolha && modulo === "formula" && moduloAtual && daFolha && vistaDaFerramenta(moduloAtual, daFolha)) || modulo
+  const ferramentaDaPrancheta = moduloAtual?.ferramentas.find((f) => f.id === daPrancheta?.ferramenta)
+  const vistaAtiva = (moduloAtual && ferramentaDaPrancheta && vistaDaFerramenta(moduloAtual, ferramentaDaPrancheta)) || modulo
   const podeAbrir = !emEngenharia || moduloAtual?.liberado === true
   const motivoNovaMontagem = motivoDoModulo(catalogo.data, "calculo")
   const documentoAtivo = tela && estacao.abas.find((a) => a.documentoId === estacao.abaAtiva && moduloDaAba(a.tipo) === modulo)
@@ -242,19 +254,20 @@ export function Estacao() {
     if (!maximizado) alternarPainel("explorador", true)
   }
 
-  function irParaEngenharia() {
-    if (emEngenharia) return
-    const aba = estacao.abas.find((a) => a.documentoId === estacao.abaAtiva && a.projetoId === estacao.projetoId)
-    const vista = aba && moduloDaAba(aba.tipo)
-    const moduloDaAbaAtiva = vista && telaDaVista(vista)?.modulo
-    if (vista && moduloDaAbaAtiva && moduloDaAbaAtiva !== "plataforma") irPara(vista)
-    else if (modulosDeEngenharia[0]) selecionarModulo(modulosDeEngenharia[0])
-    else irPara("formula")
+  function abrirFerramenta(vista: Modulo) {
+    estacao.contarUso(vista)
+    irPara(vista)
   }
 
   function abrirBusca() {
     if (!busca.current?.open) busca.current?.showModal()
   }
+
+  useEffect(acompanharEndereco, [])
+
+  // Um módulo que está em duas áreas continua na que já estava aberta.
+  const { definirArea, area: areaAberta } = estacao
+  useEffect(() => { if (area && area.id !== areaAberta) definirArea(area.id) }, [area, areaAberta, definirArea])
 
   // Atalhos globais.
   useEffect(() => {
@@ -309,45 +322,24 @@ export function Estacao() {
     <div className="flex h-full flex-col">
       {comandosDosModulos.map(({ id, modulo: dono, Comandos }) =>
         motivoDoModulo(catalogo.data, dono) === null && <Comandos key={id} />)}
-      <BarraDeMenus aoNovaMontagem={novaMontagem} motivoNovaMontagem={motivoNovaMontagem} />
-      <nav aria-label={t("shell.navigation")} className="flex h-9 shrink-0 items-center gap-1 border-b border-line bg-panel px-2">
-        {areas.map(([id, titulo, area]) => {
-          const ativo = id === "engenharia" ? emEngenharia : id === modulo || ferramentaAtual?.area === area
-          return <button key={id} type="button" aria-current={ativo ? "page" : undefined}
-            className={cx("rounded px-3 py-1 text-[12px]", ativo ? "bg-accent-soft text-accent" : "text-muted hover:bg-surface")}
-            title={ativo ? t("shell.toggleExplorerHint") : undefined}
-            onClick={() => {
-              if (ativo) return alternarExplorador()
-              estacao.definirPassoAPasso(false)
-              if (id === "engenharia") irParaEngenharia()
-              else irPara(id)
-            }}>
-            {t(titulo)}
-          </button>
-        })}
-        <BotaoIcone className="ml-auto" rotulo={t("shell.find")} atalho="Ctrl+K"
-          aria-keyshortcuts="Control+K Meta+K" onClick={abrirBusca}>
-          <Search size={16} />
-        </BotaoIcone>
-        <BotaoIcone rotulo={t("shell.settings")} ativo={modulo === "settings"} onClick={() => irPara("settings")}>
-          <Settings size={16} />
-        </BotaoIcone>
-        <BotaoIcone rotulo={t("accounts.account")} ativo={modulo === "ferramenta:plataforma/conta"}
-          onClick={() => irPara("ferramenta:plataforma/conta")}>
-          <UserRound size={16} />
-        </BotaoIcone>
-      </nav>
+      <Cabecalho area={area} secao={ferramentaAtual?.area ?? undefined} modulos={modulos} menus={!naEntrada} abrirBusca={abrirBusca}
+        aoNovaMontagem={novaMontagem} motivoNovaMontagem={motivoNovaMontagem} />
+      {naEntrada ? <main className="min-h-0 flex-1 overflow-y-auto bg-bg" aria-label={t("area.home")}><Inicio abrirBusca={abrirBusca} /></main> :
       <div className="flex min-h-0 flex-1">
         <div className="flex w-11 shrink-0 flex-col items-center gap-1 border-r border-line bg-panel py-2">
-          {sequencia.liberada && <BotaoIcone rotulo={t("model.flow.title")} ativo={guiada} data-testid="passo-a-passo"
+          {area && <>
+            <BotaoIcone rotulo={t("area.all", { nome: t(`area.title.${area.id}`) })} ativo={!!casa} data-testid="casa-da-area" className="h-9 w-9 shrink-0"
+              onClick={() => irPara(vistaDaArea(area.id))}>
+              <LayoutGrid size={18} />
+            </BotaoIcone>
+            <span aria-hidden className="my-0.5 h-px w-6 shrink-0 bg-line" />
+          </>}
+          {sequencia.liberada && (!area || area.id === "estruturas_metalicas") && <BotaoIcone rotulo={t("model.flow.title")} ativo={guiada} data-testid="passo-a-passo"
             className="h-9 w-9 shrink-0" onClick={abrirSequencia}>
             <ListChecks size={18} />
           </BotaoIcone>}
-          {(emEngenharia || guiada) && <>
-            {sequencia.liberada && <span aria-hidden className="my-0.5 h-px w-6 shrink-0 bg-line" />}
-            <TrilhoDeModulos modulos={modulosDeEngenharia} ativo={guiada ? undefined : idDoModulo} selecionar={selecionarModulo} />
-          </>}
-          <div className="mt-auto flex flex-col items-center gap-1">
+          {area && <TrilhoDeModulos modulos={modulosDaArea(modulos, area)} ativo={guiada || casa ? undefined : idDoModulo} selecionar={selecionarModulo} />}
+          {!casa && <div className="mt-auto flex flex-col items-center gap-1">
             <BotaoIcone rotulo={t("shell.explorer")} atalho="Ctrl+B" ativo={paineis.explorador} onClick={() => alternarPainel("explorador")}>
               <PanelLeft size={16} />
             </BotaoIcone>
@@ -357,8 +349,9 @@ export function Estacao() {
             <BotaoIcone rotulo={t("shell.inspector")} atalho="Ctrl+Alt+I" ativo={paineis.inspetor} onClick={() => alternarPainel("inspetor")}>
               <PanelRight size={16} />
             </BotaoIcone>
-          </div>
+          </div>}
         </div>
+        {casa ? <main className="min-h-0 min-w-0 flex-1 bg-bg" aria-label={t(`area.title.${casa.id}`)}><CasaDaArea key={casa.id} area={casa} /></main> :
         <PanelGroup direction="horizontal" autoSaveId="gbenger-studio:paineis-h" className="min-w-0 flex-1">
           <Panel
             ref={explorador}
@@ -373,7 +366,7 @@ export function Estacao() {
             className="flex flex-col bg-panel"
           >
             <Explorador aoNovaMontagem={novaMontagem} motivoNovaMontagem={motivoNovaMontagem} navegacao={guiada ? <ListaDaSequencia /> : moduloAtual &&
-              <FerramentasDoModulo modulo={moduloAtual} ferramentas={ferramentas} vista={vistaAtiva} abrir={irPara} />}>
+              <FerramentasDoModulo modulo={moduloAtual} ferramentas={ferramentas} vista={vistaAtiva} abrir={abrirFerramenta} />}>
               {ConteudoDoExplorador && <ConteudoDoExplorador />}
             </Explorador>
           </Panel>
@@ -394,7 +387,7 @@ export function Estacao() {
                     <div className="h-full overflow-y-auto p-5">
                       <h1 className="text-base font-semibold">{tituloNoIdioma(moduloAtual.titulo)}</h1>
                       {paineis.explorador && !maximizado ? <p className="mt-2 text-[12px] text-muted">{t("shell.plannedTools")}</p> :
-                        <FerramentasDoModulo modulo={moduloAtual} ferramentas={ferramentas} vista={vistaAtiva} abrir={irPara} noCentro />}
+                        <FerramentasDoModulo modulo={moduloAtual} ferramentas={ferramentas} vista={vistaAtiva} abrir={abrirFerramenta} noCentro />}
                     </div>
                   ) : <Vazio titulo={catalogo.isPending ? t("shell.loadingModules") : t("shell.moduleUnavailable")} />}
                 </main>
@@ -439,10 +432,10 @@ export function Estacao() {
               </Panel>
             </>
           )}
-        </PanelGroup>
-      </div>
-      <BuscaDeFerramentas dialogo={busca} modulos={modulos} carregando={catalogo.isPending} erro={catalogo.isError} abrir={irPara} />
-      <BarraDeStatus montadorLiberado={!motivoNovaMontagem} />
+        </PanelGroup>}
+      </div>}
+      <BuscaDeFerramentas dialogo={busca} modulos={modulos} carregando={catalogo.isPending} erro={catalogo.isError} abrir={abrirFerramenta} />
+      {!naEntrada && !casa && <BarraDeStatus montadorLiberado={!motivoNovaMontagem} />}
       <DialogoNovaMontagem />
       <Avisos />
     </div>

@@ -11,7 +11,7 @@ test("calcula como a página original, compara normas, grava, registra e reabre 
   const nome = `Pórtico de colunas ${Date.now()}`
   const projeto = await request.post("/api/v1/projects", { data: { nome } })
   expect(projeto.ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await abrir(page, "Flambagem de colunas")
   const tela = page.getByRole("main", { name: "Flambagem de colunas" })
@@ -65,7 +65,7 @@ test("calcula como a página original, compara normas, grava, registra e reabre 
 })
 
 test("sem projeto aberto, mostra os erros de entrada do motor como a página original", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await abrir(page, "Flambagem de colunas")
   const tela = page.getByRole("main", { name: "Flambagem de colunas" })
   const painel = page.getByTestId("lugar-do-inspetor")

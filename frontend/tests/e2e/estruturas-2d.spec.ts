@@ -1,16 +1,18 @@
 import { expect, test, type Page } from "@playwright/test"
 
+import { abrirModulo } from "./ajudas"
+
 /**
  * Estruturas 2D: seleção por janela e edição em lote, cotas que mudam a medida (paramétricas),
  * encaixe visível, entrada numérica ao desenhar e o cartão de leitura dos resultados (modo Forças).
  */
 
 async function novoProjeto(page: Page, nome: string): Promise<string> {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`${nome} ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
-  await expect(page.getByRole("button", { name: "Engenharia", exact: true })).toBeVisible()
+  await expect(page.getByTestId("trocar-area")).toBeVisible()
   const lerProjeto = () => page.evaluate(() => {
     const salvo = localStorage.getItem("gbenger-studio:estacao")
     return salvo ? (JSON.parse(salvo) as { state: { projetoId?: string | null } }).state.projetoId ?? null : null
@@ -21,8 +23,7 @@ async function novoProjeto(page: Page, nome: string): Promise<string> {
 
 test("janela de seleção, edição em lote, cotas paramétricas, encaixe e entrada numérica", async ({ page }) => {
   await novoProjeto(page, "Estruturas 2D")
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   const prancheta = page.getByTestId("prancheta-do-conjunto")
   const inicial = (await prancheta.boundingBox())!
@@ -189,8 +190,7 @@ test("modo Forças: cartão de leitura com legenda, extremos e valor sob o curso
 
 test("cotas ficam translúcidas, arrastam e, clicadas, mudam a medida (com variável)", async ({ page }) => {
   await novoProjeto(page, "Cotas")
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   const prancheta = page.getByTestId("prancheta-do-conjunto")
   const i = (await prancheta.boundingBox())!
@@ -232,8 +232,7 @@ test("cotas ficam translúcidas, arrastam e, clicadas, mudam a medida (com vari�
 
 test("modo Forças: peças pintadas pela utilização U = S/R, com resumo e legenda", async ({ page }) => {
   await novoProjeto(page, "Utilização")
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   const caixa = (await page.getByTestId("prancheta-do-conjunto").boundingBox())!
   const ponto = (fx: number, fy = 0.6) => ({ x: caixa.x + caixa.width * fx, y: caixa.y + caixa.height * fy })
@@ -317,8 +316,7 @@ test("peça que não passa: a lâmpada abre a sugestão de seção, e usar a sug
 
 test("clicar no módulo aberto esconde o painel da esquerda; o painel de dados alarga arrastando", async ({ page }) => {
   await novoProjeto(page, "Espaço")
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   const explorador = page.locator('[data-panel-id="explorador"]')
   const larguraDo = async (l: ReturnType<Page["locator"]>) => (await l.boundingBox())?.width ?? 0

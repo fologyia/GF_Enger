@@ -22,6 +22,12 @@
   --yellow: #e5c04b;
   --teal: #3cc2c9;
   --gray: #8a99ab;
+  --blue: #5aa9f8;
+  /* Desenhos esquemáticos dos cartões: aço, linha fina, carga e deformada. */
+  --traco: #9aabbd;
+  --traco-fino: #5f7286;
+  --carga: #ff8a8a;
+  --deformada: #5a9cff;
   --grid: rgba(156, 174, 192, 0.12);
   color-scheme: dark;
 }
@@ -43,6 +49,11 @@
   --yellow: #a98a14;
   --teal: #16878d;
   --gray: #6b7a8c;
+  --blue: #1d6fcc;
+  --traco: #56687b;
+  --traco-fino: #9aa9b9;
+  --carga: #cf4a54;
+  --deformada: #1d6fcc;
   --grid: rgba(20, 32, 51, 0.08);
   color-scheme: light;
 }

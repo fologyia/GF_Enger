@@ -8,7 +8,7 @@ import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
 import { Grupo } from "@/modules/plataforma/TelaDeCalculo"
 import { campo, ErroProjeto, TabelaProjeto, linhas, objeto } from "@/modules/plataforma/ProjetoUI"
-import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
+import { pedido, useAtenderPedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
 import { mensagemDoErro } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
 
@@ -153,15 +153,17 @@ export function Documentos({ ferramenta, dados, pronto, titulo, abrir, children 
     },
   })
   const alterado = !!doc && (JSON.stringify(doc.pedido) !== JSON.stringify(dados) || !!nome.trim() && nome.trim() !== doc.documento.nome)
+  const escolher = (escolhido: Documento | undefined) => {
+    selecionar(escolhido ? { projeto: projetoId, doc: escolhido } : null)
+    nomear(escolhido?.documento.nome ?? "")
+    if (escolhido) abrir(escolhido.pedido)
+  }
+  useAtenderPedido(lista.data, (d) => { if (d.documento.id !== doc?.documento.id) escolher(d) })
   return children(<div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
     {projetoId && <section aria-label={t("machines.projectDocuments")} className="contents">
       <label htmlFor="calculo-aberto" className="sr-only">{t("machines.openDocument")}</label>
-      <select id="calculo-aberto" className={campo + " !w-56"} value={doc?.documento.id ?? ""} onChange={(e) => {
-        const escolhido = lista.data?.find((d) => d.documento.id === e.currentTarget.value)
-        selecionar(escolhido ? { projeto: projetoId, doc: escolhido } : null)
-        nomear(escolhido?.documento.nome ?? "")
-        if (escolhido) abrir(escolhido.pedido)
-      }}>
+      <select id="calculo-aberto" className={campo + " !w-56"} value={doc?.documento.id ?? ""}
+        onChange={(e) => escolher(lista.data?.find((d) => d.documento.id === e.currentTarget.value))}>
         <option value="">{t("machines.newCalculation")}</option>
         {lista.data?.map((d) => <option key={d.documento.id} value={d.documento.id}>{d.documento.nome}</option>)}
       </select>

@@ -46,4 +46,5 @@ MANIFESTO = manifesto(
     ),
     prefixo_api="/api/v1/steel",
     dados_do_projeto=("base_tecnica", "materiais_projeto", "esforcos_do_modelo", "combinacoes_carga"),
+    areas=("estruturas_metalicas",),
 )

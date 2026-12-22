@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
 
+import { abrirModulo } from "./ajudas"
+
 /**
  * Estruturas: Vigas e eixos e Conjuntos numa ferramenta só (2D). A viga antiga abre aqui como
  * estrutura; desenhando, as reações aparecem no próprio desenho sem trocar de modo; a peça pode ter a
@@ -7,11 +9,11 @@ import { expect, test, type Page } from "@playwright/test"
  */
 
 async function novoProjeto(page: Page, nome: string): Promise<string> {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`${nome} ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
-  await expect(page.getByRole("button", { name: "Engenharia", exact: true })).toBeVisible()
+  await expect(page.getByTestId("trocar-area")).toBeVisible()
   const lerProjeto = () => page.evaluate(() => {
     const salvo = localStorage.getItem("gbenger-studio:estacao")
     return salvo ? (JSON.parse(salvo) as { state: { projetoId?: string | null } }).state.projetoId ?? null : null
@@ -67,8 +69,7 @@ test("a viga de Vigas e eixos abre em Estruturas e é gravada como estrutura", a
 
 test("desenhando: reações no desenho, forma da seção, deslizante e torque marcado num pórtico", async ({ page }) => {
   await novoProjeto(page, "Estruturas")
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
 
   const caixa = (await page.getByTestId("prancheta-do-conjunto").boundingBox())!
@@ -185,8 +186,7 @@ test("diagramas nas barras: valor nos extremos, leitura sob o mouse, escala e en
 
 test("modelos do original e a barra em texto: copiar, trocar o desenho e desenhar o texto de volta", async ({ page }) => {
   await novoProjeto(page, "Texto")
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
 
   // Um modelo de barra do programa original vira estrutura.

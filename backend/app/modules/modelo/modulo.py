@@ -22,4 +22,5 @@ MANIFESTO = manifesto(
                    situacao="disponivel"),
     ),
     dados_do_projeto=("base_tecnica", "plano_de_cargas", "combinacoes_carga", TIPO_MODELO),
+    areas=("estruturas_metalicas",),
 )

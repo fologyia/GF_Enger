@@ -6,10 +6,10 @@ import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 
 export type Modulo = "overview" | "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "library" | "documentation" | "settings"
-  | `modulo:${string}` | `ferramenta:${string}`
+  | "inicio" | `area:${string}` | `modulo:${string}` | `ferramenta:${string}`
 /** Os módulos que abrem documentos em abas. */
 export const MODULOS_DE_DOCUMENTO = ["formula", "drawing", "section", "assembly", "beam", "variables"] as const
-const deDocumento = (m: Modulo): m is Aba["tipo"] => (MODULOS_DE_DOCUMENTO as readonly string[]).includes(m)
+export const deDocumento = (m: Modulo): m is Aba["tipo"] => (MODULOS_DE_DOCUMENTO as readonly string[]).includes(m)
 export type Tema = "dark" | "light"
 export const MODOS_DA_FORMULA = ["Modelo", "Resultados", "Exploração", "Memorial"] as const
 export type ModoDaFormula = (typeof MODOS_DA_FORMULA)[number]
@@ -39,6 +39,10 @@ export interface Aba {
 interface EstadoDaEstacao {
   tema: Tema
   modulo: Modulo
+  /** O retângulo da tela de entrada em que se está: vale para o módulo que aparece em mais de um. */
+  area: string | null
+  /** Quantas vezes cada ferramenta (ou cálculo dela) foi aberta, para a lista das mais usadas. */
+  usos: Record<string, number>
   projetoId: string | null
   abas: Aba[]
   abaAtiva: string | null
@@ -55,6 +59,8 @@ interface EstadoDaEstacao {
   definirAbaDoPainel: (id: string, modo: ModoDaFormula, aba: string) => void
   definirTema: (tema: Tema) => void
   irPara: (modulo: Modulo) => void
+  definirArea: (area: string) => void
+  contarUso: (chave: string) => void
   abrirProjeto: (id: string | null) => void
   abrirAba: (aba: Aba) => void
   fecharAba: (documentoId: string) => void
@@ -76,7 +82,9 @@ export const useEstacao = create<EstadoDaEstacao>()(
   persist(
     (set) => ({
       tema: "dark",
-      modulo: "overview",
+      modulo: "inicio",
+      area: null,
+      usos: {},
       projetoId: null,
       abas: [],
       abaAtiva: null,
@@ -96,6 +104,9 @@ export const useEstacao = create<EstadoDaEstacao>()(
         vistas: { ...s.vistas, [id]: { ...s.vistas[id], abasDoPainel: { ...s.vistas[id]?.abasDoPainel, [modo]: aba } } },
       })),
       irPara: (pedido) => set((s) => {
+        // A tela de entrada e a da área mostram tudo: o passo a passo só volta quando for pedido de novo.
+        if (pedido === "inicio") return { modulo: pedido, passoAPasso: false }
+        if (pedido.startsWith("area:")) return { modulo: pedido, area: pedido.slice("area:".length), passoAPasso: false }
         if (!deDocumento(pedido)) return { modulo: pedido }
         const modulo = moduloDaAba(pedido)
         const tipos = abasDoModulo(modulo)
@@ -103,6 +114,8 @@ export const useEstacao = create<EstadoDaEstacao>()(
         const aba = atual ?? s.abas.findLast((a) => tipos.includes(a.tipo) && a.projetoId === s.projetoId)
         return { modulo, abaAtiva: aba?.documentoId ?? null }
       }),
+      definirArea: (area) => set({ area }),
+      contarUso: (chave) => set((s) => ({ usos: { ...s.usos, [chave]: (s.usos[chave] ?? 0) + 1 } })),
       abrirProjeto: (projetoId) => set({ projetoId }),
       abrirAba: (aba) =>
         set((s) => ({

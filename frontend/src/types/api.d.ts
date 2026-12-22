@@ -1597,6 +1597,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/recent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Recentes
+         * @description Os últimos documentos em que a conta mexeu, de todas as áreas ou de uma.
+         */
+        get: operations["listar_recentes_api_v1_platform_recent_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/components": {
         parameters: {
             query?: never;
@@ -2161,7 +2181,7 @@ export interface paths {
         };
         /**
          * Listar
-         * @description As fórmulas salvas da parte, na última versão.
+         * @description As fórmulas salvas da parte, na última versão. Com ``all``, as de todas, da última salva para a primeira.
          */
         get: operations["listar_api_v1_formulas_articles_get"];
         put?: never;
@@ -4919,6 +4939,8 @@ export interface components {
             /** Quantas */
             quantas: number;
         };
+        /** @enum {string} */
+        AreaDeTrabalho: "estruturas_metalicas" | "maquinas" | "fluidos_termica" | "formulas" | "calculos";
         /** ArquivoDeNorma */
         ArquivoDeNorma: {
             /** Id */
@@ -8251,6 +8273,45 @@ export interface components {
             conteudo: {
                 [key: string]: unknown;
             };
+        };
+        /**
+         * DocumentoRecente
+         * @description Um documento em "Continuar": onde ele abre e, se o cálculo julga alguma coisa, se atende.
+         */
+        DocumentoRecente: {
+            /** Id */
+            id: string;
+            /** Projeto Id */
+            projeto_id: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "fea_template" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
+            /** Nome */
+            nome: string;
+            /** Versao */
+            versao: number;
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
+            /**
+             * Atualizado Em
+             * Format: date-time
+             */
+            atualizado_em: string;
+            /** Projeto */
+            projeto: string;
+            /** Modulo */
+            modulo: string;
+            /** Ferramenta */
+            ferramenta: string;
+            /** Atende */
+            atende?: boolean | null;
+            /** Uso */
+            uso?: number | null;
         };
         /**
          * DocumentoRenomeado
@@ -13463,6 +13524,11 @@ export interface components {
             prefixo_api: string;
             /** Dados Do Projeto */
             dados_do_projeto: string[];
+            /**
+             * Areas
+             * @default []
+             */
+            areas: components["schemas"]["AreaDeTrabalho"][];
             /** Ferramentas */
             ferramentas: components["schemas"]["FerramentaDoModulo"][];
             /** Liberado */
@@ -23112,6 +23178,39 @@ export interface operations {
             };
         };
     };
+    listar_recentes_api_v1_platform_recent_get: {
+        parameters: {
+            query?: {
+                area?: components["schemas"]["AreaDeTrabalho"] | null;
+                project?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentoRecente"][];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
     catalogo_api_v1_components_get: {
         parameters: {
             query?: {
@@ -24370,6 +24469,7 @@ export interface operations {
         parameters: {
             query?: {
                 parte?: "solidos" | "fluidos" | "termico" | "processos" | "geral";
+                all?: boolean;
             };
             header?: never;
             path?: never;

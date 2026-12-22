@@ -11,7 +11,7 @@ test("Calor no tempo: a peça do exemplo, a pergunta com prazo, a seção e o c�
   test.setTimeout(120_000)
   const nome = `Forno ${Date.now()}`
   expect((await request.post("/api/v1/projects", { data: { nome } })).ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await abrirCalor(page)
 
@@ -52,7 +52,7 @@ test("Calor no tempo: a peça do exemplo, a pergunta com prazo, a seção e o c�
 })
 
 test("Calor no tempo: um tubo de parede que não cabe dá o erro do original", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await abrirCalor(page)
   await page.getByRole("tab", { name: "Seção desenhada" }).click()
   await page.getByRole("spinbutton", { name: "Parede (mm)" }).fill("90")

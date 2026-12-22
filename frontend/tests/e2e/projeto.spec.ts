@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test"
 
+import { irParaTela } from "./ajudas"
+
 /** Botão direito na aba e no explorador renomeia o documento; a versão não muda e o nome fica gravado. */
 test("renomeia o documento pela aba e pelo explorador", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Renomear ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
@@ -37,7 +39,7 @@ test("renomeia o documento pela aba e pelo explorador", async ({ page }) => {
 
 /** E7/E8: o projeto vai para um arquivo e volta como projeto novo, com os documentos e as versões. */
 test("exporta o projeto num arquivo e importa como projeto novo", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   const nome = `Backup ${Date.now()}`
   await page.getByTestId("nome-do-projeto").fill(nome)
   await page.getByTestId("criar-projeto").click()
@@ -46,7 +48,7 @@ test("exporta o projeto num arquivo e importa como projeto novo", async ({ page 
   await page.getByTestId("nova-montagem-solidos").click()
   // A montagem abre quando o servidor responde; só então ir para Projetos (senão ela puxa a tela de volta).
   await expect(page.getByRole("tab", { name: /Montagem/ }).first()).toBeVisible()
-  await page.getByRole("button", { name: "Projetos", exact: true }).click()
+  await irParaTela(page, "Projetos")
   await expect(page.locator("tbody tr", { hasText: "Montagem" })).toHaveCount(1)
 
   const [baixado] = await Promise.all([page.waitForEvent("download"), page.getByTestId("exportar-projeto").click()])
@@ -64,7 +66,7 @@ test("exporta o projeto num arquivo e importa como projeto novo", async ({ page 
 
 /** Exclui a montagem pelo explorador (com confirmação, e Cancelar não apaga) e depois o projeto inteiro. */
 test("exclui a montagem e o projeto, sempre perguntando antes", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   const nome = `Excluir ${Date.now()}`
   await page.getByTestId("nome-do-projeto").fill(nome)
   await page.getByTestId("criar-projeto").click()
@@ -88,7 +90,7 @@ test("exclui a montagem e o projeto, sempre perguntando antes", async ({ page })
   await expect(explorador).toHaveCount(0)
   await expect(aba.getByRole("tab", { name: "Montagem" })).toHaveCount(0)
 
-  await page.getByRole("button", { name: "Projetos", exact: true }).click()
+  await irParaTela(page, "Projetos")
   await expect(page.getByRole("button", { name: new RegExp(`^${nome}`) })).toHaveCount(1)
   page.once("dialog", (d) => { expect(d.message()).toContain("Exportar antes"); void d.accept() })
   await page.getByTestId("excluir-projeto").click()

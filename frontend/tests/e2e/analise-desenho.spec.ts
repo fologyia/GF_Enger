@@ -2,12 +2,14 @@ import { Buffer } from "node:buffer"
 
 import { expect, test } from "@playwright/test"
 
+import { abrirModulo } from "./ajudas"
+
 test("importa o desenho, analisa uma marca e reabre o documento do projeto", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Desenho E2E ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await abrirModulo(page, "calculo")
   await page.getByRole("button", { name: "Análise sobre desenho", exact: true }).click()
   await page.getByRole("button", { name: "Nova análise sobre desenho" }).click()
   const prancheta = page.getByTestId("prancheta-da-analise")
@@ -55,11 +57,11 @@ test("importa o desenho, analisa uma marca e reabre o documento do projeto", asy
 })
 
 test("abre a marca no Montador numa montagem nova com os mesmos números", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Desenho para o Montador ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await abrirModulo(page, "calculo")
   await page.getByRole("button", { name: "Análise sobre desenho", exact: true }).click()
   await page.getByRole("button", { name: "Nova análise sobre desenho" }).click()
   const prancheta = page.getByTestId("prancheta-da-analise")

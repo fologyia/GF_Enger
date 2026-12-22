@@ -3,6 +3,7 @@
 from app.calculo.metadados_de_navegacao import PAGINAS
 from app.schemas.modulos import (
     AreaDaPlataforma,
+    AreaDeTrabalho,
     FerramentaDoModulo,
     ManifestoDeModulo,
     SituacaoDaFerramenta,
@@ -55,6 +56,7 @@ def manifesto(
     *,
     prefixo_api: str | None = None,
     dados_do_projeto: tuple[str, ...] = (),
+    areas: tuple[AreaDeTrabalho, ...] = (),
 ) -> ManifestoDeModulo:
     situacoes = {f.situacao for f in ferramentas}
     situacao: SituacaoDaFerramenta = "em_migracao"
@@ -65,5 +67,5 @@ def manifesto(
     return ManifestoDeModulo(
         id=id, titulo=TituloDeModulo(pt_br=pt_br, en=en), icone=icone, ordem=ordem, situacao=situacao,
         prefixo_api=prefixo_api or f"/api/v1/{id}", dados_do_projeto=dados_do_projeto,
-        ferramentas=ferramentas,
+        areas=areas, ferramentas=ferramentas,
     )

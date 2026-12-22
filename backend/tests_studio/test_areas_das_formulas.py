@@ -94,3 +94,13 @@ def test_quem_tem_so_a_area_ve_o_que_recebeu(cliente: TestClient, monkeypatch: p
     assert cliente.get(RECEBIDAS, params={"area": "Contabilidade"}).status_code == 403
     assert cliente.get(RECEBIDAS, params={"area": "termica"}).status_code == 403
     assert cliente.get(SALVAS, params={"parte": "geral"}).status_code == 403
+
+
+def test_a_tela_formulas_lista_as_de_todas_as_partes(cliente: TestClient):
+    """A folha lista só as da parte dela; a tela do módulo mostra todas, da última salva para a primeira."""
+    salvar(cliente, Folha(cliente, *VIGA))
+    custo(cliente)
+    assert [f["subtitulo"] for f in cliente.get(SALVAS).json()] == ["Flexão do pino"]
+    todas = cliente.get(SALVAS, params={"all": True}).json()
+    assert [f["subtitulo"] for f in todas] == ["Custo total", "Flexão do pino"]
+    assert {f["parte"] for f in todas} == {"geral", "solidos"}

@@ -355,3 +355,9 @@ export const useNaFolha = () => {
   const aba = useEstacao((s) => s.abaAtiva)
   return useFormulas((s) => !!aba && s.docs[aba]?.estado?.modo === "artigos")
 }
+
+/** A parte (sólidos, fluidos, térmico...) da montagem aberta. */
+export const useParteAberta = () => {
+  const aba = useEstacao((s) => s.abaAtiva)
+  return useFormulas((s) => (aba ? s.docs[aba]?.parte : undefined))
+}

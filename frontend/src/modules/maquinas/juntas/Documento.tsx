@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next"
 import { Botao } from "@/components/ui"
 import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
 import { campo, ErroProjeto } from "@/modules/plataforma/ProjetoUI"
-import { pedido } from "@/modules/plataforma/projeto-consultas"
+import { pedido, useAtenderPedido } from "@/modules/plataforma/projeto-consultas"
 import { useEstacao } from "@/stores/workspace"
 
 import { aJunta, rota, type Gravada, type Junta } from "./modelo"
@@ -37,15 +37,17 @@ export function BarraDoDocumento({ junta, pronto, abrir }: {
     onSuccess: () => { selecionar(null); nomear(""); invalidar() },
   })
   const alterado = !!doc && (JSON.stringify(doc.junta) !== JSON.stringify({ ...junta, nome: nome.trim() || junta.nome }) || (!!nome.trim() && nome.trim() !== doc.documento.nome))
+  const escolher = (escolhido: Gravada | undefined) => {
+    selecionar(escolhido ? { projeto: projetoId, doc: escolhido } : null)
+    nomear(escolhido?.documento.nome ?? "")
+    if (escolhido) abrir(aJunta(escolhido.junta))
+  }
+  useAtenderPedido(lista.data, (d) => { if (d.documento.id !== doc?.documento.id) escolher(d) })
   if (!projetoId) return <p className="text-muted">{t("joints.openProject")}</p>
   return <section aria-label={t("joints.projectDocuments")} className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
     <label htmlFor="junta-aberta" className="sr-only">{t("joints.openDocument")}</label>
-    <select id="junta-aberta" className={campo + " !w-56"} value={doc?.documento.id ?? ""} onChange={(e) => {
-      const escolhido = lista.data?.find((d) => d.documento.id === e.currentTarget.value)
-      selecionar(escolhido ? { projeto: projetoId, doc: escolhido } : null)
-      nomear(escolhido?.documento.nome ?? "")
-      if (escolhido) abrir(aJunta(escolhido.junta))
-    }}>
+    <select id="junta-aberta" className={campo + " !w-56"} value={doc?.documento.id ?? ""}
+      onChange={(e) => escolher(lista.data?.find((d) => d.documento.id === e.currentTarget.value))}>
       <option value="">{t("joints.newJoint")}</option>
       {lista.data?.map((d) => <option key={d.documento.id} value={d.documento.id}>{d.documento.nome}{d.desatualizada ? " ⚠" : ""}</option>)}
     </select>

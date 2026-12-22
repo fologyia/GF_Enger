@@ -5393,6 +5393,93 @@
         ]
       }
     },
+    "/api/v1/platform/recent": {
+      "get": {
+        "tags": [
+          "plataforma"
+        ],
+        "summary": "Listar Recentes",
+        "description": "Os últimos documentos em que a conta mexeu, de todas as áreas ou de uma.",
+        "operationId": "listar_recentes_api_v1_platform_recent_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "area",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AreaDeTrabalho"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Area"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "default": 4,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentoRecente"
+                  },
+                  "title": "Response Listar Recentes Api V1 Platform Recent Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/components": {
       "get": {
         "tags": [
@@ -7187,7 +7274,7 @@
           "fórmulas de artigos"
         ],
         "summary": "Listar",
-        "description": "As fórmulas salvas da parte, na última versão.",
+        "description": "As fórmulas salvas da parte, na última versão. Com ``all``, as de todas, da última salva para a primeira.",
         "operationId": "listar_api_v1_formulas_articles_get",
         "security": [
           {
@@ -7210,6 +7297,16 @@
               "type": "string",
               "default": "solidos",
               "title": "Parte"
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "All"
             }
           }
         ],
@@ -18681,6 +18778,16 @@
         "title": "AreaDeDestino",
         "description": "Um lugar que recebe fórmulas. A de módulo diz qual; a escrita à mão fica nas Fórmulas."
       },
+      "AreaDeTrabalho": {
+        "type": "string",
+        "enum": [
+          "estruturas_metalicas",
+          "maquinas",
+          "fluidos_termica",
+          "formulas",
+          "calculos"
+        ]
+      },
       "ArquivoDeNorma": {
         "properties": {
           "id": {
@@ -27288,6 +27395,150 @@
           "nome"
         ],
         "title": "DocumentoNovo"
+      },
+      "DocumentoRecente": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "projeto_id": {
+            "type": "string",
+            "title": "Projeto Id"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "formula",
+              "drawing",
+              "section",
+              "assembly",
+              "beam",
+              "variables",
+              "project_data",
+              "design_basis",
+              "external_calc",
+              "document_links",
+              "linked_check",
+              "project_materials",
+              "frame_loads",
+              "open_wind",
+              "building_wind",
+              "load_plan",
+              "load_cases",
+              "structural_model",
+              "model_forces",
+              "model_reactions",
+              "model_columns",
+              "model_sensors",
+              "model_view",
+              "model_bom",
+              "steel_connection",
+              "steel_bolts",
+              "steel_splice",
+              "steel_moment_joint",
+              "steel_tubular_joint",
+              "steel_brace_joint",
+              "steel_base_plate",
+              "steel_fatigue",
+              "steel_fire",
+              "machine_part",
+              "machine_fit",
+              "bolted_joint",
+              "static_check",
+              "mohr_check",
+              "fatigue_check",
+              "sensitivity_check",
+              "fea_study",
+              "fea_file",
+              "fea_template",
+              "steel_frame_bracing",
+              "steel_grating_stair",
+              "steel_fixed_ladder",
+              "steel_member",
+              "steel_web_forces",
+              "steel_monorail",
+              "steel_composite",
+              "steel_web_openings",
+              "steel_purlins",
+              "floor_beam",
+              "column_check",
+              "lateral_restraint",
+              "pipe_network",
+              "closed_circuit",
+              "transient_heat",
+              "tanks_and_lines"
+            ],
+            "title": "Tipo"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "versao": {
+            "type": "integer",
+            "title": "Versao"
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criado Em"
+          },
+          "atualizado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Atualizado Em"
+          },
+          "projeto": {
+            "type": "string",
+            "title": "Projeto"
+          },
+          "modulo": {
+            "type": "string",
+            "title": "Modulo"
+          },
+          "ferramenta": {
+            "type": "string",
+            "title": "Ferramenta"
+          },
+          "atende": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atende"
+          },
+          "uso": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uso"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "projeto_id",
+          "tipo",
+          "nome",
+          "versao",
+          "criado_em",
+          "atualizado_em",
+          "projeto",
+          "modulo",
+          "ferramenta"
+        ],
+        "title": "DocumentoRecente",
+        "description": "Um documento em \"Continuar\": onde ele abre e, se o cálculo julga alguma coisa, se atende."
       },
       "DocumentoRenomeado": {
         "properties": {
@@ -38182,6 +38433,14 @@
             },
             "type": "array",
             "title": "Dados Do Projeto"
+          },
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/AreaDeTrabalho"
+            },
+            "type": "array",
+            "title": "Areas",
+            "default": []
           },
           "ferramentas": {
             "items": {

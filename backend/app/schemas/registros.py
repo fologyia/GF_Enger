@@ -1,9 +1,10 @@
 """Contratos do registro de cálculos no projeto."""
 
-from datetime import datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
+
+from app.schemas.tempo import Instante
 
 
 class PedidoDeRegistro(BaseModel):
@@ -23,7 +24,7 @@ class ResumoDeRegistro(BaseModel):
     motivo: str | None
     motivo_codigo: Literal["documento_removido", "versao_atual", "vinculos_pendentes"] | None
     versao_atual: int | None
-    criado_em: datetime
+    criado_em: Instante
 
 
 class RegistroNoPacote(BaseModel):
@@ -34,7 +35,7 @@ class RegistroNoPacote(BaseModel):
     capacidade: str = Field(min_length=1, max_length=100)
     componente: str = Field(min_length=1, max_length=200)
     conteudo: dict[str, Any]
-    criado_em: datetime
+    criado_em: Instante
 
 
 PerfilDoMemorial = Literal["completo", "estrutural", "calculos", "resumo", "outro_documento"]

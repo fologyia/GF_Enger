@@ -28,7 +28,7 @@ test("padroniza a placa nos pés do modelo, busca a mais leve e cobre o passo da
     data: { versao: vista.documento.versao, membros: pilares },
   })).ok()).toBe(true)
 
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await page.getByTestId("passo-a-passo").click()
   const sequencia = page.getByTestId("sequencia-do-modelo")

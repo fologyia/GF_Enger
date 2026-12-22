@@ -8,7 +8,7 @@ import { Botao } from "@/components/ui"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
 import { campo, ErroProjeto } from "@/modules/plataforma/ProjetoUI"
-import { pedido } from "@/modules/plataforma/projeto-consultas"
+import { pedido, useAtenderPedido } from "@/modules/plataforma/projeto-consultas"
 import { baixarEmissao } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
 
@@ -82,16 +82,18 @@ export function BarraDoDocumento({ estudo, pronto, abrir }: { estudo: Estudo; pr
   useEffect(() => {
     useEstudoAberto.setState({ projeto: projetoId, doc: doc ?? null, alterado, como: aberto?.como ?? "", estudo })
   }, [projetoId, doc, alterado, aberto?.como, estudo])
+  const escolher = (escolhido: Gravado | undefined) => {
+    const novo = escolhido ? aEstudo(escolhido.estudo) : null
+    selecionar(escolhido ? { projeto: projetoId, doc: escolhido, como: JSON.stringify(novo) } : null)
+    nomear(escolhido?.documento.nome ?? "")
+    abrir(novo)
+  }
+  useAtenderPedido(lista.data, (d) => { if (d.documento.id !== doc?.documento.id) escolher(d) })
   const fechado = doc?.conclusao === "APROVADO" || doc?.conclusao === "REPROVADO"
   const data = (iso: string) => new Date(iso).toLocaleDateString()
   return <section aria-label={t("fea.documents")} className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-    {projetoId && <select aria-label={t("fea.openDocument")} className={campo + " !w-56"} value={doc?.documento.id ?? ""} onChange={(e) => {
-      const escolhido = lista.data?.find((d) => d.documento.id === e.currentTarget.value)
-      const novo = escolhido ? aEstudo(escolhido.estudo) : null
-      selecionar(escolhido ? { projeto: projetoId, doc: escolhido, como: JSON.stringify(novo) } : null)
-      nomear(escolhido?.documento.nome ?? "")
-      abrir(novo)
-    }}>
+    {projetoId && <select aria-label={t("fea.openDocument")} className={campo + " !w-56"} value={doc?.documento.id ?? ""}
+      onChange={(e) => escolher(lista.data?.find((d) => d.documento.id === e.currentTarget.value))}>
       <option value="">{t("fea.newStudy")}</option>
       {lista.data?.map((d) => <option key={d.documento.id} value={d.documento.id}>
         {d.documento.nome}{d.revisao ? ` · Rev. ${d.revisao}` : ""}{d.aceite ? " ✓" : ""}{d.desatualizado && !d.aceite ? " ⚠" : ""}</option>)}

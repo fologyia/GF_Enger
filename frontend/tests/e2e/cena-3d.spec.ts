@@ -1,12 +1,12 @@
 import { expect, test, type Page } from "@playwright/test"
 
+import { abrirModulo } from "./ajudas"
+
 test.use({ launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } })
 
 async function abrirModelo(page: Page) {
-  await page.goto("/")
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  const trilho = page.getByRole("navigation", { name: "Módulos de engenharia" })
-  await trilho.getByRole("button", { name: "Modelo estrutural" }).click()
+  await page.goto("/#overview")
+  await abrirModulo(page, "modelo")
   await page.getByRole("button", { name: "Modelo em 3D", exact: true }).click()
   return page.getByTestId("prancheta-3d")
 }

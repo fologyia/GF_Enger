@@ -131,6 +131,10 @@ def listar(raiz: Path, parte: str, conta: Usuario) -> list[s.FormulaSalva]:
     return sorted(itens, key=lambda x: (x.assunto.casefold(), x.subtitulo.casefold()))
 
 
+def todas(raiz: Path, conta: Usuario) -> list[s.FormulaSalva]:
+    return sorted((_publica(f, conta) for f in _todas(raiz, None)), key=lambda x: x.salva_em, reverse=True)
+
+
 def para_o_montador(raiz: Path, parte: str) -> list[dict[str, Any]]:
     """A última versão de cada fórmula, como bloco. A que não fecha mais fica de fora."""
     blocos = []

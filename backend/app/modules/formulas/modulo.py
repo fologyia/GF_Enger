@@ -10,4 +10,5 @@ MANIFESTO = manifesto(
                    situacao="disponivel"),
     ),
     prefixo_api="/api/v1/formulas/articles",
+    areas=("formulas",),
 )

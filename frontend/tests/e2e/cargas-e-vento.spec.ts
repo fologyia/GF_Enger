@@ -11,7 +11,7 @@ test("calcula a grade, registra o memorial e envia as ações ao plano", async (
   const nome = `Plataforma de cargas ${Date.now()}`
   const projeto = await request.post("/api/v1/projects", { data: { nome } })
   expect(projeto.ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await abrir(page, "Cargas do esqueleto")
   await page.getByRole("button", { name: "Calcular e salvar", exact: true }).click()
@@ -29,7 +29,7 @@ test("calcula a grade, registra o memorial e envia as ações ao plano", async (
 })
 
 test("alterna as zonas de pressão da edificação e consulta as reações do pórtico", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await abrir(page, "Vento em edificações")
   await page.getByRole("button", { name: "Calcular", exact: true }).click()
   await expect(page.locator("canvas").first()).toBeVisible()
@@ -42,7 +42,7 @@ test("alterna as zonas de pressão da edificação e consulta as reações do p�
 })
 
 test("calcula vento aberto pela grade e combina um caso informado", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await abrir(page, "Vento em estruturas abertas")
   await page.getByRole("button", { name: "Calcular", exact: true }).click()
   await page.getByRole("tab", { name: "Resultados", exact: true }).click()

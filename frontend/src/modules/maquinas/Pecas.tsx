@@ -1,11 +1,12 @@
 import { useTranslation } from "react-i18next"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { ArrowLeft, Search, Undo2 } from "lucide-react"
-import { useId, useState } from "react"
+import { useEffect, useId, useState } from "react"
 
 import { Tex } from "@/components/Tex"
 import { traduzir as t } from "@/idioma"
 import { Botao } from "@/components/ui"
+import { usePecaPedida } from "@/modules/inicio/abrir"
 import { RepassesDaPeca } from "@/modules/analises/RepassesDaPeca"
 import { useBiblioteca } from "@/modules/plataforma/bibliotecas/consultas"
 import { Caixa, campo, ErroProjeto, Numero } from "@/modules/plataforma/ProjetoUI"
@@ -238,6 +239,14 @@ export function Pecas() {
     listar((r) => [p.modo, ...r.filter((c) => c !== p.modo)].slice(0, 6))
   }
   const mudar = (v: Entrada) => { if (id) editar({ modo: id, entrada: v }) }
+  // A tela de Elementos de máquinas abre um caso direto do índice dela.
+  const { caso: pedida, pedir } = usePecaPedida()
+  useEffect(() => {
+    if (!pedida) return
+    editar({ modo: pedida, entrada: {} })
+    listar((r) => [pedida, ...r.filter((c) => c !== pedida)].slice(0, 6))
+    pedir(null)
+  }, [pedida, pedir])
   const r = id && !previa.erro ? previa.resultado : undefined
   const temTabelas = !!modelo.data?.campos.some((c) => c.colunas.length)
 

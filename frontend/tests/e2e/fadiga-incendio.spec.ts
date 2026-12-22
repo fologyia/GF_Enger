@@ -8,7 +8,7 @@ async function abrir(page: Page, nome: string) {
 }
 
 test("confere o uso de ciclos informados e os gráficos de incêndio com exportação", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await abrir(page, "Fadiga da estrutura")
   await page.getByLabel("Número total de ciclos", { exact: true }).fill("60000")
   await page.getByRole("button", { name: "Calcular", exact: true }).click()

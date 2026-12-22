@@ -11,7 +11,7 @@ test("a base técnica muda o resultado vinculado e a revisão aparece na carteir
   const nome = "Passarela / frente B"
   const projeto = await request.post("/api/v1/projects", { data: { nome } })
   expect(projeto.ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await abrirFerramenta(page, "Base técnica do projeto")
   await page.getByRole("combobox", { name: "Critério do cliente", exact: true }).selectOption("anglo")
@@ -52,7 +52,7 @@ test("registra um cálculo de fornecedor e baixa seu memorial separado", async (
   const nome = "Fornecimento / frente B"
   const projeto = await request.post("/api/v1/projects", { data: { nome } })
   expect(projeto.ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await abrirFerramenta(page, "Cálculos manuais ou externos")
   await page.getByLabel("Título do cálculo", { exact: true }).fill("Nota de cálculo 041")

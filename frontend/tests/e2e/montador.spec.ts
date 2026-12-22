@@ -2,10 +2,12 @@
 import { expect, test, type Page } from "@playwright/test"
 import { fileURLToPath } from "node:url"
 
+import { irParaTela } from "./ajudas"
+
 const exemplo = fileURLToPath(new URL("../../../fixtures/exemplos/eixo_estatica_e_fadiga.montagem.json", import.meta.url))
 
 async function abrirMontagem(page: Page) {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Teste E2E ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
@@ -50,7 +52,7 @@ test("alterna ferramentas e recupera o modo, a seleção e a vista da montagem",
   await expect(formula).toBeVisible()
   await expect.poll(() => viewport.evaluate((el) => el.style.transform)).toBe(zoom)
 
-  await page.getByRole("button", { name: "Documentação", exact: true }).click()
+  await irParaTela(page, "Documentação")
   await page.getByRole("button", { name: "Abrir Montagem", exact: true }).click()
   await expect(page.getByRole("region", { name: "Memorial da montagem" }).getByRole("button", { name: "Baixar em Word" })).toBeEnabled()
 })
@@ -534,7 +536,7 @@ test("vínculo com a seção: avisa quando a seção muda e atualiza a conta", a
   await expect(page.getByTestId("vinculo-n1")).toContainText(`A seção ${nome} mudou depois de escolhida`)
   await expect(page.getByTestId("estado-de-salvamento")).toHaveText("Salvo")
 
-  await page.getByRole("button", { name: "Documentação", exact: true }).click()
+  await irParaTela(page, "Documentação")
   await expect(page.getByText("Usa uma seção que mudou ou sumiu do projeto")).toBeVisible()
   await expect(page.getByTestId("emitir-memorial")).toBeDisabled()
   await expect(page.getByTestId("memorial-bloqueado")).toBeVisible()
@@ -545,7 +547,7 @@ test("vínculo com a seção: avisa quando a seção muda e atualiza a conta", a
   await expect(page.getByTestId("vinculo-n1")).toContainText("Vinculada ao documento de seção")
   await expect(page.getByTestId("estado-de-salvamento")).toHaveText("Salvo")
 
-  await page.getByRole("button", { name: "Documentação", exact: true }).click()
+  await irParaTela(page, "Documentação")
   await expect(page.getByTestId("memorial-bloqueado")).toHaveCount(0)
   const [zip] = await Promise.all([page.waitForEvent("download"), page.getByTestId("emitir-memorial").click()])
   expect(zip.suggestedFilename()).toBe("memorial-consolidado.zip")
@@ -559,7 +561,7 @@ test("cota com nome da seção vira variável no Montador, vinculada ao document
 
   await abrirMontagem(page)
   // A seção vira documento do projeto e é gravada no catálogo com o mesmo nome.
-  await page.getByRole("button", { name: "Bibliotecas", exact: true }).click()
+  await irParaTela(page, "Bibliotecas")
   await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
   await page.getByTestId("nova-secao").click()
   await page.getByTestId("abrir-salva").selectOption(nome)

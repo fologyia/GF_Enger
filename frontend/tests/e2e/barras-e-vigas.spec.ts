@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 
 test("calcula o pórtico e mostra a deformada e os esforços", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: "Buscar ferramentas", exact: true }).click()
   const busca = page.getByRole("dialog", { name: "Buscar ferramentas" })
   await busca.getByRole("searchbox").fill("Barras, treliças e pórticos")
@@ -19,7 +19,7 @@ test("calcula o pórtico e mostra a deformada e os esforços", async ({ page }) 
 test("calcula e guarda uma monovia com memorial próprio", async ({ page, request }) => {
   const nome = "Projeto de monovia " + Date.now()
   expect((await request.post("/api/v1/projects", { data: { nome } })).ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await page.getByRole("button", { name: "Buscar ferramentas", exact: true }).click()
   const busca = page.getByRole("dialog", { name: "Buscar ferramentas" })
@@ -37,7 +37,7 @@ test("calcula e guarda uma monovia com memorial próprio", async ({ page, reques
 })
 
 test("edita a altura da alma direto na seção da terça e baixa o PDF", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: "Buscar ferramentas", exact: true }).click()
   const busca = page.getByRole("dialog", { name: "Buscar ferramentas" })
   await busca.getByRole("searchbox").fill("Terças e travessas")

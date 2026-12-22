@@ -8,7 +8,7 @@ async function ferramenta(page: Page, nome: string) {
 }
 
 test("converte temperatura, consulta o perfil Gerdau e baixa o CSV", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await ferramenta(page, "Conversor de unidades")
   await page.getByRole("combobox", { name: "Grandeza", exact: true }).selectOption("Temperatura")
   await page.getByRole("combobox", { name: "Unidade de origem" }).selectOption("°F")
@@ -32,7 +32,7 @@ test("vincula uma norma, registra o material do projeto e exporta a carteira", a
   const resposta = await request.post("/api/v1/projects", { data: { nome } })
   expect(resposta.ok()).toBe(true)
   const projeto = await resposta.json() as { id: string }
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
 
   await ferramenta(page, "Normas técnicas")
@@ -58,7 +58,7 @@ test("vincula uma norma, registra o material do projeto e exporta a carteira", a
 })
 
 test("o guia abre o exemplo em 3D e o assistente salva o roteiro inicial", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await ferramenta(page, "Guia geral")
   await page.getByRole("combobox", { name: "Capítulo", exact: true }).selectOption("Base técnica do projeto")
   await page.getByRole("button", { name: "Abrir o exemplo 3D" }).click()

@@ -78,6 +78,13 @@ export async function dados<T>(
 export const obterMotor = () =>
   dados(api.GET("/api/v1/system/engine"), "Não foi possível ler o motor.") as unknown as Promise<Motor>
 
+export type DocumentoRecente = components["schemas"]["DocumentoRecente"]
+export type AreaDeTrabalho = components["schemas"]["AreaDeTrabalho"]
+
+/** Os últimos documentos em que a conta mexeu, de tudo ou de uma área. */
+export const listarRecentes = (filtro: { area?: AreaDeTrabalho; project?: string; limit?: number } = {}) =>
+  dados(api.GET("/api/v1/platform/recent", { params: { query: filtro } }), "project.readError")
+
 export const listarModulos = () =>
   dados(api.GET("/api/v1/platform/modules"), "Não foi possível listar os módulos.")
 
@@ -299,6 +306,10 @@ export const letrasRepetidas = (parte: string, estado: EstadoDaMontagem, no: str
 
 export const listarFormulasSalvas = (parte: string) =>
   dados(api.GET("/api/v1/formulas/articles", { params: { query: { parte: parte as ParteDoMontador } } }), "Não foi possível ler as fórmulas salvas.")
+
+/** As fórmulas de todas as partes, para a tela do módulo. */
+export const listarTodasAsFormulas = () =>
+  dados(api.GET("/api/v1/formulas/articles", { params: { query: { all: true } } }), "Não foi possível ler a biblioteca de fórmulas.")
 
 export const obterFormulaSalva = (id: string) =>
   dados(api.GET("/api/v1/formulas/articles/{id_}", { params: { path: { id_: id } } }), "Não foi possível abrir a fórmula.")

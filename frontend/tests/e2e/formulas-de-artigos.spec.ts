@@ -1,5 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test"
 
+import { abrirModulo, irParaTela } from "./ajudas"
+
 async function abrirFerramenta(page: Page, nome: string) {
   await page.getByRole("button", { name: "Buscar ferramentas", exact: true }).click()
   const busca = page.getByRole("dialog", { name: "Buscar ferramentas" })
@@ -11,7 +13,7 @@ async function abrirFerramenta(page: Page, nome: string) {
 async function abrirFolha(page: Page, request: APIRequestContext) {
   const projeto = `Artigos ${Date.now()}`
   expect((await request.post("/api/v1/projects", { data: { nome: projeto } })).ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(projeto) }).first().click()
   await abrirFerramenta(page, "Fórmulas de artigos")
   await page.getByRole("button", { name: "Nova folha de fórmulas" }).click()
@@ -143,8 +145,8 @@ test("só salva com assunto e subtítulo, e a fórmula vira um bloco do Montador
   await expect(page.getByTestId("formulas-salvas")).toContainText("sem fonte · versão 1")
 
   // No Montador, fica na seção dela, por assunto.
-  await page.getByRole("button", { name: "Projetos", exact: true }).first().click()
-  await page.getByRole("button", { name: new RegExp(projeto) }).first().click()
+  await irParaTela(page, "Projetos")
+  await page.getByRole("main").getByRole("button", { name: new RegExp(projeto) }).first().click()
   await page.getByRole("button", { name: "Nova montagem", exact: true }).first().click()
   await page.getByTestId("nova-montagem-solidos").click()
   await expect(page.getByTestId("parte-da-montagem")).toBeVisible()
@@ -232,7 +234,7 @@ test("diz o resultado que quer e vê quanto cada incógnita pode valer", async (
 test("conta de custo na parte Geral vai para Fluidos e Contabilidade e abre de lá", async ({ page, request }) => {
   const projeto = `Custos ${Date.now()}`
   expect((await request.post("/api/v1/projects", { data: { nome: projeto } })).ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(projeto) }).first().click()
   await abrirFerramenta(page, "Fórmulas de artigos")
   await page.getByLabel("Parte (unidades da folha)").selectOption({ label: "Geral (sem unidade)" })
@@ -265,9 +267,7 @@ test("conta de custo na parte Geral vai para Fluidos e Contabilidade e abre de l
   await expect(janela).toHaveCount(0)
 
   // Em Fluidos, a fórmula chega em Fórmulas recebidas e abre numa folha nova do projeto.
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  const trilho = page.getByRole("navigation", { name: "Módulos de engenharia" })
-  await trilho.getByRole("button", { name: "Fluidos", exact: true }).click()
+  await abrirModulo(page, "fluidos")
   await page.getByRole("button", { name: /Fórmulas recebidas/ }).first().click()
   const recebidas = page.getByTestId("formulas-recebidas")
   await expect(recebidas.getByRole("region", { name: assunto })).toContainText("Lucro")
@@ -276,8 +276,7 @@ test("conta de custo na parte Geral vai para Fluidos e Contabilidade e abre de l
   await expect(page.getByTestId("variavel-p")).toBeVisible()
 
   // A área escrita à mão fica no próprio módulo Fórmulas.
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await trilho.getByRole("button", { name: "Fórmulas", exact: true }).click()
+  await abrirModulo(page, "formulas")
   await page.getByRole("button", { name: /Fórmulas recebidas/ }).first().click()
   await page.getByRole("combobox", { name: "Área", exact: true }).selectOption("Contabilidade")
   await expect(page.getByTestId("formulas-recebidas").getByRole("region", { name: assunto })).toContainText("Lucro")

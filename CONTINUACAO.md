@@ -452,20 +452,25 @@ sobre os recursos existentes.
 
 | Nível | Pergunta | Organização |
 |---|---|---|
-| Global | Onde quero trabalhar? | Projetos, Engenharia, Bibliotecas e Documentação |
-| Ambiente de Engenharia | Qual ferramenta preciso usar? | Fórmulas, Desenhos e Seções nesta fase |
+| Global | Onde quero trabalhar? | Tela de entrada com as áreas; Projetos, Bibliotecas e Documentação servem a todas |
+| Área | Qual ferramenta preciso usar? | Os módulos da área no trilho e todas as ferramentas na primeira tela dela |
 | Modo do documento | Que parte do trabalho estou fazendo? | Abas próprias da ferramenta ativa |
 
 | Área global | Responsabilidade |
 |---|---|
 | Projetos | Página inicial com projetos recentes, arquivos, documentos, revisões e resumo por tipo de documento. Um projeto pode reunir os cálculos, desenhos e seções de um equipamento, instalação ou estrutura. |
-| Engenharia | Entrada para o Montador de fórmulas, a Análise sobre desenho e o Desenhar seção. |
+| Áreas de trabalho | Estruturas metálicas, Elementos de máquinas, Fluidos e térmica e Fórmulas ([ADR 0011](documentation/adr/0011-entrada-por-areas.md)). |
 | Bibliotecas | Gestão dos dados, componentes e metodologias reutilizáveis em projetos. |
 | Documentação | Organização e exportação de memoriais, relatórios e registros que reúnem documentos do projeto. |
 
 Configurações, ajuda e perfil ficam em comandos auxiliares. Calcular, salvar, registrar revisão e
 exportar são comandos do contexto ativo. Modelo, Resultados e Exploração aparecem no documento
 da ferramenta a que pertencem.
+
+**Atualização de 22/12/2026:** o programa começa pela **tela de entrada**, com um retângulo por área, e
+o trilho mostra só os módulos da área aberta. Código em `frontend/src/modules/inicio/` (áreas, desenhos
+e a primeira tela de cada uma), `layouts/Cabecalho.tsx` (a barra única) e `layouts/endereco.ts` (a tela
+no endereço). Os módulos dizem a área em `areas`, no manifesto. Leia o ADR 0011 antes de criar uma área.
 
 **Atualização de 11/12/2026:** o trilho de Engenharia passa a ser **por módulo**, com as
 ferramentas do módulo no explorador, cadeado quando bloqueado e busca por Ctrl+K. Está no §2 de
