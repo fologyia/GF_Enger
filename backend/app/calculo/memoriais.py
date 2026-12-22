@@ -6,6 +6,7 @@ from functools import lru_cache
 from io import BytesIO
 from typing import Any, Literal, cast
 
+from docx import Document
 from PIL import Image
 
 from app.calculo import cargas, nucleo
@@ -416,6 +417,23 @@ def tem_modelo(projeto: Mapping[str, Any]) -> bool:
         return bool(memorial_estrutura.tem_modelo(projeto))
 
 
+MARCA = "GBEnger Studio"
+
+
+def _com_a_marca(word: bytes) -> bytes:
+    """O Word com a marca que o PDF traz no cabeçalho (o gerador do original ainda escreve a do programa antigo)."""
+    doc = Document(BytesIO(word))
+    for secao in doc.sections:
+        for quadro in secao.header.tables:
+            for trecho_ in (r for linha in quadro.rows for c in linha.cells for p in c.paragraphs for r in p.runs):
+                trecho_.text = trecho_.text.replace("MECÂNICA TOOLKIT", MARCA)
+    dados = doc.core_properties
+    dados.author, dados.comments = ((v or "").replace("Mecânica Toolkit", MARCA) for v in (dados.author, dados.comments))
+    saida = BytesIO()
+    doc.save(saida)
+    return saida.getvalue()
+
+
 def _frase(texto: str) -> str:
     return texto[:1].upper() + texto[1:]
 
@@ -451,10 +469,11 @@ def geral(projeto: Mapping[str, Any], formato: Literal["docx", "pdf"], somente_c
                 project_report.gerar_relatorio_industrial_word if formato == "docx"
                 else project_report.gerar_relatorio_industrial_pdf
             )
-            return cast(bytes, gerar(
+            dados = cast(bytes, gerar(
                 documento, registros_ids=ordem, metadata_extra=extras,
                 secoes_incluidas=secoes,
                 somente_capitulos=perfil in PERFIS_SOMENTE_CAPITULOS if perfil else somente_capitulos,
             ))
+            return _com_a_marca(dados) if formato == "docx" else dados
         finally:
             _CAPITULOS[:] = [None, {}]

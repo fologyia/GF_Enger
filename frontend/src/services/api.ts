@@ -175,6 +175,19 @@ export const emitirMemorialGeral = (projetoId: string, formato: "docx" | "pdf", 
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pedido),
   })
 
+export type ConteudoDaEntrega = components["schemas"]["ConteudoDaEntrega"]
+
+export const conteudoDaEntrega = (projetoId: string) =>
+  dados(
+    api.GET("/api/v1/projects/{projeto_id}/delivery-package", { params: { path: { projeto_id: projetoId } } }),
+    "Não foi possível conferir o pacote de entrega.",
+  )
+
+export const baixarPacoteDeEntrega = (projetoId: string, pedido: PedidoDoMemorial) =>
+  baixarEmissao(`/api/v1/projects/${projetoId}/delivery-package`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pedido),
+  })
+
 export const baixarTrecho = (projetoId: string, registroId: string) =>
   baixarEmissao(`/api/v1/projects/${projetoId}/records/${registroId}/report/docx`)
 

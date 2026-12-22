@@ -1180,6 +1180,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projeto_id}/delivery-package": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Conteudo Da Entrega
+         * @description O que o pacote de entrega leva além do memorial, o que falta e as ressalvas, antes de gerar.
+         */
+        get: operations["conteudo_da_entrega_api_v1_projects__projeto_id__delivery_package_get"];
+        put?: never;
+        /**
+         * Pacote De Entrega
+         * @description Um ZIP para enviar: o memorial em PDF e em Word e as planilhas que o projeto já tem.
+         */
+        post: operations["pacote_de_entrega_api_v1_projects__projeto_id__delivery_package_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/library/catalogs/{tipo}": {
         parameters: {
             query?: never;
@@ -7383,6 +7407,22 @@ export interface components {
             L_b: number;
             /** N */
             n: number;
+        };
+        /**
+         * ConteudoDaEntrega
+         * @description As planilhas que acompanham o memorial no ZIP.
+         */
+        ConteudoDaEntrega: {
+            /** Planilhas */
+            planilhas: ("lista_de_material" | "quadro_fundacoes" | "reacoes_nas_bases")[];
+            /** Faltam */
+            faltam: ("lista_de_material" | "quadro_fundacoes" | "reacoes_nas_bases")[];
+            /** Casos Sem Resultado */
+            casos_sem_resultado: string[];
+            /** Itens Sem Peso */
+            itens_sem_peso: number;
+            /** Reacoes Preliminares */
+            reacoes_preliminares: boolean;
         };
         /**
          * ContextoEstrutural
@@ -22165,6 +22205,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OpcoesDoMemorial"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    conteudo_da_entrega_api_v1_projects__projeto_id__delivery_package_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConteudoDaEntrega"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    pacote_de_entrega_api_v1_projects__projeto_id__delivery_package_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDoMemorial"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": string;
                 };
             };
             /** @description Falha da API com código e mensagem em português. */

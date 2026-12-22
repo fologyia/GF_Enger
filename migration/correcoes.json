@@ -11,6 +11,16 @@
       "patch": "migration/correcoes/core__analise_desenho.py.patch"
     },
     {
+      "arquivo": "core/esforcos_modelo.py",
+      "defeitos": [
+        13
+      ],
+      "autorizado_em": "2026-12-22",
+      "sha256_original": "ce5332765c1d4b68efc77800fddfd8f5f249994eb0b62a62edac629aa883a415",
+      "sha256_corrigido": "2882b1f2f1b5769695a33aa64893eca1478988e369b9679b8fbf1847ee75e882",
+      "patch": "migration/correcoes/core__esforcos_modelo.py.patch"
+    },
+    {
       "arquivo": "core/leitura_do_modelo.py",
       "defeitos": [
         14
@@ -73,6 +83,16 @@
       "sha256_original": "733e048d3c192e0aeaf8ad4e990c2d8f46817f3fe5bd198b0c4baca4bef0c12a",
       "sha256_corrigido": "0052e93c5471ed9ac3bec348c504d501c0d12d43db86918743cc25d03bd7b306",
       "patch": "migration/correcoes/core__montador_sensibilidade.py.patch"
+    },
+    {
+      "arquivo": "core/project_report.py",
+      "defeitos": [
+        15
+      ],
+      "autorizado_em": "2026-12-22",
+      "sha256_original": "9a43a1a9ed90026c0d8fd4406759ce6789481f17243a7a774782f3f5570370f3",
+      "sha256_corrigido": "b608228f15d471878012f840f07b2ec5c129d94617a23e7d81069ffef9257b8f",
+      "patch": "migration/correcoes/core__project_report.py.patch"
     },
     {
       "arquivo": "macros_solidworks/exportar_lista_de_corte.bas",

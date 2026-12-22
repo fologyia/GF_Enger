@@ -24,6 +24,8 @@ PATCHES = RAIZ / "migration" / "correcoes"
 
 #: Que defeito de ``documentation/defeitos_encontrados.md`` cada arquivo corrige.
 DEFEITOS = {
+    "core/esforcos_modelo.py": [13],
+    "core/project_report.py": [15],
     "core/montador.py": [2, 3, 9],
     "core/montador_registro.py": [5, 6],
     "core/montador_casos.py": [5],
@@ -36,6 +38,8 @@ DEFEITOS = {
 
 #: Quando o usuário autorizou cada correção (as que não estão aqui: 06/12/2026).
 AUTORIZADO_EM = {
+    "core/esforcos_modelo.py": "2026-12-22",
+    "core/project_report.py": "2026-12-22",
     "core/memorial_estrutura.py": "2026-12-15",
     "core/leitura_do_modelo.py": "2026-12-22",
     "macros_solidworks/exportar_lista_de_corte.bas": "2026-12-22",

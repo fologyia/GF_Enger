@@ -1,0 +1,45 @@
+--- a/core/esforcos_modelo.py
++++ b/core/esforcos_modelo.py
+@@ -760,6 +760,33 @@
+ )
+ 
+ 
++def _u_pela_altura_e_massa(altura: float, massa: float) -> str | None:
++    """O U do catálogo com essa altura e essa massa (defeito 13 do Studio).
++
++    Em polegadas sem as aspas (``U 6 x 12,2``) a unidade da massa não está escrita: vale o kg/m da
++    bitola brasileira e, se nenhuma bater, o lb/ft americano (``U 6 x 8.2``). Massa longe de todas as
++    bitolas da altura não é nenhuma delas: fica sem perfil, em vez de trocar a peça por outra.
++    """
++    from core import section_catalog as sc
++
++    em_polegadas = altura < 50
++    altura_mm = altura * 25.4 if em_polegadas else altura
++    candidatos = {
++        n: p.massa_kg_m
++        for n, p in sc.listar_perfis().items()
++        if n.startswith("U ") and abs(p.altura_mm - altura_mm) <= 15
++    }
++    if not candidatos:
++        return None
++    # Sem a unidade escrita a folga é menor: as leituras em kg/m e em lb/ft não podem se confundir.
++    leituras, folga = ((massa, massa * 1.48816), 0.05) if em_polegadas else ((massa,), 0.10)
++    for kg_m in leituras:
++        escolhido = min(candidatos, key=lambda n: abs(candidatos[n] - kg_m))
++        if abs(candidatos[escolhido] - kg_m) <= folga * kg_m:
++            return escolhido
++    return None
++
++
+ def perfil_do_nome(nome: str) -> str | None:
+     """O perfil do catálogo que o nome da viga do SolidWorks indica, se indicar.
+ 
+@@ -819,6 +846,8 @@
+ 
+         prefixo = "I" if m.group(1) == "S" else m.group(1)
+         altura, massa = float(m.group(2)), float(m.group(3))
++        if prefixo == "U":
++            return _u_pela_altura_e_massa(altura, massa)
+         if altura < 50:  # polegadas e lb/ft
+             altura, massa = altura * 25.4, massa * 1.48816
+         candidatos = {

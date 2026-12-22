@@ -3997,6 +3997,111 @@
         }
       }
     },
+    "/api/v1/projects/{projeto_id}/delivery-package": {
+      "get": {
+        "tags": [
+          "registros técnicos"
+        ],
+        "summary": "Conteudo Da Entrega",
+        "description": "O que o pacote de entrega leva além do memorial, o que falta e as ressalvas, antes de gerar.",
+        "operationId": "conteudo_da_entrega_api_v1_projects__projeto_id__delivery_package_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConteudoDaEntrega"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "registros técnicos"
+        ],
+        "summary": "Pacote De Entrega",
+        "description": "Um ZIP para enviar: o memorial em PDF e em Word e as planilhas que o projeto já tem.",
+        "operationId": "pacote_de_entrega_api_v1_projects__projeto_id__delivery_package_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDoMemorial"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/platform/library/catalogs/{tipo}": {
       "get": {
         "tags": [
@@ -25118,6 +25223,59 @@
         ],
         "title": "ContencaoDaColuna",
         "description": "O que o botão \"Verificar a barra de travamento\" leva à Contenção lateral (as chaves ``cl_*``\nque o original deixa na sessão): o caso pilar, N_Sd e o maior trecho e o número de\ntravamentos da linha que exige a maior rigidez."
+      },
+      "ConteudoDaEntrega": {
+        "properties": {
+          "planilhas": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "lista_de_material",
+                "quadro_fundacoes",
+                "reacoes_nas_bases"
+              ]
+            },
+            "type": "array",
+            "title": "Planilhas"
+          },
+          "faltam": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "lista_de_material",
+                "quadro_fundacoes",
+                "reacoes_nas_bases"
+              ]
+            },
+            "type": "array",
+            "title": "Faltam"
+          },
+          "casos_sem_resultado": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Casos Sem Resultado"
+          },
+          "itens_sem_peso": {
+            "type": "integer",
+            "title": "Itens Sem Peso"
+          },
+          "reacoes_preliminares": {
+            "type": "boolean",
+            "title": "Reacoes Preliminares"
+          }
+        },
+        "type": "object",
+        "required": [
+          "planilhas",
+          "faltam",
+          "casos_sem_resultado",
+          "itens_sem_peso",
+          "reacoes_preliminares"
+        ],
+        "title": "ConteudoDaEntrega",
+        "description": "As planilhas que acompanham o memorial no ZIP."
       },
       "ContextoEstrutural": {
         "properties": {

@@ -4,7 +4,7 @@ import { useState } from "react"
 
 import { Botao, Secao } from "@/components/ui"
 import {
-  emitirMemorialGeral, listarRegistros, mensagemDoErro, opcoesDoMemorial,
+  baixarPacoteDeEntrega, conteudoDaEntrega, emitirMemorialGeral, listarRegistros, mensagemDoErro, opcoesDoMemorial,
   type OpcoesDoMemorial, type PedidoDoMemorial,
 } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
@@ -41,14 +41,16 @@ export function MemoriaisRegistrados({ projetoId, versoes }: { projetoId: string
       {(registros.isPending || opcoes.isPending) && <p className="text-[12px] text-muted">{t("docs.loadingRecords")}</p>}
       {erro && <p role="alert" className="text-[12px] text-err">{mensagemDoErro(erro)}</p>}
       {registros.data && opcoes.data &&
-        <Emissao key={versoes} projetoId={projetoId} opcoes={opcoes.data} registros={registros.data} />}
+        <Emissao key={versoes} projetoId={projetoId} versoes={versoes} opcoes={opcoes.data} registros={registros.data} />}
     </Secao>
   )
 }
 
 type Registro = Awaited<ReturnType<typeof listarRegistros>>[number]
 
-function Emissao({ projetoId, opcoes, registros }: { projetoId: string; opcoes: OpcoesDoMemorial; registros: Registro[] }) {
+function Emissao({ projetoId, versoes, opcoes, registros }: {
+  projetoId: string; versoes: string; opcoes: OpcoesDoMemorial; registros: Registro[]
+}) {
   const { t } = useTranslation()
   const [perfil, definirPerfil] = useState<Perfil>(opcoes.perfil)
   const [identificacao, definirIdentificacao] = useState<Identificacao>(opcoes.identificacao)
@@ -79,16 +81,22 @@ function Emissao({ projetoId, opcoes, registros }: { projetoId: string; opcoes: 
     definirEscolhidos(idsAtuais.every((id) => conjunto.has(id)) ? null : idsAtuais.filter((id) => conjunto.has(id)))
   }
   const pedido = (): PedidoDoMemorial => ({ perfil, identificacao, contexto, registros: escolhidos, gravar: true })
-  // Com o código do documento, o arquivo já sai com o nome para enviar: MC-001_Rev0_memorial-geral.
+  // Com o código do documento, os arquivos já saem com o nome para enviar: MC-001_Rev0_memorial-geral.
   const valor = (campo: "codigo" | "revisao") => (identificacao[campo].trim() || opcoes.identificacao_do_projeto[campo].trim())
     .replace(/[\\/:*?"<>|\s]+/g, "-")
-  const nomeDoArquivo = valor("codigo")
-    ? [valor("codigo"), valor("revisao") && `Rev${valor("revisao")}`, "memorial-geral"].filter(Boolean).join("_") : "memorial-geral"
+  const nomeDoArquivo = (nome: string) => valor("codigo")
+    ? [valor("codigo"), valor("revisao") && `Rev${valor("revisao")}`, nome].filter(Boolean).join("_") : nome
   const geral = useMutation({
     mutationFn: (formato: "docx" | "pdf") => emitirMemorialGeral(projetoId, formato, pedido()),
-    onSuccess: (arquivo, formato) => baixarArquivo(arquivo, `${nomeDoArquivo}.${formato}`),
+    onSuccess: (arquivo, formato) => baixarArquivo(arquivo, `${nomeDoArquivo("memorial-geral")}.${formato}`),
+  })
+  const pacote = useMutation({
+    mutationFn: () => baixarPacoteDeEntrega(projetoId, pedido()),
+    onSuccess: (arquivo) => baixarArquivo(arquivo, `${nomeDoArquivo("pacote-de-entrega")}.zip`),
   })
   const trecho = useMemorialSeparado(projetoId)
+  const gerando = geral.isPending || pacote.isPending
+  const erroDaEmissao = geral.error || pacote.error || trecho.error
   const motivos = {
     documento_removido: "docs.sourceMissing",
     versao_atual: "docs.sourceVersion",
@@ -162,18 +170,20 @@ function Emissao({ projetoId, opcoes, registros }: { projetoId: string; opcoes: 
       fora={atuais.filter((r) => !marcados.has(r.id))} superados={registros.filter((r) => r.situacao === "superado")} />
 
     <div className="flex flex-wrap items-center gap-2">
-      <Botao variante="primario" disabled={!atuais.length || geral.isPending} onClick={() => geral.mutate("docx")}>
+      <Botao variante="primario" disabled={!atuais.length || gerando} onClick={() => geral.mutate("docx")}>
         {t("docs.generalWord")}
       </Botao>
-      <Botao disabled={!atuais.length || geral.isPending} onClick={() => geral.mutate("pdf")}>
+      <Botao disabled={!atuais.length || gerando} onClick={() => geral.mutate("pdf")}>
         {t("docs.generalPdf")}
+      </Botao>
+      <Botao disabled={!atuais.length || gerando} onClick={() => pacote.mutate()} data-testid="pacote-de-entrega">
+        {t(pacote.isPending ? "docs.packageBuilding" : "docs.package")}
       </Botao>
       <span className="text-[12px] text-muted">{t("docs.savedChoices")}</span>
     </div>
     {!atuais.length && <p className="text-[12px] text-muted">{t("docs.recordFirst")}</p>}
-    {(geral.error || trecho.error) && <p role="alert" className="text-[12px] text-err">
-      {mensagemDoErro(geral.error || trecho.error)}
-    </p>}
+    {!!atuais.length && <NoPacote projetoId={projetoId} versoes={versoes} />}
+    {erroDaEmissao && <p role="alert" className="text-[12px] text-err">{mensagemDoErro(erroDaEmissao)}</p>}
 
     {!!registros.length && <div>
       <div className="flex flex-wrap items-center gap-2 text-[12px]">
@@ -208,6 +218,26 @@ function Emissao({ projetoId, opcoes, registros }: { projetoId: string; opcoes: 
   </div>
 }
 
+/** O que vai no ZIP além do memorial, o que fica de fora por falta de dados e o que conferir antes de enviar. */
+function NoPacote({ projetoId, versoes }: { projetoId: string; versoes: string }) {
+  const { t } = useTranslation()
+  const conteudo = useQuery({
+    queryKey: ["pacote-de-entrega", projetoId, versoes],
+    queryFn: () => conteudoDaEntrega(projetoId),
+  })
+  if (conteudo.error) return <p role="alert" className="text-[12px] text-err">{mensagemDoErro(conteudo.error)}</p>
+  if (!conteudo.data) return null
+  const { planilhas, faltam, casos_sem_resultado: casos, itens_sem_peso: itens, reacoes_preliminares } = conteudo.data
+  const nomes = (lista: typeof planilhas) => lista.map((p) => t(`docs.packagePart.${p}`)).join(", ")
+  return <div className="grid gap-0.5 text-[12px] text-muted" data-testid="no-pacote">
+    <p>{t("docs.packageHas", { partes: [t("docs.packagePart.memorial"), nomes(planilhas)].filter(Boolean).join(", ") })}</p>
+    {!!planilhas.length && !!faltam.length && <p>{t("docs.packageLacks", { partes: nomes(faltam) })}</p>}
+    {!!casos.length && <p className="text-warn">{t("docs.packageCases", { casos: casos.join(", ") })}</p>}
+    {reacoes_preliminares && <p className="text-warn">{t("docs.packagePreliminary")}</p>}
+    {!!itens && <p className="text-warn">{t("docs.packageNoWeight", { count: itens })}</p>}
+  </div>
+}
+
 /** O que sairia incompleto no memorial, com o caminho para resolver. Avisa, não impede de emitir. */
 function AntesDeEmitir({ opcoes, identificacao, textos, fora, superados }: {
   opcoes: OpcoesDoMemorial; identificacao: Identificacao; textos: (keyof Contexto)[]; fora: Registro[]; superados: Registro[]
@@ -228,7 +258,7 @@ function AntesDeEmitir({ opcoes, identificacao, textos, fora, superados }: {
     <p className="font-medium text-warn">{t("docs.beforeIssue")}</p>
     {!!doCadastro.length && <div className="flex items-start justify-between gap-3">
       <p className="min-w-0">{t("docs.missingProjectData", { campos: doCadastro.map((c) => t(`project.${c}`)).join(", ") })}</p>
-      <Botao type="button" onClick={() => irPara("ferramenta:plataforma/gestao_projetos")}>{t("docs.fillProjectData")}</Botao>
+      <Botao type="button" className="shrink-0" onClick={() => irPara("ferramenta:plataforma/gestao_projetos")}>{t("docs.fillProjectData")}</Botao>
     </div>}
     {!!daqui.length && <p>{t("docs.missingHere", { campos: daqui.join(", ") })}</p>}
     {!!fora.length && <p>{t("docs.leftOut", { count: fora.length, titulos: titulos(fora) })}</p>}

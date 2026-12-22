@@ -239,7 +239,8 @@ class Modelo:
         if self.robot:
             self._deslocamentos()
         else:
-            self._fundacoes_e_emendas(leituras)
+            self._fundacoes(leituras)
+            self._emendas(leituras)
 
     def _edicao_das_barras(self) -> dict[str, Any]:
         """A tabela das barras e os parâmetros da verificação, com as escolhas que cada coluna aceita
@@ -383,7 +384,7 @@ class Modelo:
                 f"({eixos[0]} e {eixos[1]}). " + " ".join(direcoes.avisos))
         return no_modelo
 
-    def _fundacoes_e_emendas(self, leituras: Any) -> None:
+    def _fundacoes(self, leituras: Any) -> None:
         quadro = qf.montar_quadro(self.dados)
         if quadro.pilares:
             if quadro.conferencia:
@@ -406,6 +407,8 @@ class Modelo:
                 self._guardar_extra("fundacoes", "modelo.fundacoes", self._com_origem(self._com_ressalva_dos_casos(
                     qf.registro_do_quadro(quadro, self.plano, no_modelo=no_modelo, eixos=eixos, responsavel=self.responsavel),
                     combina=False), elemento="Bases dos pilares do modelo"))
+
+    def _emendas(self, leituras: Any) -> None:
         if edm.achar_emendas(self.dados, leituras):
             verificadas, avisos = edm.verificar_emendas(
                 self.dados, self.geometria, self.plano, self.estados, emenda_pilar.EntradaEmenda(),
@@ -743,6 +746,41 @@ def consultar(projeto: Mapping[str, Any], consulta: Consulta, opcoes: Opcoes) ->
     modelo.saida.resultado.tem_registro = modelo.saida.registro is not None
     modelo.saida.resultado.exportacoes = list(modelo.saida.arquivos)
     return modelo.saida
+
+
+@dataclass
+class PlanilhasDeEntrega:
+    """As planilhas que acompanham o memorial (só as que o projeto já tem dados para gerar) e as ressalvas delas."""
+
+    planilhas: dict[str, Callable[[], bytes]] = field(default_factory=dict)
+    #: Casos do plano de cargas sem resultado: faltam no quadro das fundações e nas reações.
+    casos_sem_resultado: list[str] = field(default_factory=list)
+    itens_sem_peso: int = 0
+    reacoes_preliminares: bool = False
+
+
+def planilhas_de_entrega(projeto: Mapping[str, Any], opcoes_das_reacoes: Opcoes) -> PlanilhasDeEntrega:
+    """As mesmas planilhas das telas do modelo; cada uma só é gerada quando se pede."""
+    saida = PlanilhasDeEntrega()
+    modelo = Modelo(projeto, opcoes_das_reacoes)
+    lista = lm.lista_do_projeto(projeto)
+    if lista.itens:
+        resumo = lm.resumir(lista)
+        saida.planilhas["lista_de_material"] = lambda: lm.xlsx_da_lista(resumo)
+        saida.itens_sem_peso = sum(1 for linha in resumo.linhas if linha.massa_kg is None)
+    if not modelo.robot and any(p.cargas for p in qf.montar_quadro(modelo.dados).pilares):
+        def fundacoes() -> bytes:
+            modelo._fundacoes(ld.ler_barras(modelo.dados, modelo.geometria, modelo.plano))
+            return modelo.saida.arquivos["quadro-fundacoes.xlsx"]()
+        saida.planilhas["quadro_fundacoes"] = fundacoes
+    reacoes = rb.do_projeto(projeto)
+    if reacoes.pes:
+        saida.planilhas["reacoes_nas_bases"] = lambda: consultar(
+            projeto, "reacoes_nas_bases", opcoes_das_reacoes).arquivos["reacoes-nas-bases.xlsx"]()
+        saida.reacoes_preliminares = bool(modelo._pendencias_das_reacoes(reacoes))
+    if {"quadro_fundacoes", "reacoes_nas_bases"} & saida.planilhas.keys() and not modelo.robot:
+        saida.casos_sem_resultado = [c for c in modelo.plano.codigos if c not in modelo.dados.casos]
+    return saida
 
 
 def estados() -> list[str]:
