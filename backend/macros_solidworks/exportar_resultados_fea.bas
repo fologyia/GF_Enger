@@ -38,7 +38,7 @@
 ' numeros saem com virgula decimal, qualquer que seja a configuracao do Windows.
 Option Explicit
 
-Const VERSAO_DA_MACRO As String = "v3"
+Const VERSAO_DA_MACRO As String = "v4"
 Const MALHA_NODAL As Long = 0
 Const POR_ELEMENTO As Long = 1   ' na nao linear a deformacao nos nos vem zerada; por elemento vem certa
 Const PASCAL As Long = 0         ' swsStrengthUnitPascal
@@ -1520,7 +1520,7 @@ Function GuardarFadiga(lista As Variant, componente As Long, daFace As Variant) 
         If n - inicio >= 2 And (n - inicio) Mod 2 = 0 Then
             pares = True
             For k = b + inicio To b + n - 1 Step 2
-                If Not NoDaSuperficie(lista(k)) Then pares = False: Exit For
+                If Not NoDaMalha(lista(k)) Then pares = False: Exit For
             Next k
             If pares And n - inicio >= 4 Then pares = (lista(b + inicio) <> lista(b + inicio + 2))
             If pares Then
@@ -1537,7 +1537,7 @@ Function GuardarFadiga(lista As Variant, componente As Long, daFace As Variant) 
     If Tamanho(daFace) = 0 Or Tamanho(daFace) <> 4 * n Then Exit Function
     f = LBound(daFace)
     For k = 0 To n - 1
-        If NoDaSuperficie(daFace(f + 4 * k)) Then
+        If NoDaMalha(daFace(f + 4 * k)) Then
             q = CLng(daFace(f + 4 * k))
             valorDaFadiga(componente, q) = CDbl(lista(b + k))
             temFadiga(componente, q) = True
@@ -1546,11 +1546,11 @@ Function GuardarFadiga(lista As Variant, componente As Long, daFace As Variant) 
     Next k
 End Function
 
-Function NoDaSuperficie(valor As Variant) As Boolean
-    NoDaSuperficie = False
+Function NoDaMalha(valor As Variant) As Boolean
+    ' A face traz tambem os nos do meio das arestas, que nao sao cantos dos triangulos da superficie.
+    NoDaMalha = False
     If valor < 1 Or valor > nos Then Exit Function
-    If valor <> Int(valor) Then Exit Function
-    NoDaSuperficie = noNaSuperficie(CLng(valor)) Or triangulos = 0
+    NoDaMalha = (valor = Int(valor))
 End Function
 
 Sub CabecalhoDaFadiga(arquivo As Integer, nomeDoModelo As String, nomeDoEstudo As String, configuracao As String, associados As String)
