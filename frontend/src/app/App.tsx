@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-quer
 import { useEffect, useLayoutEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { DefinicoesDoDesenho } from "@/components/desenho/tracos"
 import { Botao, Vazio } from "@/components/ui"
 import { aplicarIdiomaDaConta } from "@/idioma"
 import { abrirPeloEndereco } from "@/layouts/endereco"
@@ -36,7 +37,7 @@ function EstacaoDaConta({ sessao }: { sessao: SessaoPublica }) {
     return () => { cancelado = true }
   }, [conta.id, local])
   if (!pronta) return <Vazio titulo={t("accounts.sessionLoading")} />
-  return <ContextoDaConta.Provider value={sessao}><Estacao /></ContextoDaConta.Provider>
+  return <ContextoDaConta.Provider value={sessao}><DefinicoesDoDesenho /><Estacao /></ContextoDaConta.Provider>
 }
 
 function SessaoDoStudio() {

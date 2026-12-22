@@ -25350,14 +25350,6 @@
       },
       "CotaMaquina": {
         "properties": {
-          "indice": {
-            "type": "integer",
-            "title": "Indice"
-          },
-          "letra": {
-            "type": "string",
-            "title": "Letra"
-          },
           "nome": {
             "type": "string",
             "title": "Nome"
@@ -25443,8 +25435,6 @@
         },
         "type": "object",
         "required": [
-          "indice",
-          "letra",
           "nome",
           "campo",
           "valor",
@@ -25837,23 +25827,22 @@
       },
       "CroquiMaquina": {
         "properties": {
-          "svg": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Svg"
-          },
           "cotas": {
             "items": {
               "$ref": "#/components/schemas/CotaMaquina"
             },
             "type": "array",
             "title": "Cotas"
+          },
+          "geometria": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GeometriaDoCroqui"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -33718,6 +33707,114 @@
           "furo_mm"
         ],
         "title": "Geometria"
+      },
+      "GeometriaDoCroqui": {
+        "properties": {
+          "furos": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Furos",
+            "default": []
+          },
+          "cheios": {
+            "items": {
+              "items": {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Cheios",
+            "default": []
+          },
+          "vazados": {
+            "items": {
+              "items": {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Vazados",
+            "default": []
+          },
+          "aneis": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Aneis",
+            "description": "Raio de fora e de dentro, centrados na origem.",
+            "default": []
+          },
+          "tensoes": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tensoes",
+            "description": "σ na fibra de cima e na de baixo, em MPa."
+          }
+        },
+        "type": "object",
+        "title": "GeometriaDoCroqui",
+        "description": "O que o desenho não sabe sozinho, em mm: os furos do grupo e a seção, com o y para cima."
       },
       "Governante": {
         "properties": {

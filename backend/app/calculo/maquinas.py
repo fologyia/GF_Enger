@@ -8,14 +8,14 @@ from math import isfinite
 from typing import Any
 
 from app.calculo import memoriais
-from app.calculo.croquis_maquinas import elementos_croquis as desenhos
-from app.calculo.croquis_maquinas import load_models as modelos_de_secao
 from app.schemas import maquinas as s
 from core import ajustes_e_tolerancias as at
 from core import cadeia_de_cotas as cc
 from core import cotas_dos_desenhos as cd
 from core import elementos_base as eb
 from core import elementos_catalogo as cat
+from core import elementos_parafusos as ep
+from core import elementos_vigas as ev
 from core import estudo_da_medida as em
 from core.elementos_word import gerar_word_do_caso
 from core.technical_records import criar_registro_tecnico
@@ -88,36 +88,49 @@ def _validar_formato(campos: tuple[eb.Campo, ...], entrada: dict[str, Any]) -> d
     return valores
 
 
+def _geometria_do_croqui(id_: str, valores: dict[str, Any]) -> s.GeometriaDoCroqui | None:
+    """Os furos do grupo e a seção escolhida, em mm. Edição incompleta fica sem geometria, e a tela
+    desenha o esquema enquanto a prévia sinaliza o erro."""
+    try:
+        if id_ == "grupo_parafusos":
+            return s.GeometriaDoCroqui(furos=ep.coordenadas_do_grupo(valores))
+        if id_ == "perfil_nbr8800":
+            valores = {**valores, "tipo_secao": ev.CATALOGO}
+        if "tipo_secao" not in valores:
+            return None
+        secao = ev.secao_do_caso(valores)
+        forma = ev.geometria_do_caso(valores, secao)
+        if forma is None:
+            return None
+        tensoes: tuple[float, float] | None = None
+        if id_ == "flexao_secao":
+            media = float(valores["n_kN"]) * 1000.0 / secao.viga.area_mm2
+            momento = float(valores["m_kNm"]) * 1e6
+            tensoes = (media - momento / secao.viga.modulo_resistencia_superior_mm3,
+                       media + momento / secao.viga.modulo_resistencia_inferior_mm3)
+        return s.GeometriaDoCroqui.model_validate(
+            {"cheios": forma.cheios, "vazados": forma.vazados, "aneis": forma.aneis, "tensoes": tensoes})
+    except (ValueError, ArithmeticError, KeyError, TypeError):
+        return None
+
+
 def croqui(pedido: s.PedidoMaquina) -> s.CroquiMaquina:
+    """As medidas que o desenho mostra, com o valor de agora. O traço é da tela (modules/maquinas/croquis)."""
     caso = _caso(pedido.modo)
     valores = {**caso.padroes(), **_validar_formato(caso.campos, pedido.entrada)}
-    cotas = cd.medidas_do_caso(caso, valores)
-    desenho_vivo = desenhos.CROQUIS_VIVOS.get(caso.id)
-    desenho = desenhos.CROQUIS.get(caso.id)
-    if desenho_vivo is not None:
-        try:
-            desenho = desenho_vivo(valores)
-        except (ValueError, ArithmeticError):
-            # Uma edição incompleta continua visível enquanto a prévia sinaliza o erro.
-            pass
-    modelo_de_secao = modelos_de_secao.CATALOGO.get(caso.id)
-    svg = desenhos.svg_do_croqui(caso.titulo, desenho) if desenho else (
-        modelos_de_secao.montar_svg(modelo_de_secao) if modelo_de_secao else None
-    )
     saida = []
-    for cota in cotas:
+    for cota in cd.medidas_do_caso(caso, valores):
         alvo = cota.alvo
         campo = alvo if isinstance(alvo, str) else alvo.campo
         saida.append(s.CotaMaquina(
-            indice=cota.indice, letra=cota.letra, nome=cota.nome, campo=campo,
+            nome=cota.nome, campo=campo,
             linha=alvo.linha if isinstance(alvo, cd.Celula) else None,
             coluna=alvo.coluna if isinstance(alvo, cd.Celula) else None,
             valor=cota.valor, unidade=cota.unidade, passo=cota.passo if not cota.inteiro else 1,
             minimo=cota.minimo, maximo=cota.maximo,
             comerciais=list(cota.serie.valores) if cota.serie else [], inteiro=cota.inteiro,
         ))
-    return s.CroquiMaquina(svg=cd.desenho_com_cotas(svg, [c for c in cotas if c.no_desenho]) if svg else None,
-                           cotas=saida)
+    return s.CroquiMaquina(cotas=saida, geometria=_geometria_do_croqui(caso.id, valores))
 
 
 def estudo(pedido: s.PedidoEstudoMaquina) -> s.EstudoMaquina:

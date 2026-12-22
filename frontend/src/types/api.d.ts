@@ -7487,10 +7487,6 @@ export interface components {
         };
         /** CotaMaquina */
         CotaMaquina: {
-            /** Indice */
-            indice: number;
-            /** Letra */
-            letra: string;
             /** Nome */
             nome: string;
             /** Campo */
@@ -7688,10 +7684,9 @@ export interface components {
         };
         /** CroquiMaquina */
         CroquiMaquina: {
-            /** Svg */
-            svg?: string | null;
             /** Cotas */
             cotas: components["schemas"]["CotaMaquina"][];
+            geometria?: components["schemas"]["GeometriaDoCroqui"] | null;
         };
         /** Curva */
         Curva: {
@@ -11424,6 +11419,53 @@ export interface components {
             origem_das_propriedades: {
                 [key: string]: string;
             };
+        };
+        /**
+         * GeometriaDoCroqui
+         * @description O que o desenho não sabe sozinho, em mm: os furos do grupo e a seção, com o y para cima.
+         */
+        GeometriaDoCroqui: {
+            /**
+             * Furos
+             * @default []
+             */
+            furos: [
+                number,
+                number
+            ][];
+            /**
+             * Cheios
+             * @default []
+             */
+            cheios: [
+                number,
+                number
+            ][][];
+            /**
+             * Vazados
+             * @default []
+             */
+            vazados: [
+                number,
+                number
+            ][][];
+            /**
+             * Aneis
+             * @description Raio de fora e de dentro, centrados na origem.
+             * @default []
+             */
+            aneis: [
+                number,
+                number
+            ][];
+            /**
+             * Tensoes
+             * @description σ na fibra de cima e na de baixo, em MPa.
+             */
+            tensoes?: [
+                number,
+                number
+            ] | null;
         };
         /** Governante */
         Governante: {

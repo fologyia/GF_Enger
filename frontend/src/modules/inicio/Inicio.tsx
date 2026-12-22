@@ -46,9 +46,12 @@ function Retangulo({ area, modulos }: { area: AreaDoPrograma; modulos: readonly 
         <span className="mt-1.5 block max-w-[15rem] text-[13.5px] leading-snug text-muted">{t(`area.about.${area.id}`)}</span>
       </span>
       <span className="flex min-h-0 items-center justify-center">
-        {area.id === "formulas" ? <span aria-hidden className="grid justify-items-center gap-4 text-[clamp(20px,1.75vw,34px)] text-(--cor)">
-          <Tex latex={"\\sigma=\\dfrac{M\\,c}{I}"} bloco={false} />
-          <span className="text-[0.68em] text-muted"><Tex latex={"M=C\\,(1+i)^n"} bloco={false} /></span>
+        {area.id === "formulas" ? <span aria-hidden className="relative grid size-full place-items-center">
+          <DesenhoGrande area="formulas" className="absolute inset-0 size-full opacity-30" />
+          <span className="relative grid justify-items-center gap-4 text-[clamp(20px,1.75vw,34px)] text-(--cor)">
+            <Tex latex={"\\sigma=\\dfrac{M\\,c}{I}"} bloco={false} />
+            <span className="text-[0.68em] text-text"><Tex latex={"M=C\\,(1+i)^n"} bloco={false} /></span>
+          </span>
         </span> : <DesenhoGrande area={area.id} className="max-h-[226px] w-full" />}
       </span>
     </span>

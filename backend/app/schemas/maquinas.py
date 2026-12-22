@@ -60,8 +60,6 @@ class ModeloMaquina(BaseModel):
 
 
 class CotaMaquina(BaseModel):
-    indice: int
-    letra: str
     nome: str
     campo: str
     linha: int | None = None
@@ -75,9 +73,19 @@ class CotaMaquina(BaseModel):
     inteiro: bool
 
 
+class GeometriaDoCroqui(BaseModel):
+    """O que o desenho não sabe sozinho, em mm: os furos do grupo e a seção, com o y para cima."""
+
+    furos: list[tuple[float, float]] = []
+    cheios: list[list[tuple[float, float]]] = []
+    vazados: list[list[tuple[float, float]]] = []
+    aneis: list[tuple[float, float]] = Field(default=[], description="Raio de fora e de dentro, centrados na origem.")
+    tensoes: tuple[float, float] | None = Field(default=None, description="σ na fibra de cima e na de baixo, em MPa.")
+
+
 class CroquiMaquina(BaseModel):
-    svg: str | None = None
     cotas: list[CotaMaquina]
+    geometria: GeometriaDoCroqui | None = None
 
 
 class PedidoMaquina(BaseModel):

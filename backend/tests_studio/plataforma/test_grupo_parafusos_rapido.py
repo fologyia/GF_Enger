@@ -34,19 +34,38 @@ def test_parafusos_numa_reta_inclinada_nao_resistem_ao_momento():
         ep.forcas_no_grupo(pontos, 0.0, 5.0, 0.0, 0.0, 0.0, 0.0)
 
 
-def _desenho(entrada: dict) -> str:
-    return maquinas.croqui(esquemas.PedidoMaquina(modo="grupo_parafusos", entrada=entrada)).svg
+def _croqui(modo: str, **entrada: object) -> esquemas.CroquiMaquina:
+    return maquinas.croqui(esquemas.PedidoMaquina(modo=modo, entrada=entrada))
 
 
-def test_desenho_do_grupo_segue_o_arranjo_e_as_cotas():
-    circulo = _desenho({"n_circulo": 6, "dc_mm": 250.0})
-    assert circulo.count("<circle") >= 6 + 3 and "d_c = 250 mm" in circulo and "n = 6" in circulo
-    filas = _desenho({"arranjo": ep.FILAS, "filas": 3, "colunas": 2, "sx_mm": 90.0, "sy_mm": 40.0})
-    assert "s_x = 90 mm" in filas and "s_y = 40 mm" in filas and "d_c" not in filas
-    livre = _desenho(
-        {
-            "arranjo": ep.LIVRE,
-            "coordenadas": [{"x_mm": 0.0, "y_mm": 0.0}, {"x_mm": 80.0, "y_mm": 30.0}],
-        }
-    )
-    assert "s_x" not in livre and "d_c" not in livre
+def _medidas(croqui: esquemas.CroquiMaquina) -> dict[str, float]:
+    return {c.campo: c.valor for c in croqui.cotas}
+
+
+def test_desenho_do_grupo_segue_o_arranjo_e_as_medidas():
+    circulo = _croqui("grupo_parafusos", n_circulo=6, dc_mm=250.0)
+    assert circulo.geometria is not None and len(circulo.geometria.furos) == 6
+    assert max(x for x, _ in circulo.geometria.furos) == pytest.approx(125.0)
+    assert _medidas(circulo)["dc_mm"] == 250.0 and "sx_mm" not in _medidas(circulo)
+    filas = _croqui("grupo_parafusos", arranjo=ep.FILAS, filas=3, colunas=2, sx_mm=90.0, sy_mm=40.0)
+    assert filas.geometria is not None and (-45.0, 40.0) in filas.geometria.furos and len(filas.geometria.furos) == 6
+    assert _medidas(filas)["sx_mm"] == 90.0 and "dc_mm" not in _medidas(filas)
+    livre = _croqui("grupo_parafusos", arranjo=ep.LIVRE, coordenadas=[{"x_mm": 0.0, "y_mm": 0.0}, {"x_mm": 80.0, "y_mm": 30.0}])
+    assert livre.geometria is not None and livre.geometria.furos == [(-40.0, -15.0), (40.0, 15.0)]
+
+
+def test_desenho_da_secao_leva_a_forma_real_e_a_tensao():
+    flexao = _croqui("flexao_secao", tipo_secao="Tubo retangular", b_mm=60.0, h_mm=100.0, t_mm=5.0, m_kNm=10.0, n_kN=0.0)
+    assert flexao.geometria is not None and flexao.geometria.tensoes is not None
+    cima, baixo = flexao.geometria.tensoes
+    assert cima == pytest.approx(-baixo) and baixo > 0
+    ys = [y for contorno in flexao.geometria.cheios for _, y in contorno]
+    assert max(ys) - min(ys) == pytest.approx(100.0) and flexao.geometria.vazados
+    coluna = _croqui("coluna_simples", tipo_secao="Tubo circular", d_mm=60.0, t_mm=5.0)
+    assert coluna.geometria is not None and coluna.geometria.aneis == [(30.0, 25.0)] and coluna.geometria.tensoes is None
+
+
+def test_medida_que_ainda_nao_fecha_fica_sem_geometria():
+    aberto = _croqui("flexao_secao", tipo_secao="Tubo circular", d_mm=10.0, t_mm=50.0)
+    assert aberto.geometria is None and _medidas(aberto)["d_mm"] == 10.0
+    assert _croqui("rolamento").geometria is None
