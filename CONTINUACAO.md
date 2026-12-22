@@ -2064,3 +2064,4 @@ foi integrada em 14/12/2026.
   `correcoes.json`: `cotas_dos_desenhos.py` e `elementos_{catalogo,molas_atrito,parafusos,pinos}.py`.
 - Testes: `backend/tests_studio/plataforma/test_memorial_da_estrutura.py`, `test_sequencia_da_estrutura.py` e os e2e
   `registros-e-memoriais` e `passo-a-passo`.
+- Validação: 7.699 testes de backend (4 pulados), 342 unitários, typecheck, build e 133 e2e.
