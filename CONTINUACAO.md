@@ -2090,3 +2090,5 @@ Pedido do usuário depois da 11.42 ("pode fazer tudo e subir pra main e VPS").
 - Testes: `tests_studio/plataforma/test_pacote_de_entrega.py`, `test_correcoes_do_nucleo.py` e o e2e
   `registros-e-memoriais`.
 - Validação: 7.716 testes de backend (4 pulados), 342 unitários, typecheck, build e 133 e2e.
+- Publicado na VPS: release `r1797966996207` (commit `e86946b`), serviço ativo, projetos protegidos (401), 2 projetos
+  e 8 documentos mantidos. Backup em `/var/backups/gbenger/r1797966996207/dados.tar.gz`.
