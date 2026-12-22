@@ -196,6 +196,11 @@ testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`. Resumo:
     cada linha traz as do perfil que é a seção; com barra verificada noutro perfil, coluna Perfil,
     linha do perfil verificado e nota com as barras.
 
+Em aberto, à espera de autorização:
+
+13. Perfil U escrito sem as aspas (`U 6 x 12,2`) sai com o peso de outra bitola (`U 6" x 15,62`) na
+    lista de material. Achado em 22/12/2026.
+
 Defeitos novos voltam à regra 3: registrar e esperar autorização.
 
 ## 8. Roteiro da migração R0
