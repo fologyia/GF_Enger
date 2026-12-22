@@ -43,7 +43,7 @@ describe("do texto para o desenho", () => {
     ["M*(h/2)/I", "[M·[h|2]|I]"],
     ["sigma_adm*A", "σ" + "adm·A"],
     ["", "▯"],
-  ])("%s", (texto, esperado) => expect(desenho(texto).replaceAll("\u2009", "").replace(/[\u2002\u2005]/g, " ")).toBe(esperado))
+  ])("%s", (texto, esperado) => expect(desenho(texto).replaceAll("\u2009", "").replace(/[\u00a0\u2005]/g, " ")).toBe(esperado))
 
   it("a unidade e a data não viram fração", () => {
     expect(desenho("R$ 9,80/kg * 25 kg")).not.toContain("|")
@@ -73,7 +73,7 @@ describe("do texto para o desenho", () => {
       for (const f of b.filas) for (const p of f.pecas) {
         expect(p.de).toBeGreaterThanOrEqual(f.de)
         expect(p.ate).toBeLessThanOrEqual(f.ate)
-        if (p.t === "letra" && p.estilo !== "espaco" && !["", "·", "×", "−", "\u2002"].includes(p.mostra)) expect(texto.slice(p.de, p.ate)).toBe(p.mostra)
+        if (p.t === "letra" && p.estilo !== "espaco" && !["", "·", "×", "−", "\u00a0"].includes(p.mostra)) expect(texto.slice(p.de, p.ate)).toBe(p.mostra)
       }
     }
   })

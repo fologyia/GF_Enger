@@ -106,6 +106,8 @@ const TOTAIS: Record<Exclude<Total, "nenhum">, (ns: number[]) => Valor> = {
   soma: (ns) => ns.reduce((a, b) => a + b, 0), media: (ns) => (ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : null), maximo: (ns) => (ns.length ? Math.max(...ns) : null),
   minimo: (ns) => (ns.length ? Math.min(...ns) : null), contar: (ns) => ns.length,
 }
+/** kg/m, R$/kg e %: somar não quer dizer nada, a não ser que se peça. */
+export const porUnidade = (u: Unidade) => !!u.pct || [...Object.values(u.reais), ...Object.values(u.moeda)].some((n) => n < 0)
 /** O total de uma coluna. Um erro na coluna vai para o total: soma incompleta não passa calada. */
 export function totalDaColuna(valores: readonly Valor[], total: Total): Valor {
   if (total === "nenhum") return null
@@ -319,7 +321,7 @@ function montar(contas: readonly LinhaDeConta[], tabelasDoCaderno: readonly Tabe
     return { contas: doResultado, tabelas: new Map(calculadas.map(({ t, pronta, deles }) => [t.id, { id: t.id, n: pronta.n, colunas: new Map(deles.map(({ c, alvo, e }) => {
       const porCima = c.formula ? (e.digitados ?? []).flatMap((v, i) => (v !== undefined && v !== null && v !== "" ? [i] : [])) : []
       const numerica = alvo.tipo === "numero" || (alvo.tipo === "qualquer" && alvo.valores.some((v) => typeof v === "number"))
-      return [c.id, { id: c.id, valores: alvo.valores, u: alvo.u, tipo: alvo.tipo, ...(e.erro ? { erro: e.erro } : {}), avisos: e.avisos, porCima, total: totalDaColuna(alvo.valores, c.total ?? (numerica ? "soma" : "nenhum")) }] as const
+      return [c.id, { id: c.id, valores: alvo.valores, u: alvo.u, tipo: alvo.tipo, ...(e.erro ? { erro: e.erro } : {}), avisos: e.avisos, porCima, total: totalDaColuna(alvo.valores, c.total ?? (numerica && !porUnidade(alvo.u) ? "soma" : "nenhum")) }] as const
     })) }])) }
   }
 }

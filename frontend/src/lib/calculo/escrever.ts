@@ -46,6 +46,12 @@ export function casasJuntas(valores: readonly (number | null)[], dinheiro = fals
   const meio = ns[ns.length >> 1] ?? 1
   return meio >= 1000 ? 0 : meio >= 100 ? 1 : Math.min(3, casasDe(meio + 1e-9))
 }
+/** Só as casas que os números têm: 6, 10,2 e 7,4 pedem uma. Uma dízima pede as de `casasJuntas`. */
+export function casasExatas(valores: readonly (number | null)[], dinheiro = false, mais = 5): number {
+  if (dinheiro) return 2
+  for (let casas = 0; casas <= mais; casas++) if (valores.every((v) => { const x = (v ?? 0) * 10 ** casas; return Math.abs(x - Math.round(x)) < 1e-6 * Math.max(1, Math.abs(x)) })) return casas
+  return casasJuntas(valores)
+}
 /** Tudo numa linha só: "R$ 9,80/kg", "13,02 mm", "22/12/2026". */
 export function emTexto(v: Valor, u: Unidade, tipo: Tipo, escrita: Escrita, casas?: number): string {
   const { antes, numero, depois } = escreverValor(v, u, tipo, escrita, casas)

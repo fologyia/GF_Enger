@@ -7,7 +7,7 @@ import { useRef, type KeyboardEvent } from "react"
 import { useTranslation } from "react-i18next"
 
 import { cx } from "@/components/ui"
-import { casasJuntas, escreverNumero } from "@/lib/calculo/escrever"
+import { casasExatas, casasJuntas, escreverNumero } from "@/lib/calculo/escrever"
 import type { Matriz } from "@/lib/calculo/estudo"
 import { textoDaUnidade, type Unidade } from "@/lib/calculo/unidades"
 
@@ -31,18 +31,12 @@ export function corDaCelula(m: Matriz, i: number, j: number): string {
   return passa ? pintar("--ok", 12 + 26 * uso) : pintar("--err", 14 + 26 * (1 - uso))
 }
 
-/** Os valores de um eixo, com as mesmas casas. */
-export const casasDoEixo = (valores: readonly (number | null)[]) => {
-  for (let casas = 0; casas < 6; casas++) if (valores.every((v) => v === null || Math.abs(v * 10 ** casas - Math.round(v * 10 ** casas)) < 1e-6 * Math.max(1, Math.abs(v * 10 ** casas)))) return casas
-  return casasJuntas(valores)
-}
-
 export function TabelaDaMatriz({ matriz: m, nomes, apontado, apontar, usar }: {
   matriz: Matriz; nomes: { linha: string; unidadeDaLinha: Unidade; coluna?: string; unidadeDaColuna?: Unidade; resultado: string }
   apontado: Lugar | null; apontar: (l: Lugar | null) => void; usar: (l: Lugar) => void
 }) {
   const { t } = useTranslation(), escrita = useEscrita(), corpo = useRef<HTMLTableSectionElement>(null)
-  const casas = casasJuntas(m.valores.flat(), dinheiro(m.u)), casasL = casasDoEixo(m.linhas), casasC = casasDoEixo(m.colunas)
+  const casas = casasJuntas(m.valores.flat(), dinheiro(m.u)), casasL = casasExatas(m.linhas), casasC = casasExatas(m.colunas)
   const naLinha = apontado?.[0] ?? m.agora?.[0], naColuna = apontado?.[1] ?? m.agora?.[1]
   const comUnidade = (nome: string, u?: Unidade) => { const texto = u ? textoDaUnidade(u) : ""; return texto ? `${nome} (${texto})` : nome }
   const andar = (e: KeyboardEvent, i: number, j: number) => {

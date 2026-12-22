@@ -4,7 +4,7 @@
  * do Excel; e o valor de um dado se arrasta para os lados para ver o que muda.
  */
 import { Grid3x3, Plus, Trash2 } from "lucide-react"
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent as EventoDoPonteiro } from "react"
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent as EventoDoPonteiro, type RefObject } from "react"
 import { useTranslation } from "react-i18next"
 
 import { cx } from "@/components/ui"
@@ -12,8 +12,9 @@ import { faltaPreencher, montarBonita, type Caneta } from "@/lib/calculo/bonita"
 import { numeroDe, type ContaCalculada, type LinhaDeConta, type Resultado, type TabelaDoCaderno } from "@/lib/calculo/caderno"
 import { emTexto, escreverValor } from "@/lib/calculo/escrever"
 import { passoRedondo } from "@/lib/calculo/estudo"
-import { nomeDeFormula } from "@/lib/calculo/ler"
+import { chaveDoNome, nomeDeFormula } from "@/lib/calculo/ler"
 import { guardarLinha, lerLinha, mostrarLinha, trocarNumero } from "@/lib/calculo/linha"
+import { renomearConta } from "@/lib/calculo/tabela"
 import { levarPara, mesmaGrandeza, textoDaUnidade } from "@/lib/calculo/unidades"
 import { Falha } from "@/lib/calculo/valores"
 
@@ -25,6 +26,8 @@ import { MenuDoResultado } from "./MenuDoResultado"
 
 export interface Edicao { id: string; texto: string; /** Nasceu agora: vazia, some ao sair. */ nova?: boolean; /** Onde se clicou na conta. */ inicio?: Pick<Caneta, "de" | "nivel"> }
 type Mudar = (f: (c: Conteudo) => Conteudo, junta?: string) => void
+
+const chaveDaLinha = (texto: string) => { const l = lerLinha(texto); return l.tipo === "conta" && l.nome ? chaveDoNome(l.nome) : null }
 
 /** Quanto mudou desde que o caderno foi aberto. */
 function Diferenca({ agora, antes }: { agora: ContaCalculada; antes?: ContaCalculada }) {
@@ -63,12 +66,13 @@ function ValorDoDado({ conta, linha, mudar, editar }: { conta: ContaCalculada; l
   </button>
 }
 
-export function Contas({ contas, nomes, resultado, referencia, tabelas, edicao, editar, mudar, estudar, fonte }: {
+export function Contas({ campo, contas, nomes, resultado, referencia, tabelas, edicao, editar, mudar, estudar, fonte }: {
+  /** O campo da linha aberta: uma tabela também põe nomes nele. */ campo: RefObject<CampoDeContaRef | null>
   contas: readonly LinhaDeConta[]; /** Tudo o que tem nome no caderno. */ nomes: readonly string[]; resultado: Resultado; referencia: Resultado; tabelas: readonly TabelaDoCaderno[]; edicao: Edicao | null; editar: (e: Edicao | null) => void
   mudar: Mudar; estudar: (resultado: string) => void; fonte: { contas: readonly LinhaDeConta[]; tabelas: readonly TabelaDoCaderno[] }
 }) {
   const { t } = useTranslation(), escrita = useEscrita(), cor = useCorDosNomes(resultado)
-  const campo = useRef<CampoDeContaRef>(null), aoAbrir = useRef<((c: CampoDeContaRef) => void) | null>(null)
+  const aoAbrir = useRef<((c: CampoDeContaRef) => void) | null>(null)
   // Um botão clicado sem linha aberta: a linha abre, e a forma entra nela.
   useEffect(() => { if (edicao && campo.current && aoAbrir.current) { aoAbrir.current(campo.current); aoAbrir.current = null } }, [edicao])
 
@@ -78,8 +82,11 @@ export function Contas({ contas, nomes, resultado, referencia, tabelas, edicao, 
     const guardada = guardarLinha(e.texto, escrita, nomes), atual = contas.find((l) => l.id === e.id)
     if (!guardada && e.nova) { const depois = contas.filter((l) => l.id !== e.id); mudar((c) => ({ ...c, contas: c.contas.filter((l) => l.id !== e.id) }), `linha ${e.id}`); return depois }
     if (!atual || atual.texto === guardada) return contas
-    mudar((c) => ({ ...c, contas: c.contas.map((l) => (l.id === e.id ? { ...l, texto: guardada } : l)) }), e.nova ? `linha ${e.id}` : undefined)
-    return contas.map((l) => (l.id === e.id ? { ...l, texto: guardada } : l))
+    // Trocou o nome de um dado: quem o usa acompanha, em vez de ficar sem ele.
+    const [de, para] = [lerLinha(atual.texto), lerLinha(guardada)].map((x) => (x.tipo === "conta" ? x.nome : undefined))
+    const trocar = (c: Conteudo): Conteudo => { const nova = { ...c, contas: c.contas.map((l) => (l.id === e.id ? { ...l, texto: guardada } : l)) }; return de && para && !nova.contas.some((l) => l.id !== e.id && chaveDaLinha(l.texto) === chaveDoNome(de)) ? renomearConta(nova, de, para) : nova }
+    mudar(trocar, e.nova ? `linha ${e.id}` : undefined)
+    return trocar({ contas: [...contas], blocos: [] }).contas
   }
   const abrir = (l: LinhaDeConta | undefined, inicio?: Edicao["inicio"]) => editar(l ? { id: l.id, texto: mostrarLinha(l.texto, escrita), ...(inicio ? { inicio } : {}) } : null)
   function inserir(depoisDe: string | null) {
@@ -139,8 +146,8 @@ export function Contas({ contas, nomes, resultado, referencia, tabelas, edicao, 
     abrir(l, desenho && !conta?.dado ? lugarDoPonto(desenho, montarBonita(texto, escrita), e.clientX, e.clientY) : undefined)
   }
   // Um caderno novo já abre pronto para digitar.
-  const vazio = contas.length === 0
-  useEffect(() => { if (vazio) inserir(null) }, [vazio]) // eslint-disable-line react-hooks/exhaustive-deps
+  const comecou = useRef(false)
+  useEffect(() => { if (!comecou.current && !contas.length) inserir(null); comecou.current = true }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   return <div className="flex flex-col" data-testid="contas">
     <BarraDaConta campo={campo} className="sticky top-0 z-20 -mx-1 mb-1.5 border-b border-line bg-panel px-1 pb-1.5"
@@ -173,6 +180,6 @@ export function Contas({ contas, nomes, resultado, referencia, tabelas, edicao, 
       </div>
     })}
     <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { gravar(); inserir(contas.at(-1)?.id ?? null) }} data-testid="nova-linha"
-      className="mt-1 flex h-10 items-center gap-2 rounded-md px-3 text-left text-[13px] text-muted hover:bg-surface/40 hover:text-text"><Plus size={15} aria-hidden />{t("calc.newLine")}</button>
+      className="mt-1 flex h-10 items-center gap-2 rounded-md px-3 text-left text-[13px] text-muted hover:bg-surface/40 hover:text-text"><Plus size={15} aria-hidden />{contas.length ? t("calc.newLine") : t("calc.placeholder")}</button>
   </div>
 }

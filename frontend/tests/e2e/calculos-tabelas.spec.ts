@@ -1,0 +1,125 @@
+/** Cálculos: a tabela com o teclado do Excel, a colagem, a fórmula da coluna e a ligação com as contas. */
+import { expect, test, type Page } from "@playwright/test"
+
+const COPIADO = ["Item\tComprimento (m)\tQtd\tMassa (kg/m)", "Coluna\t6\t10\t38,7", "Viga\t10,2\t10\t44,6", "Terça\t6\t88\t13"].join("\r\n")
+const tabela = (page: Page) => page.getByTestId("tabela").first()
+const celula = (page: Page, linha: number, coluna: number) => tabela(page).locator(`[data-l="${linha}"][data-c="${coluna}"]`)
+const resultado = (page: Page, nome: string) => page.getByTestId(`valor-${nome}`)
+
+async function cadernoCom(page: Page, contas: string[]) {
+  const criado = await page.request.post("/api/v1/notebooks", { data: { nome: `Tabela ${Date.now()}`, conteudo: { contas: contas.map((texto, i) => ({ id: `c${i}`, texto })), blocos: [] } } })
+  expect(criado.ok()).toBe(true)
+  await page.goto(`/#caderno:${((await criado.json()) as { id: string }).id}`)
+  await expect(page.getByTestId("caderno")).toBeVisible()
+}
+/** Cola como o navegador faz: o evento, com o texto dentro. */
+const colar = (page: Page, seletor: string, texto: string) => page.locator(seletor).first().evaluate((e, t) => {
+  const dados = new DataTransfer()
+  dados.setData("text/plain", t)
+  e.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dados, bubbles: true, cancelable: true }))
+}, texto)
+
+test("o que se cola do Excel vira tabela, com fórmula por coluna e conta que a usa", async ({ page }) => {
+  await cadernoCom(page, ["Preço = R$ 10/kg"])
+  await colar(page, '[data-testid="caderno"]', COPIADO)
+  await expect(tabela(page)).toContainText("3 linhas")
+  await expect(page.getByTestId("coluna-Comprimento")).toContainText("(m)")
+
+  // Coluna nova: o nome com a unidade no título e a fórmula montada clicando nas outras colunas.
+  await page.getByRole("button", { name: "Nova coluna" }).click()
+  await page.getByRole("textbox", { name: "Nome da coluna" }).fill("Peso (kg)")
+  await page.getByRole("textbox", { name: "Nome da coluna" }).press("Enter")
+  await celula(page, 0, 4).click()
+  await page.keyboard.type("=")
+  const formula = page.getByTestId("editor-da-formula")
+  await page.getByTestId("coluna-Comprimento").click()
+  await formula.pressSequentially("*")
+  await page.getByTestId("coluna-Qtd").click()
+  await formula.pressSequentially("*Mas")
+  await formula.press("Tab")
+  await expect(formula).toHaveValue("Comprimento*Qtd*Massa")
+  await formula.press("Enter")
+  await expect(celula(page, 0, 4)).toHaveText("2.322,0")
+  await expect(tabela(page).getByTestId("totais")).toContainText("13.735,2")
+
+  // Uma conta que espera um valor recebe a coluna somada.
+  await page.getByTestId("nova-linha").click()
+  await page.getByTestId("editor-da-linha").pressSequentially("Custo = Preço*")
+  await page.getByTestId("coluna-Peso").click()
+  await expect(page.getByTestId("editor-da-linha")).toHaveValue("Custo = Preço*soma(Tabela.Peso)")
+  await page.getByTestId("editor-da-linha").press("Enter")
+  await expect(resultado(page, "Custo")).toContainText("137.352,00")
+
+  // Trocar o nome da coluna e o da tabela não quebra a conta.
+  await page.getByTestId("coluna-Peso").dblclick()
+  await page.getByRole("textbox", { name: "Nome da coluna" }).fill("Peso total (kg)")
+  await page.getByRole("textbox", { name: "Nome da coluna" }).press("Enter")
+  await tabela(page).getByRole("textbox", { name: "Nome da tabela" }).fill("Peças")
+  await tabela(page).getByRole("textbox", { name: "Nome da tabela" }).press("Enter")
+  await expect(resultado(page, "Custo")).toContainText("137.352,00")
+  await expect(page.getByTestId("linha-de-conta").filter({ hasText: "Custo" })).toContainText("Peças.Peso total")
+})
+
+test("o teclado é o do Excel", async ({ page }) => {
+  await cadernoCom(page, ["Total = 0"])
+  await colar(page, '[data-testid="caderno"]', "A\tB\n1\t10\n2\t20\n3\t30")
+  // Digitar por cima, Tab, Enter e a linha nova no fim.
+  await celula(page, 3, 0).click()
+  await page.keyboard.type("4")
+  await page.keyboard.press("Tab")
+  await page.keyboard.type("40")
+  await page.keyboard.press("Enter")
+  await expect(tabela(page)).toContainText("4 linhas")
+  // F2 abre o que já está escrito; Esc desiste.
+  await celula(page, 0, 1).click()
+  await page.keyboard.press("F2")
+  await expect(page.getByTestId("celula")).toHaveValue("10")
+  await page.keyboard.type("0")
+  await page.keyboard.press("Enter")
+  await expect(celula(page, 0, 1)).toHaveText("100")
+  await page.keyboard.press("F2")
+  await page.keyboard.type("999")
+  await page.keyboard.press("Escape")
+  await expect(celula(page, 1, 1)).toHaveText("20")
+  // Shift e setas escolhem; o rodapé soma; Ctrl+D repete para baixo.
+  await celula(page, 0, 1).click()
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+ArrowDown")
+  await expect(page.getByTestId("soma-da-selecao")).toContainText("190")
+  await page.keyboard.press("Control+d")
+  await expect(page.getByTestId("soma-da-selecao")).toContainText("400")
+  await page.keyboard.press("Control+z")
+  await expect(page.getByTestId("soma-da-selecao")).toContainText("190")
+  await page.keyboard.press("Delete")
+  await expect(celula(page, 2, 1)).toHaveText("")
+  await page.keyboard.press("Control+z")
+  await colar(page, '[data-testid="celula"]', "7\n8")
+  await expect(celula(page, 1, 1)).toHaveText("8")
+})
+
+test("o valor por cima da fórmula fica marcado, e o resumo por grupo acompanha a tabela", async ({ page }) => {
+  await cadernoCom(page, ["Fator = 2"])
+  await colar(page, '[data-testid="caderno"]', "Tipo\tValor\ncasa\t10\nobra\t5\ncasa\t7")
+  await page.getByRole("button", { name: "Nova coluna" }).click()
+  await page.getByRole("textbox", { name: "Nome da coluna" }).press("Enter")
+  await celula(page, 0, 2).click()
+  await page.keyboard.type("=Valor*Fator")
+  await page.keyboard.press("Enter")
+  await expect(celula(page, 1, 2)).toHaveText("10")
+  await celula(page, 1, 2).click()
+  await page.keyboard.type("99")
+  await page.keyboard.press("Enter")
+  await celula(page, 1, 2).click()
+  await expect(tabela(page)).toContainText("Valor digitado por cima da fórmula.")
+  await tabela(page).getByRole("button", { name: "Voltar à fórmula" }).click()
+  await expect(celula(page, 1, 2)).toHaveText("10")
+
+  await page.getByTestId("coluna-Tipo").hover()
+  await page.getByRole("button", { name: "Coluna Tipo" }).click()
+  await page.getByRole("button", { name: "Resumir por Tipo" }).click()
+  const resumo = page.getByRole("region", { name: "Por Tipo" })
+  await expect(resumo.locator('[data-l="0"][data-c="2"]')).toHaveText("17")
+  await celula(page, 0, 1).click()
+  await page.keyboard.type("20")
+  await page.keyboard.press("Enter")
+  await expect(resumo.locator('[data-l="0"][data-c="2"]')).toHaveText("27")
+})

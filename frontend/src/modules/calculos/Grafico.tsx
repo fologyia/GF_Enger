@@ -6,12 +6,12 @@ import { useId, useLayoutEffect, useRef, useState, type PointerEvent } from "rea
 import { useTranslation } from "react-i18next"
 
 import { cx } from "@/components/ui"
-import { casasJuntas, escreverNumero } from "@/lib/calculo/escrever"
+import { casasExatas, casasJuntas, escreverNumero } from "@/lib/calculo/escrever"
 import { passoRedondo, type Curvas, type Matriz } from "@/lib/calculo/estudo"
 import { textoDaUnidade, type Unidade } from "@/lib/calculo/unidades"
 
 import { useEscrita } from "./comum"
-import { casasDoEixo, type Lugar } from "./Matriz"
+import type { Lugar } from "./Matriz"
 
 export function useLargura<T extends HTMLElement>(): [React.RefObject<T | null>, number] {
   const ref = useRef<T>(null), [largura, medir] = useState(0)
@@ -68,7 +68,7 @@ export function Grafico({ curvas: c, matriz: m, colunas, nomes, limite, apontado
   const numeros = c.curvas.flatMap((k) => k.valores.filter((v): v is number => v !== null)), limites = c.limites.flat().filter((v): v is number => v !== null)
   if (!numeros.length) return null
   const [yde, yate] = faixaDoEixo(numeros, limites), xs = c.x, [xde, xate] = [xs[0]!, xs.at(-1)!]
-  const naVertical = marcas(yde, yate, Math.max(3, Math.round(altura / 60))), dinheiro = Object.values(m.u.moeda).some((n) => n > 0), casasY = casasDoEixo(naVertical), casasX = casasDoEixo(m.linhas), casasC = casasDoEixo(m.colunas), casasV = casasJuntas(m.valores.flat(), dinheiro)
+  const naVertical = marcas(yde, yate, Math.max(3, Math.round(altura / 60))), dinheiro = Object.values(m.u.moeda).some((n) => n > 0), casasY = casasExatas(naVertical), casasX = casasExatas(m.linhas), casasC = casasExatas(m.colunas), casasV = casasJuntas(m.valores.flat(), dinheiro)
   const rotulosY = naVertical.map((v) => escreverNumero(v, escrita, casasY)), varias = c.curvas.length > 1
   const nomeDaSerie = (v: number | null) => (v === null ? "" : escreverNumero(v, escrita, casasC))
   const margem = { esq: Math.max(...rotulosY.map((r) => r.length)) * 7 + 14, dir: varias || limite ? Math.max(...(varias ? c.curvas.map((k) => nomeDaSerie(k.coluna).length) : []), limite?.length ?? 0, 2) * 6.8 + 18 : 14, cima: 24, baixo: 38 }
@@ -102,7 +102,7 @@ export function Grafico({ curvas: c, matriz: m, colunas, nomes, limite, apontado
       {varias && <text x={largura - 4} y={12} textAnchor="end" className="fill-muted text-[11.5px]">{comUnidade(nomes.coluna ?? "", nomes.unidadeDaColuna)}</text>}
       {naVertical.map((v, i) => <g key={v}><line x1={margem.esq} x2={margem.esq + w} y1={y(v)} y2={y(v)} stroke={v === 0 ? "var(--line)" : "var(--grid)"} /><text x={margem.esq - 8} y={y(v) + 4} textAnchor="end" className="fill-muted text-[11.5px] tabular-nums">{rotulosY[i]}</text></g>)}
       <line x1={margem.esq} x2={margem.esq + w} y1={margem.cima + h} y2={margem.cima + h} stroke="var(--line)" />
-      {marcas(xde, xate, Math.max(2, Math.round(w / 90))).map((v, _, todas) => <text key={v} x={x(v)} y={margem.cima + h + 16} textAnchor="middle" className="fill-muted text-[11.5px] tabular-nums">{escreverNumero(v, escrita, casasDoEixo(todas))}</text>)}
+      {marcas(xde, xate, Math.max(2, Math.round(w / 90))).map((v, _, todas) => <text key={v} x={x(v)} y={margem.cima + h + 16} textAnchor="middle" className="fill-muted text-[11.5px] tabular-nums">{escreverNumero(v, escrita, casasExatas(todas))}</text>)}
       <text x={margem.esq + w / 2} y={altura - 5} textAnchor="middle" className="fill-muted text-[11.5px]">{comUnidade(nomes.linha, nomes.unidadeDaLinha)}</text>
       <g clipPath={`url(#${corte})`}>
         {c.limites.map((l, i) => <path key={i} d={caminho(l)} fill="none" stroke="var(--text)" strokeOpacity={0.75} strokeWidth={1.5} strokeDasharray="6 4" />)}

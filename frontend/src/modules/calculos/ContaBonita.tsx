@@ -16,14 +16,14 @@ import { useEscrita } from "./comum"
 import { ListaDeSugestoes, palavraNoCursor, sugerir, type Sugestao } from "./Sugestoes"
 
 type CorDoNome = (nome: string) => string | undefined
-/** Azul é dado, que se pode mudar; branco é conta. O que não existe fica com a cor comum. */
-export function useCorDosNomes(resultado: Resultado): CorDoNome {
-  const nomes = [...resultado.contas.values()].flatMap((c) => (c.dado && c.nome ? [chaveDoNome(c.nome)] : [])).join("|")
+/** Azul é dado, que se pode mudar; verde é coluna de tabela; branco é conta. O que não existe fica com a cor comum. */
+export function useCorDosNomes(resultado: Resultado, dona?: TabelaDoCaderno): CorDoNome {
+  const nomes = [...resultado.contas.values()].flatMap((c) => (c.dado && c.nome ? [chaveDoNome(c.nome)] : [])).join("|"), colunas = (dona?.colunas ?? []).map((c) => chaveDoNome(c.nome)).join("|")
   // Só muda quando muda a lista de dados: um valor arrastado não redesenha todas as contas.
   return useMemo(() => {
-    const dados = new Set(nomes.split("|"))
-    return (nome) => (nome.includes(".") ? "var(--teal)" : dados.has(chaveDoNome(nome)) ? "var(--blue)" : undefined)
-  }, [nomes])
+    const dados = new Set(nomes.split("|")), daTabela = new Set(colunas.split("|"))
+    return (nome) => (nome.includes(".") || daTabela.has(chaveDoNome(nome)) ? "var(--teal)" : dados.has(chaveDoNome(nome)) ? "var(--blue)" : undefined)
+  }, [nomes, colunas])
 }
 
 interface Contexto { cor: CorDoNome; cursor?: { fila: number; onde: number; /** Muda a cada tecla: o cursor recomeça aceso. */ vez: string }; selecao?: readonly [number, number] }
@@ -125,15 +125,17 @@ export interface CampoDeContaRef {
   focar: () => void
   /** A conta espera um valor onde está o cursor: clicar noutra linha põe o nome dela aqui. */
   esperaValor: () => boolean
+  /** O cursor está entre os parênteses de uma função: ali cabe uma coluna inteira. */
+  dentroDeFuncao: () => boolean
 }
 
-export function CampoDeConta({ ref, valor, mudar, resultado, tabelas = [], menos, inicio, aoTeclar, aoSair, aoColar, rotulo, dica, testid, className }: {
+export function CampoDeConta({ ref, valor, mudar, resultado, tabelas = [], dona, menos, inicio, aoTeclar, aoSair, aoColar, rotulo, dica, testid, className }: {
   ref?: Ref<CampoDeContaRef>; valor: string; mudar: (texto: string) => void
-  resultado: Resultado; tabelas?: readonly TabelaDoCaderno[]; /** A própria linha, que não se sugere a si mesma. */ menos?: string
+  resultado: Resultado; tabelas?: readonly TabelaDoCaderno[]; /** A tabela em que a fórmula está. */ dona?: TabelaDoCaderno; /** A própria linha, que não se sugere a si mesma. */ menos?: string
   inicio?: Pick<Caneta, "de" | "nivel">; aoTeclar?: (e: KeyboardEvent<HTMLInputElement>) => void; aoSair?: () => void; aoColar?: (e: React.ClipboardEvent) => void
   rotulo: string; dica?: string; testid?: string; className?: string
 }) {
-  const escrita = useEscrita(), cor = useCorDosNomes(resultado)
+  const escrita = useEscrita(), cor = useCorDosNomes(resultado, dona)
   const campo = useRef<HTMLInputElement>(null), caixa = useRef<HTMLSpanElement>(null), lista = useRef<HTMLSpanElement>(null), ancora = useRef<number | null>(null)
   const historia = useRef<{ antes: Caneta[]; depois: Caneta[] }>({ antes: [], depois: [] })
   const [c, por] = useState<Caneta>(() => (inicio ? { ...canetaEm(valor, inicio.de, inicio.nivel) } : canetaEm(valor)))
@@ -143,7 +145,7 @@ export function CampoDeConta({ ref, valor, mudar, resultado, tabelas = [], menos
 
   const b = useMemo(() => montarBonita(c.texto, escrita, c.digitando ? c.de : undefined), [c, escrita])
   const palavra = c.de === c.ate && !fechada ? palavraNoCursor(c.texto, c.de) : null
-  const itens = palavra ? sugerir(palavra.palavra, resultado, tabelas, escrita, menos) : []
+  const itens = palavra ? sugerir(palavra.palavra, resultado, tabelas, escrita, menos, dona) : []
 
   useLayoutEffect(() => { campo.current?.focus({ preventScroll: true }) }, [])
   useLayoutEffect(() => {
@@ -169,7 +171,8 @@ export function CampoDeConta({ ref, valor, mudar, resultado, tabelas = [], menos
     modelo: (m) => { campo.current?.focus(); escrever(porModelo(c, m, escrita), false) },
     inserir: (texto) => { campo.current?.focus(); escrever(inserir(c, texto, escrita), false) },
     focar: () => campo.current?.focus(),
-    esperaValor: () => c.de === c.ate && !!c.texto.trim() && /(?:[-+*/^(;,=<>×÷−&]|^)\s*$/.test(c.texto.slice(0, c.de)) && !!c.texto.slice(0, c.de).trim(),
+    esperaValor: () => c.de === c.ate && /(?:[-+*/^(;,=<>×÷−&]|^)\s*$/.test(c.texto.slice(0, c.de)) && (!!c.texto.slice(0, c.de).trim() || !!dona),
+    dentroDeFuncao: () => { let abertos = 0; for (let k = c.de - 1; k >= 0; k--) { if (c.texto[k] === ")") abertos++; else if (c.texto[k] === "(" && --abertos < 0) return /[\p{L}\p{Nd}_.]\s*$/u.test(c.texto.slice(0, k)) } return false },
   }))
   const usar = (s: Sugestao) => { if (palavra) escrever(inserir(c, s.funcao ? `${s.escrever})` : s.escrever, escrita, palavra.de), false) }
 

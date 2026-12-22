@@ -74,7 +74,7 @@ function doNome(texto: string, de: number, comum: Estilo): Letra[] {
   if (/^(?:pi|π)$/i.test(texto)) return [{ t: "letra", de, ate: de + texto.length, mostra: "π", estilo: "letra", nome: texto }]
   const grega = letraGrega(texto)
   if (grega) return [{ t: "letra", de, ate: de + grega[1].length, mostra: grega[0], estilo: "letra", nome: texto }, ...letras(grega[2], de + grega[1].length, "indice", texto).map((l) => (l.mostra === "_" ? { ...l, mostra: "" } : l))]
-  if (!deUmaLetra(texto) || texto.includes(".") || /\s/.test(texto)) return letras(texto, de, comum, texto).map((l) => (l.mostra === "_" ? { ...l, mostra: "\u2002" } : l))
+  if (!deUmaLetra(texto) || texto.includes(".") || /\s/.test(texto)) return letras(texto, de, comum, texto).map((l) => (l.mostra === "_" ? { ...l, mostra: "\u00a0" } : l))
   return letras(texto, de, (_, i) => (i ? "indice" : "letra"), texto).map((l) => (l.mostra === "_" ? { ...l, mostra: "" } : l))
 }
 /** `m2`, `m^2` e `m²` aparecem iguais: o dois no alto. */

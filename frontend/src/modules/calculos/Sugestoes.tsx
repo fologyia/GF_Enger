@@ -21,12 +21,14 @@ export function palavraNoCursor(texto: string, cursor: number): { de: number; pa
   return texto.includes("=") || /[-+*/^(;<>×÷]/.test(resto) || de > 0 || palavra.length > 1 ? { de, palavra } : null
 }
 
-export function sugerir(palavra: string, resultado: Resultado, tabelas: readonly TabelaDoCaderno[], escrita: Escrita, menos?: string): Sugestao[] {
+export function sugerir(palavra: string, resultado: Resultado, tabelas: readonly TabelaDoCaderno[], escrita: Escrita, menos?: string, dona?: TabelaDoCaderno): Sugestao[] {
   const busca = semAcento(palavra), combina = (nome: string) => semAcento(nome).startsWith(busca) || (busca.length > 1 && semAcento(nome).includes(`_${busca}`))
   const contas = [...resultado.contas.values()].filter((c) => c.nome && c.id !== menos).map((c): Sugestao => ({ chave: c.id, escrever: nomeDeFormula(c.nome!), nome: nomeDeFormula(c.nome!), detalhe: c.erro ? "" : emTexto(c.valor, c.u, c.tipo, escrita) }))
+  // Dentro da própria tabela, a coluna se escreve só com o nome dela.
+  const daqui = (dona?.colunas ?? []).map((c): Sugestao => ({ chave: c.id, escrever: nomeDeFormula(c.nome), nome: nomeDeFormula(c.nome), detalhe: c.unidade ?? "" }))
   const colunas = tabelas.flatMap((t) => t.colunas.map((c): Sugestao => { const nome = `${nomeDeFormula(t.nome)}.${nomeDeFormula(c.nome)}`; return { chave: `${t.id}.${c.id}`, escrever: nome, nome, detalhe: c.unidade ?? "" } }))
   const funcoes = FUNCOES_DE_CADERNO.map((f): Sugestao => { const nome = nomeDaFuncao(f.id, escrita === "en"); return { chave: `fn:${f.id}`, escrever: `${nome}(`, nome, detalhe: usoDaFuncao(f.uso), funcao: true } })
-  const achadas = [...contas.filter((s) => combina(s.nome)), ...colunas.filter((s) => combina(s.nome) || combina(s.nome.split(".")[1]!)), ...(busca.length > 1 ? funcoes.filter((s) => semAcento(s.nome).startsWith(busca)) : [])]
+  const achadas = [...daqui.filter((s) => combina(s.nome)), ...contas.filter((s) => combina(s.nome)), ...colunas.filter((s) => combina(s.nome) || combina(s.nome.split(".")[1]!)), ...(busca.length > 1 ? funcoes.filter((s) => semAcento(s.nome).startsWith(busca)) : [])]
   // Já escreveu um nome inteiro: não há o que sugerir.
   return achadas.some((s) => !s.funcao && s.nome === palavra) || (achadas.length === 1 && semAcento(achadas[0]!.nome) === busca) ? [] : achadas.slice(0, 8)
 }

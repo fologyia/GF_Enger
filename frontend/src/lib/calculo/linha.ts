@@ -61,6 +61,12 @@ export function guardarLinha(digitada: string, escrita: Escrita, nomes: readonly
   }
 }
 
+/** A fórmula de uma coluna: só a conta, sem nome nem unidade pedida. */
+export function guardarFormula(digitada: string, escrita: Escrita, nomes: readonly string[] = []): string {
+  const limpa = juntarNomes(digitada.trim().replace(/^=\s*/, ""), nomes)
+  try { return trocarEscrita(limpa, escrita, "neutra") } catch { return limpa }
+}
+
 /** A linha guardada, como se digita na língua da tela. */
 export function mostrarLinha(neutra: string, escrita: Escrita): string {
   const l = lerLinha(neutra)
