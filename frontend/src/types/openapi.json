@@ -7510,6 +7510,406 @@
         }
       }
     },
+    "/api/v1/notebooks": {
+      "get": {
+        "tags": [
+          "cálculos"
+        ],
+        "summary": "Listar",
+        "description": "Os cadernos da conta, do último mexido para o primeiro.",
+        "operationId": "listar_api_v1_notebooks_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CadernoNaLista"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Api V1 Notebooks Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "cálculos"
+        ],
+        "summary": "Criar",
+        "operationId": "criar_api_v1_notebooks_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoCaderno"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Caderno"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/notebooks/{id_}": {
+      "get": {
+        "tags": [
+          "cálculos"
+        ],
+        "summary": "Abrir",
+        "operationId": "abrir_api_v1_notebooks__id___get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id "
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Caderno"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "cálculos"
+        ],
+        "summary": "Salvar",
+        "description": "Grava por cima da versão que a tela abriu. Se outra janela salvou antes, devolve 409.",
+        "operationId": "salvar_api_v1_notebooks__id___put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id "
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalvarCaderno"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CadernoNaLista"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "cálculos"
+        ],
+        "summary": "Mudar",
+        "description": "Troca o nome ou a pasta.",
+        "operationId": "mudar_api_v1_notebooks__id___patch",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id "
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MudarCaderno"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CadernoNaLista"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "cálculos"
+        ],
+        "summary": "Excluir",
+        "operationId": "excluir_api_v1_notebooks__id___delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id "
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notebooks/{id_}/restore": {
+      "post": {
+        "tags": [
+          "cálculos"
+        ],
+        "summary": "Restaurar",
+        "description": "Desfaz a exclusão.",
+        "operationId": "restaurar_api_v1_notebooks__id___restore_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id "
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CadernoNaLista"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/assemblies/validate": {
       "post": {
         "tags": [
@@ -19978,6 +20378,112 @@
         "type": "object",
         "title": "Cadastro"
       },
+      "Caderno": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "pasta": {
+            "type": "string",
+            "title": "Pasta"
+          },
+          "resumo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumoDoCaderno"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "versao": {
+            "type": "integer",
+            "title": "Versao"
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criado Em"
+          },
+          "atualizado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Atualizado Em"
+          },
+          "conteudo": {
+            "$ref": "#/components/schemas/ConteudoDoCaderno"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nome",
+          "pasta",
+          "resumo",
+          "versao",
+          "criado_em",
+          "atualizado_em",
+          "conteudo"
+        ],
+        "title": "Caderno"
+      },
+      "CadernoNaLista": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "pasta": {
+            "type": "string",
+            "title": "Pasta"
+          },
+          "resumo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumoDoCaderno"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "versao": {
+            "type": "integer",
+            "title": "Versao"
+          },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criado Em"
+          },
+          "atualizado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Atualizado Em"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nome",
+          "pasta",
+          "resumo",
+          "versao",
+          "criado_em",
+          "atualizado_em"
+        ],
+        "title": "CadernoNaLista"
+      },
       "CalculoPadraoGravado": {
         "properties": {
           "documento": {
@@ -25225,6 +25731,39 @@
         ],
         "title": "ContencaoDaColuna",
         "description": "O que o botão \"Verificar a barra de travamento\" leva à Contenção lateral (as chaves ``cl_*``\nque o original deixa na sessão): o caso pilar, N_Sd e o maior trecho e o número de\ntravamentos da linha que exige a maior rigidez."
+      },
+      "ConteudoDoCaderno": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "const": 1,
+            "title": "Versao",
+            "default": 1
+          },
+          "contas": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaDoCaderno"
+            },
+            "type": "array",
+            "maxItems": 3000,
+            "title": "Contas",
+            "default": []
+          },
+          "blocos": {
+            "items": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Blocos",
+            "default": []
+          }
+        },
+        "type": "object",
+        "title": "ConteudoDoCaderno"
       },
       "ContextoEstrutural": {
         "properties": {
@@ -36442,6 +36981,41 @@
         ],
         "title": "LinhaDeVerificacao"
       },
+      "LinhaDoCaderno": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "texto": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Texto"
+          },
+          "casas": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 12.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Casas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "texto"
+        ],
+        "title": "LinhaDoCaderno",
+        "description": "Uma conta, um título ou um comentário, na escrita neutra (ponto nos decimais)."
+      },
       "LinhaDoCatalogo": {
         "properties": {
           "nome": {
@@ -38716,6 +39290,38 @@
         ],
         "title": "MudancaDeSituacao"
       },
+      "MudarCaderno": {
+        "properties": {
+          "nome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome"
+          },
+          "pasta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pasta"
+          }
+        },
+        "type": "object",
+        "title": "MudarCaderno",
+        "description": "O nome ou a pasta, sem mexer nas contas."
+      },
       "NaoChega": {
         "properties": {
           "nome": {
@@ -38994,6 +39600,41 @@
           "rotulo"
         ],
         "title": "NormaDeCalculo"
+      },
+      "NovoCaderno": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "pasta": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Pasta",
+            "default": ""
+          },
+          "conteudo": {
+            "$ref": "#/components/schemas/ConteudoDoCaderno"
+          },
+          "resumo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumoDoCaderno"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "conteudo"
+        ],
+        "title": "NovoCaderno"
       },
       "NovoProjetoAssistido": {
         "properties": {
@@ -49299,6 +49940,27 @@
         ],
         "title": "ResumoDeTanques"
       },
+      "ResumoDoCaderno": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Nome"
+          },
+          "valor": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Valor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "valor"
+        ],
+        "title": "ResumoDoCaderno",
+        "description": "O resultado que aparece na lista, já escrito: \"flecha\", \"13,02 mm\"."
+      },
       "ResumoDoCalor": {
         "properties": {
           "aba": {
@@ -49984,6 +50646,47 @@
           "x_m"
         ],
         "title": "RotulaDaViga"
+      },
+      "SalvarCaderno": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "pasta": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Pasta",
+            "default": ""
+          },
+          "conteudo": {
+            "$ref": "#/components/schemas/ConteudoDoCaderno"
+          },
+          "resumo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumoDoCaderno"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "versao": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Versao"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "conteudo",
+          "versao"
+        ],
+        "title": "SalvarCaderno"
       },
       "SalvarConsulta": {
         "properties": {

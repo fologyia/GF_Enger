@@ -12,7 +12,7 @@ async function projeto(request: APIRequestContext, nome: string) {
 test("começa sempre pela entrada, e cada retângulo mostra só o que é da área", async ({ page }) => {
   await page.goto("/")
   await expect(entrada(page)).toBeVisible()
-  for (const area of ["estruturas_metalicas", "maquinas", "fluidos_termica", "formulas"]) await expect(page.getByTestId(`area-${area}`)).toBeVisible()
+  for (const area of ["estruturas_metalicas", "maquinas", "fluidos_termica", "formulas", "calculos"]) await expect(page.getByTestId(`area-${area}`)).toBeVisible()
 
   await page.getByTestId("area-estruturas_metalicas").click()
   await expect(page.getByRole("heading", { name: "Estruturas metálicas", level: 1 })).toBeVisible()

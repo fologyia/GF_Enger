@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { Box, Boxes, Building2, ChartNoAxesCombined, Cog, Droplet, LayoutGrid, LockKeyhole, Sigma, Thermometer, Variable, Wind } from "lucide-react"
+import { Box, Boxes, Building2, Calculator, ChartNoAxesCombined, Cog, Droplet, LayoutGrid, LockKeyhole, Sigma, Thermometer, Variable, Wind } from "lucide-react"
 
 import { tituloNoIdioma, traduzir } from "@/idioma"
 import { BotaoIcone, cx, TituloDePainel } from "@/components/ui"
@@ -9,7 +9,7 @@ import { motivoDeBloqueio } from "@/services/liberacao"
 import type { Modulo } from "@/stores/workspace"
 
 const icones = {
-  box: Box, boxes: Boxes, building: Building2, chart: ChartNoAxesCombined, cog: Cog,
+  box: Box, boxes: Boxes, building: Building2, calculator: Calculator, chart: ChartNoAxesCombined, cog: Cog,
   droplet: Droplet, layout: LayoutGrid, sigma: Sigma, thermometer: Thermometer, variable: Variable, wind: Wind,
 }
 

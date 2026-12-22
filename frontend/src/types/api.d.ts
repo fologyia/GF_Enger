@@ -2220,6 +2220,73 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notebooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar
+         * @description Os cadernos da conta, do último mexido para o primeiro.
+         */
+        get: operations["listar_api_v1_notebooks_get"];
+        put?: never;
+        /** Criar */
+        post: operations["criar_api_v1_notebooks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notebooks/{id_}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Abrir */
+        get: operations["abrir_api_v1_notebooks__id___get"];
+        /**
+         * Salvar
+         * @description Grava por cima da versão que a tela abriu. Se outra janela salvou antes, devolve 409.
+         */
+        put: operations["salvar_api_v1_notebooks__id___put"];
+        post?: never;
+        /** Excluir */
+        delete: operations["excluir_api_v1_notebooks__id___delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Mudar
+         * @description Troca o nome ou a pasta.
+         */
+        patch: operations["mudar_api_v1_notebooks__id___patch"];
+        trace?: never;
+    };
+    "/api/v1/notebooks/{id_}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restaurar
+         * @description Desfaz a exclusão.
+         */
+        post: operations["restaurar_api_v1_notebooks__id___restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assemblies/validate": {
         parameters: {
             query?: never;
@@ -5472,6 +5539,51 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** Caderno */
+        Caderno: {
+            /** Id */
+            id: string;
+            /** Nome */
+            nome: string;
+            /** Pasta */
+            pasta: string;
+            resumo: components["schemas"]["ResumoDoCaderno"] | null;
+            /** Versao */
+            versao: number;
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
+            /**
+             * Atualizado Em
+             * Format: date-time
+             */
+            atualizado_em: string;
+            conteudo: components["schemas"]["ConteudoDoCaderno"];
+        };
+        /** CadernoNaLista */
+        CadernoNaLista: {
+            /** Id */
+            id: string;
+            /** Nome */
+            nome: string;
+            /** Pasta */
+            pasta: string;
+            resumo: components["schemas"]["ResumoDoCaderno"] | null;
+            /** Versao */
+            versao: number;
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
+            /**
+             * Atualizado Em
+             * Format: date-time
+             */
+            atualizado_em: string;
+        };
         /** CalculoPadraoGravado */
         CalculoPadraoGravado: {
             documento: components["schemas"]["ResumoDeDocumento"];
@@ -7405,6 +7517,27 @@ export interface components {
             L_b: number;
             /** N */
             n: number;
+        };
+        /** ConteudoDoCaderno */
+        ConteudoDoCaderno: {
+            /**
+             * Versao
+             * @default 1
+             * @constant
+             */
+            versao: 1;
+            /**
+             * Contas
+             * @default []
+             */
+            contas: components["schemas"]["LinhaDoCaderno"][];
+            /**
+             * Blocos
+             * @default []
+             */
+            blocos: {
+                [key: string]: components["schemas"]["JsonValue"];
+            }[];
         };
         /**
          * ContextoEstrutural
@@ -12579,6 +12712,18 @@ export interface components {
             /** Obrigatoria */
             obrigatoria: boolean;
         };
+        /**
+         * LinhaDoCaderno
+         * @description Uma conta, um título ou um comentário, na escrita neutra (ponto nos decimais).
+         */
+        LinhaDoCaderno: {
+            /** Id */
+            id: string;
+            /** Texto */
+            texto: string;
+            /** Casas */
+            casas?: number | null;
+        };
         /** LinhaDoCatalogo */
         LinhaDoCatalogo: {
             /** Nome */
@@ -13646,6 +13791,16 @@ export interface components {
              */
             motivo: string;
         };
+        /**
+         * MudarCaderno
+         * @description O nome ou a pasta, sem mexer nas contas.
+         */
+        MudarCaderno: {
+            /** Nome */
+            nome?: string | null;
+            /** Pasta */
+            pasta?: string | null;
+        };
         /** NaoChega */
         NaoChega: {
             /** Nome */
@@ -13732,6 +13887,18 @@ export interface components {
             valor: string;
             /** Rotulo */
             rotulo: string;
+        };
+        /** NovoCaderno */
+        NovoCaderno: {
+            /** Nome */
+            nome: string;
+            /**
+             * Pasta
+             * @default
+             */
+            pasta: string;
+            conteudo: components["schemas"]["ConteudoDoCaderno"];
+            resumo?: components["schemas"]["ResumoDoCaderno"] | null;
         };
         /** NovoProjetoAssistido */
         NovoProjetoAssistido: {
@@ -17883,6 +18050,16 @@ export interface components {
             /** Calculado */
             calculado: boolean;
         };
+        /**
+         * ResumoDoCaderno
+         * @description O resultado que aparece na lista, já escrito: "flecha", "13,02 mm".
+         */
+        ResumoDoCaderno: {
+            /** Nome */
+            nome: string;
+            /** Valor */
+            valor: string;
+        };
         /** ResumoDoCalor */
         ResumoDoCalor: {
             /** Aba */
@@ -18153,6 +18330,20 @@ export interface components {
             id: string;
             /** X M */
             x_m: number;
+        };
+        /** SalvarCaderno */
+        SalvarCaderno: {
+            /** Nome */
+            nome: string;
+            /**
+             * Pasta
+             * @default
+             */
+            pasta: string;
+            conteudo: components["schemas"]["ConteudoDoCaderno"];
+            resumo?: components["schemas"]["ResumoDoCaderno"] | null;
+            /** Versao */
+            versao: number;
         };
         /** SalvarConsulta */
         SalvarConsulta: {
@@ -24661,6 +24852,292 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    listar_api_v1_notebooks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CadernoNaLista"][];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    criar_api_v1_notebooks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NovoCaderno"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Caderno"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    abrir_api_v1_notebooks__id___get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Caderno"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    salvar_api_v1_notebooks__id___put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalvarCaderno"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CadernoNaLista"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    excluir_api_v1_notebooks__id___delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    mudar_api_v1_notebooks__id___patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MudarCaderno"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CadernoNaLista"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    restaurar_api_v1_notebooks__id___restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id_: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CadernoNaLista"];
+                };
             };
             /** @description Módulo não liberado para esta conta. */
             403: {

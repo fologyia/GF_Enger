@@ -46,6 +46,8 @@ interface EstadoDaEstacao {
   projetoId: string | null
   abas: Aba[]
   abaAtiva: string | null
+  /** O caderno de cálculo aberto. Ele não é de um projeto: por isso não é uma aba. */
+  caderno: string | null
   paineis: { explorador: boolean; inspetor: boolean; inferior: boolean }
   maximizado: boolean
   /** A estrutura metálica passo a passo: o painel da esquerda mostra as etapas em vez das ferramentas do módulo. */
@@ -62,6 +64,7 @@ interface EstadoDaEstacao {
   definirArea: (area: string) => void
   contarUso: (chave: string) => void
   abrirProjeto: (id: string | null) => void
+  abrirCaderno: (id: string) => void
   abrirAba: (aba: Aba) => void
   fecharAba: (documentoId: string) => void
   ativarAba: (documentoId: string) => void
@@ -76,6 +79,9 @@ export const moduloDaAba = (tipo: Aba["tipo"]): Modulo => (tipo === "beam" ? "as
 /** As abas que o módulo mostra. */
 export const abasDoModulo = (modulo: Modulo): readonly string[] => (modulo === "assembly" ? ["assembly", "beam"] : [modulo])
 
+/** A tela de um caderno de cálculo. */
+export const VISTA_DO_CADERNO: Modulo = "ferramenta:calculos/cadernos"
+
 const CHAVE_DA_ESTACAO = "gbenger-studio:estacao"
 
 export const useEstacao = create<EstadoDaEstacao>()(
@@ -88,6 +94,7 @@ export const useEstacao = create<EstadoDaEstacao>()(
       projetoId: null,
       abas: [],
       abaAtiva: null,
+      caderno: null,
       paineis: { explorador: true, inspetor: true, inferior: true },
       maximizado: false,
       passoAPasso: false,
@@ -117,6 +124,7 @@ export const useEstacao = create<EstadoDaEstacao>()(
       definirArea: (area) => set({ area }),
       contarUso: (chave) => set((s) => ({ usos: { ...s.usos, [chave]: (s.usos[chave] ?? 0) + 1 } })),
       abrirProjeto: (projetoId) => set({ projetoId }),
+      abrirCaderno: (caderno) => set({ caderno, modulo: VISTA_DO_CADERNO, area: "calculos", passoAPasso: false }),
       abrirAba: (aba) =>
         set((s) => ({
           abas: s.abas.some((a) => a.documentoId === aba.documentoId) ? s.abas : [...s.abas, aba],

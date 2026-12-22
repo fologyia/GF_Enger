@@ -29,6 +29,13 @@
   --carga: #ff8a8a;
   --deformada: #5a9cff;
   --grid: rgba(156, 174, 192, 0.12);
+  /* Curvas de um estudo, em ordem: um azul só, do mais apagado ao mais forte. */
+  --curva-1: #1b579f;
+  --curva-2: #2370c4;
+  --curva-3: #3987e5;
+  --curva-4: #66a3ec;
+  --curva-5: #93bff3;
+  --curva-6: #c1dbf9;
   color-scheme: dark;
 }
 
@@ -55,6 +62,12 @@
   --carga: #cf4a54;
   --deformada: #1d6fcc;
   --grid: rgba(20, 32, 51, 0.08);
+  --curva-1: #86b6ef;
+  --curva-2: #649fe6;
+  --curva-3: #3f85da;
+  --curva-4: #246cc4;
+  --curva-5: #1a539b;
+  --curva-6: #113c74;
   color-scheme: light;
 }
 

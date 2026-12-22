@@ -192,6 +192,7 @@ export function Estacao() {
   const ferramentaDaPrancheta = moduloAtual?.ferramentas.find((f) => f.id === daPrancheta?.ferramenta)
   const vistaAtiva = (moduloAtual && ferramentaDaPrancheta && vistaDaFerramenta(moduloAtual, ferramentaDaPrancheta)) || modulo
   const podeAbrir = !emEngenharia || moduloAtual?.liberado === true
+  const inteira = !!tela?.inteira && podeAbrir
   const motivoNovaMontagem = motivoDoModulo(catalogo.data, "calculo")
   const documentoAtivo = tela && estacao.abas.find((a) => a.documentoId === estacao.abaAtiva && moduloDaAba(a.tipo) === modulo)
   const Centro = podeAbrir ? tela?.centro : undefined
@@ -322,7 +323,7 @@ export function Estacao() {
     <div className="flex h-full flex-col">
       {comandosDosModulos.map(({ id, modulo: dono, Comandos }) =>
         motivoDoModulo(catalogo.data, dono) === null && <Comandos key={id} />)}
-      <Cabecalho area={area} secao={ferramentaAtual?.area ?? undefined} modulos={modulos} menus={!naEntrada} abrirBusca={abrirBusca}
+      <Cabecalho area={area} secao={ferramentaAtual?.area ?? undefined} modulos={modulos} menus={!naEntrada && area?.id !== "calculos"} abrirBusca={abrirBusca}
         aoNovaMontagem={novaMontagem} motivoNovaMontagem={motivoNovaMontagem} />
       {naEntrada ? <main className="min-h-0 flex-1 overflow-y-auto bg-bg" aria-label={t("area.home")}><Inicio abrirBusca={abrirBusca} /></main> :
       <div className="flex min-h-0 flex-1">
@@ -339,7 +340,7 @@ export function Estacao() {
             <ListChecks size={18} />
           </BotaoIcone>}
           {area && <TrilhoDeModulos modulos={modulosDaArea(modulos, area)} ativo={guiada || casa ? undefined : idDoModulo} selecionar={selecionarModulo} />}
-          {!casa && <div className="mt-auto flex flex-col items-center gap-1">
+          {!casa && !inteira && <div className="mt-auto flex flex-col items-center gap-1">
             <BotaoIcone rotulo={t("shell.explorer")} atalho="Ctrl+B" ativo={paineis.explorador} onClick={() => alternarPainel("explorador")}>
               <PanelLeft size={16} />
             </BotaoIcone>
@@ -352,6 +353,7 @@ export function Estacao() {
           </div>}
         </div>
         {casa ? <main className="min-h-0 min-w-0 flex-1 bg-bg" aria-label={t(`area.title.${casa.id}`)}><CasaDaArea key={casa.id} area={casa} /></main> :
+        inteira && Centro ? <main className="min-h-0 min-w-0 flex-1 bg-bg" aria-label={tituloNoIdioma(ferramentaAtual?.titulo)}><Centro /></main> :
         <PanelGroup direction="horizontal" autoSaveId="gbenger-studio:paineis-h" className="min-w-0 flex-1">
           <Panel
             ref={explorador}
@@ -435,7 +437,7 @@ export function Estacao() {
         </PanelGroup>}
       </div>}
       <BuscaDeFerramentas dialogo={busca} modulos={modulos} carregando={catalogo.isPending} erro={catalogo.isError} abrir={abrirFerramenta} />
-      {!naEntrada && !casa && <BarraDeStatus montadorLiberado={!motivoNovaMontagem} />}
+      {!naEntrada && !casa && !inteira && <BarraDeStatus montadorLiberado={!motivoNovaMontagem} />}
       <DialogoNovaMontagem />
       <Avisos />
     </div>

@@ -7,6 +7,7 @@ import { useModulos } from "@/services/consultas"
 import { useEstacao } from "@/stores/workspace"
 
 import { modulosDaArea, type AreaDoPrograma } from "./areas"
+import { Calculos } from "./casas/Calculos"
 import { Estruturas } from "./casas/Estruturas"
 import { Fluidos } from "./casas/Fluidos"
 import { Formulas } from "./casas/Formulas"
@@ -15,7 +16,7 @@ import type { Casa } from "./casas/tipos"
 import { Cabeca, Continuar, corDaArea } from "./pecas"
 
 const CASAS: Partial<Record<AreaDeTrabalho, Casa>> = {
-  estruturas_metalicas: Estruturas, maquinas: Maquinas, fluidos_termica: Fluidos, formulas: Formulas,
+  estruturas_metalicas: Estruturas, maquinas: Maquinas, fluidos_termica: Fluidos, formulas: Formulas, calculos: Calculos,
 }
 
 export function CasaDaArea({ area }: { area: AreaDoPrograma }) {
