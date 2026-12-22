@@ -2065,3 +2065,6 @@ foi integrada em 14/12/2026.
 - Testes: `backend/tests_studio/plataforma/test_memorial_da_estrutura.py`, `test_sequencia_da_estrutura.py` e os e2e
   `registros-e-memoriais` e `passo-a-passo`.
 - Validação: 7.699 testes de backend (4 pulados), 342 unitários, typecheck, build e 133 e2e.
+- Publicado na VPS: release `r1797963266147` (commit `81c8b82`, igual ao `main`), serviço ativo, projetos
+  protegidos (401), 2 projetos e 8 documentos mantidos. Backup em
+  `/var/backups/gbenger/r1797963266147/dados.tar.gz`.
