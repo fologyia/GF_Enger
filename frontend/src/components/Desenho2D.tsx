@@ -1,18 +1,17 @@
 /**
  * Desenho 2D do núcleo em SVG: as primitivas de `core.cena_3d.desenho_para_dicionario` (o mesmo
  * desenho que o memorial grava em PNG). Porta de `components/cena_3d_svg.svg_da_cena` e de
- * `components/desenho_svg.py` do programa original: fundo claro com borda arredondada, título no
- * canto, setas com ponta triangular, etiquetas sobre pílula branca e a legenda das cores embaixo.
+ * `components/desenho_svg.py` do programa original, nas cores do tema (`desenho/cores`): título no
+ * canto, setas com ponta triangular, etiquetas sobre pílula e a legenda das cores embaixo.
  */
 import type { ReactNode } from "react"
 
+import { corNoTema } from "@/components/desenho/cores"
 import { cx } from "@/components/ui"
 
 const FONTE = "Inter, 'Segoe UI', Helvetica, Arial, sans-serif"
 const COR_TEXTO = "#1f2328"
 const COR_SUAVE = "#6b7280"
-const COR_FUNDO = "#fbfbfd"
-const COR_BORDA = "#e5e7eb"
 const COR_VENTO_ESCURO = "#a14f00"
 
 type Ponto = [number, number]
@@ -48,22 +47,25 @@ function Texto({ x, y, conteudo, tamanho = 12, ancora = "middle", cor = COR_TEXT
   x: number; y: number; conteudo: string; tamanho?: number; ancora?: Ancora; cor?: string; peso?: string; giro?: number
 }) {
   return <text x={x} y={y} fontSize={tamanho} textAnchor={ancora} dominantBaseline="middle" fontFamily={FONTE}
-    fontWeight={peso} fill={cor} transform={giro ? `rotate(${giro} ${x} ${y})` : undefined}>{conteudo}</text>
+    fontWeight={peso} fill={corNoTema(cor, "texto")} transform={giro ? `rotate(${giro} ${x} ${y})` : undefined}>{conteudo}</text>
 }
 
 function Linha({ a, b, cor, largura, tracejado = "", opacidade = 1 }: {
   a: Ponto; b: Ponto; cor: string; largura: number; tracejado?: string; opacidade?: number
 }) {
-  return <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={cor} strokeWidth={largura} strokeLinecap="round"
+  return <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={corNoTema(cor, "traco")} strokeWidth={largura} strokeLinecap="round"
     strokeDasharray={tracejado || undefined} strokeOpacity={opacidade < 1 ? opacidade : undefined} />
 }
 
 function Poligono({ pontos, preenchimento = "none", contorno = "none", largura = 1, opacidade = 1 }: {
   pontos: Ponto[]; preenchimento?: string; contorno?: string; largura?: number; opacidade?: number
 }) {
-  return <polygon points={pontos.map(([x, y]) => `${x},${y}`).join(" ")} fill={preenchimento} fillOpacity={opacidade}
-    stroke={contorno} strokeWidth={largura} strokeLinejoin="round" />
+  return <polygon points={pontos.map(([x, y]) => `${x},${y}`).join(" ")} fill={corNoTema(preenchimento, "cheio")} fillOpacity={opacidade}
+    stroke={corNoTema(contorno, "traco")} strokeWidth={largura} strokeLinejoin="round" />
 }
+
+/** A ponta da seta: cheia, na cor da haste. */
+const Ponta = ({ pontos, cor }: { pontos: Ponto[]; cor: string }) => <polygon points={pontos.map(([x, y]) => `${x},${y}`).join(" ")} fill={corNoTema(cor, "traco")} />
 
 /** Seta fina (força): haste e ponta triangular em `b`. */
 function Seta({ a, b, cor, largura, cabeca }: { a: Ponto; b: Ponto; cor: string; largura: number; cabeca: number }) {
@@ -76,7 +78,7 @@ function Seta({ a, b, cor, largura, cabeca }: { a: Ponto; b: Ponto; cor: string;
   const meia = cab * 0.45
   return <>
     <Linha a={a} b={base} cor={cor} largura={largura} />
-    <Poligono preenchimento={cor} pontos={[b, [base[0] - meia * uy, base[1] + meia * ux], [base[0] + meia * uy, base[1] - meia * ux]]} />
+    <Ponta cor={cor} pontos={[b, [base[0] - meia * uy, base[1] + meia * ux], [base[0] + meia * uy, base[1] - meia * ux]]} />
   </>
 }
 
@@ -99,7 +101,7 @@ function SetaDeVento({ a, b, cor, espessura = 16 }: { a: Ponto; b: Ponto; cor: s
   ]} />
 }
 
-/** Texto sobre uma pílula branca (não some em cima das linhas). */
+/** Texto sobre uma pílula (não some em cima das linhas). */
 function Etiqueta({ x, y, conteudo, tamanho, cor, peso, ancora }: {
   x: number; y: number; conteudo: string; tamanho: number; cor: string; peso: string; ancora: Ancora
 }) {
@@ -107,8 +109,8 @@ function Etiqueta({ x, y, conteudo, tamanho, cor, peso, ancora }: {
   const altura = tamanho + 7
   const x0 = ancora === "start" ? x - 5 : ancora === "end" ? x - largura + 5 : x - largura / 2
   return <>
-    <rect x={x0} y={y - altura / 2} width={largura} height={altura} rx={altura / 2} fill="#ffffff" fillOpacity={0.92}
-      stroke={COR_BORDA} strokeWidth={0.8} />
+    <rect x={x0} y={y - altura / 2} width={largura} height={altura} rx={altura / 2} fill="var(--panel)" fillOpacity={0.92}
+      stroke="var(--line)" strokeWidth={0.8} />
     <Texto x={x} y={y + 0.5} conteudo={conteudo} tamanho={tamanho} cor={cor} peso={peso} ancora={ancora} />
   </>
 }
@@ -132,10 +134,10 @@ function RotuloEditavel({ x, y, conteudo, tamanho, cor, peso, ancora, dica, abri
   const x0 = ancora === "start" ? x - 8 : ancora === "end" ? x - largura + 8 : x - largura / 2
   return <g role="button" tabIndex={0} aria-label={`${dica}: ${conteudo}`} style={{ cursor: "pointer" }}
     transform={giro ? `rotate(${giro} ${x} ${y})` : undefined}
-    className="outline-none [&:focus-visible>rect]:[stroke-width:2.5] [&:hover>rect]:[fill:#d8e8fc]"
+    className="outline-none [&:focus-visible>rect]:[stroke-width:2.5] [&:hover>rect]:[stroke-width:2]"
     onClick={abrir} onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); abrir() } }}>
     <title>{dica}</title>
-    <rect x={x0} y={y - altura / 2} width={largura} height={altura} rx={altura / 2} fill="#eef5fe" stroke="#1d6fcc" strokeWidth={1} />
+    <rect x={x0} y={y - altura / 2} width={largura} height={altura} rx={altura / 2} fill="var(--panel)" /><rect x={x0} y={y - altura / 2} width={largura} height={altura} rx={altura / 2} fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth={1} />
     <Texto x={x} y={y + 0.5} conteudo={conteudo} tamanho={tamanho} cor={cor} peso={peso} ancora={ancora} />
   </g>
 }
@@ -190,10 +192,12 @@ function Legenda({ x, y, itens }: { x: number; y: number; itens: [string, string
   })}</>
 }
 
-export function Desenho2D({ dados, className, ampliar = false, editar }: {
+export function Desenho2D({ dados, className, ampliar = false, caber = false, editar }: {
   dados: DadosDoDesenho2D; className?: string
   /** Ocupa toda a largura de quem o contém, em vez de parar no tamanho do quadro. */
   ampliar?: boolean
+  /** Quem o contém dá a largura e a altura, e o desenho cabe nelas inteiro. */
+  caber?: boolean
   editar?: EditarRotulo
 }) {
   const largura = numero(dados.largura) ?? 640
@@ -211,9 +215,8 @@ export function Desenho2D({ dados, className, ampliar = false, editar }: {
   })
   // Com rótulos clicáveis o quadro é um grupo: os filhos de uma imagem somem para o leitor de tela.
   return <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${largura} ${altura}`} role={editar ? "group" : "img"}
-    aria-label={titulo} className={cx("desenho-no-tema", className)} style={{ width: "100%", maxWidth: ampliar ? undefined : largura, height: "auto" }}>
+    aria-label={titulo} className={cx("[--cor:var(--blue)]", className)} style={caber ? undefined : { width: "100%", maxWidth: ampliar ? undefined : largura, height: "auto" }}>
     <title>{titulo}</title>
-    <rect x={0.5} y={0.5} width={largura - 1} height={altura - 1} rx={10} fill={COR_FUNDO} stroke={COR_BORDA} />
     {dados.titulo !== "" && <Texto x={22} y={24} conteudo={titulo} tamanho={15} ancora="start" peso="bold" />}
     {subtitulo && <Texto x={22} y={44} conteudo={subtitulo} tamanho={11} ancora="start" cor={COR_SUAVE} />}
     {itens.map((dado, i) => item(dado, i, editavel))}

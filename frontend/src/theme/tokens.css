@@ -76,10 +76,15 @@
   --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
 }
 
-/* Desenhos e figuras do núcleo vêm em papel branco (as mesmas do memorial). No tema escuro a
-   claridade de cada cor se inverte e o matiz fica: fundo escuro, traço claro, azul segue azul. */
+/* Figuras prontas do núcleo vêm em papel branco (as mesmas do memorial). O papel some na cor do painel:
+   no claro, multiplicando; no escuro, a claridade de cada cor se inverte, o matiz fica, e só o que é mais
+   claro que o painel aparece. */
+.desenho-no-tema {
+  mix-blend-mode: multiply;
+}
 :root[data-theme="dark"] .desenho-no-tema {
-  filter: invert(0.9) hue-rotate(180deg);
+  filter: invert(0.95) hue-rotate(180deg) saturate(1.2);
+  mix-blend-mode: lighten;
 }
 
 html,

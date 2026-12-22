@@ -14,6 +14,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { create } from "zustand"
 
+import { Desenho2D } from "@/components/Desenho2D"
 import { DesenhoEditavel } from "@/components/DesenhoEditavel"
 import { TextoMarcado } from "@/components/Tex"
 import { Botao, cx } from "@/components/ui"
@@ -268,6 +269,7 @@ function Tela({ ferramenta, base, K, arquivo, Campos, figuraDoCaso, projetoId, c
         }) : []
         const desenho = f.dados && edicoes.length > 0
           ? <DesenhoEditavel dados={f.dados} edicoes={edicoes} />
+          : f.dados ? <div className="mx-auto max-w-3xl"><Desenho2D dados={f.dados} ampliar /></div>
           : <img src={f.svg} alt={f.titulo} className="desenho-no-tema mx-auto w-full max-w-3xl rounded bg-white" />
         return figuraDoCaso ? <Bloco key={i} titulo={figuraDoCaso.titulo} ajuda={figuraDoCaso.ajuda}>
           {desenho}

@@ -3,7 +3,7 @@ import { Download } from "lucide-react"
 import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
-import { rotulosDoDesenho } from "@/components/Desenho2D"
+import { Desenho2D, rotulosDoDesenho } from "@/components/Desenho2D"
 import { dadoDoCampo, DadosNoDesenho } from "@/components/DadosNoDesenho"
 import { DesenhoEditavel } from "@/components/DesenhoEditavel"
 import { Botao, cx, NomeComAjuda } from "@/components/ui"
@@ -535,8 +535,9 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
         .filter((k) => !(k in (componente?.campos ?? {})))
         .map((k) => dadoDoCampo(k, tituloDoCampo(k), parametros.entrada[k] as number,
           (v) => mudarNoDesenho(k, v), i18n.language))} />}
-      {!!resultado?.imagens?.length && <div
-        className="grid min-h-80 flex-1 auto-rows-fr gap-3 [grid-template-columns:repeat(auto-fit,minmax(28rem,1fr))]">
+      {/* Um desenho cabe na altura da tela; vários dividem linhas que não ficam baixas demais. */}
+      {!!resultado?.imagens?.length && <div style={{ minHeight: `${20 * Math.ceil(resultado.imagens.length / 2)}rem` }}
+        className="grid flex-1 auto-rows-fr gap-3 [grid-template-columns:repeat(auto-fit,minmax(28rem,1fr))]">
         {resultado.imagens.map(([nome, url], i) => {
           const figura = resultado.desenhos?.[i]
           const edicoes = figura ? edicoesDaFigura({ ferramenta, indice: i, entrada: parametros.entrada, rotular: tituloDoCampo,
@@ -544,6 +545,7 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
           return <figure key={nome + i} className="flex min-h-0 flex-col rounded-lg border border-line bg-panel p-2">
             <figcaption className="mb-1 font-medium">{t(nome)}</figcaption>
             {figura && edicoes.length ? <div className="min-h-0 flex-1"><DesenhoEditavel caber dados={figura} edicoes={edicoes} /></div>
+              : figura ? <Desenho2D dados={{ ...figura, nome: t(nome) }} caber className="min-h-0 w-full flex-1" />
               : <img className="desenho-no-tema min-h-0 w-full flex-1 object-contain" src={url} alt={t(nome)} />}
           </figure>
         })}
