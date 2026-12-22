@@ -198,6 +198,11 @@ testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`. Resumo:
 14. A macro da lista de corte (v8) parava em peça com membro estrutural e media errado pilar H de mesa larga
     e chapa girada: a v10 corrige, e `core/leitura_do_modelo.py` espera a v10.
 
+Em aberto, à espera de autorização:
+
+13. Perfil U escrito sem as aspas (`U 6 x 12,2`) sai com o peso de outra bitola (`U 6" x 15,62`) na
+    lista de material. Achado em 22/12/2026.
+
 Defeitos novos voltam à regra 3: registrar e esperar autorização.
 
 ## 8. Roteiro da migração R0

@@ -76,6 +76,14 @@ original: as correções só mudam os casos descritos abaixo.
     perfil da verificação e uma nota com as barras ("1 a 3 (IPE 200 no modelo, W 150 x 13,0 na
     verificação)"), porque os esforços vêm do modelo e as resistências do perfil verificado. Sem
     diferença, o quadro sai como no original.
+13. **Perfil U sem as aspas de polegada sai com o peso de outra bitola.** `perfil_do_nome`
+    (`core/esforcos_modelo.py`) lê a massa como lb/ft quando a altura é menor que 50 e fica com o
+    perfil de massa mais próxima, sem limite de diferença. Na lista de material, `U 6 x 12,2` vira
+    `U 6" x 15,62`: 10 peças de 6 m dão 937,2 kg em vez de 732,0 kg, sem pendência. Também
+    `U 8 x 17,1` → 20,50, `U 4 x 8,04` → 9,30 e `U 10 x 22,7` → 30,80; e `U 6 x 99`, que não existe,
+    vira `U 6" x 15,62`. Com as aspas (`U 6" x 12,2`) sai certo. **Aberto:** achado em 22/12/2026,
+    espera autorização. Proposta: no U com altura em polegadas, procurar primeiro a massa em kg/m, e
+    massa longe de qualquer bitola fica sem perfil, com a pendência que a lista já tem.
 14. **A macro da lista de corte (v8) parava em peça com membro estrutural.** O VBA recusava a chamada
     `GuardarLinha vSeg(s)` ("Tipo incompatível de argumento ByRef"): a lista saía vazia e o esqueleto só
     com o cabeçalho. A mesma versão gravava a mesa como alma nos perfis H de mesa igual ou maior que a
