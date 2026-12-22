@@ -16,8 +16,9 @@
 ' serve para linearizar a tensao na espessura. So essa etapa fica maior (cerca de 0,25 MB a cada 1.000 nos).
 '
 ' Fadiga: se o modelo tem um estudo de fadiga ja calculado que usa este estudo, a vida, o dano, o fator de
-' carga e a biaxialidade saem juntos, com os eventos, o metodo e a curva S-N. Se algo da fadiga nao vier,
-' clique na aba do estudo de fadiga e rode a macro de novo: sai so a fadiga dele.
+' carga e a biaxialidade saem juntos, com os eventos, o metodo e a curva S-N. Tanto faz rodar na
+' aba do estudo ou na da fadiga: sai tudo numa pasta so. Se o estudo associado estiver sem resultados, a aba
+' da fadiga exporta so a fadiga.
 '
 ' Saem numa pasta nova ao lado do modelo (<modelo>-<estudo>-resultados). Envie a pasta toda:
 ' - <modelo>.stl: a superficie da MALHA, com os mesmos nos dos resultados (dispensa o STL manual);
@@ -38,7 +39,7 @@
 ' numeros saem com virgula decimal, qualquer que seja a configuracao do Windows.
 Option Explicit
 
-Const VERSAO_DA_MACRO As String = "v4"
+Const VERSAO_DA_MACRO As String = "v5"
 Const MALHA_NODAL As Long = 0
 Const POR_ELEMENTO As Long = 1   ' na nao linear a deformacao nos nos vem zerada; por elemento vem certa
 Const PASCAL As Long = 0         ' swsStrengthUnitPascal
@@ -80,6 +81,7 @@ Sub main()
     Dim documento As CosmosWorksLib.CWModelDoc
     Dim gerente As CosmosWorksLib.CWStudyManager
     Dim estudo As CosmosWorksLib.CWStudy
+    Dim associado As CosmosWorksLib.CWStudy
     Dim resultados As CosmosWorksLib.CWResults
     Dim malha As CosmosWorksLib.CWMesh
     Dim pasta As String, nomeDoModelo As String, nomeDoEstudo As String, configuracao As String, base As String
@@ -109,8 +111,14 @@ Sub main()
     Set estudo = gerente.GetStudy(gerente.ActiveStudy)
     If estudo Is Nothing Then MsgBox "Clique na aba do estudo do Simulation e rode de novo.", vbExclamation: Exit Sub
     If estudo.AnalysisType = ESTUDO_DE_FADIGA Then
-        ExportarFadiga swApp, modelo, gerente, estudo, pasta
-        Exit Sub
+        Set associado = AssociadoComResultados(gerente, AssociadosDe(estudo))
+        If associado Is Nothing Then
+            ExportarFadiga swApp, modelo, gerente, estudo, pasta
+            Exit Sub
+        End If
+        ' O estudo associado sai inteiro, com a fadiga na mesma pasta: tanto faz a aba em que a macro roda.
+        Anotar "Aba da fadiga " & estudo.Name & ": exportando o estudo associado " & associado.Name
+        Set estudo = associado
     End If
     Set resultados = estudo.Results
     If resultados Is Nothing Then MsgBox "O estudo " & estudo.Name & " nao tem resultados: use Executar antes.", vbExclamation: Exit Sub
@@ -1231,7 +1239,7 @@ End Function
 
 Sub ExportarFadiga(swApp As SldWorks.SldWorks, modelo As SldWorks.ModelDoc2, gerente As CosmosWorksLib.CWStudyManager, _
     estudo As CosmosWorksLib.CWStudy, pasta As String)
-    ' A aba ativa e a do estudo de fadiga. Ele nao tem malha: a malha e as pecas vem do estudo associado.
+    ' A aba ativa e a da fadiga e o estudo associado esta sem resultados: sai so a fadiga, com a malha dele.
     Dim dono As CosmosWorksLib.CWStudy, malha As CosmosWorksLib.CWMesh, associados As String
     Dim nomeDoModelo As String, configuracao As String, base As String, resumo As String, inicio As Single
     inicio = Timer
@@ -1331,6 +1339,33 @@ Function EventoDaFadiga(opcoes As Object, i As Long) As Object
     Set EventoDaFadiga = opcoes.GetFatigueEvent(i, erro)
     If Err.Number <> 0 Or erro <> 0 Then Anotar "GetFatigueEvent " & i & ": codigo " & erro & ", erro " & Err.Number & " " & Err.Description
     Err.Clear
+End Function
+
+Function AssociadoComResultados(gerente As CosmosWorksLib.CWStudyManager, associados As String) As CosmosWorksLib.CWStudy
+    ' O primeiro estudo dos eventos que tem malha e resultados. Os outros precisam de uma rodada na aba deles.
+    Dim item As CosmosWorksLib.CWStudy, i As Long, nosDele As Long, etapasDele As Long
+    On Error Resume Next
+    Set AssociadoComResultados = Nothing
+    For i = 0 To gerente.StudyCount - 1
+        Set item = Nothing
+        nosDele = 0: etapasDele = 0
+        Set item = gerente.GetStudy(i)
+        If Not item Is Nothing Then
+            If item.AnalysisType <> ESTUDO_DE_FADIGA And InStr("|" & associados & "|", "|" & Limpo(item.Name) & "|") > 0 Then
+                Err.Clear
+                nosDele = item.Mesh.NodeCount
+                If Not item.Results Is Nothing Then etapasDele = 1
+                If nosDele > 0 And etapasDele > 0 Then
+                    If AssociadoComResultados Is Nothing Then
+                        Set AssociadoComResultados = item
+                    Else
+                        Problema "A fadiga usa tambem o estudo " & item.Name & ": rode a macro na aba dele."
+                    End If
+                End If
+            End If
+        End If
+        Err.Clear
+    Next i
 End Function
 
 Function EstudoDaMalha(gerente As CosmosWorksLib.CWStudyManager, associados As String) As CosmosWorksLib.CWStudy

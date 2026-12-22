@@ -11,7 +11,7 @@ as tensões na peça em 3D, verifica e emite o memorial em Word. O texto sai de 
 | Pacote da macro | `exportar_resultados_fea.bas`, baixada na própria tela | Tudo abaixo, menos a deformação plástica |
 | CSV de plotagem | Botão direito na plotagem › salvar; um por grandeza e etapa | O campo daquela grandeza |
 | STL | Salvar como STL, com "Não converter dados de saída STL para espaço positivo" | A peça em 3D |
-| Estudo de fadiga | Sai com a macro v3, ou CSV da plotagem de vida, dano ou fator de carga | A vida contra a exigida |
+| Estudo de fadiga | Sai com a macro, ou CSV da plotagem de vida, dano ou fator de carga | A vida contra a exigida |
 | `modelo_de_forcas.csv` | Preenchido à mão com a lista de forças do Simulation | Reações, contato e conectores |
 
 Selecionar a **peça inteira** evita perder o pico. Na não linear, exportar o **pico e o alívio**.
@@ -21,7 +21,12 @@ A macro só lê o estudo aberto. Ela grava uma pasta ao lado do modelo com o STL
 por etapa (nós e elementos), o `-dados.csv` e o `diagnostico.txt`. No `-dados.csv` vão material e peças,
 cargas com a curva de tempo, vínculos, contatos, opções e qualidade da malha, reações e conectores.
 Os estudos de fadiga já calculados que usam o estudo aberto vão para a mesma pasta (`-fadiga.csv` e
-`-dados.csv`). Rodada na aba da fadiga, ela exporta só a fadiga.
+`-dados.csv`). Desde a v5, rodada na aba da fadiga ela exporta também o estudo
+associado, na mesma pasta; só sai a fadiga sozinha se esse estudo estiver sem resultados. Com vários estudos nos
+eventos, sai o primeiro, e a macro avisa para rodar na aba dos outros.
+
+No evento, o tipo de carga manda: com "totalmente reversível" o Simulation usa R = −1, e a razão que fica
+guardada no evento (0,5, por exemplo) não entra na conta. Conferido numa cantoneira real em 22/12/2026.
 
 **Etapas.** Na não linear ela sugere `P`: os picos e alívios da curva da carga e alguns pontos da
 primeira subida. Exportar todas as etapas só custa tempo.
@@ -29,8 +34,9 @@ primeira subida. Exportar todas as etapas só custa tempo.
 **Situação.** A v1 rodou no SolidWorks (46 etapas em 854 s), e a superfície dela saía com rasgos: o
 `GetConnectivity` do Simulation devolve triângulos errados. A v2 monta a superfície pelas faces livres
 dos elementos e rodou inteira num estudo real (2 etapas em 28 s, sem erro). Pacote da v1 abre, com o
-aviso de rasgos. A v3 acrescenta a fadiga: compilada contra a API instalada (SolidWorks 2026) e rodada só
-contra um Simulation simulado; **falta a primeira rodada no SolidWorks**. O número de nós de cada etapa pode variar um pouco no próprio arquivo da macro.
+aviso de rasgos. A v3 acrescentou a fadiga. A v4 leu a fadiga de uma peça real
+(9.282 nós das faces, com os extremos batendo com os do modelo). A v5, que exporta tudo também pela aba da
+fadiga, foi compilada e simulada, mas ainda não rodou no SolidWorks.
 
 **Defeitos da API contornados no leitor:** `GetStress` repete TXZ no lugar de TYZ (TYZ volta pelas
 principais) e `GetStrain` por nó vem zerado na não linear (usa-se a deformação por elemento).
