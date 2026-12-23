@@ -201,8 +201,34 @@ def combinar(portico: p.Portico, resultado: p.ResultadoDoPortico, comb: b.Combin
     }
     return p.ResultadoDoCaso(
         caso=comb.nome, reacoes=reacoes, pecas=pecas, deslocamentos=deslocamentos,
-        usos=fr._usos(portico, reacoes, pecas),
+        usos=fr._usos(portico, reacoes, pecas), distribuidas=_somar_distribuidas(portico, pesos),
     )
+
+
+def _somar_distribuidas(portico: p.Portico, pesos: list[tuple[float, p.ResultadoDoCaso]]) -> list[p.ReacaoDistribuida]:
+    saida = []
+    apoios = {a.id: a for a in portico.apoios_distribuidos}
+    for k, d in enumerate(pesos[0][1].distribuidas):
+        partes = [(f, c.distribuidas[k]) for f, c in pesos]
+        pontos = [
+            p.PontoDaReacao(
+                s=pt.s, q=_soma([(f, x.pontos[i].q) for f, x in partes]), qt=_soma([(f, x.pontos[i].qt) for f, x in partes]),
+            )
+            for i, pt in enumerate(d.pontos)
+        ]
+        rx, ry, mz = (_soma([(f, getattr(x, nome)) for f, x in partes]) for nome in ("rx", "ry", "mz"))
+        c, sn = _direcao(portico, d.peca)
+        saida.append(fr.reacao_distribuida(apoios[d.apoio], d.a, d.b, rx, ry, mz, -rx * sn + ry * c, pontos))
+    return saida
+
+
+def _direcao(portico: p.Portico, peca: str) -> tuple[float, float]:
+    """Cosseno e seno do eixo da peça, de i para j."""
+    pos = {n.id: (n.x, n.y) for n in portico.nos}
+    pc = next(x for x in portico.pecas if x.id == peca)
+    (xi, yi), (xj, yj) = pos[pc.no_i], pos[pc.no_j]
+    comp = math.hypot(xj - xi, yj - yi)
+    return (xj - xi) / comp, (yj - yi) / comp
 
 
 def envoltoria(combinados: list[p.ResultadoDoCaso]) -> tuple[list[p.EnvoltoriaDaPeca], list[p.GovernanteDaEstrutura]]:
@@ -271,6 +297,8 @@ def para_viga(portico: p.Portico, selecao: str | None = None) -> tuple[v.ModeloD
     """
     if not portico.pecas:
         return None, "Não há peças."
+    if portico.apoios_distribuidos:
+        return None, "O apoio distribuído é resolvido pelo pórtico; a barra reta só tem apoios em pontos."
     pos = {n.id: (n.x, n.y) for n in portico.nos}
     nos_por_id = {n.id: n for n in portico.nos}
     if any(pc.no_i not in pos or pc.no_j not in pos for pc in portico.pecas):
@@ -502,9 +530,51 @@ LIGACOES = "__ligacoes"
 SELECAO = "__selecao"
 
 
-def _isolada(preparado: p.Portico, peca: p.Peca, resultado: p.ResultadoDaPeca, selecao: str) -> p.Portico:
-    """A peça sozinha, engastada na ponta j, com o que as ligações fazem sobre ela (caso à parte)
-    e as cargas próprias dela. Pelo equilíbrio, N, V e M ao longo dela são os mesmos do pórtico."""
+#: Trechos lineares que levam a reação de um apoio distribuído à peça isolada.
+TRECHOS_DA_REACAO = 8
+
+
+def _cargas_da_base(d: p.ReacaoDistribuida, k: int) -> list[p.Carga]:
+    """A reação do apoio distribuído como poucas cargas lineares, no caso das ligações. Cada uma tem a mesma
+    força e o mesmo momento da curva no trecho dela, e os trechos são mais curtos onde a reação é maior."""
+    # Os pontos vêm de três em três (as pontas e o meio de cada segmento): Simpson integra a cúbica sem erro.
+    segmentos = [d.pontos[i : i + 3] for i in range(0, len(d.pontos) - 2, 2)]
+
+    def integral(seg: list[p.PontoDaReacao], valores: list[float]) -> float:
+        return (seg[2].s - seg[0].s) * (valores[0] + 4 * valores[1] + valores[2]) / 6
+
+    peso = [integral(seg, [abs(pt.q) + abs(pt.qt) for pt in seg]) for seg in segmentos]
+    media = sum(peso) / max(d.b - d.a, 1e-9)
+    peso = [w + media * (seg[2].s - seg[0].s) for w, seg in zip(peso, segmentos, strict=True)]
+    total = sum(peso)
+    if total <= 0:
+        return []
+    grupos: dict[int, list[list[p.PontoDaReacao]]] = {}
+    feito = 0.0
+    for w, seg in zip(peso, segmentos, strict=True):
+        grupos.setdefault(min(TRECHOS_DA_REACAO - 1, int((feito + w / 2) / total * TRECHOS_DA_REACAO)), []).append(seg)
+        feito += w
+    cargas: list[p.Carga] = []
+    for i, grupo in grupos.items():
+        a, b_ = grupo[0][0].s, grupo[-1][2].s
+        for letra, direcao in (("q", "local"), ("qt", "axial")):
+            forca = sum(integral(seg, [getattr(pt, letra) for pt in seg]) for seg in grupo)
+            momento = sum(integral(seg, [getattr(pt, letra) * (pt.s - (a + b_) / 2) for pt in seg]) for seg in grupo)
+            meio, inclina = forca / (b_ - a), 6 * momento / (b_ - a) ** 2
+            if forca or momento:
+                cargas.append(p.Distribuida(
+                    id=f"base{k}{letra}{i}", peca=d.peca, a=a, b=b_, wi=meio - inclina, wf=meio + inclina,
+                    direcao=direcao, caso=LIGACOES))  # type: ignore[arg-type]
+    return cargas
+
+
+def _isolada(
+    preparado: p.Portico, peca: p.Peca, resultado: p.ResultadoDaPeca, selecao: str,
+    distribuidas: Iterable[p.ReacaoDistribuida] = (),
+) -> p.Portico:
+    """A peça sozinha, engastada na ponta j, com o que as ligações e os apoios distribuídos fazem sobre
+    ela (caso à parte) e as cargas próprias dela. Pelo equilíbrio, N, V e M ao longo dela são os mesmos
+    do pórtico."""
     nos = [n.model_copy(update={"ligacao": "rigida", "capacidade": None}) for n in preparado.nos if n.id in (peca.no_i, peca.no_j)]
     L = resultado.comprimento
     cargas: list[p.Carga] = [c for c in preparado.cargas if getattr(c, "peca", None) == peca.id]
@@ -514,11 +584,13 @@ def _isolada(preparado: p.Portico, peca: p.Peca, resultado: p.ResultadoDaPeca, s
         cargas.append(p.Forca(id=f"lig{k}", peca=peca.id, s=lg.s, fx=lg.fx, fy=lg.fy, direcao="global", caso=LIGACOES))
         if abs(lg.mz) > 0:
             cargas.append(p.Momento(id=f"ligM{k}", peca=peca.id, s=lg.s, mz=lg.mz, caso=LIGACOES))
+    for k, d in enumerate(x for x in distribuidas if x.peca == peca.id):
+        cargas += _cargas_da_base(d, k)
     casos = list(preparado.casos or ["C1"])
     combinacao = next((c for c in _combinacoes(preparado) if c.nome == selecao), None)
     fatores = dict(combinacao.fatores) if combinacao else {selecao: 1.0}
     return preparado.model_copy(update={
-        "nos": nos, "apoios": [p.Apoio(id="engaste", no=peca.no_j, tipo="engaste")],
+        "nos": nos, "apoios": [p.Apoio(id="engaste", no=peca.no_j, tipo="engaste")], "apoios_distribuidos": [],
         "pecas": [peca.model_copy(update={"articulada_i": False, "articulada_j": False})],
         "cargas": cargas, "casos": [*casos, LIGACOES],
         "combinacoes": [b.CombinacaoDaViga(nome=SELECAO, fatores={**fatores, LIGACOES: 1.0})],
@@ -560,7 +632,7 @@ def secao_da_peca(pedido: p.PedidoDeSecaoDaPeca) -> v.SecaoNaViga:
         modelo, motivo = para_viga(preparado, selecao)
         linha = preparado
     else:
-        linha = _isolada(preparado, peca, rp, pedido.selecao)
+        linha = _isolada(preparado, peca, rp, pedido.selecao, alvo.distribuidas)
         modelo, motivo = para_viga(linha, SELECAO)
     if modelo is None:
         raise ValueError(motivo)
@@ -623,7 +695,22 @@ def resolver(portico: p.Portico) -> p.ResultadoDoPortico:
         if portico.combinacoes:
             resultado.envoltoria, resultado.governantes = envoltoria(combinados)
         vf.aplicar(preparado, resultado, secoes_verificadas(preparado), [c.fatores for c in regras])
+        resultado.avisos += _avisos_de_sentido(preparado, combinados or resultado.casos)
     return resultado
+
+
+def _avisos_de_sentido(portico: p.Portico, resultados: list[p.ResultadoDoCaso]) -> list[str]:
+    """A base é uma mola nos dois sentidos: onde a reação troca de lado, a peça só encostada levantaria."""
+    onde: dict[str, str] = {}
+    for r in resultados:
+        for apoio in fr.aviso_de_sentido(r.distribuidas):
+            onde.setdefault(apoio, r.caso)
+    return [
+        f"No apoio distribuído {ad.id} a reação muda de sentido ao longo do trecho ({onde[ad.id]}): em parte dele a "
+        "base puxa a peça. Vale para peça encaixada, colada ou parafusada; se ela só encosta, levanta ali e a conta "
+        "não vê isso."
+        for ad in portico.apoios_distribuidos if ad.id in onde
+    ]
 
 
 def secoes_verificadas(preparado: p.Portico) -> dict[str, vf.SecaoVerificada]:

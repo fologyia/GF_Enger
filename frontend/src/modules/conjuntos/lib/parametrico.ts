@@ -13,7 +13,7 @@
 import { lerConta, nomesDaConta, textoDoValor, type VinculoDeVariavel } from "@/lib/variaveis"
 
 import {
-  comprimento, novoId, noPorId, pecasDoNo, type Ancora, type AncoraNaPeca, type Carga, type DeOnde, type Distribuida,
+  comprimento, novoId, noPorId, pecasDoNo, todosOsIds, type Ancora, type AncoraNaPeca, type Carga, type DeOnde, type Distribuida,
   type No, type Peca, type Portico,
 } from "./portico"
 
@@ -262,14 +262,14 @@ const TOL_DE_JUNTAR = 0.5 // mm
 
 /**
  * Repete o escolhido `vezes` vezes, a cada `passo` mm na `direcao`. Peças vão com os nós (os que caem
- * sobre um nó existente se juntam a ele), os apoios (onde ainda não há apoio) e as cargas delas.
+ * sobre um nó existente se juntam a ele), os apoios (onde ainda não há apoio), as bases e as cargas delas.
  * Só cargas numa peça: andam ao longo da peça e param no fim dela.
  */
 export function repetirSelecao(p: Portico, ids: readonly string[], vezes: number, passo: number, direcao: Direcao): Repeticao {
   if (soCargasNaPeca(p, ids)) return repetirCargas(p, ids, vezes, direcao === "inicio" || direcao === "esquerda" || direcao === "baixo" ? -passo : passo)
   const [ux, uy] = direcao === "esquerda" ? [-1, 0] : direcao === "cima" ? [0, 1] : direcao === "baixo" ? [0, -1] : [1, 0]
   const s = new Set(ids)
-  const usados = [...(p.nos ?? []), ...(p.pecas ?? []), ...(p.apoios ?? []), ...(p.cargas ?? [])].map((x) => x.id)
+  const usados = todosOsIds(p)
   const novoDe = (prefixo: string) => { const id = novoId(prefixo, usados); usados.push(id); return id }
   const pecasEscolhidas = (p.pecas ?? []).filter((x) => s.has(x.id))
   const nosPorId = new Map((p.nos ?? []).map((n) => [n.id, n]))
@@ -280,6 +280,7 @@ export function repetirSelecao(p: Portico, ids: readonly string[], vezes: number
   for (const c of p.cargas ?? []) if (s.has(c.id) && (c.tipo === "forca" || c.tipo === "momento") && c.no) queroNos.add(c.no)
 
   const nos = [...(p.nos ?? [])], pecas = [...(p.pecas ?? [])], apoios = [...(p.apoios ?? [])], cargas = [...(p.cargas ?? [])]
+  const bases = [...(p.apoios_distribuidos ?? [])]
   const novos: string[] = [], mapas: Map<string, string>[] = []
   for (let k = 1; k <= vezes; k++) {
     const mapa = new Map<string, string>()
@@ -310,6 +311,13 @@ export function repetirSelecao(p: Portico, ids: readonly string[], vezes: number
       apoios.push({ ...a, id, no })
       mapa.set(a.id, id); novos.push(id)
     }
+    for (const a of p.apoios_distribuidos ?? []) {
+      const peca = mapa.get(a.peca)
+      if (!peca || !criados.has(peca)) continue  // vai com a peça copiada
+      const id = novoDe("D")
+      bases.push({ ...a, id, peca })
+      mapa.set(a.id, id); novos.push(id)
+    }
     for (const c of p.cargas ?? []) {
       if (!s.has(c.id) && !(c.peca && s.has(c.peca))) continue
       const prefixo = c.tipo === "forca" ? "F" : c.tipo === "momento" ? "M" : c.tipo === "torque" ? "T" : "q"
@@ -329,12 +337,12 @@ export function repetirSelecao(p: Portico, ids: readonly string[], vezes: number
     }
     mapas.push(mapa)
   }
-  return { portico: { ...p, nos, pecas, apoios, cargas }, novos, mapas }
+  return { portico: { ...p, nos, pecas, apoios, apoios_distribuidos: bases, cargas }, novos, mapas }
 }
 
 function repetirCargas(p: Portico, ids: readonly string[], vezes: number, passo: number): Repeticao {
   const s = new Set(ids)
-  const usados = [...(p.nos ?? []), ...(p.pecas ?? []), ...(p.apoios ?? []), ...(p.cargas ?? [])].map((x) => x.id)
+  const usados = todosOsIds(p)
   const novoDe = (prefixo: string) => { const id = novoId(prefixo, usados); usados.push(id); return id }
   const cargas = [...(p.cargas ?? [])]
   const novos: string[] = [], mapas: Map<string, string>[] = []

@@ -40,6 +40,8 @@ PARTE_MINIMA = 0.1
 COMPRESSAO_MINIMA = 1e-6
 #: Cortante ou momento menor que isto da resistência não vira linha (é resto de conta).
 DESPREZIVEL = 1e-6
+#: O apoio distribuído chega à ponta da peça quando para a menos disto dela (mm).
+TOL_DA_PONTA = 0.5
 
 
 def divisoes_da_flambagem(pecas: int) -> int:
@@ -113,8 +115,15 @@ def _em_t(portico: p.Portico, no: str, alem: str) -> bool:
 
 
 def pontas_soltas(portico: p.Portico, peca: p.Peca) -> tuple[bool, bool]:
-    """As pontas que não chegam a nada (sem apoio, sem outra peça): o balanço. A mesma regra da tela."""
+    """As pontas que não chegam a nada (sem apoio, sem outra peça): o balanço. A mesma regra da tela.
+    A ponta em cima de um apoio distribuído não está solta."""
     presos = {a.no for a in portico.apoios}
+    bases = [ad for ad in portico.apoios_distribuidos if ad.peca == peca.id and ad.k_N_mm2 > 0]
+    if bases:
+        comp = fr._distancia(portico, peca)
+        for ad in bases:
+            a, b = fr._trecho(ad, comp)
+            presos |= ({peca.no_i} if a <= TOL_DA_PONTA else set()) | ({peca.no_j} if b >= comp - TOL_DA_PONTA else set())
     usos = Counter(n for pc in portico.pecas for n in (pc.no_i, pc.no_j))
 
     def solta(no: str) -> bool:

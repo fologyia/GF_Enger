@@ -31,7 +31,7 @@ import { InspetorDoConjunto } from "./InspetorDoConjunto"
 import { Paleta } from "./Paleta"
 import { proximaEscala, texto } from "./lib/diagramas"
 import { Prancheta, type Diagrama, type Ferramenta } from "./Prancheta"
-import { EnvoltoriaDaPeca, ResultadosDaPeca, ResultadosDoNo, ResumoDasForcas } from "./ResultadosDaPeca"
+import { EnvoltoriaDaPeca, ReacoesDistribuidas, ResultadosDaPeca, ResultadosDoNo, ResumoDasForcas } from "./ResultadosDaPeca"
 import {
   adicionarCaso, cargasDoCaso, casosDo, FORMATO_V2, porticoVazio, removerCaso, renomearCaso,
   type Peca, type Portico, type ResultadoDoPortico,
@@ -227,7 +227,7 @@ function DocumentoDeConjunto({ documento, projetoId, importarEsqueleto }: {
       const atual = consultas.getQueryData<Rascunho>(chave)!
       const nome = useEstacao.getState().abas.find((a) => a.documentoId === documento)?.nome ?? "Conjunto"
       const word = await baixarMemorialDoConjunto({
-        nome, versao: atual.alterado ? null : atual.versao,
+        nome, versao: atual.alterado ? null : atual.versao, documento,
         portico: atual.portico.pecas?.length ? atual.portico : null,
         conjunto: atual.conjunto.instancias?.length ? (atual.conjunto as unknown as Record<string, unknown>) : null,
       })
@@ -276,6 +276,7 @@ function DocumentoDeConjunto({ documento, projetoId, importarEsqueleto }: {
   const pecaSel = (portico.pecas ?? []).find((p) => p.id === selecao)
   const resPeca = pecaSel && casoMostrado?.pecas.find((r) => r.peca === pecaSel.id)
   const noSel = (portico.nos ?? []).find((n) => n.id === selecao)?.id ?? (portico.apoios ?? []).find((a) => a.id === selecao)?.no
+  const baseSel = (portico.apoios_distribuidos ?? []).find((a) => a.id === selecao)
   const emForcas = modo === "Forças"
   const graves = (res?.pendencias ?? []).filter((p) => p.grave)
   // O item que impede a conta fica marcado no desenho.
@@ -438,6 +439,11 @@ function DocumentoDeConjunto({ documento, projetoId, importarEsqueleto }: {
                 <>
                   <button type="button" className="m-2 text-[12px] text-accent" onClick={() => selecionar(null)}>← Resumo do conjunto</button>
                   <ResultadosDoNo portico={portico} caso={casoMostrado} no={noSel} documento={documento} />
+                </>
+              ) : baseSel ? (
+                <>
+                  <button type="button" className="m-2 text-[12px] text-accent" onClick={() => selecionar(null)}>← Resumo do conjunto</button>
+                  <ReacoesDistribuidas portico={portico} caso={casoMostrado} so={baseSel.id} />
                 </>
               ) : (
                 <ResumoDasForcas portico={portico} caso={casoMostrado} selecionar={escolher} />

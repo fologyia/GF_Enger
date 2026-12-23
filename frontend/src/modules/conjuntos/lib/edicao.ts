@@ -7,15 +7,11 @@
  * da peça troca a componente perpendicular, porque a reflexão inverte o lado "esquerdo" da peça.
  */
 import {
-  casosDo, comprimento, novoId, pecasDoNo, pontoDaCarga, pontoNaPeca, type Apoio, type Carga, type No, type Peca, type Portico,
+  casosDo, comprimento, novoId, pecasDoNo, pontoDaCarga, pontoNaPeca, todosOsIds, trechoDoApoio, type Apoio, type ApoioDistribuido, type Carga,
+  type No, type Peca, type Portico,
 } from "./portico"
 
 export interface Caixa { x0: number; y0: number; x1: number; y1: number }
-
-const todosOsIds = (p: Portico) => [
-  ...(p.nos ?? []).map((x) => x.id), ...(p.pecas ?? []).map((x) => x.id),
-  ...(p.apoios ?? []).map((x) => x.id), ...(p.cargas ?? []).map((x) => x.id),
-]
 
 export function caixaDe(a: { x: number; y: number }, b: { x: number; y: number }): Caixa {
   return { x0: Math.min(a.x, b.x), y0: Math.min(a.y, b.y), x1: Math.max(a.x, b.x), y1: Math.max(a.y, b.y) }
@@ -60,6 +56,12 @@ export function selecionarNaJanela(p: Portico, caixa: Caixa, cruzando: boolean):
     const n = nos.get(ap.no)
     if (n && dentro(caixa, n.x, n.y)) ids.push(ap.id)
   }
+  for (const ad of p.apoios_distribuidos ?? []) {
+    const t = trechoDoApoio(p, ad)
+    if (!t) continue
+    const pt = pontoNaPeca(p, t.peca, (t.a + t.b) / 2)
+    if (dentro(caixa, pt.x, pt.y)) ids.push(ad.id)
+  }
   for (const c of p.cargas ?? []) {
     const pt = pontoDoDesenhoDaCarga(p, c)
     if (pt && dentro(caixa, pt.x, pt.y)) ids.push(c.id)
@@ -68,7 +70,7 @@ export function selecionarNaJanela(p: Portico, caixa: Caixa, cruzando: boolean):
 }
 
 export function tudo(p: Portico): string[] {
-  return [...(p.nos ?? []).map((n) => n.id), ...(p.pecas ?? []).map((x) => x.id), ...(p.apoios ?? []).map((a) => a.id), ...(p.cargas ?? []).map((c) => c.id)]
+  return todosOsIds(p)
 }
 
 /**
@@ -95,6 +97,7 @@ export function estruturaLigada(p: Portico, pecaId: string): string[] {
   }
   const ids = [...pecas, ...nos]
   for (const a of p.apoios ?? []) if (nos.has(a.no)) ids.push(a.id)
+  for (const a of p.apoios_distribuidos ?? []) if (pecas.has(a.peca)) ids.push(a.id)
   for (const c of p.cargas ?? []) {
     const no = c.tipo === "forca" || c.tipo === "momento" ? c.no : null
     if ((c.peca && pecas.has(c.peca)) || (no && nos.has(no))) ids.push(c.id)
@@ -106,7 +109,7 @@ export function estruturaLigada(p: Portico, pecaId: string): string[] {
 export function contar(p: Portico, ids: readonly string[]) {
   const s = new Set(ids)
   const n = (xs: { id: string }[] | undefined) => (xs ?? []).filter((x) => s.has(x.id)).length
-  return { nos: n(p.nos), pecas: n(p.pecas), apoios: n(p.apoios), cargas: n(p.cargas) }
+  return { nos: n(p.nos), pecas: n(p.pecas), apoios: n(p.apoios), bases: n(p.apoios_distribuidos), cargas: n(p.cargas) }
 }
 
 /** Os nós que andam junto: os escolhidos, as pontas das peças e os nós dos apoios escolhidos. */
@@ -135,7 +138,7 @@ export function colidiria(p: Portico, ids: readonly string[], dx: number, dy: nu
 
 /**
  * Copia o escolhido, deslocado de (dx, dy). Leva as peças com suas pontas, os apoios escolhidos e as
- * cargas escolhidas cujo alvo (nó ou peça) também foi copiado. Devolve o pórtico e os ids novos.
+ * cargas e os apoios distribuídos escolhidos cujo alvo (nó ou peça) também foi copiado. Devolve o pórtico e os ids novos.
  */
 export function duplicarSelecao(p: Portico, ids: readonly string[], dx: number, dy: number): [Portico, string[]] {
   const s = new Set(ids)
@@ -166,6 +169,12 @@ export function duplicarSelecao(p: Portico, ids: readonly string[], dx: number, 
     return { ...pc, id, nome: `${pc.nome || pc.id} (cópia)`, no_i: mapaNo.get(pc.no_i)!, no_j: mapaNo.get(pc.no_j)! }
   })
   const novosApoios: Apoio[] = apoios.map((a) => { const id = novo("A"); novas.push(id); return { ...a, id, no: mapaNo.get(a.no)! } })
+  const novasBases: ApoioDistribuido[] = []
+  for (const a of p.apoios_distribuidos ?? []) {
+    if (!s.has(a.id) || !mapaPeca.has(a.peca)) continue
+    const id = novo("D"); novas.push(id)
+    novasBases.push({ ...a, id, peca: mapaPeca.get(a.peca)! })
+  }
   const novasCargas: Carga[] = []
   for (const c of p.cargas ?? []) {
     if (!s.has(c.id)) continue
@@ -182,7 +191,7 @@ export function duplicarSelecao(p: Portico, ids: readonly string[], dx: number, 
   if (!novas.length) return [p, []]
   return [{
     ...p, nos: [...(p.nos ?? []), ...nos], pecas: [...(p.pecas ?? []), ...novasPecas],
-    apoios: [...(p.apoios ?? []), ...novosApoios], cargas: [...(p.cargas ?? []), ...novasCargas],
+    apoios: [...(p.apoios ?? []), ...novosApoios], apoios_distribuidos: [...(p.apoios_distribuidos ?? []), ...novasBases], cargas: [...(p.cargas ?? []), ...novasCargas],
   }, novas]
 }
 
@@ -190,7 +199,8 @@ const giro = (g: number) => { let a = ((g + 180) % 360 + 360) % 360 - 180; if (a
 
 /**
  * Espelha o escolhido. `"vertical"`: em volta de uma linha vertical (x troca de lado); `"horizontal"`:
- * em volta de uma linha horizontal (y troca de lado). A linha passa pelo centro da seleção.
+ * em volta de uma linha horizontal (y troca de lado). A linha passa pelo centro da seleção. O apoio
+ * distribuído vai com a peça: o trecho dele é medido nela, e a base segura nos dois sentidos.
  */
 export function espelharSelecao(p: Portico, ids: readonly string[], eixo: "vertical" | "horizontal"): Portico {
   const nos = nosDaSelecao(p, ids)

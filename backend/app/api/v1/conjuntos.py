@@ -8,12 +8,17 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Response
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.api.v1.projetos import _documento, _visivel
 from app.calculo import estrutura
 from app.calculo.conjuntos import equilibrio, sugestao, validacao, verificacao
 from app.calculo.conjuntos import unidades as un
+from app.dependencias_de_conta import UsuarioAtual
+from app.models import tabelas as t
 from app.modules.conjuntos import memorial as memorial_do_conjunto
+from app.modules.plataforma import documentos_projeto as dp
 from app.repositories import banco
 from app.repositories import conjuntos as biblioteca
 from app.schemas import conjuntos as c
@@ -116,14 +121,20 @@ def verificar_no_montador(pedido: pt.PedidoDeVerificacao) -> list[pt.Verificacao
 
 @router.post("/report/docx", response_class=Response,
              responses={200: {"content": {MIME_DOCX: {}}, "description": "Memorial do conjunto em Word."}})
-def memorial(pedido: pt.PedidoDeMemorial) -> Response:
-    """Memorial do conjunto (premissas, esquema, resultados, revisão, procedência e limitações)."""
+def memorial(pedido: pt.PedidoDeMemorial, sessao: Banco, conta: UsuarioAtual) -> Response:
+    """Memorial da estrutura: o esquema, as seções desenhadas, os esforços, as verificações e a procedência."""
     from fastapi import HTTPException
     from pydantic import ValidationError
 
+    documento = _documento(sessao, pedido.documento, conta) if pedido.documento else None
+    citados = memorial_do_conjunto.documentos_de_secao(pedido.portico)
+    desenhos = sessao.scalars(
+        select(t.Documento).join(t.Projeto).where(t.Documento.id.in_(citados), _visivel(conta))
+    ).all() if citados else []
     try:
         conjunto = c.Conjunto.model_validate(pedido.conjunto) if pedido.conjunto and pedido.conjunto.get("instancias") else None
-        dados = memorial_do_conjunto.gerar(pedido.nome, pedido.versao, pedido.portico, conjunto)
+        dados = memorial_do_conjunto.gerar(pedido.nome, pedido.versao, pedido.portico, conjunto, memorial_do_conjunto.fontes(desenhos),
+                                            dp.mapa(documento.projeto) if documento else None)
     except ValidationError as erro:
         raise HTTPException(422, f"O modelo das tabelas não é válido: {erro.errors()[0]['msg']}") from erro
     except ValueError as erro:

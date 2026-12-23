@@ -86,6 +86,23 @@ class Apoio(BaseModel):
     capacidade: Resistencia | None = None
 
 
+class ApoioDistribuido(BaseModel):
+    """Apoio contínuo num trecho da peça (base elástica de Winkler): em cada mm do trecho, uma mola
+    perpendicular à peça e outra ao longo dela. A reação sai distribuída, em N/mm, e é maior onde a peça
+    mais se desloca. A base segura nos dois sentidos: não descola quando a peça levanta."""
+
+    id: str
+    peca: str
+    a: float = 0.0
+    b: float | None = None  # vazio = até o fim da peça
+    #: Rigidez perpendicular à peça, por mm de peça: N/mm por mm.
+    k_N_mm2: float = Field(default=1000.0, ge=0)
+    #: Rigidez ao longo da peça, por mm de peça; 0 = desliza livre.
+    kt_N_mm2: float = Field(default=1000.0, ge=0)
+    #: Largura de contato, só para a pressão (a reação por mm dividida pela largura).
+    largura_mm: float | None = Field(default=None, gt=0)
+
+
 class Forca(BaseModel):
     """Força concentrada em componentes globais, num nó ou ao longo de uma peça (s em mm a partir de no_i)."""
 
@@ -160,6 +177,7 @@ class Portico(BaseModel):
     nos: list[No] = []
     pecas: list[Peca] = []
     apoios: list[Apoio] = []
+    apoios_distribuidos: list[ApoioDistribuido] = []
     cargas: list[Carga] = []
     casos: list[str] = ["C1"]
     #: Cada combinação pesa os casos (o que não aparece entra com zero); a envoltória sai delas.
@@ -262,6 +280,32 @@ class ReacaoDoApoio(BaseModel):
     mz: float
 
 
+class PontoDaReacao(BaseModel):
+    """A reação por mm de peça num ponto do apoio distribuído (N/mm = kN/m), sobre a peça."""
+
+    s: float
+    q: float  # perpendicular à peça, + à esquerda do sentido i→j
+    qt: float  # ao longo da peça, + de i para j
+
+
+class ReacaoDistribuida(BaseModel):
+    """O que o apoio distribuído faz sobre a peça: a resultante (globais, N) e a curva ao longo do trecho."""
+
+    apoio: str
+    peca: str
+    a: float
+    b: float
+    rx: float
+    ry: float
+    #: Momento da reação em relação ao meio do trecho (N·mm, anti-horário).
+    mz: float
+    #: Onde passa a resultante perpendicular (mm, do início da peça); vazio quando ela é quase nula.
+    s_resultante: float | None = None
+    q_max: float
+    q_min: float
+    pontos: list[PontoDaReacao]
+
+
 class UsoDaCapacidade(BaseModel):
     """Esforço no apoio ou na ligação contra o que ele aguenta. uso = maior razão (1 = no limite)."""
 
@@ -281,6 +325,8 @@ class ResultadoDoCaso(BaseModel):
     pecas: list[ResultadoDaPeca]
     deslocamentos: dict[str, list[float]]
     usos: list[UsoDaCapacidade] = []
+    #: Uma por apoio distribuído, na ordem do pórtico.
+    distribuidas: list[ReacaoDistribuida] = []
 
 
 class PropriedadesDaPeca(BaseModel):
@@ -380,6 +426,8 @@ class PedidoDeMemorial(BaseModel):
 
     nome: str = "Conjunto"
     versao: int | None = None
+    #: O documento gravado: dele saem o cadastro do projeto (a capa) e as seções desenhadas.
+    documento: str | None = None
     portico: Portico | None = None
     conjunto: dict[str, Any] | None = None  # gbenger-studio/conjunto/v1, conferido no memorial
 

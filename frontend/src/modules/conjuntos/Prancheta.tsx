@@ -1,7 +1,7 @@
 /**
  * Prancheta do conjunto: desenha peças (clique no início e no fim), põe apoios e ligações com um
  * clique e cargas com dois (força: ponto e direção; momento: ponto e sentido; distribuída: início e
- * fim na peça), abrindo o valor logo ali. No modo Forças mostra as reações, a deformada e o
+ * fim na peça), abrindo o valor logo ali. O apoio distribuído é como a distribuída: dois cliques na peça. No modo Forças mostra as reações, a deformada e o
  * diagrama escolhido. Coordenadas do mundo em mm com y para cima; a vista guarda centro e escala.
  *
  * Ponto sobre a peça fica exatamente na linha dela (sem arredondar x e y), senão a peça inclinada
@@ -20,9 +20,9 @@ import { useCriarVariavel, useLeitorComVariaveis } from "@/modules/variaveis/con
 import type { components } from "@/types/api"
 
 import {
-  adicionarApoio, adicionarCarga, adicionarPeca, comprimento, garantirNo, kN, kNm, moverNo, naGrade, GRADE_MM, noPerto, noPorId, nosEmT,
-  fmt, pecaPerto, pontoDaCarga, pontoNaPeca, projetar, remover, trocar, type Apoio, type Carga, type No, type Distribuida, type Peca,
-  type Portico, type ResultadoDoCaso, type ResultadoDoPortico,
+  adicionarApoio, adicionarApoioDistribuido, adicionarCarga, adicionarPeca, comprimento, comRigidez, garantirNo, K_DA_BASE, ladoDaBase, trechoDoApoio, kN, kNm, moverNo, naGrade, GRADE_MM, noPerto, noPorId, nosEmT,
+  fmt, pecaPerto, pontoDaCarga, pontoNaPeca, projetar, remover, trocar, type Apoio, type ApoioDistribuido, type Carga, type No, type Distribuida, type Peca,
+  type Portico, type ReacaoDistribuida, type ResultadoDoCaso, type ResultadoDoPortico,
 } from "./lib/portico"
 import { COR_DA_FAIXA, NOME_DO_GOVERNANTE, dicaDoUso, faixaDaUtilizacao, textoDoUso, utilizacaoDasPecas, utilizacaoDosNos } from "./lib/utilizacao"
 import { SugestaoDeSecao } from "./SugestaoDeSecao"
@@ -44,7 +44,7 @@ import { Cotas, EscalaDoTexto, JanelaDeSelecao, MarcaDoEncaixe, useEscalaDoTexto
 
 export type Ferramenta =
   | "selecionar" | "peca" | "apoio:engaste" | "apoio:pino" | "apoio:rolete" | "apoio:mola" | "apoio:deslizante"
-  | "ligacao:pino" | "forca" | "momento" | "distribuida" | "torque"
+  | "apoio-distribuido" | "ligacao:pino" | "forca" | "momento" | "distribuida" | "torque"
 export type Diagrama = Grandeza
 type Envoltoria = components["schemas"]["EnvoltoriaDaPeca"]
 
@@ -81,6 +81,7 @@ const NOME_CURTO: Record<string, string> = {
   x: "x", y: "y", comprimento: "L", inclinacao: "θ", distancia: "d", distancia_a: "a", distancia_b: "b", intensidade: "F", mz: "M",
   wi: "w", wf: "w₂", fx: "F∥", fy: "F⊥", t: "T", resiste_forca: "R", resiste_momento: "Rm", angulo: "θ", kx: "kx", ky: "ky", kr: "kθ",
   area: "A", inercia: "I", modulo_w: "W", modulo_e: "E", angulo_forca: "θ", excentricidade: "e", limite_flecha: "L/",
+  base_a: "a", base_b: "b", base_k: "k", base_kt: "kt", base_largura: "larg.",
 }
 const lerMm = (texto: string) => lerValorDigitado(texto, 0, "mm")
 
@@ -89,8 +90,8 @@ type Onde = { no: string | null; peca: string | null; s: number }
 type Pendente =
   | { tipo: "forca"; x: number; y: number; onde: Onde }
   | { tipo: "momento"; x: number; y: number; onde: Onde; ultimo: number | null; giro: number }
-  | { tipo: "distribuida"; x: number; y: number; pecas: string[] }
-/** O valor da carga recém-posta, num campo ao lado dela. */
+  | { tipo: "distribuida" | "apoio-distribuido"; x: number; y: number; pecas: string[] }
+/** O valor da carga (ou a rigidez do apoio distribuído) recém-posta, num campo ao lado dela. */
 type Valor = { id: string; sx: number; sy: number; rotulo: string; unidade: string; inicial: number }
 
 const PASSO_NA_PECA = 10 // mm
@@ -434,10 +435,17 @@ export function Prancheta(props: Props) {
     definirValor(null)
     // "=P" ou "P = 10 kN": o valor vem da variável do projeto (criada na hora) e a carga fica ligada a ela.
     const comVariavel = texto.trim().startsWith("=") || !!lerDefinicao(texto)
-    const lido = comVariavel ? await leitor.ler(texto, valor.unidade, `Carga ${valor.id}`, (x) => lerValorDigitado(x, valor.inicial, valor.unidade)) : null
+    const daBase = (portico.apoios_distribuidos ?? []).find((x) => x.id === valor.id)
+    const lido = comVariavel ? await leitor.ler(texto, valor.unidade, `${daBase ? "Apoio" : "Carga"} ${valor.id}`, (x) => lerValorDigitado(x, valor.inicial, valor.unidade)) : null
     if (lido?.erro !== undefined) { avisar(lido.erro); return }
     const numero = lido ? lido.valor : Number(texto.replace(",", "."))
     if (!Number.isFinite(numero) || (numero === valor.inicial && !lido?.vinculo)) return
+    if (daBase) {
+      if (!(numero > 0)) { avisar("A rigidez da base tem de ser maior que zero."); return }
+      aoMudar(trocar<ApoioDistribuido>(portico, "apoios_distribuidos", daBase.id, comRigidez(daBase, numero)))
+      if (lido?.vinculo && props.vincular) props.vincular(`${daBase.id}:base_k`, { ...lido.vinculo, rotulo: `Apoio ${daBase.id}: rigidez` })
+      return
+    }
     const c = (portico.cargas ?? []).find((x) => x.id === valor.id)
     if (!c) return
     const mod = Math.abs(numero)
@@ -547,16 +555,24 @@ export function Prancheta(props: Props) {
       abrirValor(id, p.x, p.y, "Torque (no eixo)", "kN·m", 1)
       return
     }
-    if (ferramenta === "distribuida") {
-      if (!pendente || pendente.tipo !== "distribuida") {
+    if (ferramenta === "distribuida" || ferramenta === "apoio-distribuido") {
+      if (!pendente || pendente.tipo !== ferramenta) {
         const p = encaixar(m.x, m.y)
         const pecas = pecasNoPonto(p.x, p.y)
-        if (pecas.length) definirPendente({ tipo: "distribuida", x: p.x, y: p.y, pecas })
+        if (pecas.length) definirPendente({ tipo: ferramenta, x: p.x, y: p.y, pecas })
         return
       }
       const fim = encaixar(m.x, m.y)
       const peca = trechoDaDistribuida(pendente, fim)
       if (!peca) return  // o fim precisa estar na mesma peça
+      if (ferramenta === "apoio-distribuido") {
+        const [q, id] = adicionarApoioDistribuido(portico, peca.peca.id, peca.a, peca.b)
+        aoMudar(q); definirSelecao([id])
+        const meio = pontoNaPeca(portico, peca.peca, (peca.a + (peca.b ?? comprimento(portico, peca.peca))) / 2)
+        abrirValor(id, meio.x, meio.y, "Rigidez da base", "N/mm²", K_DA_BASE)
+        definirPendente(null)
+        return
+      }
       const [q, id] = adicionarCarga(portico, { tipo: "distribuida", peca: peca.peca.id, a: peca.a, b: peca.b, wi: -5, wf: null, direcao: "global", caso: casoAtivo } as Omit<Distribuida, "id">)
       aoMudar(q); definirSelecao([id])
       const meio = pontoNaPeca(portico, peca.peca, (peca.a + (peca.b ?? comprimento(portico, peca.peca))) / 2)
@@ -778,6 +794,8 @@ export function Prancheta(props: Props) {
   }, [diagrama, envoltoria, caso])
   const maiorDiag = Math.max(1e-12, ...curvas.flatMap((c) => c.v.map(Math.abs)))
   const maiorReacao = caso ? Math.max(1e-9, ...caso.reacoes.map((r) => Math.hypot(r.rx, r.ry))) : 1
+  // A reação por metro dos apoios distribuídos: todos na mesma escala.
+  const maiorPorMetro = caso ? Math.max(1e-9, ...(caso.distribuidas ?? []).flatMap((d) => [Math.abs(d.q_max), Math.abs(d.q_min)])) : 1
 
   const tx = exibicao.texto
   const cotas = useMemo(() => [
@@ -965,9 +983,14 @@ export function Prancheta(props: Props) {
           if (((a.x + b.x) / 2 - centro.x) * -ix + ((a.y + b.y) / 2 - centro.y) * -iy < 0) { ix = -ix; iy = -iy }
           iy = -iy  // para a tela (y para baixo)
           const deLado = Math.abs(ix) > 0.7
+          // Com um apoio distribuído do mesmo lado, o nome passa para depois das molas (e da reação delas).
+          const lado = ladoDaBase((b.x - a.x) / comp, (b.y - a.y) / comp)
+          const pula = (portico.apoios_distribuidos ?? []).some((x) => x.peca === peca.id) && lado.x * ix + lado.y * iy > 0
+            ? ALTURA_DA_BASE + (caso && !modoLivre ? 9 + ALTURA_DA_REACAO + 16 : 8) : 0
+          const sobe = deLado && pula ? 32 : 0  // na coluna, a resultante está escrita no meio
           const rotulo = (k: number) => deLado
-            ? { x: meio.x + ix * 10, y: meio.y + 4 + (k ? 15 : 0) - 6, anchor: (ix > 0 ? "start" : "end") as "start" | "end" }
-            : { x: meio.x + ix * (10 + 15 * k), y: meio.y + iy * (10 + 15 * k) + (iy > 0 ? 9 : 0), anchor: "middle" as const }
+            ? { x: meio.x + ix * (10 + pula), y: meio.y + 4 + (k ? 15 : 0) - 6 - sobe, anchor: (ix > 0 ? "start" : "end") as "start" | "end" }
+            : { x: meio.x + ix * (10 + pula + 15 * k), y: meio.y + iy * (10 + pula + 15 * k) + (iy > 0 ? 9 : 0), anchor: "middle" as const }
           const rNome = rotulo(0), rUso = rotulo(1)
           return (
             <g key={peca.id} data-testid={`peca-${peca.id}`} data-faixa={faixa ?? undefined}>
@@ -1055,6 +1078,11 @@ export function Prancheta(props: Props) {
             </g>
           )
         })}
+        {/* apoios distribuídos */}
+        {(portico.apoios_distribuidos ?? []).map((ad) => (
+          <BaseDistribuida key={ad.id} apoio={ad} portico={portico} tela={tela} sel={sel(ad.id)}
+            aoPegar={(e) => { if (ferramenta === "selecionar") { e.stopPropagation(); escolherItem(ad.id, e.shiftKey) } }} />
+        ))}
         {/* nós */}
         {nos.map((n) => {
           const t = tela(n.x, n.y)
@@ -1160,6 +1188,9 @@ export function Prancheta(props: Props) {
             </g>
           )
         })}
+        {caso && !modoLivre && (caso.distribuidas ?? []).map((d) => (
+          <ReacaoDaBase key={`rd-${d.apoio}`} reacao={d} portico={portico} tela={tela} maior={maiorPorMetro} />
+        ))}
         {/* o que impede a conta */}
         {destaque && (() => {
           const alvo = posicaoDoItem(portico, destaque)
@@ -1216,6 +1247,9 @@ export function Prancheta(props: Props) {
               const t = tela(n.x, n.y)
               return <g key={ap.id} opacity={0.45}><SimboloDeApoio tipo={ap.tipo} x={t.x} y={t.y} angulo={ap.angulo_graus ?? 0} sel /></g>
             })}
+            {(rep.portico.apoios_distribuidos ?? []).filter((a) => novosDaRepeticao.has(a.id)).map((ad) => (
+              <g key={ad.id} opacity={0.45}><BaseDistribuida apoio={ad} portico={rep.portico} tela={tela} sel aoPegar={() => {}} /></g>
+            ))}
             {rep.portico.cargas.filter((c) => novosDaRepeticao.has(c.id)).map((c) => {
               const peca = rep.portico.pecas.find((x) => x.id === c.peca)
               if (c.tipo === "distribuida") {
@@ -1285,7 +1319,7 @@ export function Prancheta(props: Props) {
         {pontoDaEntrada && (() => { const q = tela(pontoDaEntrada.x, pontoDaEntrada.y); return <circle cx={q.x} cy={q.y} r={6} fill="none" stroke={COR.sel} strokeWidth={2} pointerEvents="none" /> })()}
         {pendente && <Previa pendente={pendente} cursor={cursor} bruto={bruto} portico={portico} tela={tela}
           direcao={pendente.tipo === "forca" ? direcaoDaForca(pendente, bruto) : null}
-          trecho={pendente.tipo === "distribuida" && cursor ? trechoDaDistribuida(pendente, cursor) : null} />}
+          trecho={(pendente.tipo === "distribuida" || pendente.tipo === "apoio-distribuido") && cursor ? trechoDaDistribuida(pendente, cursor) : null} />}
         {ferramenta !== "selecionar" && cursor && !entrada && <MarcaDoEncaixe encaixe={cursor} tela={tela} dica={dicaDoEncaixe} />}
         {janela && <JanelaDeSelecao a={janela.a} b={janela.b} />}
         {lendo && (() => {
@@ -1303,7 +1337,7 @@ export function Prancheta(props: Props) {
       {repeticao && !travado && (
         <div className="pointer-events-none absolute top-12 right-2 z-30">
           <PainelDeRepeticao key={repeticao.ids.join("|")} inicial={repeticao.inicial} soCargas={soCargasNaPeca(portico, idsDaRepeticao)}
-            contagem={(() => { const c = contar(portico, idsDaRepeticao); return [c.pecas && `${c.pecas} ${c.pecas === 1 ? "peça" : "peças"}`, c.cargas && `${c.cargas} ${c.cargas === 1 ? "carga" : "cargas"}`, c.apoios && !c.pecas && `${c.apoios} ${c.apoios === 1 ? "apoio" : "apoios"}`, !c.pecas && c.nos && `${c.nos} ${c.nos === 1 ? "nó" : "nós"}`].filter(Boolean).join(", ") })()}
+            contagem={(() => { const c = contar(portico, idsDaRepeticao); return [c.pecas && `${c.pecas} ${c.pecas === 1 ? "peça" : "peças"}`, c.cargas && `${c.cargas} ${c.cargas === 1 ? "carga" : "cargas"}`, (c.apoios + c.bases) > 0 && !c.pecas && `${c.apoios + c.bases} ${c.apoios + c.bases === 1 ? "apoio" : "apoios"}`, !c.pecas && c.nos && `${c.nos} ${c.nos === 1 ? "nó" : "nós"}`].filter(Boolean).join(", ") })()}
             passoNatural={(d) => passoNatural(portico, idsDaRepeticao, d)}
             lerPasso={(t) => { const r = leitor.lerJa(t, "mm", "Passo da repetição", lerMm); return r && r.erro === undefined ? r.valor : null }}
             aoMudar={definirPreviaRep} aoConfirmar={(p) => void confirmarRepeticao(p)}
@@ -1403,6 +1437,12 @@ function posicaoDoItem(p: Portico, id: string): { tipo: "peca"; a: { x: number; 
   }
   const no = noPorId(p, id) ?? noPorId(p, (p.apoios ?? []).find((a) => a.id === id)?.no ?? "")
   if (no) return { tipo: "ponto", x: no.x, y: no.y }
+  const base = (p.apoios_distribuidos ?? []).find((a) => a.id === id)
+  const trecho = base && trechoDoApoio(p, base)
+  if (trecho) {
+    const pt = pontoNaPeca(p, trecho.peca, (trecho.a + trecho.b) / 2)
+    return { tipo: "ponto", x: pt.x, y: pt.y }
+  }
   const carga = (p.cargas ?? []).find((c) => c.id === id)
   if (!carga) return null
   if (carga.tipo === "distribuida" || carga.tipo === "torque") {
@@ -1506,6 +1546,90 @@ function SimboloDeApoio({ tipo, x, y, angulo, sel }: { tipo: Apoio["tipo"]; x: n
   )
 }
 
+/** Da peça até o chão das molas do apoio distribuído (px). */
+const ALTURA_DA_BASE = 18
+/** A seta da maior reação por metro dos apoios distribuídos (px). */
+const ALTURA_DA_REACAO = 34
+
+/** As pontas do trecho na tela, a direção da peça e o lado em que a base é desenhada. */
+function geometriaDaBase(p: Portico, ad: ApoioDistribuido, tela: (x: number, y: number) => { x: number; y: number }) {
+  const t = trechoDoApoio(p, ad)
+  if (!t) return null
+  const wa = pontoNaPeca(p, t.peca, t.a), wb = pontoNaPeca(p, t.peca, t.b)
+  const a = tela(wa.x, wa.y), b = tela(wb.x, wb.y)
+  return { a, b, comp: Math.hypot(b.x - a.x, b.y - a.y), u: { x: wa.c, y: -wa.sn }, lado: ladoDaBase(wa.c, wa.sn) }
+}
+
+/** O apoio distribuído: molas lado a lado ao longo do trecho, sobre o chão hachurado. */
+function BaseDistribuida({ apoio, portico, tela, sel, aoPegar }: {
+  apoio: ApoioDistribuido; portico: Portico; tela: (x: number, y: number) => { x: number; y: number }; sel: boolean; aoPegar: (e: PE) => void
+}) {
+  const g = geometriaDaBase(portico, apoio, tela)
+  if (!g) return null
+  const { a, u, lado, comp } = g
+  const em = (s: number, fundo: number) => `${a.x + u.x * s + lado.x * fundo},${a.y + u.y * s + lado.y * fundo}`
+  const linha = (s0: number, f0: number, s1: number, f1: number) => `M${em(s0, f0)} L${em(s1, f1)}`
+  const molas = Math.max(1, Math.min(60, Math.round(comp / 22)))
+  const riscos = Math.max(1, Math.min(160, Math.round(comp / 8)))
+  const H = ALTURA_DA_BASE
+  return (
+    <g onPointerDown={aoPegar} className="cursor-pointer" data-testid={`apoio-distribuido-${apoio.id}`}
+      stroke={sel ? COR.sel : "var(--color-muted)"} fill="none" strokeLinejoin="round">
+      {Array.from({ length: molas + 1 }, (_, i) => (comp * i) / molas).map((s, i) => (
+        <path key={`m${i}`} strokeWidth={1.2} d={`M${em(s, 3)} L${em(s - 3.5, 6)} L${em(s + 3.5, 9)} L${em(s - 3.5, 12)} L${em(s + 3.5, 15)} L${em(s, H)}`} />
+      ))}
+      <path strokeWidth={2} d={linha(-5, H, comp + 5, H)} />
+      <path strokeWidth={1} d={Array.from({ length: riscos + 1 }, (_, i) => (comp * i) / riscos).map((s) => linha(s + 3, H, s - 3, H + 6)).join(" ")} />
+      <path d={`${linha(-4, 4, comp + 4, 4)} L${em(comp + 4, H + 7)} L${em(-4, H + 7)} Z`} fill="transparent" stroke="none" />
+      <title>{`Apoio distribuído ${apoio.id}`}</title>
+    </g>
+  )
+}
+
+/** A reação do apoio distribuído: setas na proporção da força por metro e a resultante escrita. */
+function ReacaoDaBase({ reacao, portico, tela, maior }: {
+  reacao: ReacaoDistribuida; portico: Portico; tela: (x: number, y: number) => { x: number; y: number }; maior: number
+}) {
+  const tx = useEscalaDoTexto()
+  const peca = (portico.pecas ?? []).find((x) => x.id === reacao.peca)
+  const pontos = reacao.pontos
+  if (!peca || pontos.length < 2) return null
+  const pico = Math.max(Math.abs(reacao.q_max), Math.abs(reacao.q_min))
+  const fundo = ALTURA_DA_BASE + 9
+  const { c, sn } = pontoNaPeca(portico, peca, 0)
+  const lado = ladoDaBase(c, sn)
+  // q positivo empurra para a esquerda da peça: na tela, (−sen, −cos).
+  const contra = lado.x * sn + lado.y * c  // +1 quando a base está desenhada do lado de onde o q positivo empurra
+  const lugar = (s: number, longe: number) => {
+    const w = pontoNaPeca(portico, peca, s), t = tela(w.x, w.y)
+    return { x: t.x + lado.x * longe, y: t.y + lado.y * longe }
+  }
+  const altura = (q: number) => ALTURA_DA_REACAO * (Math.abs(q) / maior)
+  const de = lugar(reacao.a, 0), ate = lugar(reacao.b, 0)
+  const setas = Math.max(2, Math.min(24, Math.round(Math.hypot(ate.x - de.x, ate.y - de.y) / 28)))
+  const escolhidos = Array.from({ length: setas + 1 }, (_, i) => pontos[Math.round((i * (pontos.length - 1)) / setas)]!)
+  const contorno = pontos.map((q) => { const t = lugar(q.s, fundo + altura(q.q)); return `${t.x},${t.y}` })
+  const texto = lugar((reacao.a + reacao.b) / 2, fundo + altura(pico) + 6)
+  const deLado = Math.abs(lado.x) > 0.7
+  return (
+    <g pointerEvents="none" data-testid={`reacao-distribuida-${reacao.apoio}`}>
+      <polyline points={contorno.join(" ")} fill="none" stroke={COR.reacao} strokeWidth={1.4} />
+      {escolhidos.map((q) => {
+        const h = altura(q.q)
+        if (h < 9) return null  // pequena para uma seta: fica só a linha
+        const empurra = q.q * contra > 0  // a base empurra a peça; negativo, ela puxa
+        const ponta = lugar(q.s, empurra ? fundo : fundo + h)
+        const sinal = empurra ? -1 : 1
+        return <Seta key={q.s} x={ponta.x} y={ponta.y} dx={lado.x * sinal} dy={lado.y * sinal} comp={h} cor={COR.reacao} chegando />
+      })}
+      <text x={texto.x} y={texto.y + (deLado ? 4 : 9)} fontSize={12 * tx} fontWeight={600} textAnchor={deLado ? (lado.x > 0 ? "start" : "end") : "middle"}
+        fill={COR.reacao} {...HALO}>
+        {kN(Math.hypot(reacao.rx, reacao.ry))} kN · até {fmt(pico)} kN/m
+      </text>
+    </g>
+  )
+}
+
 function Distribuida({ carga, portico, peca, tela, sel, aoPegar }: {
   carga: Distribuida; portico: Portico; peca: NonNullable<Portico["pecas"]>[number]
   tela: (x: number, y: number) => { x: number; y: number }; sel: boolean; aoPegar: (e: PE) => void
@@ -1568,6 +1692,7 @@ function dicaDoCursor(ferramenta: Ferramenta, pendente: Pendente | null, c: Enca
   const alvo = c.no ? `nó ${c.no}` : c.peca ? `${c.peca.nome || c.peca.id} · ${Math.round(c.s ?? 0)} mm` : null
   if (pendente?.tipo === "forca") return "2º clique: para onde a força aponta (Shift: ângulo livre)"
   if (pendente?.tipo === "momento") return `2º clique: gire o mouse em volta para o sentido (${pendente.giro < 0 ? "horário" : "anti-horário"})`
+  if (pendente?.tipo === "apoio-distribuido") return c.peca || c.no ? `fim do apoio: ${alvo ?? ""}` : "fim do apoio: na mesma peça"
   if (pendente?.tipo === "distribuida") return c.peca || c.no ? `fim da distribuída: ${alvo ?? ""}` : "fim da distribuída: na mesma peça"
   if (ferramenta === "peca") {
     if (c.guias.length) return `${desenhando ? "termina" : "começa"} ${c.rotulo.charAt(0).toLowerCase()}${c.rotulo.slice(1)}`
@@ -1579,6 +1704,7 @@ function dicaDoCursor(ferramenta: Ferramenta, pendente: Pendente | null, c: Enca
   if (ferramenta.startsWith("apoio:") || ferramenta === "ligacao:pino") return alvo ? `em ${alvo}` : "clique num nó ou sobre uma peça"
   if (ferramenta === "forca" || ferramenta === "momento") return alvo ? `1º clique: ${alvo}` : "clique num nó ou sobre uma peça"
   if (ferramenta === "distribuida") return alvo ? `início da distribuída: ${alvo}` : "clique no início, sobre uma peça"
+  if (ferramenta === "apoio-distribuido") return alvo ? `início do apoio: ${alvo}` : "clique no início, sobre uma peça"
   if (ferramenta === "torque") return alvo ? `torque em ${alvo}` : "clique sobre a peça (eixo)"
   return null
 }
@@ -1602,7 +1728,11 @@ function Previa({ pendente, cursor, bruto, portico, tela, direcao, trecho }: {
       </g>
     )
   }
-  if (pendente.tipo === "distribuida") {
+  if (pendente.tipo === "distribuida" || pendente.tipo === "apoio-distribuido") {
+    if (trecho && pendente.tipo === "apoio-distribuido") {
+      const apoio: ApoioDistribuido = { id: "previa", peca: trecho.peca.id, a: trecho.a, b: trecho.b, k_N_mm2: K_DA_BASE, kt_N_mm2: K_DA_BASE }
+      return <g pointerEvents="none" opacity={0.6}><BaseDistribuida apoio={apoio} portico={portico} tela={tela} sel aoPegar={() => {}} /></g>
+    }
     if (trecho) {
       const carga: Distribuida = { id: "previa", tipo: "distribuida", peca: trecho.peca.id, a: trecho.a, b: trecho.b, wi: -5, wf: null, direcao: "global", caso: "" }
       return <g pointerEvents="none" opacity={0.6}><Distribuida carga={carga} portico={portico} peca={trecho.peca} tela={tela} sel aoPegar={() => {}} /></g>

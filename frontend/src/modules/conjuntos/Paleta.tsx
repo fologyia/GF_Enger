@@ -33,6 +33,7 @@ const ICONES: Record<string, ReactNode> = {
   "apoio:rolete": <Simbolo><circle cx={10} cy={4} r={1.5} fill="currentColor" /><path d="M10 4 L5.5 11 L14.5 11 Z" /><circle cx={7} cy={13} r={1.4} /><circle cx={13} cy={13} r={1.4} /><Chao y={15.5} /></Simbolo>,
   "apoio:deslizante": <Simbolo><line x1={10} y1={2} x2={10} y2={7} strokeWidth={2.2} /><rect x={6} y={7} width={8} height={5} /><line x1={3} y1={13.5} x2={17} y2={13.5} /><line x1={3} y1={16} x2={17} y2={16} /></Simbolo>,
   "apoio:mola": <Simbolo><circle cx={10} cy={3} r={1.5} fill="currentColor" /><path d="M10 3 L10 5 L6.5 6.5 L13.5 8.5 L6.5 10.5 L13.5 12.5 L10 14 L10 15" /><Chao y={15.5} /></Simbolo>,
+  "apoio-distribuido": <Simbolo><line x1={2} y1={4} x2={18} y2={4} strokeWidth={2.4} />{[5, 10, 15].map((x) => <path key={x} d={`M${x} 4.5 L${x - 1.8} 6.8 L${x + 1.8} 9.2 L${x - 1.8} 11.6 L${x} 13.5`} strokeWidth={1.2} />)}<Chao y={14} /></Simbolo>,
   forca: <Simbolo><line x1={10} y1={2} x2={10} y2={15} strokeWidth={2} /><path d="M6 11 L10 16 L14 11" strokeWidth={2} /></Simbolo>,
   momento: <Simbolo><path d="M15.5 12 A6 6 0 1 1 13 5" strokeWidth={1.9} /><path d="M10.5 3 L13.5 5 L11.5 8" strokeWidth={1.9} /><circle cx={10} cy={10} r={1.3} fill="currentColor" /></Simbolo>,
   distribuida: <Simbolo><line x1={3} y1={4} x2={17} y2={4} />{[4, 10, 16].map((x) => <g key={x}><line x1={x} y1={4} x2={x} y2={13} /><path d={`M${x - 2} 10.5 L${x} 13.5 L${x + 2} 10.5`} /></g>)}<line x1={2} y1={16} x2={18} y2={16} strokeWidth={2.2} /></Simbolo>,
@@ -51,6 +52,7 @@ const GRUPOS: { titulo: string; itens: { f: Ferramenta; rotulo: string; tecla: s
     { f: "apoio:rolete", rotulo: "Rolete", tecla: "R", dica: "Trava só a direção perpendicular ao chão." },
     { f: "apoio:deslizante", rotulo: "Deslizante", tecla: "S", dica: "Engaste que corre num trilho: trava o giro e a direção perpendicular ao trilho. Ângulo no painel (90 = desce livre)." },
     { f: "apoio:mola", rotulo: "Mola", tecla: "K", dica: "Segura com rigidez (N/mm)." },
+    { f: "apoio-distribuido", rotulo: "Apoio distribuído", tecla: "B", dica: "A peça apoiada ao longo de um trecho (base, calço, solo). 1º clique: o início na peça; 2º: o fim na mesma peça (dois cliques no mesmo ponto = peça inteira). Depois digite a rigidez da base." },
   ] },
   { titulo: "Cargas", itens: [
     { f: "forca", rotulo: "Força", tecla: "F", dica: "1º clique: o ponto (nó ou peça). 2º: para onde ela aponta. Depois digite o valor." },

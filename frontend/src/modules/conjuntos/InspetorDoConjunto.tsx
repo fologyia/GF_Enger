@@ -19,7 +19,7 @@ import { useEstacao } from "@/stores/workspace"
 import { EditorDaSecao, EditorDasCombinacoes, EditorDoMaterial } from "./EditoresDaBarra"
 
 import {
-  casosDo, comprimento, fmt, MODELOS_PRONTOS, NOME_DA_LIGACAO, NOME_DO_APOIO, pecasDoNo, remover, trocar, type Apoio, type Carga,
+  casosDo, comprimento, comRigidez, fmt, MODELOS_PRONTOS, NOME_DA_LIGACAO, NOME_DO_APOIO, pecasDoNo, remover, trocar, type Apoio, type ApoioDistribuido, type Carga,
   type No, type Peca, type Portico, type ResultadoDoPortico, type SecaoDaPeca,
 } from "./lib/portico"
 import type { components } from "@/types/api"
@@ -74,8 +74,9 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
   const no = (portico.nos ?? []).find((x) => x.id === selecao)
   const peca = (portico.pecas ?? []).find((x) => x.id === selecao)
   const apoio = (portico.apoios ?? []).find((x) => x.id === selecao)
+  const base = (portico.apoios_distribuidos ?? []).find((x) => x.id === selecao)
   const carga = (portico.cargas ?? []).find((x) => x.id === selecao)
-  if (!selecao || !(no || peca || apoio || carga)) {
+  if (!selecao || !(no || peca || apoio || base || carga)) {
     const vazio = !(portico.pecas ?? []).length
     return (
       <>
@@ -85,7 +86,7 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
             <summary className="cursor-pointer text-[10.5px] font-semibold tracking-[0.08em] text-muted uppercase">Como montar</summary>
           <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[12px] text-muted">
             <li><b>Peça (P)</b>: clique no início e no fim de cada barra (viga, eixo, coluna, escora). Terminar num nó ou <b>no meio de outra peça</b> liga as duas (o anel tracejado marca a ligação no meio).</li>
-            <li><b>Apoios</b>: engaste, pino, rolete, deslizante ou mola num nó. No painel do apoio, "Resiste a" diz quanto ele aguenta.</li>
+            <li><b>Apoios</b>: engaste, pino, rolete, deslizante ou mola num nó. No painel do apoio, "Resiste a" diz quanto ele aguenta. <b>Apoio distribuído (B)</b>: dois cliques na peça, para a que se apoia ao longo de um trecho.</li>
             <li><b>Cargas</b> com dois cliques: força (ponto e direção), momento (ponto e sentido), distribuída (início e fim); torque com um. O valor abre ao lado.</li>
             <li>As <b>reações</b> aparecem em verde no desenho enquanto você monta; o que impede a conta fica marcado em laranja.</li>
             <li>Escolha a <b>seção</b> de cada peça (pela forma, do catálogo ou <b>desenhada</b>: clique na peça e use "Desenhar a seção") para ter flecha e tensão; abra <b>Forças</b> para os diagramas.</li>
@@ -194,7 +195,71 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
       </Secao>
     )
   }
+  if (base) return <InspetorDaBase portico={portico} base={base} aoMudar={aoMudar} apagar={apagar} />
   return <InspetorDaCarga portico={portico} carga={carga!} aoMudar={aoMudar} apagar={apagar} />
+}
+
+/** O apoio distribuído: o trecho, a rigidez da base (com a conta E·b/h ao lado) e a largura de contato. */
+function InspetorDaBase({ portico, base, aoMudar, apagar }: {
+  portico: Portico; base: ApoioDistribuido; aoMudar: (p: Portico) => void; apagar: React.ReactNode
+}) {
+  const mudar = (parcial: Partial<ApoioDistribuido>) => aoMudar(trocar<ApoioDistribuido>(portico, "apoios_distribuidos", base.id, parcial))
+  const peca = (portico.pecas ?? []).find((x) => x.id === base.peca)
+  const l = peca ? comprimento(portico, peca) : 0
+  const nome = `Apoio ${base.id}`
+  return (
+    <Secao titulo={`Apoio distribuído ${base.id} — ${peca?.nome || base.peca}`}>
+      <Numero rotulo="Começa a" valor={base.a ?? 0} unidade="mm" testId="base-de" chave={chaveDoCampo(base.id, "base_a")} nomeNoVinculo={`${nome}: começo`}
+        aoMudar={(v) => mudar({ a: Math.max(0, v ?? 0) })} />
+      <Numero rotulo="Termina a" valor={base.b ?? null} unidade="mm" vazio placeholder={`fim (${fmt(l)})`} testId="base-ate"
+        chave={chaveDoCampo(base.id, "base_b")} nomeNoVinculo={`${nome}: fim`} aoMudar={(v) => mudar({ b: v === null ? null : Math.max(0, v) })} />
+      <p className="mb-1.5 text-[11px] text-muted">Medidos do início da peça. "Termina a" vazio = até o fim dela.</p>
+      <Numero rotulo="Rigidez k (perpendicular)" valor={base.k_N_mm2} unidade="N/mm²" testId="base-k" chave={chaveDoCampo(base.id, "base_k")}
+        nomeNoVinculo={`${nome}: rigidez`} aoMudar={(v) => mudar(comRigidez(base, Math.max(0, v ?? 0)))} />
+      <Numero rotulo="Rigidez kt (ao longo)" valor={base.kt_N_mm2} unidade="N/mm²" testId="base-kt" chave={chaveDoCampo(base.id, "base_kt")}
+        nomeNoVinculo={`${nome}: rigidez ao longo`} aoMudar={(v) => mudar({ kt_N_mm2: Math.max(0, v ?? 0) })} />
+      <Numero rotulo="Largura de contato" valor={base.largura_mm ?? null} unidade="mm" vazio placeholder="para a pressão" testId="base-largura"
+        chave={chaveDoCampo(base.id, "base_largura")} nomeNoVinculo={`${nome}: largura`} aoMudar={(v) => mudar({ largura_mm: v && v > 0 ? v : null })} />
+      <p className="mb-1.5 text-[11px] text-muted">
+        k: a força (N) que cada milímetro da peça recebe quando ela afunda 1 mm (N/mm por mm = N/mm²). kt = 0: a peça desliza livre sobre a base.
+      </p>
+      <RigidezDoCalco key={base.id} largura={base.largura_mm ?? null} aoUsar={(k) => mudar(comRigidez(base, k))} />
+      <p className="mt-1.5 text-[11px] text-muted" data-testid="nota-da-base">
+        A base segura a peça nos dois sentidos (não descola). Se a peça só encosta e a reação trocar de sentido, a estrutura avisa. As reações
+        e os esforços dependem de k: confira com ele maior e menor.
+      </p>
+      {apagar}
+    </Secao>
+  )
+}
+
+/** k = E·b/h de um calço (ou camada) debaixo da peça: módulo, largura e altura dele. */
+function RigidezDoCalco({ largura, aoUsar }: { largura: number | null; aoUsar: (k: number) => void }) {
+  const [e, definirE] = useState(""), [b, definirB] = useState(largura ? formatar(largura) : ""), [h, definirH] = useState("")
+  const ler = (t: string, unidade: string) => { const r = t.trim() ? lerValorDigitado(t, 0, unidade) : null; return r && "valor" in r && r.valor ? r.valor : null }
+  const [vE, vb, vh] = [ler(e, "MPa"), ler(b, "mm"), ler(h, "mm")]
+  const k = vE && vb && vh && vE > 0 && vb > 0 && vh > 0 ? Number(((vE * vb) / vh).toPrecision(6)) : null
+  const campo = (rotulo: string, valor: string, definir: (t: string) => void, unidade: string, testId: string) => (
+    <label className="text-[11px] text-muted">{rotulo}
+      <span className="mt-0.5 flex items-center gap-1">
+        <input className={CAMPO} value={valor} onChange={(ev) => definir(ev.target.value)} inputMode="decimal" data-testid={testId} aria-label={rotulo} />{unidade}
+      </span>
+    </label>
+  )
+  return (
+    <details className="rounded border border-line p-1.5 text-[12px]" data-testid="rigidez-do-calco">
+      <summary className="cursor-pointer text-muted">Calcular k de um calço (E·b/h)</summary>
+      <div className="mt-1 grid grid-cols-3 gap-1.5">
+        {campo("E do calço", e, definirE, "MPa", "calco-e")}
+        {campo("Largura b", b, definirB, "mm", "calco-b")}
+        {campo("Altura h", h, definirH, "mm", "calco-h")}
+      </div>
+      <div className="mt-1 flex items-center justify-between gap-2">
+        <span className="text-[11px] text-muted" data-testid="k-do-calco">{k ? `k = ${fmt(k, 5)} N/mm²` : "Borracha ≈ 5 a 10 MPa, madeira ≈ 400 (perpendicular), concreto ≈ 25.000."}</span>
+        <Botao disabled={!k} onClick={() => k && aoUsar(k)} data-testid="usar-k-do-calco">Usar</Botao>
+      </div>
+    </details>
+  )
 }
 
 function CasoDaCarga({ portico, carga, mudar }: { portico: Portico; carga: Carga; mudar: (p: Partial<Carga>) => void }) {

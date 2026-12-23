@@ -1,6 +1,5 @@
 """Ciclo dos registros de documentos e composição do projeto."""
 
-from base64 import b64encode
 from collections.abc import Sequence
 from datetime import UTC
 from typing import Any, Literal
@@ -75,9 +74,7 @@ def _avaliar(doc: t.Documento) -> list[tuple[str, dict[str, Any]]]:
         portico, conjunto = conjuntos.de_conteudo(conteudo)
         registros = []
         if portico and portico.pecas:
-            registros = registros_estruturais.registrar_portico(portico, doc.nome)
-            if registros:
-                registros[0][1]["figura_studio"] = b64encode(conjuntos.figura_do_portico(portico)).decode("ascii")
+            registros = registros_estruturais.registrar_portico(portico, doc.nome, conjuntos.fontes(doc.projeto.documentos))
         elif doc.tipo == "beam" and (modelo := vigas.de_conteudo(conteudo)):
             registros.append(("viga", registros_estruturais.registrar_viga(modelo, doc.nome)))
         if conjunto and conjunto.instancias:
@@ -140,13 +137,18 @@ def listar(banco: Session, projeto_id: str) -> list[t.Registro]:
 
 
 def conteudo_do_trecho(banco: Session, registro: t.Registro) -> dict[str, Any]:
+    """O registro com as figuras que ele usa: na mesma estrutura, cada uma fica gravada num registro só."""
     conteudo = registro.conteudo
     if registro.capacidade != "estruturas.portico" or conteudo.get("figura_studio"):
         return conteudo
-    for outro in _da_versao(banco, registro.documento_id, registro.versao_documento):
-        if outro.projeto_id == registro.projeto_id and (figura := outro.conteudo.get("figura_studio")):
-            return {**conteudo, "figura_studio": figura}
-    return conteudo
+    da_estrutura = [o.conteudo for o in _da_versao(banco, registro.documento_id, registro.versao_documento)
+                    if o.projeto_id == registro.projeto_id]
+    if usadas := conteudo.get("figuras_usadas"):
+        gravadas = {f["chave"]: f for outro in da_estrutura for f in outro.get("figuras_studio") or []}
+        return {**conteudo, "figuras_studio": [gravadas[chave] for chave in usadas if chave in gravadas]}
+    # Registros antigos: só o esquema da estrutura, no primeiro deles.
+    figura = next((o["figura_studio"] for o in da_estrutura if o.get("figura_studio")), None)
+    return {**conteudo, "figura_studio": figura} if figura else conteudo
 
 
 def resumir(registros: Sequence[t.Registro], documentos: Sequence[t.Documento]) -> list[ResumoDeRegistro]:

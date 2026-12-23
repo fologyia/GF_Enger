@@ -210,3 +210,70 @@ test("modelos do original e a barra em texto: copiar, trocar o desenho e desenha
   await expect(page.getByTestId("estado-do-conjunto")).toHaveText(estado)
   await expect(texto).toHaveValue(escrito)
 })
+
+test("apoio distribuído: dois cliques na peça, rigidez, reação no desenho e no memorial", async ({ page }) => {
+  await novoProjeto(page, "Apoio distribuído")
+  await abrirModulo(page, "estruturas")
+  await page.getByTestId("novo-conjunto").click()
+
+  const caixa = (await page.getByTestId("prancheta-do-conjunto").boundingBox())!
+  const ponto = (fx: number, fy = 0.5) => ({ x: caixa.x + caixa.width * fx, y: caixa.y + caixa.height * fy })
+  const [a, b, c] = [ponto(0.25), ponto(0.7), ponto(0.55)]
+  await page.getByTestId("ferramenta-peca").click()
+  await page.mouse.click(a.x, a.y)
+  await page.mouse.click(b.x, b.y)
+  await page.keyboard.press("Escape")
+
+  // A letra B escolhe a ferramenta; o início e o fim do trecho na mesma peça e a rigidez ao lado.
+  await page.keyboard.press("b")
+  await expect(page.getByTestId("ferramenta-apoio-distribuido")).toHaveAttribute("aria-pressed", "true")
+  await page.mouse.click(a.x, a.y)
+  await page.mouse.click(c.x, c.y)
+  await page.getByTestId("valor-da-carga-campo").fill("200")
+  await page.getByTestId("valor-da-carga-campo").press("Enter")
+  await expect(page.getByTestId("apoio-distribuido-D1")).toBeVisible()
+  await expect(page.getByTestId("base-k")).toHaveValue("200")
+  await expect(page.getByTestId("base-kt")).toHaveValue("200")
+
+  // Só com ele a estrutura já tem solução; a força de 10 kN volta inteira pela base.
+  await page.getByTestId("ferramenta-forca").click()
+  await page.mouse.click(b.x, b.y)
+  await page.mouse.click(b.x, b.y + 80)
+  await page.getByTestId("valor-da-carga-campo").press("Enter")
+  await expect(page.getByTestId("estado-do-conjunto")).toContainText("Hiperestático")
+  await expect(page.getByTestId("reacao-distribuida-D1")).toContainText("10 kN")
+
+  // No painel: a conta do calço (E·b/h) dá a rigidez, e 0 ao longo deixa a peça deslizar.
+  await page.getByTestId("ferramenta-selecionar").click()
+  await page.getByTestId("apoio-distribuido-D1").click()
+  await page.getByTestId("rigidez-do-calco").locator("summary").click()
+  await page.getByTestId("calco-e").fill("400")
+  await page.getByTestId("calco-b").fill("60")
+  await page.getByTestId("calco-h").fill("50")
+  await expect(page.getByTestId("k-do-calco")).toContainText("480")
+  await page.getByTestId("usar-k-do-calco").click()
+  await expect(page.getByTestId("base-k")).toHaveValue("480")
+  await page.getByTestId("base-largura").fill("60")
+  await page.getByTestId("base-largura").press("Enter")
+
+  // Em Forças: a resultante, onde ela passa, a força por metro e a pressão.
+  await page.getByTestId("modo-Forças").click()
+  const linha = page.getByTestId("linha-reacao-distribuida-D1")
+  await expect(linha).toContainText("10")
+  await expect(linha.locator("td").last()).not.toHaveText("—")
+  await expect(page.getByTestId("tabela-de-reacoes")).toHaveCount(0)  // não há apoio em nó
+  await linha.click()  // o painel só dele, e a volta ao resumo
+  await expect(page.getByRole("heading", { name: "Reação do apoio", exact: true })).toBeVisible()
+  await page.getByRole("button", { name: "← Resumo do conjunto" }).click()
+  await expect(page.getByRole("heading", { name: "Reações dos apoios distribuídos" })).toBeVisible()
+
+  await page.getByTestId("modo-Montar").click()
+  await page.getByTestId("salvar-conjunto").click()
+  await expect(page.getByText("Estrutura salva no projeto.").first()).toBeVisible()
+  await page.reload()
+  await expect(page.getByTestId("apoio-distribuido-D1")).toBeVisible()
+  await expect(page.getByTestId("reacao-distribuida-D1")).toContainText("10 kN")
+
+  const [baixado] = await Promise.all([page.waitForEvent("download"), page.getByTestId("memorial-do-conjunto").click()])
+  expect(baixado.suggestedFilename()).toMatch(/\.docx$/)
+})

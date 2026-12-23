@@ -1,7 +1,7 @@
 /**
  * Cotas automáticas do desenho, em mm (y para cima). Duas famílias:
  * - das peças: o comprimento de cada peça (e o ângulo, se for inclinada), partido nos pontos onde há
- *   carga concentrada ou ponta de distribuída, com o total no nível de fora;
+ *   carga concentrada ou ponta de carga ou apoio distribuído, com o total no nível de fora;
  * - dos eixos: as distâncias entre os nós em x (embaixo) e em y (à esquerda), como numa planta.
  * A posição das linhas de cota na tela (deslocamento em px) é decidida por quem desenha. Cada cota
  * sabe como mudar o desenho quando se digita outra medida nela (paramétrica: o resto anda junto).
@@ -54,12 +54,13 @@ export function cotasDasPecas(p: Portico): Cota[] {
     let normal = { x: -t.y, y: t.x }
     const mx = (a.x + b.x) / 2 - cx, my = (a.y + b.y) / 2 - cy
     if (mx * normal.x + my * normal.y < 0) normal = { x: -normal.x, y: -normal.y }
-    // Pontos de quebra: onde há carga concentrada ou ponta de distribuída no meio da peça.
+    // Pontos de quebra: onde há carga concentrada ou ponta de distribuída (carga ou apoio) no meio da peça.
     const cortes = new Set<number>()
     for (const c of p.cargas ?? []) {
       if (c.tipo === "distribuida") { if (c.peca === peca.id) { cortes.add(c.a ?? 0); cortes.add(c.b ?? l) } }
       else if (c.peca === peca.id) cortes.add(c.s ?? 0)
     }
+    for (const d of p.apoios_distribuidos ?? []) if (d.peca === peca.id) { cortes.add(d.a ?? 0); cortes.add(d.b ?? l) }
     const pontos = [0, ...[...cortes].filter((s) => s > 1 && s < l - 1).sort((x, y) => x - y), l]
       .filter((s, i, v) => i === 0 || Math.abs(s - v[i - 1]!) > 1)
     const inclinada = Math.abs(t.x) > 1e-6 && Math.abs(t.y) > 1e-6

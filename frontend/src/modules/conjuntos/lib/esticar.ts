@@ -20,7 +20,7 @@
  * o que juntaria dois nós ou zeraria uma peça.
  */
 import { ajustarParametros, ancoraDoS, sDaAncora } from "./parametrico"
-import { comprimento, noPorId, pontoNaPeca, type Ancora, type Carga, type No, type Peca, type Portico } from "./portico"
+import { comprimento, noPorId, pontoNaPeca, type Ancora, type ApoioDistribuido, type Carga, type No, type Peca, type Portico } from "./portico"
 
 /** Folga para "está na linha da ponta" e para dois nós no mesmo lugar (mm). */
 const TOL = 0.5
@@ -96,7 +96,14 @@ function aplicarCampo(p: Portico, campo: Campo, fixos: ReadonlyMap<string, Ponto
     const s = mover(pc, c.s ?? 0)
     return Math.abs(s - (c.s ?? 0)) > 1e-9 ? ({ ...c, s } as Carga) : c
   })
-  return { ...novo, cargas }
+  // O apoio distribuído não tem âncora: as pontas do trecho guardam o lugar no mundo, como as cargas.
+  const bases = p.apoios_distribuidos?.map((d): ApoioDistribuido => {
+    const pc = pecas.get(d.peca)
+    if (!pc || !noPorId(p, pc.no_i) || !noPorId(p, pc.no_j)) return d
+    const a = mover(pc, d.a ?? 0), b = d.b == null ? d.b : mover(pc, d.b)
+    return a === d.a && b === d.b ? d : { ...d, a, b }
+  })
+  return { ...novo, cargas, ...(bases && { apoios_distribuidos: bases }) }
 }
 
 /** Dois nós no mesmo lugar ou peça sem comprimento: o desenho não fecha. */
@@ -167,7 +174,12 @@ export function esticarTrecho(p: Portico, pecaId: string, s0: number, s1: number
     const s = andar(antes.s ?? 0, s1, delta)
     return { ...antes, s: r6(s), ancora: ancora(antes.ancora, s) } as Carga
   })
-  q = { ...q, cargas }
+  const bases = q.apoios_distribuidos?.map((d): ApoioDistribuido => {
+    const antes = p.apoios_distribuidos?.find((x) => x.id === d.id)
+    if (d.peca !== pecaId || antes?.peca !== pecaId) return d
+    return { ...antes, a: r6(andar(antes.a ?? 0, s1, delta)), b: antes.b == null ? null : r6(andar(antes.b, s1, delta)) }
+  })
+  q = { ...q, cargas, ...(bases && { apoios_distribuidos: bases }) }
   const nos = (q.nos ?? []).map((n): No => {
     const antes = noPorId(p, n.id)
     if (n.sobre?.peca !== pecaId || antes?.sobre?.peca !== pecaId) return n

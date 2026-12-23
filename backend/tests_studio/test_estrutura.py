@@ -412,7 +412,7 @@ def test_memorial_da_estrutura_reta_traz_o_nucleo_de_vigas() -> None:
     texto = _texto_do_word(mc.gerar("Viga", 1, portico, None))
     assert "Memorial da estrutura" in texto
     assert "Barra reta pelo núcleo do programa original" in texto
-    assert "Reações de apoio" in texto and "Modelo em texto" in texto
+    assert "Conferência entre os dois cálculos" in texto and "Reações nos apoios" in texto
 
 
 def test_memorial_do_portico_traz_combinacoes_e_quem_governa() -> None:

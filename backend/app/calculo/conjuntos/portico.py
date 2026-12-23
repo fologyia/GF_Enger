@@ -4,12 +4,16 @@ Cada peça é uma barra reta subdividida em segmentos (nos nós que caem sobre e
 em ``DIVISOES`` partes iguais). Ligação "pino" dá a cada peça a sua própria rotação no nó. Apoios entram
 por multiplicadores de Lagrange (o multiplicador é a reação), molas somam rigidez. Isostático e
 hiperestático saem do mesmo sistema; mecanismo é sistema singular, e o vetor nulo é o modo livre.
+
+O apoio distribuído é uma base elástica (Winkler): dentro do trecho cada segmento ganha a rigidez
+consistente ∫Nᵀ·k·N ds, perpendicular à peça e ao longo dela, e a reação r(s) = −k·v(s) entra na
+integral de N, V e M como uma carga distribuída a mais.
 """
 
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
@@ -19,6 +23,8 @@ from scipy.sparse.linalg import splu
 from app.schemas import portico as p
 
 DIVISOES = 20
+#: Trechos por apoio distribuído, no máximo; a malha acompanha o comprimento característico da base.
+DIVISOES_DA_BASE = 200
 TOL_MM = 1e-6
 SECAO_PADRAO = p.SecaoDaPeca(nome="padrão", area_mm2=1.0e4, inercia_mm4=1.0e8)
 
@@ -41,6 +47,9 @@ class _Segmento:
     pxj: float = 0.0
     pyi: float = 0.0
     pyj: float = 0.0
+    # base elástica do apoio distribuído (N/mm por mm): perpendicular e ao longo da peça
+    kv: float = 0.0
+    ku: float = 0.0
 
     @property
     def l(self) -> float:
@@ -74,7 +83,44 @@ class _Segmento:
         for i, ii in enumerate(idx):
             for j, jj in enumerate(idx):
                 k[ii, jj] = m[i, j]
+        if self.kv or self.ku:
+            base = self.kv * l / 420 * np.array(
+                [
+                    [156, 22 * l, 54, -13 * l],
+                    [22 * l, 4 * l * l, 13 * l, -3 * l * l],
+                    [54, 13 * l, 156, -22 * l],
+                    [-13 * l, -3 * l * l, -22 * l, 4 * l * l],
+                ]
+            )
+            k[np.ix_(idx, idx)] += base
+            k[np.ix_((0, 3), (0, 3))] += self.ku * l / 6 * np.array([[2, 1], [1, 2]])
         return k
+
+    def deslocamentos(self, ul: np.ndarray, xi: float) -> tuple[float, float]:
+        """O deslocamento local (ao longo, perpendicular) na fração ``xi`` do segmento."""
+        l = self.l
+        v = (
+            (1 - 3 * xi**2 + 2 * xi**3) * ul[1] + l * (xi - 2 * xi**2 + xi**3) * ul[2]
+            + (3 * xi**2 - 2 * xi**3) * ul[4] + l * (-(xi**2) + xi**3) * ul[5]
+        )
+        return float((1 - xi) * ul[0] + xi * ul[3]), float(v)
+
+    def reacao_da_base(self, ul: np.ndarray, xi: float) -> tuple[float, float, float]:
+        """Da ponta inicial até ``xi``: a reação da base ao longo e perpendicular à peça e o momento da
+        perpendicular em relação ao ponto (as mesmas integrais da carga distribuída)."""
+        if not (self.kv or self.ku):
+            return 0.0, 0.0, 0.0
+        l = self.l
+        ao_longo = l * ((xi - xi**2 / 2) * ul[0] + xi**2 / 2 * ul[3])
+        soma = l * (
+            (xi - xi**3 + xi**4 / 2) * ul[1] + l * (xi**2 / 2 - 2 * xi**3 / 3 + xi**4 / 4) * ul[2]
+            + (xi**3 - xi**4 / 2) * ul[4] + l * (-(xi**3) / 3 + xi**4 / 4) * ul[5]
+        )
+        momento = l * l * (
+            (xi**2 / 2 - xi**4 / 4 + xi**5 / 10) * ul[1] + l * (xi**3 / 6 - xi**4 / 6 + xi**5 / 20) * ul[2]
+            + (xi**4 / 4 - xi**5 / 10) * ul[4] + l * (-(xi**4) / 12 + xi**5 / 20) * ul[5]
+        )
+        return float(-self.ku * ao_longo), float(-self.kv * soma), float(-self.kv * momento)
 
     def engastamento_local(self) -> np.ndarray:
         """Forças nodais equivalentes (locais) da carga do segmento."""
@@ -109,6 +155,25 @@ class _Modelo:
         return self.n_nos - 1
 
 
+def _distancia(portico: p.Portico, pc: p.Peca) -> float:
+    pos = {n.id: (n.x, n.y) for n in portico.nos}
+    return math.dist(pos[pc.no_i], pos[pc.no_j])
+
+
+def _trecho(apoio: p.ApoioDistribuido, comprimento: float) -> tuple[float, float]:
+    """O trecho do apoio distribuído dentro da peça, em ordem (mm, do início dela)."""
+    a, b = apoio.a, comprimento if apoio.b is None else apoio.b
+    return max(0.0, min(a, b)), min(comprimento, max(a, b))
+
+
+def _divisoes_da_base(kv: float, ku: float, ea: float, ei: float, l: float) -> int:
+    """Quantos trechos: 1/3 do comprimento característico (4EI/k)^¼ na flexão e 1/5 de (EA/kt)^½ na normal
+    deixam a reação a menos de 0,5 % da exata."""
+    flexao = 3 * l * (kv / (4 * ei)) ** 0.25
+    normal = 5 * l * math.sqrt(ku / ea)
+    return min(DIVISOES_DA_BASE, max(4, int(math.ceil(max(flexao, normal)))))
+
+
 def _pendencias(portico: p.Portico) -> list[p.Pendencia]:
     falta: list[p.Pendencia] = []
     ids = {n.id for n in portico.nos}
@@ -128,6 +193,15 @@ def _pendencias(portico: p.Portico) -> list[p.Pendencia]:
             falta.append(p.Pendencia(mensagem=f"Apoio {a.id} fora de um nó.", alvo=a.id))
         if a.tipo == "mola" and not (a.kx_N_mm or a.ky_N_mm or a.kr_Nmm_rad):
             falta.append(p.Pendencia(mensagem=f"A mola {a.id} precisa de rigidez.", alvo=a.id))
+    for ad in portico.apoios_distribuidos:
+        if ad.peca not in pecas:
+            falta.append(p.Pendencia(mensagem=f"Apoio distribuído {ad.id} fora de uma peça.", alvo=ad.id))
+        elif not (ad.k_N_mm2 or ad.kt_N_mm2):
+            falta.append(p.Pendencia(mensagem=f"O apoio distribuído {ad.id} precisa de rigidez.", alvo=ad.id))
+        elif pecas[ad.peca].no_i in ids and pecas[ad.peca].no_j in ids:
+            a_, b_ = _trecho(ad, _distancia(portico, pecas[ad.peca]))
+            if b_ - a_ < TOL_MM * 1e3:
+                falta.append(p.Pendencia(mensagem=f"O apoio distribuído {ad.id} tem comprimento zero.", alvo=ad.id))
     for c in portico.cargas:
         if isinstance(c, p.Distribuida | p.Torque) or c.peca:
             if c.peca not in pecas:
@@ -136,7 +210,7 @@ def _pendencias(portico: p.Portico) -> list[p.Pendencia]:
             falta.append(p.Pendencia(mensagem=f"Carga {c.id} fora de um nó.", alvo=c.id))
         elif isinstance(c, p.Forca) and c.direcao == "local":
             falta.append(p.Pendencia(mensagem=f"A força {c.id} ao longo da peça precisa estar numa peça.", alvo=c.id))
-    if not portico.apoios:
+    if not portico.apoios and not portico.apoios_distribuidos:
         falta.append(p.Pendencia(mensagem="Ponha pelo menos um apoio: sem apoio o conjunto voa."))
     if not portico.cargas:
         falta.append(
@@ -206,6 +280,14 @@ def _montar(
                     marcas.setdefault(min(max(v, 0.0), comp), None)
             else:
                 marcas.setdefault(min(max(carga.s, 0.0), comp), None)
+        secao = pc.secao or SECAO_PADRAO
+        e = pc.modulo_elasticidade_MPa
+        ea, ei = e * secao.area_mm2, e * secao.inercia_mm4
+        bases = [(*_trecho(ad, comp), ad) for ad in portico.apoios_distribuidos if ad.peca == pc.id]
+        for a_, b_, ad in bases:
+            partes = _divisoes_da_base(ad.k_N_mm2, ad.kt_N_mm2, ea, ei, b_ - a_)
+            for k in range(partes + 1):
+                marcas.setdefault(a_ + (b_ - a_) * k / partes, None)
         for k in range(1, divisoes):
             marcas.setdefault(comp * k / divisoes, None)
         ordenadas: list[tuple[float, int]] = []
@@ -218,9 +300,7 @@ def _montar(
             ordenadas.append((sv, m.novo_no() if no is None else no))
         m.estacoes[pc.id] = ordenadas
         m.eixo[pc.id] = (c, s)
-        secao = pc.secao or SECAO_PADRAO
         padrao[pc.id] = pc.secao is None
-        e = pc.modulo_elasticidade_MPa
         estrutura = {v: k for k, v in m.no_de_estrutura.items()}
 
         soltas = {
@@ -240,6 +320,8 @@ def _montar(
             return m.rot[chave]
 
         for (sa, na), (sb, nb) in zip(ordenadas, ordenadas[1:], strict=False):
+            meio = (sa + sb) / 2
+            dentro = [ad for a_, b_, ad in bases if a_ < meio < b_]
             m.segmentos.append(
                 _Segmento(
                     pc.id,
@@ -251,8 +333,10 @@ def _montar(
                     sb,
                     c,
                     s,
-                    e * secao.area_mm2,
-                    e * secao.inercia_mm4,
+                    ea,
+                    ei,
+                    kv=sum(ad.k_N_mm2 for ad in dentro),
+                    ku=sum(ad.kt_N_mm2 for ad in dentro),
                 )
             )
     return m, comprimentos, padrao
@@ -413,6 +497,8 @@ def _grau(portico: p.Portico, m: _Modelo, linhas: list[tuple[str, np.ndarray, st
         for a in portico.apoios
         if a.tipo == "mola"
     )
+    # O apoio distribuído vale aqui pela resultante: a força e o momento perpendiculares, e a força ao longo.
+    reacoes += sum(2 * (a.k_N_mm2 > 0) + (a.kt_N_mm2 > 0) for a in portico.apoios_distribuidos)
     return 3 * len(m.segmentos) + reacoes - (2 * m.n_nos + len(m.rot))
 
 
@@ -524,6 +610,8 @@ def resolver(portico: p.Portico) -> p.ResultadoDoPortico:
         sol = fator.solve(rhs * d) * d
         u, lam = sol[:n], sol[n:]
         resultados.append(_pos_processar(portico, m, u, lam, linhas, caso, comprimentos, padrao))
+    if portico.apoios_distribuidos:
+        grau = max(1, grau)  # a distribuição ao longo do trecho depende sempre das rigidezes
     avisos = []
     if grau > 0 and any(padrao.values()):
         avisos.append(
@@ -531,12 +619,80 @@ def resolver(portico: p.Portico) -> p.ResultadoDoPortico:
         )
     if any(padrao.values()):
         avisos.append("Peça sem seção usa uma seção padrão: a flecha é só indicativa.")
+    avisos += avisos_das_bases(portico, m)
     return p.ResultadoDoPortico(
         estado="isostatico" if grau == 0 else "hiperestatico",
         grau=grau,
         casos=resultados,
         pendencias=pendencias,
         avisos=avisos,
+    )
+
+
+def avisos_das_bases(portico: p.Portico, m: _Modelo) -> list[str]:
+    """A base tão rígida que a malha não acompanha a curva da reação junto às bordas do trecho."""
+    saida = []
+    for ad in portico.apoios_distribuidos:
+        segs = [s for s in m.segmentos if s.peca == ad.peca and s.kv > 0]
+        if any(s.l * (s.kv / (4 * s.ei)) ** 0.25 > 1.0 for s in segs):
+            saida.append(
+                f"O apoio distribuído {ad.id} é rígido demais para a peça: a reação se concentra nas bordas do "
+                "trecho, e o valor por metro ali é aproximado (a resultante está certa)."
+            )
+    return saida
+
+
+def aviso_de_sentido(distribuidas: list[p.ReacaoDistribuida]) -> set[str]:
+    """Os apoios distribuídos em que a reação troca de sentido ao longo do trecho (mais de 5 % do pico)."""
+    return {
+        d.apoio for d in distribuidas
+        if min(d.q_max, -d.q_min) > 0.05 * max(d.q_max, -d.q_min)
+    }
+
+
+def _reacoes_distribuidas(portico: p.Portico, m: _Modelo, u: np.ndarray) -> list[p.ReacaoDistribuida]:
+    """A reação de cada apoio distribuído: r = −k·v (e −kt·u ao longo) nos pontos do trecho e as resultantes."""
+    n_desl = 2 * m.n_nos
+    saida = []
+    for ad in portico.apoios_distribuidos:
+        segs = [s for s in m.segmentos if s.peca == ad.peca]
+        a, b = _trecho(ad, segs[-1].s1)
+        segs = [s for s in segs if a < (s.s0 + s.s1) / 2 < b]
+        c, sn = segs[0].c, segs[0].sn
+        ao_longo = transversal = momento = 0.0
+        pontos: list[p.PontoDaReacao] = []
+        for seg in segs:
+            ul = seg.transformacao() @ u[_graus_globais(seg, n_desl)]
+            # As integrais do segmento valem para a soma das bases: aqui só a parte deste apoio.
+            parte = replace(seg, kv=ad.k_N_mm2, ku=ad.kt_N_mm2)
+            fx, fy, mom = parte.reacao_da_base(ul, 1.0)
+            ao_longo += fx
+            transversal += fy
+            # mom é em relação ao fim do segmento, com o braço para trás: momento da reação no meio do trecho.
+            momento += fy * (seg.s1 - (a + b) / 2) - mom
+            for xi in (0.0, 0.5, 1.0):
+                if xi == 0.0 and pontos:
+                    continue
+                ua, v = seg.deslocamentos(ul, xi)
+                pontos.append(p.PontoDaReacao(s=seg.s0 + xi * seg.l, q=-ad.k_N_mm2 * v, qt=-ad.kt_N_mm2 * ua))
+        saida.append(reacao_distribuida(
+            ad, a, b, ao_longo * c - transversal * sn, ao_longo * sn + transversal * c, momento, transversal, pontos,
+        ))
+    return saida
+
+
+def reacao_distribuida(
+    ad: p.ApoioDistribuido, a: float, b: float, rx: float, ry: float, mz: float, transversal: float,
+    pontos: list[p.PontoDaReacao],
+) -> p.ReacaoDistribuida:
+    """Junta a resultante e a curva; a posição da resultante só existe se ela pesa perto do pico da curva."""
+    pico = max((abs(pt.q) for pt in pontos), default=0.0)
+    s = None
+    if abs(transversal) > 1e-3 * pico * (b - a) and pico > 0:
+        s = (a + b) / 2 + mz / transversal
+    return p.ReacaoDistribuida(
+        apoio=ad.id, peca=ad.peca, a=a, b=b, rx=rx, ry=ry, mz=mz, s_resultante=s,
+        q_max=max((pt.q for pt in pontos), default=0.0), q_min=min((pt.q for pt in pontos), default=0.0), pontos=pontos,
     )
 
 
@@ -580,6 +736,7 @@ def _pos_processar(
         segs = [s for s in m.segmentos if s.peca == pc.id]
         pontos: list[p.PontoDoDiagrama] = []
         fim_local: dict[int, np.ndarray] = {}
+        das_bases = np.zeros(3)  # a reação das bases (globais) e o momento da perpendicular em relação ao início
         for seg in segs:
             t = seg.transformacao()
             g = _graus_globais(seg, n_desl)
@@ -590,22 +747,21 @@ def _pos_processar(
             for no, parte in ((seg.a, fg[:3]), (seg.b, fg[3:])):
                 fim_local[no] = fim_local.get(no, np.zeros(3)) + parte
             ul = t @ ue
+            bx, by, bm = seg.reacao_da_base(ul, 1.0)
+            das_bases += [bx * seg.c - by * seg.sn, bx * seg.sn + by * seg.c, by * seg.s1 - bm]
             for frac in (0.0, 0.5, 1.0):
                 x = frac * seg.l
                 dpx, dpy = seg.pxj - seg.pxi, seg.pyj - seg.pyi
                 int_px = seg.pxi * x + dpx * x * x / (2 * seg.l)
                 int_py = seg.pyi * x + dpy * x * x / (2 * seg.l)
                 mom_py = seg.pyi * x * x / 2 + dpy * x**3 / (6 * seg.l)
-                normal = -fl[0] - int_px
-                cortante = fl[1] + int_py
-                momento = -fl[2] + fl[1] * x + mom_py
+                r_x, r_y, r_m = seg.reacao_da_base(ul, frac)
+                normal = -fl[0] - int_px - r_x
+                cortante = fl[1] + int_py + r_y
+                momento = -fl[2] + fl[1] * x + mom_py + r_m
                 # flecha: Hermite nas pontas (+ parcela da carga do segmento é pequena com 20 divisões)
-                xi = x / seg.l
-                h1, h2 = 1 - 3 * xi**2 + 2 * xi**3, seg.l * (xi - 2 * xi**2 + xi**3)
-                h3, h4 = 3 * xi**2 - 2 * xi**3, seg.l * (-(xi**2) + xi**3)
-                v = h1 * ul[1] + h2 * ul[2] + h3 * ul[4] + h4 * ul[5]
-                ua = (1 - xi) * ul[0] + xi * ul[3]
-                ux, uy = ua * seg.c - v * seg.sn, ua * seg.sn + v * seg.c
+                ua, vt = seg.deslocamentos(ul, frac)
+                ux, uy = ua * seg.c - vt * seg.sn, ua * seg.sn + vt * seg.c
                 secao = secoes[pc.id]
                 sigma = None
                 if secao and secao.modulo_resistente_mm3:
@@ -618,7 +774,7 @@ def _pos_processar(
                         N=normal,
                         V=cortante,
                         M=momento,
-                        flecha=v,
+                        flecha=vt,
                         ux=ux,
                         uy=uy,
                         sigma_max_MPa=sigma,
@@ -663,7 +819,9 @@ def _pos_processar(
                 sv = seg.s0 + frac * l
                 qx, qy = x0 + c * sv, y0 + s * sv
                 soma += [gx, gy, qx * gy - qy * gx]
-        escala = max(1.0, max((abs(lg.fx) + abs(lg.fy) for lg in ligacoes), default=1.0))
+        # a reação dos apoios distribuídos, com o braço a partir do início da peça
+        soma += [das_bases[0], das_bases[1], das_bases[2] + x0 * das_bases[1] - y0 * das_bases[0]]
+        escala = max(1.0, abs(das_bases[0]) + abs(das_bases[1]), max((abs(lg.fx) + abs(lg.fy) for lg in ligacoes), default=1.0))
         sigmas = [pt.sigma_max_MPa for pt in pontos if pt.sigma_max_MPa is not None]
         pecas.append(
             p.ResultadoDaPeca(
@@ -688,6 +846,7 @@ def _pos_processar(
         pecas=pecas,
         deslocamentos=deslocamentos,
         usos=_usos(portico, lista_reacoes, pecas),
+        distribuidas=_reacoes_distribuidas(portico, m, u),
     )
 
 

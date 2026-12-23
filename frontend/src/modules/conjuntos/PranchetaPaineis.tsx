@@ -113,7 +113,7 @@ function Plural({ n, um, varios }: { n: number; um: string; varios: string }) {
 }
 
 export function PainelDaSelecao({ contagem, casos, acoes }: {
-  contagem: { nos: number; pecas: number; apoios: number; cargas: number }; casos: string[]; acoes: AcoesDaSelecao
+  contagem: { nos: number; pecas: number; apoios: number; bases: number; cargas: number }; casos: string[]; acoes: AcoesDaSelecao
 }) {
   const [dx, definirDx] = useState("0"), [dy, definirDy] = useState("0"), [modulo, definirModulo] = useState("")
   const aplicarMover = () => {
@@ -129,6 +129,7 @@ export function PainelDaSelecao({ contagem, casos, acoes }: {
         <Plural n={contagem.pecas} um="peça" varios="peças" />
         <Plural n={contagem.nos} um="nó" varios="nós" />
         <Plural n={contagem.apoios} um="apoio" varios="apoios" />
+        <Plural n={contagem.bases} um="apoio distribuído" varios="apoios distribuídos" />
         <Plural n={contagem.cargas} um="carga" varios="cargas" />
       </strong>
       <span className="flex items-center gap-1">
