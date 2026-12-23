@@ -839,7 +839,7 @@ def _w_ou_hp_pela_altura_e_massa(
 def perfil_do_nome(nome: str) -> str | None:
     """O perfil do catálogo que o nome da viga do SolidWorks indica, se indicar.
 
-    ``Canal c C8X13.75`` → o U 8" mais próximo em massa; ``Ângulo l L2.5X2.5X0.25`` → L 2 1/2" × 1/4";
+    ``Canal c C8X13.75`` → o U 8" com essa massa; ``Ângulo l L2.5X2.5X0.25`` → L 2 1/2" × 1/4";
     ``W8X31`` e ``W 200 x 35.9`` → o W do catálogo com a mesma altura nominal e essa massa.
     Os nomes do padrão de papéis (``P-A1``, ``V-N1-L1-L2``, ``Viga-3(C-N0-01)``) não dizem perfil:
     a letra da grade não é cantoneira.
@@ -868,7 +868,11 @@ def perfil_do_nome(nome: str) -> str | None:
     if m:
         massa = float(m.group(2)) * 1.48816
         candidatos = {n: k for n, k in catalogo.items() if n.startswith(f'U {m.group(1)}"')}
-        return min(candidatos, key=lambda n: abs(candidatos[n] - massa)) if candidatos else None
+        if not candidatos:
+            return None
+        # Canal que o catálogo não tem (C10X30, C4X4.5) fica sem perfil (defeito 18 do Studio).
+        escolhido = min(candidatos, key=lambda n: abs(candidatos[n] - massa))
+        return escolhido if abs(candidatos[escolhido] - massa) <= 0.03 * massa else None
     # Cantoneira, por qualquer jeito de escrever (polegadas com ou sem aspas, fração, decimal, o
     # 1.1/4" da Gerdau, milímetros): core/cantoneiras.py lê e casa com o catálogo. Abas desiguais e
     # medidas que não são de bitola dão None, em vez de trocar a peça por outra.

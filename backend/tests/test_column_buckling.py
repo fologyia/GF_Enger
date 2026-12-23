@@ -495,7 +495,7 @@ class TestConcordaComNbr8800:
             assert velho * (1 - 1e-9) <= novo <= velho * 1.04, nome
 
     def test_u_em_y_usa_o_modulo_elastico_da_ponta_da_mesa(self):
-        perfil = catalogo.obter_perfil('U 12" x 29,76')
+        perfil = catalogo.obter_perfil('U 12" x 30,80')
         novo = cd.momento_resistente(cb.secao_de_perfil(perfil), 250.0, "y")["MRd"]
         velho = nbr8800.verificar_flexao(perfil, 250.0, E, G, 0.0, eixo="y").resistencia_Nmm / 1e6
         assert novo < velho  # o antigo usava W = I/(b_f/2), que superestima o do U

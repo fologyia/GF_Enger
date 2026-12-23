@@ -24,11 +24,12 @@
       "arquivo": "core/esforcos_modelo.py",
       "defeitos": [
         13,
-        16
+        16,
+        18
       ],
       "autorizado_em": "2026-12-22",
       "sha256_original": "ce5332765c1d4b68efc77800fddfd8f5f249994eb0b62a62edac629aa883a415",
-      "sha256_corrigido": "820ee354c4e956ebef9cc4140fedb0ac48cf5b4d929d0fee0992d7ed969b5bf2",
+      "sha256_corrigido": "85209768a6a1b7bc8d2e53dd82d169068d8fadcdd1e1ba8590eb29853737393d",
       "patch": "migration/correcoes/core__esforcos_modelo.py.patch"
     },
     {
@@ -134,6 +135,16 @@
       "sha256_original": "9a43a1a9ed90026c0d8fd4406759ce6789481f17243a7a774782f3f5570370f3",
       "sha256_corrigido": "7390b171614e753358c6a2e3d737d473ca1b7b0c4f28f878b57a5cb755e50581",
       "patch": "migration/correcoes/core__project_report.py.patch"
+    },
+    {
+      "arquivo": "data/perfis_ref_gerdau_u.json",
+      "defeitos": [
+        19
+      ],
+      "autorizado_em": "2026-12-23",
+      "sha256_original": "f1e70f09dc59d3e76fb217cc4afa7eda4db2d1bd56aaa1a9a7a5b40092d3d687",
+      "sha256_corrigido": "58adb6b84203b26ca6cb9a9e74b19692d795e45fbd5e69390155f595ec5cf503",
+      "patch": "migration/correcoes/data__perfis_ref_gerdau_u.json.patch"
     },
     {
       "arquivo": "macros_solidworks/exportar_casos_de_carga.bas",

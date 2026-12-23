@@ -256,6 +256,33 @@ def test_defeito_16_a_unidade_que_nao_esta_escrita(nome: str, perfil: str | None
     assert em.perfil_do_nome(nome) == perfil
 
 
+@pytest.mark.parametrize(("nome", "perfil"), [
+    ("C8X13.75", 'U 8" x 20,50'), ("C8X11.5", 'U 8" x 17,10'), ("C6x8.2", 'U 6" x 12,20'), ("C10X15.3", 'U 10" x 22,77'),
+    ("C12X25", 'U 12" x 37,00'), ("C4X5.4", 'U 4" x 8,04'), ("C3X4.1", 'U 3" x 6,10'),
+    ("C4X4.5", None), ("C3X3.5", None), ("C10X30", None), ("C10X20", 'U 10" x 29,76'), ("C12X20.7", 'U 12" x 30,80'), ("C6X13", None),
+])
+def test_defeito_18_canal_americano_fora_do_catalogo(nome: str, perfil: str | None) -> None:
+    from core import esforcos_modelo as em
+
+    assert em.perfil_do_nome(nome) == perfil
+
+
+def test_defeito_19_os_u_do_catalogo_batem_com_a_propria_geometria() -> None:
+    """O U de 10" tinha a inércia do de 12", e o de 12" a do de 10"."""
+    from core import section_catalog as sc
+
+    vistos = 0
+    for nome, p in sc.listar_perfis().items():
+        if not nome.startswith("U "):
+            continue
+        vistos += 1
+        d, b, tw, tf = p.altura_mm, p.largura_mm, p.espessura_alma_mm, p.espessura_mesa_mm
+        assert d == pytest.approx(int(nome.split()[1].rstrip('"')) * 25.4, abs=0.5), nome
+        assert p.ix_mm4 == pytest.approx((b * d**3 - (b - tw) * (d - 2 * tf) ** 3) / 12, rel=0.09), nome
+        assert p.area_mm2 == pytest.approx(2 * b * tf + (d - 2 * tf) * tw, rel=0.07), nome
+    assert vistos == 12
+
+
 def test_defeito_15_nenhum_relatorio_com_o_nome_antigo() -> None:
     """Sem acento o nome fica: é a marca dos arquivos trocados com o programa antigo e com as macros."""
     antigos = [f"{arquivo.name}:{i}" for arquivo in sorted((RAIZ / "backend/core").glob("*.py"))

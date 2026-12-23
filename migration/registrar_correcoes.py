@@ -24,7 +24,7 @@ PATCHES = RAIZ / "migration" / "correcoes"
 
 #: Que defeito de ``documentation/defeitos_encontrados.md`` cada arquivo corrige.
 DEFEITOS = {
-    "core/esforcos_modelo.py": [13, 16],
+    "core/esforcos_modelo.py": [13, 16, 18],
     "core/project_report.py": [15],
     "core/memorial_word.py": [15],
     "core/fatigue_report.py": [15],
@@ -39,6 +39,7 @@ DEFEITOS = {
     "core/leitura_do_modelo.py": [14],
     "macros_solidworks/exportar_lista_de_corte.bas": [14],
     "macros_solidworks/exportar_casos_de_carga.bas": [17],
+    "data/perfis_ref_gerdau_u.json": [19],
 }
 
 #: Quando o usuário autorizou cada correção (as que não estão aqui: 06/12/2026).
@@ -53,6 +54,7 @@ AUTORIZADO_EM = {
     "core/leitura_do_modelo.py": "2026-12-22",
     "macros_solidworks/exportar_lista_de_corte.bas": "2026-12-22",
     "macros_solidworks/exportar_casos_de_carga.bas": "2026-12-22",
+    "data/perfis_ref_gerdau_u.json": "2026-12-23",
 }
 
 

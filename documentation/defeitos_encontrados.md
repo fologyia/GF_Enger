@@ -113,8 +113,7 @@ original: as correções só mudam os casos descritos abaixo.
     duas tabelas (`W 8 x 15`, `W 18 x 60`…): o nome escrito como o americano (`W8X15`) é lb/ft; os outros são
     kg/m. Massa que não é de nenhuma bitola fica sem perfil (`W10X33`, `W 200 x 500`), em vez de receber a
     vizinha. As 114 bitolas de W, HP e I foram conferidas em todas as escritas. Ficou como era: com as aspas, o W
-    muito pesado (`W 12" x 158`) não é achado, porque a altura real passa da nominal; e o C americano sem par no
-    catálogo ainda recebe a bitola mais próxima.
+    muito pesado (`W 12" x 158`) não é achado, porque a altura real passa da nominal.
 17. **A macro dos casos de carga (v18) dizia que terminou bem mesmo sem as forças das vigas.** No SOLIDWORKS 2026
     SP3.2 a API do Simulation não separa as vigas: repete os esforços de uma viga só ou devolve o código 6. A
     macro terminava com as reações e sem os `-forcas.csv`, e o usuário tinha de listar as forças à mão, caso a
@@ -126,3 +125,13 @@ original: as correções só mudam os casos descritos abaixo.
     do SolidWorks e não vai para o programa. Conferida em 26 cenas de bancada com os resultados reais do modelo
     teste01 (1.274 elementos fecham). **Ainda não rodou dentro do SolidWorks**, e o formato do resultado no
     SOLIDWORKS 2024 não foi visto: lá, se for outro, vale o caminho da API.
+18. **Canal americano que o catálogo não tem recebia a bitola mais próxima.** `C4X4.5` virava `U 4" x 8,04` (20% mais
+    pesado, contra a segurança) e `C10X30` virava `U 10" x 30,80` (31% mais leve). **Corrigido** em 23/12/2026, com
+    autorização (`core/esforcos_modelo.py`): a massa tem de bater com folga de 3%; senão fica sem perfil.
+19. **`U 10" x 30,80` e `U 12" x 29,76` têm as propriedades trocadas entre si no catálogo**
+    (`data/perfis_ref_gerdau_u.json`). O de 10" traz Ix = 5.370 cm⁴, que é o do C12X20.7 (30,8 kg/m); o de 12" traz
+    Ix = 3.290 cm⁴, o do C10X20 (29,8 kg/m). A viga de 10" sai com inércia 63% maior que a real, contra a segurança.
+    **Corrigido** em 23/12/2026, com autorização: só a altura (e o nome) estava trocada, então os perfis passam a ser
+    `U 10" x 29,76` e `U 12" x 30,80`, com a área, as inércias e a massa que já tinham. Zx, Zy, J e a área da alma
+    foram recalculados pela conta do catálogo, que repete exatamente os outros dez U. Conferido com a geometria e com
+    os C10X20 e C12X20.7 americanos; a tabela da Gerdau não foi vista.
