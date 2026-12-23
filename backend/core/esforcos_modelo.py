@@ -796,6 +796,12 @@ def _u_ou_i_pela_altura_e_massa(prefixo: str, altura: float, massa: float) -> st
 _W_NAS_DUAS_TABELAS = {(8, 15), (16, 67), (18, 60), (18, 97), (18, 106), (21, 101)}
 
 
+def _altura_de_chamada(nome: str, altura_mm: float) -> float:
+    """A altura pela qual o perfil é chamado: no W é a nominal, porque a real muda com a massa (o
+    W 310 x 202 tem 341 mm); nos outros, a real."""
+    return float(re.findall(r"\d+", nome)[0]) if nome.startswith("W ") else altura_mm
+
+
 def _w_ou_hp_pela_altura_e_massa(
     prefixo: str, altura: float, massa: float, *, escrita_americana: bool = False
 ) -> str | None:
@@ -813,11 +819,11 @@ def _w_ou_hp_pela_altura_e_massa(
     altura_mm = altura * 25.4 if em_polegadas else altura
     candidatos = {}
     for nome, perfil in sc.listar_perfis().items():
-        if nome.startswith(f"{prefixo} "):
-            # O W é chamado pela altura nominal; a real muda com a massa (o W 310 x 202 tem 341 mm).
-            nominal = float(re.findall(r"\d+", nome)[0]) if prefixo == "W" else perfil.altura_mm
-            if abs(nominal - altura_mm) <= 15:
-                candidatos[nome] = perfil.massa_kg_m
+        if (
+            nome.startswith(f"{prefixo} ")
+            and abs(_altura_de_chamada(nome, perfil.altura_mm) - altura_mm) <= 15
+        ):
+            candidatos[nome] = perfil.massa_kg_m
     if not candidatos:
         return None
     # A massa americana é um número inteiro; a única com casa decimal é a do W6X8.5.
@@ -857,7 +863,8 @@ def perfil_do_nome(nome: str) -> str | None:
         candidatos = {
             n: p.massa_kg_m
             for n, p in sc.listar_perfis().items()
-            if n.startswith(f"{prefixo} ") and abs(p.altura_mm - altura) <= 15
+            if n.startswith(f"{prefixo} ")
+            and abs(_altura_de_chamada(n, p.altura_mm) - altura) <= 15  # defeito 20 do Studio
         }
         if candidatos:
             escolhido = min(candidatos, key=lambda n: abs(candidatos[n] - massa))

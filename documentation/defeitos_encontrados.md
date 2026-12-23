@@ -112,8 +112,8 @@ original: as correções só mudam os casos descritos abaixo.
     (`W 8 x 59`) ou lb/ft (`W8X31`, o W 200 x 46,1), e vale a que bate com uma bitola. Seis números existem nas
     duas tabelas (`W 8 x 15`, `W 18 x 60`…): o nome escrito como o americano (`W8X15`) é lb/ft; os outros são
     kg/m. Massa que não é de nenhuma bitola fica sem perfil (`W10X33`, `W 200 x 500`), em vez de receber a
-    vizinha. As 114 bitolas de W, HP e I foram conferidas em todas as escritas. Ficou como era: com as aspas, o W
-    muito pesado (`W 12" x 158`) não é achado, porque a altura real passa da nominal.
+    vizinha. As 114 bitolas de W, HP e I foram conferidas em todas as escritas. Com as aspas, o W
+    pesado ficou para o defeito 20.
 17. **A macro dos casos de carga (v18) dizia que terminou bem mesmo sem as forças das vigas.** No SOLIDWORKS 2026
     SP3.2 a API do Simulation não separa as vigas: repete os esforços de uma viga só ou devolve o código 6. A
     macro terminava com as reações e sem os `-forcas.csv`, e o usuário tinha de listar as forças à mão, caso a
@@ -135,3 +135,8 @@ original: as correções só mudam os casos descritos abaixo.
     `U 10" x 29,76` e `U 12" x 30,80`, com a área, as inércias e a massa que já tinham. Zx, Zy, J e a área da alma
     foram recalculados pela conta do catálogo, que repete exatamente os outros dez U. Conferido com a geometria e com
     os C10X20 e C12X20.7 americanos; a tabela da Gerdau não foi vista.
+20. **O W pesado com aspas saía sem perfil ou como a bitola de baixo.** O W é chamado pela altura nominal, mas a busca
+    usava a real, que cresce com a massa: `W 12" x 158` não era achado, `W 12" x 143` virava `W 310 x 129,0` (10% mais
+    leve) e `W 14" x 202` virava `W 310 x 202,0`. **Corrigido** em 23/12/2026, com autorização
+    (`core/esforcos_modelo.py`): vale a altura nominal, como já era sem as aspas. Todas as bitolas de W do catálogo
+    conferidas; U, I e HP não mudaram.

@@ -2219,6 +2219,24 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
 - **No ar** em 23/12/2026: `main` e VPS no commit `16fcaa8`, release `r1798049829471`. Na VPS a lista sai em 12 ms e a foto
   em 0,3 s na primeira vez.
 
+### 11.50. Perfil W pesado escrito com aspas (23/12/2026)
+
+- **Corrigido, com autorização** (defeito 20, `core/esforcos_modelo.py`): `W 12" x 158` não era achado e `W 12" x 143`
+  virava a bitola de baixo. Com as aspas, o W passou a ser procurado pela altura nominal, como já era sem elas. Nenhum
+  documento do site usava essa escrita.
+- **Excel da lista de material:** conferido, sem defeito. Os totais da aba Resumo já saem arredondados (`1 211 kg`).
+- **Rascunho que nunca foi gravado:** a pasta do ramo `codex/vento-estruturas-abertas` (14/12, 132 commits atrás da
+  `main`) tem 12 arquivos alterados sem commit, com a página Vento em estruturas abertas refeita: perfis do catálogo,
+  identificação no memorial e resultados em abas. As telas mudaram depois; para aproveitar, é preciso refazer sobre a
+  `main`. Não apagar essa pasta antes disso.
+- **Validação:** servidor 7.843 testes e telas 151, sem falha; `ruff` e `mypy` limpos. Nada do frontend mudou.
+  A bateria do servidor cai de 20 para 6 minutos com `-n 8`. As telas devem rodar uma bateria por vez: com três na mesma
+  máquina (duas de outra sessão) a memória livre caiu a 0,5 GB e dois testes de `ligacoes-metalicas` falharam uma vez
+  cada, num deles porque uma parte do programa não chegou do servidor de desenvolvimento. Repetidos, passaram (vinte
+  vezes seguidas o da emenda de pilar).
+- **No ar** em 23/12/2026: `main` e VPS no commit `362c68e`, release `r1798063417353`. Conferido no servidor:
+  `W 12" x 143` e `W 12" x 158` dão a bitola certa.
+
 ### 11.51. Projetos e Documentação refeitos (23/12/2026)
 
 - **Pedido do usuário:** as telas de projetos e de documentos pareciam antigas, pouco funcionais e contraintuitivas.
