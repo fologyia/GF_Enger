@@ -7,7 +7,8 @@ import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
 import { api, dados } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
 
-import { Caixa, ErroProjeto, Escolha, EsperaProjeto, grade, PaginaProjeto, TabelaProjeto, Texto, texto } from "./ProjetoUI"
+import { MolduraDoProjeto } from "./MolduraDoProjeto"
+import { Caixa, ErroProjeto, Escolha, EsperaProjeto, grade, TabelaProjeto, Texto, texto } from "./ProjetoUI"
 import { parametros, useEdicaoProjeto, type Projetos } from "./projeto-consultas"
 
 type Grandeza = NonNullable<Projetos["CapituloExterno"]["entradas"]>[number]
@@ -24,9 +25,9 @@ export function CentroDosCalculosExternos() {
     queryKey: ["calculos-externos", id], enabled: !!id,
     queryFn: () => dados(api.GET("/api/v1/projects/{projeto_id}/external-calculations", { params: parametros(id!) }), "project.readError"),
   })
-  return <PaginaProjeto titulo="project.external">
+  return <MolduraDoProjeto titulo="project.external" ajuda="projectPage.externalHelp">{() => <>
     {id && consulta.data ? <Editor key={id} id={id} dados={consulta.data} /> : <EsperaProjeto id={id} erro={consulta.error} />}
-  </PaginaProjeto>
+  </>}</MolduraDoProjeto>
 }
 
 function Editor({ id, dados }: { id: string; dados: Projetos["VisaoDosExternos"] }) {

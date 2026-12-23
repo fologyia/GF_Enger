@@ -207,6 +207,10 @@ export const obterProjeto = async (id: string) =>
 export const criarProjeto = (nome: string, descricao = "") =>
   dados(api.POST("/api/v1/projects", { body: { nome, descricao, responsavel: "" } }), "Não foi possível criar.")
 
+/** Troca só o nome do projeto. */
+export const renomearProjeto = (id: string, nome: string) =>
+  dados(api.PATCH("/api/v1/projects/{projeto_id}", { params: { path: { projeto_id: id } }, body: { nome } }), "O projeto não foi renomeado.")
+
 /** O projeto inteiro num arquivo (backup): documentos com versão e revisões e as seções salvas que usam. */
 export const exportarProjeto = (id: string) =>
   dados(api.GET("/api/v1/projects/{projeto_id}/export", { params: { path: { projeto_id: id } } }), "O projeto não foi exportado.")

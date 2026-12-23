@@ -12,8 +12,8 @@ export const rota = (projetoId: string, caminho: string) => `/api/v1/projects/${
 
 export const vistasProjeto: Partial<Record<ResumoDeDocumento["tipo"], Modulo>> = {
   project_data: "ferramenta:plataforma/gestao_projetos", design_basis: "ferramenta:plataforma/base_tecnica",
-  external_calc: "ferramenta:plataforma/calculos_manuais", document_links: "ferramenta:plataforma/painel_industrial",
-  linked_check: "ferramenta:plataforma/painel_industrial",
+  external_calc: "ferramenta:plataforma/calculos_manuais", document_links: "ferramenta:plataforma/painel_industrial/vinculos",
+  linked_check: "ferramenta:plataforma/painel_industrial/vinculos",
   frame_loads: "ferramenta:cargas/cargas_esqueleto",
   open_wind: "ferramenta:cargas/vento_estrutura_aberta",
   building_wind: "ferramenta:cargas/vento_nbr6123",
@@ -60,6 +60,16 @@ export const vistasProjeto: Partial<Record<ResumoDeDocumento["tipo"], Modulo>> =
   tanks_and_lines: "ferramenta:fluidos/tanques_e_linhas",
   closed_circuit: "ferramenta:termica/circuito_fechado",
   transient_heat: "ferramenta:termica/calor_no_tempo",
+}
+
+/** A página de um projeto: o resumo dele, com o menu do projeto ao lado. */
+export const PAGINA_DO_PROJETO: Modulo = "ferramenta:plataforma/painel_industrial"
+
+export function abrirPaginaDoProjeto(id: string, vista: Modulo = PAGINA_DO_PROJETO) {
+  const estacao = useEstacao.getState()
+  if (estacao.projetoId !== id) estacao.abrirProjeto(id)
+  if (estacao.passoAPasso) estacao.definirPassoAPasso(false)
+  estacao.irPara(vista)
 }
 
 export function useCarteira(responsavel = "") {

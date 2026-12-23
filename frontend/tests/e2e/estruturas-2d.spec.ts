@@ -11,7 +11,7 @@ async function novoProjeto(page: Page, nome: string): Promise<string> {
   await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`${nome} ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
-  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
+  await expect(page.getByTestId("pagina-do-projeto")).toBeVisible()
   await expect(page.getByTestId("trocar-area")).toBeVisible()
   const lerProjeto = () => page.evaluate(() => {
     const salvo = localStorage.getItem("gbenger-studio:estacao")
@@ -155,7 +155,7 @@ test("modo Forças: cartão de leitura com legenda, extremos e valor sob o curso
   const criado = await request.post(`/api/v1/projects/${projeto}/documents`, { data: { tipo: "assembly", nome: "Viga", conteudo: { portico } } })
   expect(criado.ok()).toBeTruthy()
   await page.reload()
-  await page.locator('button[title^="Estrutura · versão"]').click()
+  await page.getByTestId("pagina-do-projeto").getByRole("row", { name: /^Viga / }).getByRole("button", { name: "Viga", exact: true }).click()
   await page.getByTestId("modo-Forças").click()
 
   const cartao = page.getByTestId("cartao-de-leitura")
@@ -286,7 +286,7 @@ test("peça que não passa: a lâmpada abre a sugestão de seção, e usar a sug
   const criado = await request.post(`/api/v1/projects/${projeto}/documents`, { data: { tipo: "assembly", nome: "Viga fraca", conteudo: { portico } } })
   expect(criado.ok()).toBeTruthy()
   await page.reload()
-  await page.locator('button[title^="Estrutura · versão"]').click()
+  await page.getByTestId("pagina-do-projeto").getByRole("row", { name: /^Viga fraca / }).getByRole("button", { name: "Viga fraca", exact: true }).click()
   await page.getByTestId("modo-Forças").click()
 
   await expect(page.getByTestId("peca-P1")).toHaveAttribute("data-faixa", "falha")

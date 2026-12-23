@@ -2,78 +2,19 @@ import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Botao } from "@/components/ui"
+import { Botao, cx } from "@/components/ui"
 import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
 import { PaginaDaSequencia } from "@/modules/modelo/Sequencia"
-import { useModulos, useProjeto } from "@/services/consultas"
+import { useProjeto } from "@/services/consultas"
 import { useEstacao } from "@/stores/workspace"
-import { vistaDaFerramenta } from "@/layouts/NavegacaoDeModulos"
-import { tituloNoIdioma } from "@/idioma"
 
-import { Caixa, ErroProjeto, Escolha, EsperaProjeto, grade, linhas, Numero, objeto, PaginaProjeto, PaineisProjeto, TabelaProjeto, Texto, texto } from "./ProjetoUI"
+import { Atalho } from "./Atalho"
+import { MolduraDoProjeto, Quadro, SECAO, Situacao } from "./MolduraDoProjeto"
+import { ErroProjeto, Escolha, EsperaProjeto, grade, linhas, Numero, objeto, TabelaProjeto, Texto, texto } from "./ProjetoUI"
 import { pedido, useDadosTecnicos, useEdicaoProjeto, usePainel, type Projetos } from "./projeto-consultas"
 
-function Atalho({ pagina, nome }: { pagina: unknown; nome?: string }) {
-  const estacao = useEstacao()
-  const { data } = useModulos()
-  const id = texto(pagina).split("/").at(-1)?.replace(/\.py$/, "")
-  const modulo = data?.find((m) => m.ferramentas.some((f) => f.id === id))
-  const ferramenta = modulo?.ferramentas.find((f) => f.id === id)
-  if (!modulo || !ferramenta) return nome
-  return <Botao disabled={!modulo.liberado || ferramenta.situacao !== "disponivel"}
-    title={modulo.motivo_bloqueio ?? undefined}
-    onClick={() => { const vista = vistaDaFerramenta(modulo, ferramenta); if (vista) estacao.irPara(vista) }}>
-    {nome || tituloNoIdioma(ferramenta.titulo)}
-  </Botao>
-}
-
-export function CentroDoPainel() {
-  const id = useEstacao((s) => s.projetoId)
-  const painel = usePainel(id)
-  return <PaginaProjeto titulo="project.dashboard">
-    {painel.data && id ? <PaineisProjeto key={id} paineis={[
-      ["project.integrity", <Integridade id={id} painel={painel.data} />],
-      ["project.links", <Vinculos id={id} />],
-    ]} /> : <EsperaProjeto id={id} erro={painel.error} />}
-  </PaginaProjeto>
-}
-
-function Integridade({ id, painel }: { id: string; painel: Projetos["PainelDoProjeto"] }) {
-  const { t } = useTranslation()
-  const estacao = useEstacao()
-  const { data: projeto } = useProjeto(id)
-  const { data: modulos } = useModulos()
-  const consolidacao = objeto(painel.integridade.consolidacao)
-  return <>
-    <div className="flex flex-wrap items-center gap-3">
-      <strong>{projeto?.nome}</strong><span>{painel.situacao}</span>
-      <span>{texto(consolidacao.estado)}</span>
-      <Botao onClick={() => estacao.irPara("ferramenta:plataforma/central_validacao")}>{t("project.validation")}</Botao>
-    </div>
-    <Caixa nome="project.next">
-      <ul className="space-y-2">{painel.proximos_passos.map((p, i) => <li key={i}>
-        <strong>{texto(p.titulo)}</strong> {texto(p.detalhe)} <Atalho pagina={p.pagina} />
-      </li>)}</ul>
-    </Caixa>
-    <Caixa nome="project.integrity">
-      <TabelaProjeto colunas={["project.name", "project.status", "project.details"]}
-        linhas={linhas(painel.integridade.verificacoes).map((r) => [
-          texto(r.verificacao ?? r.titulo), texto(r.estado), texto(r.motivo ?? r.detalhe),
-        ])} />
-      {!!linhas(painel.integridade.sem_verificacao).length && <p className="mt-2 text-warn">
-        {t("project.unchecked", { itens: linhas(painel.integridade.sem_verificacao).map((r) => texto(r.rotulo)).join(", ") })}
-      </p>}
-    </Caixa>
-    <Caixa nome="project.modules">
-      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{modulos?.filter((m) => m.id !== "plataforma").map((m) =>
-        <li key={m.id}>
-          <Botao disabled={!m.liberado} title={m.motivo_bloqueio ?? undefined} onClick={() => estacao.irPara(`modulo:${m.id}`)}>
-            {tituloNoIdioma(m.titulo)}
-          </Botao>
-          <p className="text-muted">{m.ferramentas.filter((f) => f.situacao === "disponivel").length} {t("project.tools")}</p>
-        </li>)}</ul>
-    </Caixa>
-  </>
+export function CentroDosVinculos() {
+  return <MolduraDoProjeto titulo="project.links" ajuda="projectPage.linksHelp">{(id) => <Vinculos key={id} id={id} />}</MolduraDoProjeto>
 }
 
 export function CentroDoRoteiro() {
@@ -93,12 +34,12 @@ export function CentroDoRoteiro() {
 }
 
 export function CentroDaValidacao() {
-  const id = useEstacao((s) => s.projetoId)
+  return <MolduraDoProjeto titulo="projectPage.check" ajuda="projectPage.checkHelp">{(id) => <Conferencia key={id} id={id} />}</MolduraDoProjeto>
+}
+
+function Conferencia({ id }: { id: string }) {
   const { data, error } = usePainel(id)
-  return <PaginaProjeto titulo="project.validation">
-    <CasosDeAceite />
-    {id && data ? <Validacao key={id} id={id} painel={data} /> : <EsperaProjeto id={id} erro={error} />}
-  </PaginaProjeto>
+  return data ? <><Validacao id={id} painel={data} /><CasosDeAceite /></> : <EsperaProjeto erro={error} />
 }
 
 function CasosDeAceite() {
@@ -108,7 +49,7 @@ function CasosDeAceite() {
     queryKey: ["casos-de-aceite"], enabled: aberto, staleTime: 60_000,
     queryFn: () => pedido<{ total: number; aprovados: number; casos: unknown[][] }>("/api/v1/platform/project-calculation-acceptance", "GET"),
   })
-  return <details className="rounded border border-line bg-panel p-2" onToggle={(e) => setAberto(e.currentTarget.open)}>
+  return <details className="rounded-[9px] border border-line bg-panel px-4 py-2.5" onToggle={(e) => setAberto(e.currentTarget.open)}>
     <summary className="cursor-pointer font-medium">
       {t("project.acceptance")} {consulta.data && `· ${consulta.data.aprovados}/${consulta.data.total}`}
     </summary>
@@ -118,53 +59,78 @@ function CasosDeAceite() {
   </details>
 }
 
+const GRAVIDADE: Record<string, string> = { Bloqueio: "border-err/50 text-err", "Atenção": "border-warn/60 text-warn", "Pendência": "border-accent/50 text-accent" }
+
+/** A parte do projeto onde se resolve cada categoria de achado do servidor. */
+const ONDE_RESOLVER: Record<string, keyof typeof SECAO> = {
+  "Identificação": "dados", "Responsabilidades": "dados", "Base de projeto": "dados", "Critério numérico": "dados", "Escopo físico": "dados",
+  "Normas": "dados", "Materiais": "dados", "Cálculos": "memorial", "Registros técnicos": "memorial", "Resultado técnico": "memorial",
+}
+
 function Validacao({ id, painel }: { id: string; painel: Projetos["PainelDoProjeto"] }) {
   const { t } = useTranslation()
+  const irPara = useEstacao((s) => s.irPara)
   const [filtro, setFiltro] = useState("")
   const [motivo, setMotivo] = useState("")
   const edicao = useEdicaoProjeto(id, "validacao")
   const versao = painel.documento?.versao ?? 0
   const contagens = objeto(painel.validacao.contagens)
   const achados = linhas(painel.validacao.achados)
-  return <>
-    <p><strong>{texto(painel.validacao.prontidao)}</strong> · {t("project.documentIndex", { valor: painel.validacao.indice_documental })}</p>
-    <p className="text-muted">{texto(painel.validacao.aviso)}</p>
-    <ul className="flex flex-wrap gap-4">{Object.entries(contagens).map(([chave, valor]) =>
-      <li key={chave}>{chave} <strong>{texto(valor)}</strong></li>)}</ul>
-    <Caixa nome="project.findings">
-      <Escolha nome="project.severity" valor={filtro} mudar={setFiltro} opcoes={[
-        ["", t("project.all")], ...Object.keys(contagens).map((c): [string, string] => [c, c]),
-      ]} />
-      <ul className="divide-y divide-line">
-        {achados.filter((a) => !filtro || a.severidade === filtro).map((a) => {
-          const gerado = painel.checklist.some((i) => i.origem_validacao === a.chave)
-          return <li key={texto(a.id)} className="space-y-1 py-2">
-            <strong>{texto(a.severidade)} · {texto(a.titulo)}</strong>
-            <p>{texto(a.detalhe)} {texto(a.recomendacao)}</p>
-            <div className="flex flex-wrap gap-2">
-              <Atalho pagina={a.origem} />
-              <Botao disabled={gerado || edicao.isPending}
-                onClick={() => edicao.mutate({ subrota: "checklist/findings", metodo: "POST", corpo: { versao, chave: a.chave } })}>
-                {t(gerado ? "project.inChecklist" : "project.toChecklist")}
-              </Botao>
-            </div>
-          </li>
-        })}
-      </ul>
-    </Caixa>
-    <Caixa nome="project.workflow">
-      <p className="mb-2 font-medium">{painel.situacao}</p>
-      <Texto nome="project.reason" valor={motivo} mudar={setMotivo} />
-      <ul className="divide-y divide-line">{painel.transicoes.map((x) => <li key={texto(x.destino)} className="space-y-1 py-2">
-        <Botao disabled={!x.permitida || edicao.isPending} onClick={() =>
-          edicao.mutate({ subrota: "workflow", metodo: "PUT", corpo: { versao, destino: x.destino, motivo } })}>
-          {texto(x.destino)}
-        </Botao>
-        <p className="text-warn">{[x.impedimentos, x.avisos].flat().map(texto).filter(Boolean).join(" ")}</p>
-      </li>)}</ul>
-    </Caixa>
-    <ErroProjeto erro={edicao.error} />
-  </>
+  const consolidacao = objeto(painel.integridade.consolidacao)
+  const semVerificacao = linhas(painel.integridade.sem_verificacao)
+  return <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
+    <div className="flex min-w-0 flex-col gap-4">
+      <Quadro titulo={t("project.findings")} ajuda={texto(painel.validacao.aviso)}>
+        <div role="group" aria-label={t("project.severity")} className="mb-2 flex flex-wrap gap-1.5">
+          {[["", t("project.all"), achados.length] as const, ...Object.entries(contagens).map(([c, n]) => [c, c, n] as const)].map(([chave, nome, n]) =>
+            <button key={chave} type="button" aria-pressed={filtro === chave} onClick={() => setFiltro(chave)}
+              className={cx("h-8 rounded-full border px-3", filtro === chave ? "border-accent bg-accent-soft font-semibold text-accent" : "border-line hover:bg-surface")}>{nome} <span className="tabular-nums">{texto(n)}</span></button>)}
+        </div>
+        <ul className="divide-y divide-line">
+          {achados.filter((a) => !filtro || a.severidade === filtro).map((a) => {
+            const onde = ONDE_RESOLVER[texto(a.categoria)]
+            const gerado = painel.checklist.some((i) => i.origem_validacao === a.chave)
+            return <li key={texto(a.id)} className="flex flex-wrap items-start gap-x-4 gap-y-2 py-3">
+              <span className={cx("mt-px w-24 shrink-0 rounded-full border text-center text-[11.5px] font-semibold", GRAVIDADE[texto(a.severidade)] ?? "border-line text-muted")}>{texto(a.severidade)}</span>
+              <div className="min-w-72 flex-1"><p className="font-semibold">{texto(a.titulo)}</p><p className="max-w-[80ch] text-muted">{texto(a.detalhe)} {texto(a.recomendacao)}</p></div>
+              <div className="flex gap-2">
+                {onde && <Botao onClick={() => irPara(SECAO[onde])}>{t("projectPage.fix")}</Botao>}
+                <Botao disabled={gerado || edicao.isPending}
+                  onClick={() => edicao.mutate({ subrota: "checklist/findings", metodo: "POST", corpo: { versao, chave: a.chave } })}>
+                  {t(gerado ? "project.inChecklist" : "project.toChecklist")}
+                </Botao>
+              </div>
+            </li>
+          })}
+        </ul>
+      </Quadro>
+      <Quadro titulo={t("project.integrity")} ajuda={texto(consolidacao.texto)}>
+        <TabelaProjeto colunas={["project.name", "project.status", "project.details"]}
+          linhas={linhas(painel.integridade.verificacoes).map((r) => [
+            texto(r.verificacao ?? r.titulo), texto(r.estado), texto(r.motivo ?? r.detalhe),
+          ])} />
+        {!!semVerificacao.length && <p className="mt-2 text-warn">{t("project.unchecked", { itens: semVerificacao.map((r) => texto(r.rotulo)).join(", ") })}</p>}
+      </Quadro>
+    </div>
+    <div className="flex min-w-0 flex-col gap-4">
+      <Quadro titulo={t("projectPage.readiness")}>
+        <p className="font-semibold">{texto(painel.validacao.prontidao)}</p>
+        <p className="mt-1 text-muted">{t("project.documentIndex", { valor: painel.validacao.indice_documental })}</p>
+      </Quadro>
+      <Quadro titulo={t("project.workflow")}>
+        <div className="mb-3"><Situacao nome={painel.situacao} /></div>
+        <Texto nome="project.reason" valor={motivo} mudar={setMotivo} />
+        <ul className="mt-3 flex flex-col gap-3">{painel.transicoes.map((x) => <li key={texto(x.destino)}>
+          <Botao disabled={!x.permitida || edicao.isPending} onClick={() =>
+            edicao.mutate({ subrota: "workflow", metodo: "PUT", corpo: { versao, destino: x.destino, motivo } })}>
+            {texto(x.destino)}
+          </Botao>
+          <p className="mt-1 text-[12px] text-warn">{[x.impedimentos, x.avisos].flat().map(texto).filter(Boolean).join(" ")}</p>
+        </li>)}</ul>
+      </Quadro>
+      <ErroProjeto erro={edicao.error} />
+    </div>
+  </div>
 }
 
 function Vinculos({ id }: { id: string }) {
@@ -188,7 +154,7 @@ function Vinculos({ id }: { id: string }) {
   const operar = (subrota: string, corpo: object, metodo = "POST") =>
     edicao.mutate({ subrota, metodo, corpo: { ...corpo, versao } })
   return <>
-    <Caixa nome="project.displacement">
+    <Quadro titulo={t("project.displacement")}>
       <form className="space-y-2" onSubmit={(e) => {
         e.preventDefault()
         operar("linked-checks", { nome, altura_m: altura, pisos })
@@ -218,8 +184,8 @@ function Vinculos({ id }: { id: string }) {
           </li>
         })}
       </ol>
-    </Caixa>
-    {!!Object.keys(resultados).length && <Caixa nome="project.links">
+    </Quadro>
+    {!!Object.keys(resultados).length && <Quadro titulo={t("projectPage.linkValues")}>
       <form className="space-y-2" onSubmit={(e) => {
         e.preventDefault()
         if (selecionada) operar("document-links", { destino: alvo, entrada, modo,
@@ -248,7 +214,7 @@ function Vinculos({ id }: { id: string }) {
             subrota: `document-links/${x.id}?versao=${versao}`, metodo: "DELETE",
           })}>{t("project.remove")}</Botao>,
         ])} />
-    </Caixa>}
+    </Quadro>}
     <ErroProjeto erro={edicao.error} />
   </>
 }

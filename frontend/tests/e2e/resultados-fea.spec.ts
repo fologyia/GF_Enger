@@ -81,9 +81,9 @@ test("lê os resultados do SolidWorks, mostra a peça em 3D, emite o Word e guar
   await expect(page.getByText("Cálculo registrado no projeto.")).toBeVisible()
   await page.keyboard.press("Escape")
   // Os arquivos enviados viajam com o projeto, mas não aparecem como documentos; o estudo abre de lá na bancada.
-  await page.goto("/#overview")
+  await page.goto("/#documentation")
   await expect(page.getByTestId(/^documento-/)).toHaveCount(1)
-  await page.getByRole("main").getByRole("cell", { name: "Bloco de teste" }).click()
+  await page.getByTestId(/^documento-/).filter({ hasText: "Bloco de teste" }).click()
   await expect(resposta).toContainText("240,0 MPa")
 
   await page.getByTestId("abrir-estudo").click()

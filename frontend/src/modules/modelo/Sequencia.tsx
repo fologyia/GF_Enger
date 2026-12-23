@@ -70,6 +70,12 @@ export function useSequencia(id?: string | null) {
   }
 }
 
+/** O passo a passo está ligado e a tela aberta faz parte dele: as etapas ficam no lugar das ferramentas e do menu do projeto. */
+export function useGuiada(sequencia: ReturnType<typeof useSequencia>) {
+  const { passoAPasso, modulo } = useEstacao()
+  return passoAPasso && !!sequencia.dados && (!!sequencia.atual || modulo === PAGINA_DA_SEQUENCIA)
+}
+
 /** Ir a uma etapa por aqui liga o passo a passo: a lista da esquerda passa a ser a das etapas. */
 function useAbrirEtapa() {
   const { irPara, definirPassoAPasso } = useEstacao()

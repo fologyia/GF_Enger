@@ -12,7 +12,7 @@ import { Cartoes, Colunas, Grupo, Titulo, useFerramentas } from "../pecas"
 import { GrupoDasRecebidas } from "./comuns"
 import type { Casa } from "./tipos"
 
-const DESENHOS: Record<string, NomeDoDesenho> = {
+export const DESENHOS: Record<string, NomeDoDesenho> = {
   rede_de_tubos: "rede", montador_fluidos: "tubo", tanques_e_linhas: "tanque", montador_termico: "trocador", circuito_fechado: "circuito",
   calor_no_tempo: "tempo", montador_processos: "processo",
 }

@@ -8,7 +8,7 @@ import { obterDocumento } from "@/services/api"
 import { deDocumento, moduloDaAba, MODULOS_DE_DOCUMENTO, MUDARAM, useEstacao, VISTA_DO_CADERNO, type Aba, type Modulo } from "@/stores/workspace"
 
 const FIXAS: readonly string[] = ["overview", "library", "documentation", "settings"]
-const COMPOSTAS = /^(modulo|ferramenta):[a-z0-9_]+(\/[a-z0-9_]+)?$/
+const COMPOSTAS = /^(modulo|ferramenta):[a-z0-9_]+(\/[a-z0-9_]+){0,2}$/
 
 type Estado = Pick<ReturnType<typeof useEstacao.getState>, "modulo" | "abas" | "abaAtiva"> & { caderno?: string | null }
 

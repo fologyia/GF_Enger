@@ -7,7 +7,7 @@ test("renomeia o documento pela aba e pelo explorador", async ({ page }) => {
   await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Renomear ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
-  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
+  await expect(page.getByTestId("pagina-do-projeto")).toBeVisible()  // projeto criado e aberto
   await page.getByTestId("nova-montagem").click()
   await page.getByTestId("nova-montagem-solidos").click()
   const aba = page.getByRole("tablist", { name: "Documentos abertos" })
@@ -43,22 +43,26 @@ test("exporta o projeto num arquivo e importa como projeto novo", async ({ page 
   const nome = `Backup ${Date.now()}`
   await page.getByTestId("nome-do-projeto").fill(nome)
   await page.getByTestId("criar-projeto").click()
-  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
+  await expect(page.getByTestId("pagina-do-projeto")).toBeVisible()  // projeto criado e aberto
   await page.getByTestId("nova-montagem").click()
   await page.getByTestId("nova-montagem-solidos").click()
   // A montagem abre quando o servidor responde; só então ir para Projetos (senão ela puxa a tela de volta).
   await expect(page.getByRole("tab", { name: /Montagem/ }).first()).toBeVisible()
   await irParaTela(page, "Projetos")
+  await page.getByTestId("projetos").getByRole("button", { name: new RegExp(nome) }).click()
   await expect(page.locator("tbody tr", { hasText: "Montagem" })).toHaveCount(1)
 
   const [baixado] = await Promise.all([page.waitForEvent("download"), page.getByTestId("exportar-projeto").click()])
   expect(baixado.suggestedFilename()).toBe(`${nome}.gbenger.json`)
   await expect(page.getByText(`Projeto ${nome} exportado (1 documentos`).first()).toBeVisible()
 
+  await irParaTela(page, "Projetos")
   await page.getByTestId("arquivo-de-projeto").setInputFiles(await baixado.path())
   await expect(page.getByText(`Projeto ${nome} importado como projeto novo.`).first()).toBeVisible()
-  await expect(page.getByRole("button", { name: new RegExp(`^${nome}`) })).toHaveCount(2)
+  // O importado já abre na página dele.
   await expect(page.locator("tbody tr", { hasText: "Montagem" })).toHaveCount(1)
+  await irParaTela(page, "Projetos")
+  await expect(page.getByTestId("projetos").getByRole("button", { name: new RegExp(nome) })).toHaveCount(2)
 
   await page.getByTestId("arquivo-de-projeto").setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from("não é json") })
   await expect(page.getByText("O arquivo não é um projeto do GBEnger Studio.").first()).toBeVisible()
@@ -70,7 +74,7 @@ test("exclui a montagem e o projeto, sempre perguntando antes", async ({ page })
   const nome = `Excluir ${Date.now()}`
   await page.getByTestId("nome-do-projeto").fill(nome)
   await page.getByTestId("criar-projeto").click()
-  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
+  await expect(page.getByTestId("pagina-do-projeto")).toBeVisible()
   await page.getByTestId("nova-montagem").click()
   await page.getByTestId("nova-montagem-solidos").click()
   const aba = page.getByRole("tablist", { name: "Documentos abertos" })
@@ -91,12 +95,13 @@ test("exclui a montagem e o projeto, sempre perguntando antes", async ({ page })
   await expect(aba.getByRole("tab", { name: "Montagem" })).toHaveCount(0)
 
   await irParaTela(page, "Projetos")
-  await expect(page.getByRole("button", { name: new RegExp(`^${nome}`) })).toHaveCount(1)
+  await expect(page.getByTestId("projetos").getByRole("button", { name: new RegExp(nome) })).toHaveCount(1)
+  await page.getByTestId("projetos").getByRole("button", { name: new RegExp(nome) }).click()
   page.once("dialog", (d) => { expect(d.message()).toContain("Exportar antes"); void d.accept() })
   await page.getByTestId("excluir-projeto").click()
   await expect(page.getByText(`Projeto "${nome}" excluído.`).first()).toBeVisible()
-  await expect(page.getByRole("button", { name: new RegExp(`^${nome}`) })).toHaveCount(0)
+  await expect(page.getByTestId("projetos").getByRole("button", { name: new RegExp(nome) })).toHaveCount(0)
 
   await page.reload()
-  await expect(page.getByRole("button", { name: new RegExp(`^${nome}`) })).toHaveCount(0)
+  await expect(page.getByTestId("projetos").getByRole("button", { name: new RegExp(nome) })).toHaveCount(0)
 })

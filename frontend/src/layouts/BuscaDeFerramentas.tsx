@@ -5,10 +5,10 @@ import { useRef, useState, type KeyboardEvent, type RefObject } from "react"
 import { BotaoIcone } from "@/components/ui"
 import { tituloNoIdioma } from "@/idioma"
 import type { ModuloDoCatalogo } from "@/services/api"
-import { abrirDocumentoDoProjeto } from "@/modules/plataforma/projeto-consultas"
+import { abrirDocumentoDoProjeto, abrirPaginaDoProjeto } from "@/modules/plataforma/projeto-consultas"
 import { useProjetos } from "@/services/consultas"
 import { motivoDeBloqueio } from "@/services/liberacao"
-import { useEstacao, type Modulo } from "@/stores/workspace"
+import type { Modulo } from "@/stores/workspace"
 
 import { situacaoDaFerramenta, vistaDaFerramenta } from "./NavegacaoDeModulos"
 
@@ -110,10 +110,7 @@ export function BuscaDeFerramentas({ dialogo, modulos, carregando, erro, abrir }
         </li>)}
         {achados.length > 0 && <li className={SEPARADOR}>{t("shell.foundProjects")}</li>}
         {achados.map((p) => <li key={p.id}>
-          <button type="button" className={LINHA} onClick={() => fazer(() => {
-            useEstacao.getState().abrirProjeto(p.id)
-            useEstacao.getState().irPara("overview")
-          })}>
+          <button type="button" className={LINHA} onClick={() => fazer(() => abrirPaginaDoProjeto(p.id))}>
             <span className="truncate">{p.nome}</span><span className="shrink-0 text-[11px] text-muted">{t("area.documents", { count: p.documentos.length })}</span>
           </button>
         </li>)}

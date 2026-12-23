@@ -12,7 +12,7 @@ async function novoProjeto(page: Page, nome: string): Promise<string> {
   await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`${nome} ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
-  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
+  await expect(page.getByTestId("pagina-do-projeto")).toBeVisible()  // projeto criado e aberto
   await expect(page.getByTestId("trocar-area")).toBeVisible()
   const lerProjeto = () => page.evaluate(() => {
     const salvo = localStorage.getItem("gbenger-studio:estacao")
@@ -36,7 +36,7 @@ test("a viga de Vigas e eixos abre em Estruturas e é gravada como estrutura", a
   const doc = (await criado.json()) as { id: string }
 
   await page.reload()
-  await page.locator('button[title^="Estrutura (viga) · versão"]').click()
+  await page.getByTestId("pagina-do-projeto").getByRole("row", { name: /^Viga do piso / }).getByRole("button", { name: "Viga do piso", exact: true }).click()
   await expect(page.getByTestId("estado-do-conjunto")).toHaveText("Isostático")
   // As reações já estão no desenho, no modo Montar.
   await expect(page.getByTestId("modo-Montar")).toHaveAttribute("aria-selected", "true")
@@ -141,7 +141,7 @@ test("diagramas nas barras: valor nos extremos, leitura sob o mouse, escala e en
   const criado = await request.post(`/api/v1/projects/${projeto}/documents`, { data: { tipo: "assembly", nome: "Viga", conteudo: { portico } } })
   expect(criado.ok()).toBeTruthy()
   await page.reload()
-  await page.locator('button[title^="Estrutura · versão"]').click()
+  await page.getByTestId("pagina-do-projeto").getByRole("row", { name: /^Viga / }).getByRole("button", { name: "Viga", exact: true }).click()
   await page.getByTestId("modo-Forças").click()
 
   await page.getByTestId("caso-mostrado").selectOption("ELU")

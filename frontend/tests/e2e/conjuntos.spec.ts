@@ -10,7 +10,7 @@ test("Avançado: carrega o exemplo, resolve, edita a força, salva e reabre o co
   await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Conjunto E2E ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
-  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
+  await expect(page.getByTestId("pagina-do-projeto")).toBeVisible()  // projeto criado e aberto
   await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   await page.getByTestId("modo-Avançado").click()
@@ -68,7 +68,7 @@ test("desenha uma viga biapoiada e vê as forças", async ({ page }) => {
   await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Conjunto desenhado ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
-  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
+  await expect(page.getByTestId("pagina-do-projeto")).toBeVisible()  // projeto criado e aberto
   await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   await expect(page.getByTestId("guia-do-que-falta")).toContainText("Desenhe uma peça")
@@ -123,7 +123,7 @@ test("duas peças ligadas por pino: reações, momento e salvar/reabrir", async 
   await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Conjunto com pino ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
-  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
+  await expect(page.getByTestId("pagina-do-projeto")).toBeVisible()  // projeto criado e aberto
   await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   await expect(page.getByTestId("guia-do-que-falta")).toContainText("Desenhe uma peça")
@@ -199,7 +199,7 @@ test("P3: λ máximo, governante e a troca de governante com a chapa A reforçad
   await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Trajetória ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
-  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
+  await expect(page.getByTestId("pagina-do-projeto")).toBeVisible()  // projeto criado e aberto
   await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   await page.getByTestId("modo-Avançado").click()
@@ -237,7 +237,7 @@ test("P4: duas molas paralelas dividem a força pela rigidez", async ({ page }) 
   await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Molas ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
-  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
+  await expect(page.getByTestId("pagina-do-projeto")).toBeVisible()  // projeto criado e aberto
   await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   await page.getByTestId("modo-Avançado").click()
@@ -268,7 +268,7 @@ test("vínculo da peça com a seção, memorial do conjunto e consolidado", asyn
   await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Conjunto com seção ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
-  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
+  await expect(page.getByTestId("pagina-do-projeto")).toBeVisible()  // projeto criado e aberto
   await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
 
@@ -343,7 +343,7 @@ test("liga no meio da peça inclinada, cargas com dois cliques, casos e resiste 
   await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Conjunto ligado ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
-  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
+  await expect(page.getByTestId("pagina-do-projeto")).toBeVisible()  // projeto criado e aberto
   await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   const prancheta = page.getByTestId("prancheta-do-conjunto")
@@ -423,7 +423,7 @@ test("começa de um modelo pronto: mão francesa com escora articulada", async (
   await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Mão francesa ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
-  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
+  await expect(page.getByTestId("pagina-do-projeto")).toBeVisible()  // projeto criado e aberto
   await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   await page.getByTestId("ferramenta-selecionar").click()

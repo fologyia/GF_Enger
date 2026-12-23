@@ -30,7 +30,7 @@ test("padroniza a placa nos pés do modelo, busca a mais leve e cobre o passo da
 
   await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
-  await page.getByTestId("passo-a-passo").click()
+  await page.getByRole("button", { name: "Ver todas as etapas" }).click()
   const sequencia = page.getByTestId("sequencia-do-modelo")
   await expect(sequencia.getByRole("listitem").filter({ hasText: "Placas de base" })).toContainText("0 de 2 pés")
 

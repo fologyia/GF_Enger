@@ -11,8 +11,8 @@ test("variáveis do projeto: conjunto e montagem recebem a variável, avisam qua
   await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Variáveis ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
-  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
-  await page.getByRole("region", { name: "Workspace" }).getByRole("button", { name: "Variáveis do projeto", exact: true }).click()
+  await expect(page.getByTestId("pagina-do-projeto")).toBeVisible()  // projeto criado e aberto
+  await page.getByTestId("pagina-do-projeto").getByRole("button", { name: "Variáveis", exact: true }).click()
   await page.getByTestId("criar-variaveis-exemplo").click()
   await expect(page.getByTestId("variavel-1-valor")).toHaveText("2,5 kN")
   await expect(page.getByTestId("variavel-3-valor")).toHaveText("2,25 kN·m")
@@ -125,7 +125,7 @@ test("cria a variável na hora: no campo (nome = valor) e pelo botão Variável,
   await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Na hora ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
-  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
+  await expect(page.getByTestId("pagina-do-projeto")).toBeVisible()
   await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
 
@@ -157,9 +157,8 @@ test("cria a variável na hora: no campo (nome = valor) e pelo botão Variável,
   await expect(page.getByTestId("selo-da-variavel")).toHaveText("=carga")
 
   // As duas estão na tabela do projeto.
-  const menu = page.getByRole("region", { name: "Workspace", exact: true })
-  await irParaTela(page, "Projetos")
-  await menu.getByRole("button", { name: "Variáveis do projeto", exact: true }).click()
+  await irParaTela(page, "Documentação")
+  await page.getByTestId("pagina-do-projeto").getByRole("button", { name: "Variáveis", exact: true }).click()
   await expect(page.getByTestId("variavel-0-nome")).toHaveValue("aba_longa")
   await expect(page.getByTestId("variavel-0-valor")).toHaveText("22 mm")
   await expect(page.getByTestId("variavel-1-nome")).toHaveValue("carga")

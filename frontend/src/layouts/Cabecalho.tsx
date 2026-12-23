@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next"
 
 import { BotaoIcone, cx } from "@/components/ui"
 import { AREAS, modulosDaArea, vistaDaArea, type AreaDoPrograma } from "@/modules/inicio/areas"
+import { PAGINA_DO_PROJETO } from "@/modules/plataforma/projeto-consultas"
 import { LugarDaBarra } from "@/modules/plataforma/TelaDeCalculo"
 import type { ModuloDoCatalogo } from "@/services/api"
 import { useProjeto, useProjetos } from "@/services/consultas"
@@ -70,6 +71,8 @@ function ProjetoAberto() {
     abrirProjeto(id)
     // Numa tela de documento, a aba tem de ser do projeto escolhido.
     if (deDocumento(modulo)) irPara(modulo)
+    // Na lista dos projetos, escolher um é abri-lo.
+    else if (modulo === "overview") irPara(PAGINA_DO_PROJETO)
   }
   return <Menu.Root>
     <Menu.Trigger data-testid="projeto-aberto" aria-label={aberto ? t("area.projectOpen", { nome: aberto.nome }) : t("area.chooseProject")}

@@ -27,7 +27,7 @@ import { DialogoNovaMontagem } from "@/modules/formula-studio/NovaMontagem"
 import { AREAS, areaDaVista, areaDoModulo, modulosDaArea, vistaDaArea } from "@/modules/inicio/areas"
 import { CasaDaArea } from "@/modules/inicio/CasaDaArea"
 import { Inicio } from "@/modules/inicio/Inicio"
-import { FaixaDaEtapa, ListaDaSequencia, PAGINA_DA_SEQUENCIA, useSequencia } from "@/modules/modelo/Sequencia"
+import { FaixaDaEtapa, ListaDaSequencia, PAGINA_DA_SEQUENCIA, useGuiada, useSequencia } from "@/modules/modelo/Sequencia"
 import { useNovaMontagem } from "@/stores/novaMontagem"
 import { comandosDosModulos, telaDaVista } from "@/modules/registro"
 import { tituloNoIdioma } from "@/idioma"
@@ -37,7 +37,7 @@ import { motivoDeBloqueio, motivoDoModulo } from "@/services/liberacao"
 import { useRenomearDocumento } from "@/services/renomear"
 import { executarComando } from "@/stores/comandos"
 import { useMensagens } from "@/stores/mensagens"
-import { MODOS_DA_FORMULA, moduloDaAba, useEstacao, type Modulo } from "@/stores/workspace"
+import { deDocumento, MODOS_DA_FORMULA, moduloDaAba, useEstacao, type Modulo } from "@/stores/workspace"
 import { useNaFolha, useParteAberta } from "@/stores/formulas"
 
 import { BarraDeStatus } from "./BarraDeStatus"
@@ -184,7 +184,7 @@ export function Estacao() {
   const ferramentas = moduloAtual?.ferramentas.filter((f) => emEngenharia || f.area === ferramentaAtual?.area) ?? []
   const sequencia = useSequencia()
   /** As etapas no lugar das ferramentas do módulo, enquanto a tela aberta fizer parte delas. */
-  const guiada = estacao.passoAPasso && !!sequencia.dados && (!!sequencia.atual || modulo === PAGINA_DA_SEQUENCIA)
+  const guiada = useGuiada(sequencia)
   const naEntrada = modulo === "inicio"
   /** A primeira tela de uma área, com tudo o que ela tem. */
   const casa = areaDaVista(modulo)
@@ -193,8 +193,11 @@ export function Estacao() {
   const ferramentaDaPrancheta = moduloAtual?.ferramentas.find((f) => f.id === daPrancheta?.ferramenta)
   const vistaAtiva = (moduloAtual && ferramentaDaPrancheta && vistaDaFerramenta(moduloAtual, ferramentaDaPrancheta)) || modulo
   const podeAbrir = !emEngenharia || moduloAtual?.liberado === true
-  const inteira = !!tela?.inteira && podeAbrir
-  const semTrilho = inteira && !!tela?.semTrilho
+  /** As telas do projeto têm o menu delas; no passo a passo, a lista das etapas toma o lugar. */
+  const doProjeto = !!tela?.doProjeto && podeAbrir && !guiada
+  const inteira = doProjeto || (!!tela?.inteira && podeAbrir)
+  const semTrilho = doProjeto || (inteira && !!tela?.semTrilho)
+  const daDocumentacao = tela?.ferramenta === "documentacao" || tela?.ferramenta === "central_relatorios"
   const motivoNovaMontagem = motivoDoModulo(catalogo.data, "calculo")
   const documentoAtivo = tela && estacao.abas.find((a) => a.documentoId === estacao.abaAtiva && moduloDaAba(a.tipo) === modulo)
   const Centro = podeAbrir ? tela?.centro : undefined
@@ -325,8 +328,8 @@ export function Estacao() {
     <div className="flex h-full flex-col">
       {comandosDosModulos.map(({ id, modulo: dono, Comandos }) =>
         motivoDoModulo(catalogo.data, dono) === null && <Comandos key={id} />)}
-      <Cabecalho area={area} secao={ferramentaAtual?.area ?? undefined} modulos={modulos} abrirBusca={abrirBusca}
-        menus={!naEntrada && !area?.semMenus} projeto={!naEntrada && area?.id !== "calculos"}
+      <Cabecalho area={area} secao={doProjeto && !daDocumentacao ? "projetos" : ferramentaAtual?.area ?? undefined} modulos={modulos} abrirBusca={abrirBusca}
+        menus={!naEntrada && !area?.semMenus && (!doProjeto || deDocumento(modulo))} projeto={!naEntrada && area?.id !== "calculos"}
         aoNovaMontagem={novaMontagem} motivoNovaMontagem={motivoNovaMontagem} />
       <Protecao tela={modulo}>{naEntrada ? <main className="min-h-0 flex-1 overflow-y-auto bg-bg" aria-label={t("area.home")}><Inicio abrirBusca={abrirBusca} /></main> :
       <div className="flex min-h-0 flex-1">
@@ -356,7 +359,10 @@ export function Estacao() {
           </div>}
         </div>}
         {casa ? <main className="min-h-0 min-w-0 flex-1 bg-bg" aria-label={t(`area.title.${casa.id}`)}><CasaDaArea key={casa.id} area={casa} /></main> :
-        inteira && Centro ? <main className="min-h-0 min-w-0 flex-1 bg-bg" aria-label={tituloNoIdioma(ferramentaAtual?.titulo)}><Centro /></main> :
+        inteira && Centro ? <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          {doProjeto && modulo !== "overview" && <AbasDeDocumentos />}
+          <main className="min-h-0 flex-1 bg-bg" aria-label={tituloNoIdioma(ferramentaAtual?.titulo)}><Centro /></main>
+        </div> :
         <PanelGroup direction="horizontal" autoSaveId="gbenger-studio:paineis-h" className="min-w-0 flex-1">
           <Panel
             ref={explorador}

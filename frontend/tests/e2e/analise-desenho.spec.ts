@@ -8,7 +8,7 @@ test("importa o desenho, analisa uma marca e reabre o documento do projeto", asy
   await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Desenho E2E ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
-  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
+  await expect(page.getByTestId("pagina-do-projeto")).toBeVisible()  // projeto criado e aberto
   await abrirModulo(page, "calculo")
   await page.getByRole("button", { name: "Análise sobre desenho", exact: true }).click()
   await page.getByRole("button", { name: "Nova análise sobre desenho" }).click()
@@ -60,7 +60,7 @@ test("abre a marca no Montador numa montagem nova com os mesmos números", async
   await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Desenho para o Montador ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
-  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
+  await expect(page.getByTestId("pagina-do-projeto")).toBeVisible()  // projeto criado e aberto
   await abrirModulo(page, "calculo")
   await page.getByRole("button", { name: "Análise sobre desenho", exact: true }).click()
   await page.getByRole("button", { name: "Nova análise sobre desenho" }).click()

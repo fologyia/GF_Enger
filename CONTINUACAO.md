@@ -2218,3 +2218,22 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
   telas 151, sem falha; `ruff`, `mypy`, tipos e build limpos.
 - **No ar** em 23/12/2026: `main` e VPS no commit `16fcaa8`, release `r1798049829471`. Na VPS a lista sai em 12 ms e a foto
   em 0,3 s na primeira vez.
+
+### 11.51. Projetos e Documentação refeitos (23/12/2026)
+
+- **Pedido do usuário:** as telas de projetos e de documentos pareciam antigas, pouco funcionais e contraintuitivas.
+- **Lista de projetos** (`modules/overview/VisaoGeral.tsx`, `plataforma/projetos.ts`): cartões com a foto da estrutura ou o
+  desenho da ferramenta, ou linhas; busca por nome, cliente, código e cálculo; ordem por mudança, nome, prazo e prioridade;
+  "continuar o último cálculo"; soltar o arquivo importa. Substitui `Carteira.tsx` e `InicioDoProjeto.tsx`.
+- **Página do projeto** (`plataforma/MolduraDoProjeto.tsx`): um menu lateral só, no lugar de cinco ferramentas soltas:
+  Resumo, Dados, Base técnica, Variáveis, Planejamento, Tarefas, Checklist, Conferência, Cálculos externos, Vínculos,
+  Memorial e entrega, Revisões. Criar ou importar um projeto já abre essa página.
+- **Endereço de uma parte:** `ferramenta:modulo/ferramenta/parte`. Em `registro.ts` a tela diz `doProjeto` (abre dentro da
+  página) e `de` (parte de outra ferramenta). No passo a passo da estrutura a mesma tela abre sem o menu lateral.
+- **Rascunho** (`stores/rascunhos.ts`): o que se digitou em Dados e no Memorial continua ali ao trocar de parte, com aviso
+  do que falta gravar. Fica só na memória da aba.
+- **Memorial e entrega** (`modules/documentacao`): registrar ali mesmo, um a um ou todos os que faltam; emissão fixa ao lado;
+  os textos gravam sem emitir. A tela guarda o que fica **de fora** do memorial, para o cálculo novo entrar sozinho.
+- **Conferência:** cada achado com categoria conhecida leva à parte onde se resolve (`ONDE_RESOLVER`).
+- **Validação:** ver o commit; testes novos em `tests/unit/projetos.test.ts` e `tests/e2e/pagina-do-projeto.spec.ts`.
+  Conferido no navegador em 1920×1080 e 2560×1440, claro e escuro.

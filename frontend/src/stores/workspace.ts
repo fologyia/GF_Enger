@@ -117,8 +117,8 @@ export const useEstacao = create<EstadoDaEstacao>()(
         vistas: { ...s.vistas, [id]: { ...s.vistas[id], abasDoPainel: { ...s.vistas[id]?.abasDoPainel, [modo]: aba } } },
       })),
       irPara: (pedido) => set((s) => {
-        // A tela de entrada e a da área mostram tudo: o passo a passo só volta quando for pedido de novo.
-        if (pedido === "inicio") return { modulo: pedido, passoAPasso: false }
+        // A tela de entrada, a dos projetos e a da área mostram tudo: o passo a passo só volta quando for pedido de novo.
+        if (pedido === "inicio" || pedido === "overview") return { modulo: pedido, passoAPasso: false }
         if (pedido.startsWith("area:")) return { modulo: pedido, area: pedido.slice("area:".length), passoAPasso: false }
         if (!deDocumento(pedido)) return { modulo: pedido }
         const modulo = moduloDaAba(pedido)

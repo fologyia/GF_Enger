@@ -10,7 +10,7 @@ import { GrupoDasRecebidas, GruposDoModulo } from "./comuns"
 import { ProjetosDeEstrutura } from "./ProjetosDeEstrutura"
 import type { Casa } from "./tipos"
 
-const DESENHOS: Partial<Record<string, NomeDoDesenho>> = {
+export const DESENHOS: Partial<Record<string, NomeDoDesenho>> = {
   viga_de_piso: "viga", flambagem_colunas: "coluna", estruturas_aco: "trelica", ligacoes_estruturais: "ligacao", placa_de_base: "base",
   vento_nbr6123: "vento", contraventamento_estrutura: "contraventamento", lista_de_material: "lista", projeto_parafusos: "parafuso",
   estudo_secao: "secao", vigas_eixos: "trelica", vento_estrutura_aberta: "vento", plano_cargas: "viga", cargas_esqueleto: "viga",

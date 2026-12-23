@@ -16,7 +16,7 @@ test("a peça entra, os casos saem para o SolidWorks e os resultados voltam, sem
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
 
   // Da tela do projeto à página com as etapas, na ordem do trabalho.
-  await page.getByRole("button", { name: "Ver todas as etapas" }).click()
+  await page.getByTestId("passo-a-passo").click()
   const pagina = page.getByTestId("sequencia-do-modelo")
   await expect(pagina.getByRole("heading", { level: 2 })).toHaveText(["Preparar", "Cargas", "SolidWorks", "Verificar", "Memorial"])
   await pagina.getByRole("button", { name: /Lista de corte e esqueleto/ }).click()

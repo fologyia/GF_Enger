@@ -7,7 +7,8 @@ import { baixarEmissao } from "@/services/api"
 import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { useMutation } from "@tanstack/react-query"
 
-import { Caixa, ErroProjeto, Escolha, EsperaProjeto, grade, linhas, Numero, objeto, PaginaProjeto, PaineisProjeto, TabelaProjeto, Texto, texto } from "./ProjetoUI"
+import { MolduraDoProjeto } from "./MolduraDoProjeto"
+import { Caixa, ErroProjeto, Escolha, EsperaProjeto, grade, linhas, Numero, objeto, PaineisProjeto, TabelaProjeto, Texto, texto } from "./ProjetoUI"
 import { rota, useDadosTecnicos, useEdicaoProjeto, type Projetos } from "./projeto-consultas"
 
 const Cena3D = lazy(() => import("@/components/cena-3d/Cena3D").then(({ Cena3D }) => ({ default: Cena3D })))
@@ -16,12 +17,12 @@ const clientes = ["nenhum", "anglo"] as const
 export function CentroDaBaseTecnica() {
   const id = useEstacao((s) => s.projetoId)
   const { base: consulta } = useDadosTecnicos(id)
-  return <PaginaProjeto titulo="project.basis">
+  return <MolduraDoProjeto titulo="project.basis" ajuda="projectPage.basisHelp">{() => <>
     {id && consulta.data ? <PaineisProjeto key={id} paineis={[
       ["project.basis", <FormularioDaBase key={consulta.data.documento?.versao ?? 0} id={id} dados={consulta.data} />],
       ["project.anglo", <ConsultaAnglo id={id} dados={consulta.data.anglo} />],
     ]} /> : <EsperaProjeto id={id} erro={consulta.error} />}
-  </PaginaProjeto>
+  </>}</MolduraDoProjeto>
 }
 
 function FormularioDaBase({ id, dados }: { id: string; dados: Projetos["VisaoDaBase"] }) {

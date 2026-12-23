@@ -12,7 +12,7 @@ async function novoProjeto(page: Page, nome: string): Promise<string> {
   await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`${nome} ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
-  await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
+  await expect(page.getByTestId("pagina-do-projeto")).toBeVisible()
   await expect(page.getByTestId("trocar-area")).toBeVisible()
   const lerProjeto = () => page.evaluate(() => {
     const salvo = localStorage.getItem("gbenger-studio:estacao")
