@@ -2191,3 +2191,6 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
   leva o nome do modelo.
 - Depois de mexer em `aberto.ts` com o Vite rodando, reinicie-o: ele pode servir duas cópias do arquivo, e a tela fica
   com dois estudos abertos ao mesmo tempo.
+- **Validação, já com a 11.47 junta:** servidor 7.829 testes, unidade 605 e telas 148, sem falha; `ruff`, `mypy`,
+  tipos e build limpos. O teste do polígono livre falhava uma vez em doze por medir o desenho no meio da troca; agora
+  espera, e passou em vinte repetições.

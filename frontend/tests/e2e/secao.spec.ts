@@ -267,8 +267,11 @@ test("polígono livre: o comprimento do lado digitado vira cota", async ({ page 
   // Aponta a direção com o mouse e digita o lado: 100 deitado, 60 em pé, 100 de volta.
   // Aponta a direção com o mouse, a partir do último vértice, e digita o lado.
   for (const [dx, dy, medida] of [[150, 0, "100"], [0, -150, "60"], [-150, 0, "100"]] as const) {
-    const vertice = (await esboco.locator('circle.encaixe[r="3"]').last().boundingBox())!
-    await page.mouse.move(vertice.x + vertice.width / 2 + dx, vertice.y + vertice.height / 2 + dy)
+    // Entre um lado e outro o desenho se refaz, e o vértice pode não estar na tela na hora da medida.
+    await expect(async () => {
+      const vertice = (await esboco.locator('circle.encaixe[r="3"]').last().boundingBox({ timeout: 1000 }))!
+      await page.mouse.move(vertice.x + vertice.width / 2 + dx, vertice.y + vertice.height / 2 + dy)
+    }).toPass()
     await page.keyboard.type(medida)
     await page.keyboard.press("Enter")
   }
