@@ -2195,3 +2195,24 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
   tipos e build limpos. O teste do polígono livre falhava uma vez em doze por medir o desenho no meio da troca; agora
   espera, e passou em vinte repetições.
 - **No ar** em 23/12/2026: `main` e VPS no commit `6c26dce`, release `r1798047266172`.
+
+### 11.49. Estruturas metálicas começam pelos projetos, com foto (23/12/2026)
+
+- **Pedido do usuário:** o padrão da Análise de peças (trabalhos guardados em cartões com foto) também em Estruturas
+  metálicas, com a foto tirada do 3D da própria estrutura. Decisão na ADR 0011.
+- **Tela da área** (`modules/inicio/casas/ProjetosDeEstrutura.tsx`): a lista de corte e o esqueleto soltos ali criam o
+  projeto com a peça dentro e abrem o passo a passo. Se já existe projeto com o nome da peça, a tela pergunta se atualiza
+  o modelo dele ou cria outro. O cartão traz a foto, as etapas feitas, a próxima e se as barras atendem; o de quem só tem
+  um cálculo avulso volta para ele.
+- **Foto** (`backend/app/calculo/foto_da_estrutura.py`, `/api/v1/modelo/structures/{id}/picture`): a cena do Modelo em
+  3D, pintada pelo aproveitamento quando a verificação das barras está em dia. Sem modelo, as peças da tela Estruturas ou
+  de Barras, treliças e pórticos, com a seção de verdade. O servidor desenha em cerca de 0,1 s e guarda na memória dele:
+  `protecao_http.py` proíbe o navegador de guardar o que a API manda, e isso não deve ser afrouxado.
+- **"Barras atendem"** só aparece com a verificação registrada, em dia e com todos os casos do plano. Uma etapa de
+  verificação reprovada reprova o projeto.
+- **Tela que falha** (`components/Protecao.tsx`): avisa e oferece recarregar, em vez de deixar o programa em branco. Vale
+  para a aba que ficou aberta durante uma publicação.
+- `nucleo.executar` passou a ler o catálogo de perfis uma vez por conta, e não a cada consulta.
+- **Validação:** servidor 7.841 testes na rodada completa, com uma falha: a rota nova importava o `core` direto, e
+  `test_so_o_nucleo_importa_core` acusou. Corrigida, passou, com mais um teste (foto do modelo do Robot). Unidade 610 e
+  telas 151, sem falha; `ruff`, `mypy`, tipos e build limpos.
