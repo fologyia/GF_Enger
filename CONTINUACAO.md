@@ -2272,3 +2272,4 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
 - **Escolhas** (`stores/escolhas.ts`): busca, filtro e item aberto continuam ao trocar de biblioteca. Só na memória da aba.
 - **Validação:** unidade 614 e telas 153, sem falha; tipos e build limpos; o servidor não mudou.
   Conferido no navegador em 1920×1080 (claro) e 2560×1440 (escuro).
+- **No ar** em 23/12/2026: `main` e VPS no commit `1a611b5`, release `r1798068219925`.
