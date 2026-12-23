@@ -2216,3 +2216,5 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
 - **Validação:** servidor 7.841 testes na rodada completa, com uma falha: a rota nova importava o `core` direto, e
   `test_so_o_nucleo_importa_core` acusou. Corrigida, passou, com mais um teste (foto do modelo do Robot). Unidade 610 e
   telas 151, sem falha; `ruff`, `mypy`, tipos e build limpos.
+- **No ar** em 23/12/2026: `main` e VPS no commit `16fcaa8`, release `r1798049829471`. Na VPS a lista sai em 12 ms e a foto
+  em 0,3 s na primeira vez.
