@@ -86,7 +86,7 @@ describe("abrir uma planilha do Excel", () => {
   it("o financiamento vira contas com nome, e as 293 fórmulas batem", () => {
     const r = abrir(financiamentoLido)
     expect([r.iguais, r.conferidas, r.problemas, r.comoValor]).toEqual([293, 293, [], []])
-    expect(r.contas.map((c) => c.texto)).toContain("Parcela = -pgto(Taxa_ao_mês; Prazo; Valor_financiado) -> R$")
+    expect(r.contas.map((c) => c.texto)).toContain("Parcela = -pgto(Taxa_ao_mês; Prazo; Valor_financiado)")
     expect(formulas(r, "Financiamento")).toMatchObject({ Juros: "anterior(Saldo; Valor_financiado) * Taxa_ao_mês", Saldo: "anterior(Saldo; Valor_financiado) - Amortização" })
   })
   it("no orçamento, acha os três erros que a planilha tinha", () => {
@@ -117,5 +117,11 @@ describe("abrir uma planilha do Excel", () => {
     const feito = calcular(r.contas, [])
     expect([...feito.contas.values()].map((c) => [c.nome, numeroDe(c)])).toEqual([["Base", 100], ["Imposto", 10], ["Lucro", 220], ["Frete", 26], ["Estranho", 9]])
     expect(r.comoValor).toEqual([{ onde: "Estranho, B6", formula: "=CUBEVALUE(1)" }])
+  })
+  it("a planilha pequena que saiu do caderno volta como contas, com o nome de cada uma", () => {
+    const p = exportar(["L = 4 m", "q = 2 kN/m", "M = q*L^2/8 em kN·m"]), lida = { nome: "x", nomes: p.nomes, abas: p.folhas.map((f) => ({ nome: f.nome, celulas: f.celulas.map((c): CelulaLida => ({ l: c.l, c: c.c, v: c.v ?? null, ...(c.f ? { f: c.f } : {}) })) })) }, r = abrir(lida)
+    expect(r.tabelas).toEqual([])
+    expect(r.contas.map((c) => c.texto)).toEqual(["# Prova", "L = 4 m", "q = 2 kN/m", "M = q * L ^ 2 / 8"])
+    expect([r.iguais, r.conferidas]).toEqual([1, 1])
   })
 })

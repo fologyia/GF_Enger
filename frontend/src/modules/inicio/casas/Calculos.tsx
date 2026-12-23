@@ -7,7 +7,7 @@ import { useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Botao, BotaoIcone, cx } from "@/components/ui"
-import { calcular } from "@/lib/calculo/caderno"
+import { calcular, type TabelaDoCaderno } from "@/lib/calculo/caderno"
 import { faltaPreencher } from "@/lib/calculo/bonita"
 import { escreverValor } from "@/lib/calculo/escrever"
 import { nomeDeFormula } from "@/lib/calculo/ler"
@@ -23,7 +23,7 @@ import { abrirCaderno, criarCaderno, excluirCaderno, lerConteudo, mudarCaderno, 
 import { salvarAgora, useCaderno } from "@/modules/calculos/estado"
 import { MiniMatriz } from "@/modules/calculos/Matriz"
 import { copiarConteudo, modelosProntos } from "@/modules/calculos/modelos"
-import { nomeDaPrimeira } from "@/modules/calculos/resumo"
+import { nomeDaPrimeira, resumoDe } from "@/modules/calculos/resumo"
 import { mensagemDoErro } from "@/services/api"
 import { motivoDeBloqueio } from "@/services/liberacao"
 import { useMensagens } from "@/stores/mensagens"
@@ -35,13 +35,13 @@ import type { Casa } from "./tipos"
 
 /** Cria o caderno no servidor e já o abre, sem ler de volta. */
 function useNovoCaderno() {
-  const { t } = useTranslation(), avisar = useMensagens((s) => s.avisar), abrirNaTela = useEstacao((s) => s.abrirCaderno), atualizar = useAtualizarLista(), [criando, marcar] = useState(false)
+  const { t } = useTranslation(), escrita = useEscrita(), avisar = useMensagens((s) => s.avisar), abrirNaTela = useEstacao((s) => s.abrirCaderno), atualizar = useAtualizarLista(), [criando, marcar] = useState(false)
   const criar = async (nome: string, conteudo: Conteudo) => {
     if (criando) return
     marcar(true)
     try {
       await salvarAgora()
-      const caderno = await criarCaderno(nome || t("calc.newName"), conteudo)
+      const caderno = await criarCaderno((nome || t("calc.newName")).slice(0, 120), conteudo, resumoDe(conteudo, calcular(conteudo.contas, conteudo.blocos.filter((b): b is TabelaDoCaderno => b.tipo === "tabela"), { escrita }), escrita))
       useCaderno.getState().carregar(caderno)
       abrirNaTela(caderno.id)
       void atualizar()
@@ -108,7 +108,7 @@ function Lista({ cadernos, filtro, criar }: { cadernos: readonly CadernoNaLista[
         </button>
         <span className="flex w-52 shrink-0 items-center justify-end gap-0.5">
           <EscolherPasta pasta={c.pasta} mudar={(p) => fazer(() => mudarCaderno(c.id, { pasta: p }))} className={cx("max-w-36 overflow-hidden", !c.pasta && ACAO)} />
-          <BotaoIcone rotulo={t("calc.duplicate")} className={ACAO} onClick={() => fazer(async () => { const inteiro = await abrirCaderno(c.id); await criarCaderno(t("calc.copyOf", { nome: c.nome }).slice(0, 120), copiarConteudo(lerConteudo(inteiro.conteudo), novoId), c.pasta) })}><CopyPlus size={15} /></BotaoIcone>
+          <BotaoIcone rotulo={t("calc.duplicate")} className={ACAO} onClick={() => fazer(async () => { const inteiro = await abrirCaderno(c.id); await criarCaderno(t("calc.copyOf", { nome: c.nome }).slice(0, 120), copiarConteudo(lerConteudo(inteiro.conteudo), novoId), c.resumo, c.pasta) })}><CopyPlus size={15} /></BotaoIcone>
           <BotaoIcone rotulo={t("calc.deleteNotebook")} className={ACAO} onClick={() => fazer(async () => { await excluirCaderno(c.id); if (useCaderno.getState().aberto?.id === c.id) useCaderno.setState({ aberto: null }); marcar(c) })}><Trash2 size={15} /></BotaoIcone>
         </span>
       </li>)}

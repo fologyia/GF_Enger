@@ -12,6 +12,8 @@ export interface AreaDoPrograma {
   modulos: readonly string[]
   /** O que o retângulo cita: uma ferramenta ("módulo/ferramenta") ou um módulo inteiro, com quantas tem. */
   etiquetas: readonly string[]
+  /** O que se faz na área, quando ela tem uma ferramenta só: chaves de texto. */
+  dizeres?: readonly string[]
 }
 
 export const AREAS: readonly AreaDoPrograma[] = [
@@ -29,7 +31,7 @@ export const AREAS: readonly AreaDoPrograma[] = [
     id: "formulas", Icone: Variable, cor: "var(--purple)", modulos: ["formulas", "calculo"],
     etiquetas: ["formulas/formulas_de_artigos", "calculo/montador_formulas", "formulas/formulas_recebidas"],
   },
-  { id: "calculos", Icone: Table2, cor: "var(--ok)", modulos: ["calculos"], etiquetas: [] },
+  { id: "calculos", Icone: Table2, cor: "var(--ok)", modulos: ["calculos"], etiquetas: [], dizeres: ["area.does.quick", "area.does.study", "area.does.tables", "area.does.excel"] },
 ]
 
 export const vistaDaArea = (id: AreaDeTrabalho): Modulo => `area:${id}`

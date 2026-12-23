@@ -179,9 +179,11 @@ export function unidadeDeMostrar(u: Unidade): Unidade {
   return COMUNS.has(so) || Object.keys(u.moeda).length ? u : naUnidadeNatural(u) ?? u
 }
 const MENORES: Record<string, string> = { "kN·m": "N·m", kN: "N", MPa: "kPa", kW: "W", kg: "g", "m³/h": "L/h", MB: "kB", "m/s": "mm/s" }
-/** Um resultado miúdo na unidade natural desce um degrau: 0,08 kN·m vira 80 N·m. */
+/** Carga por área fica em kN/m²; tensão, que passa de mil, é MPa. */
+const MAIORES: Record<string, string> = { "kN/m²": "MPa", "N/m²": "kPa" }
+/** Um resultado miúdo ou enorme muda de degrau: 0,08 kN·m vira 80 N·m, e 9.375 kN/m², 9,375 MPa. */
 export function descer(u: Unidade, v: number): { u: Unidade; k: number } | null {
-  const menor = v !== 0 && Math.abs(v) < 0.5 && !Object.keys(u.moeda).length && !u.rotulo ? MENORES[textoDaUnidade(u)] : undefined
+  const degraus = v === 0 || Object.keys(u.moeda).length || u.rotulo ? {} : Math.abs(v) < 0.5 ? MENORES : Math.abs(v) >= 1000 ? MAIORES : {}, menor = degraus[textoDaUnidade(u)]
   if (!menor) return null
   const nova = lerUnidade(menor)
   return { u: nova, k: converter(u, nova) }

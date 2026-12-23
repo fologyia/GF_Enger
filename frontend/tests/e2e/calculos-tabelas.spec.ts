@@ -123,3 +123,24 @@ test("o valor por cima da fórmula fica marcado, e o resumo por grupo acompanha 
   await page.keyboard.press("Enter")
   await expect(resumo.locator('[data-l="0"][data-c="2"]')).toHaveText("27")
 })
+
+test("o caderno vai para o Excel com as fórmulas, e a planilha volta conferida", async ({ page }, info) => {
+  await cadernoCom(page, ["Preço = R$ 10/kg", "Custo = Preço * soma(Tabela.Massa) * 1 m"])
+  await colar(page, '[data-testid="caderno"]', COPIADO)
+  await expect(resultado(page, "Custo")).toContainText("963,00")
+  const [baixada] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Baixar em Excel" }).click()])
+  expect(baixada.suggestedFilename()).toMatch(/^Tabela \d+\.xlsx$/)
+  const caminho = info.outputPath("baixada.xlsx")
+  await baixada.saveAs(caminho)
+
+  await page.getByRole("button", { name: "Todos os cadernos" }).click()
+  await page.getByTestId("arquivo-do-excel").setInputFiles(caminho)
+  await expect(page.getByTestId("conferencia-do-excel")).toContainText("mesmo resultado do Excel")
+  await page.getByRole("dialog").getByRole("button", { name: "Abrir num caderno" }).click()
+  await expect(resultado(page, "Custo")).toContainText("963,00")
+  await expect(tabela(page)).toContainText("3 linhas")
+
+  await page.getByRole("button", { name: "Todos os cadernos" }).click()
+  await page.getByTestId("arquivo-do-excel").setInputFiles({ name: "senha.xlsx", mimeType: "application/octet-stream", buffer: Buffer.from("nada") })
+  await expect(page.getByText("Não consegui ler este arquivo.")).toBeVisible()
+})

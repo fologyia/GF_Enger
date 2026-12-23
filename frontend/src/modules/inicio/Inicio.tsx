@@ -56,7 +56,7 @@ function Retangulo({ area, modulos }: { area: AreaDoPrograma; modulos: readonly 
       </span>
     </span>
     <span className="mt-3 flex flex-wrap gap-1.5">
-      {etiquetas(area, modulos).map((e) => <span key={e} className="rounded bg-surface px-2 py-0.5 text-[12px] whitespace-nowrap text-muted">{e}</span>)}
+      {[...etiquetas(area, modulos), ...(area.dizeres ?? []).map((k) => t(k))].map((e) => <span key={e} className="rounded bg-surface px-2 py-0.5 text-[12px] whitespace-nowrap text-muted">{e}</span>)}
     </span>
   </button>
 }

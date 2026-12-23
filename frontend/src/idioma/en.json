@@ -7748,5 +7748,9 @@
   "calc.xlsx.unnamed_one": "One number without a label was left out.",
   "calc.xlsx.unnamed_other": "{{count}} numbers without a label were left out.",
   "api.planilha_nao_lida": "I could not read this file. Save it in Excel as .xlsx, without a password, and try again.",
-  "api.planilha_grande": "Spreadsheet too large: up to 15 MB and 400 thousand cells."
+  "api.planilha_grande": "Spreadsheet too large: up to 15 MB and 400 thousand cells.",
+  "area.does.quick": "Quick calculation",
+  "area.does.study": "Matrix and chart",
+  "area.does.tables": "Tables",
+  "area.does.excel": "Opens and saves Excel"
 }

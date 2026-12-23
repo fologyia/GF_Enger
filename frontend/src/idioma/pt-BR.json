@@ -7739,5 +7739,9 @@
   "calc.xlsx.unnamed_one": "Um número sem rótulo ficou de fora.",
   "calc.xlsx.unnamed_other": "{{count}} números sem rótulo ficaram de fora.",
   "api.planilha_nao_lida": "Não consegui ler este arquivo. Salve no Excel como .xlsx, sem senha, e tente de novo.",
-  "api.planilha_grande": "Planilha grande demais: até 15 MB e 400 mil células."
+  "api.planilha_grande": "Planilha grande demais: até 15 MB e 400 mil células.",
+  "area.does.quick": "Conta rápida",
+  "area.does.study": "Matriz e gráfico",
+  "area.does.tables": "Tabelas",
+  "area.does.excel": "Abre e baixa Excel"
 }

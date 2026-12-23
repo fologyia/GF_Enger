@@ -292,12 +292,22 @@ function montar(p: PlanilhaLida, modo: Modo, novoId: () => string): Importada {
   const intervaloDe = (a: No, ctx: Contexto): string[] => { const x = a.t === "nome" ? apelidos.get(a.nome.toLowerCase()) ?? a : a; return x.t === "ref" && x.faixa ? intervalo(x, ctx) : [escrever(x, ctx)] }
   const traduzir = (f: string, ctx: Contexto): string | null => { try { return escrever(lerFormula(f), ctx) } catch (e) { if (!(e instanceof NaoSei)) throw e; return null } }
 
-  // Rótulo e valor lado a lado (nome | valor) parecem tabela, mas cada linha tem a conta dela.
+  /** A fórmula usa outra linha da mesma coluna, direto ou por um nome da planilha. */
+  const usaOutraLinha = (f: string, t: Tabela, c: number, linha: number): boolean => {
+    const ver = (n: No): boolean => {
+      if (n.t === "ref") return (n.aba ? daAba.get(n.aba) : t.aba) === t.aba && n.c <= c && n.c2 >= c && n.l2 >= t.de && n.l <= t.ate && !(n.l === linha && n.l2 === linha)
+      if (n.t === "nome") { const alvo = apelidos.get(n.nome.toLowerCase()); return !!alvo && ver(alvo) }
+      return n.t === "fn" ? n.args.some(ver) : n.t === "op" ? ver(n.a) || ver(n.b) : n.t === "neg" || n.t === "pct" ? ver(n.a) : false
+    }
+    try { return ver(lerFormula(f)) } catch { return false }
+  }
+  // Rótulo e valor lado a lado (nome | valor) parecem tabela, mas cada linha tem a conta dela, e uma usa a outra.
   tabelas = tabelas.filter((t) => t.colunas.every((c) => {
-    const linhas = Array.from({ length: t.ate - t.de + 1 }, (_, k) => t.de + k).filter((l) => t.aba.em.get(lugar(l, c.c))?.f)
-    if (linhas.length < 3) return true
-    const escritas = linhas.map((l) => t.aba.em.get(lugar(l, c.c))!.f!.replace(/\$?([A-Z]{1,3})(\$?)(\d+)/g, (_, col: string, fixa: string, n: string) => (fixa ? `${col}$${n}` : `${col}[${Number(n) - l}]`)))
-    return new Set(escritas).size <= Math.max(3, linhas.length / 2)
+    const linhas = Array.from({ length: t.ate - t.de + 1 }, (_, k) => t.de + k).filter((l) => t.aba.em.get(lugar(l, c.c))?.f), formas = new Map<string, number>()
+    for (const l of linhas) { const f = t.aba.em.get(lugar(l, c.c))!.f!.replace(/\$?([A-Z]{1,3})(\$?)(\d+)/g, (_, col: string, fixa: string, n: string) => (fixa ? `${col}$${n}` : `${col}[${Number(n) - l}]`)); formas.set(f, (formas.get(f) ?? 0) + 1) }
+    if (!linhas.length || (linhas.length > 2 && Math.max(...formas.values()) * 2 >= linhas.length)) return true
+    if (linhas.length > 2 && formas.size > Math.max(3, linhas.length / 2)) return false
+    return !linhas.some((l) => usaOutraLinha(t.aba.em.get(lugar(l, c.c))!.f!, t, c.c, l))
   }))
 
   // ------------------------------------------------------------------------------- as contas soltas
@@ -382,8 +392,12 @@ function montar(p: PlanilhaLida, modo: Modo, novoId: () => string): Importada {
     try { ver(lerFormula(f)) } catch { /* já está entre as que ficaram como valor */ }
   }
 
+  // "em R$" só fica onde a conta não dá a unidade sozinha.
+  const semPedir = contas.map((l) => ({ ...l, texto: l.texto.replace(/ -> [^>]+$/, "") })), sozinhas = calcular(semPedir, prontas), pedidas = calcular(contas, prontas)
+  const enxutas = contas.map((l, i) => { const a = sozinhas.contas.get(l.id), b = pedidas.contas.get(l.id); return a && b && !a.erro && !b.erro && textoDaUnidade(a.u) === textoDaUnidade(b.u) && a.valor === b.valor ? semPedir[i]! : l })
+
   // --------------------------------------------------------------------------- conferir com o Excel
-  const r = calcular(contas, prontas), diferentes: Importada["diferentes"] = []
+  const r = calcular(enxutas, prontas), diferentes: Importada["diferentes"] = []
   for (const q of conferir) { const aqui = q.valor(r); if (aqui === null || Math.abs(aqui - q.excel) > 1e-9 * Math.max(1, Math.abs(q.excel))) diferentes.push({ onde: q.onde, aqui, excel: q.excel }) }
-  return { contas, tabelas: prontas, conferidas: conferir.length, iguais: conferir.length - diferentes.length, diferentes, problemas, comoValor, semNome }
+  return { contas: enxutas, tabelas: prontas, conferidas: conferir.length, iguais: conferir.length - diferentes.length, diferentes, problemas, comoValor, semNome }
 }

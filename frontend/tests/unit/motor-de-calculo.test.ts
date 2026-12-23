@@ -41,6 +41,9 @@ describe("contas do dia a dia", () => {
     expect(da("F = 80 kN", "A = 40 cm²", "F/A")).toBe("20 MPa")
     expect(da("F = 80 kN", "A = 40 cm²", "F/A em kgf/cm²")).toBe("203,94 kgf/cm²")
     expect(da("Dose = 15 mg/kg")).toBe("15 mg/kg")
+    // Tensão sai em MPa mesmo quando as unidades da conta dariam kN/m²; carga por área, não.
+    expect(da("M = 5 kN·m", "h = 20 cm", "I = 5333,333 cm⁴", "M*(h/2)/I")).toBe("9,375 MPa")
+    expect(da("30 kN/(6 m²)")).toBe("5 kN/m²")
   })
   it("diz o que está errado, sem parar o resto", () => {
     expect(da("3 m + 2 kg")).toBe("erro units.add")

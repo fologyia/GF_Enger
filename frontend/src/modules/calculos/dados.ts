@@ -29,7 +29,7 @@ export function lerConteudo(c: CadernoGuardado["conteudo"]): Conteudo {
 
 export const useCadernos = () => useQuery({ queryKey: CHAVE, queryFn: () => dados(api.GET("/api/v1/notebooks"), "calc.listError"), refetchOnMount: "always" })
 export const abrirCaderno = (id: string) => dados(api.GET("/api/v1/notebooks/{id_}", { params: { path: { id_: id } } }), "calc.openError")
-export const criarCaderno = (nome: string, conteudo: Conteudo, pasta = "") => dados(api.POST("/api/v1/notebooks", { body: { nome, pasta, conteudo: doServidor(conteudo), resumo: null } }), "calc.createError")
+export const criarCaderno = (nome: string, conteudo: Conteudo, resumo: Resumo | null, pasta = "") => dados(api.POST("/api/v1/notebooks", { body: { nome, pasta, conteudo: doServidor(conteudo), resumo } }), "calc.createError")
 export const salvarCaderno = (id: string, c: { nome: string; pasta: string; versao: number; resumo: Resumo | null; conteudo: Conteudo }) =>
   dados(api.PUT("/api/v1/notebooks/{id_}", { params: { path: { id_: id } }, body: { ...c, conteudo: doServidor(c.conteudo) } }), "calc.saveError")
 export const mudarCaderno = (id: string, mudanca: { nome?: string; pasta?: string }) => dados(api.PATCH("/api/v1/notebooks/{id_}", { params: { path: { id_: id } }, body: mudanca }), "calc.saveError")
