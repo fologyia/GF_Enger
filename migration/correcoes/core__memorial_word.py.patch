@@ -1,0 +1,23 @@
+--- a/core/memorial_word.py
++++ b/core/memorial_word.py
+@@ -554,7 +554,7 @@
+     _remove_table_borders(header_table)
+     _write_cell(
+         header_table.cell(0, 0),
+-        "MECÂNICA TOOLKIT | MEMORIAL DE CÁLCULO",
++        "GBEnger Studio | MEMORIAL DE CÁLCULO",
+         bold=True,
+         color=NAVY,
+         size=8,
+@@ -901,9 +901,9 @@
+     props = document.core_properties
+     props.title = _texto(metadata.get("titulo"), "Memorial de cálculo")
+     props.subject = _texto(metadata.get("subtitulo"), "Memória de cálculo")
+-    props.author = _texto(metadata.get("responsavel"), "Mecânica Toolkit")
++    props.author = _texto(metadata.get("responsavel"), "GBEnger Studio")
+     props.keywords = "memorial de cálculo; engenharia mecânica; verificação; revisão"
+-    props.comments = "Documento gerado pelo Mecânica Toolkit em estrutura editável e padronizada."
++    props.comments = "Documento gerado pelo GBEnger Studio em estrutura editável e padronizada."
+ 
+     if somente_capitulos:
+         _add_identificacao_curta(document, metadata)

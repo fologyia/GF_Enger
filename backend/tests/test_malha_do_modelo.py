@@ -220,7 +220,7 @@ def test_malha_gravada_no_projeto_chega_na_geometria():
 def test_a_macro_grava_a_malha():
     texto = gs.macro_dos_casos_de_carga()
     for trecho in (
-        b'VERSAO_DA_MACRO As String = "v18"',
+        b'VERSAO_DA_MACRO As String = "v20"',
         b"malha.GetElements()",
         b"malha.GetElementLocation(",
         b"Centros dos elementos da malha (como a malha devolve)",

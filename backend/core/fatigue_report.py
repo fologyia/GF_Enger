@@ -73,7 +73,7 @@ def gerar_memorial_fadiga_pdf(
         topMargin=18 * mm,
         bottomMargin=18 * mm,
         title="Memorial de cálculo - análise de fadiga",
-        author=str(dados.get("responsavel") or "Mecânica Toolkit"),
+        author=str(dados.get("responsavel") or "GBEnger Studio"),
         subject="Fatores de Marin, Goodman, Soderberg e curva S-N",
     )
 
@@ -158,7 +158,7 @@ def gerar_memorial_fadiga_pdf(
     historia.append(Paragraph("Memorial de cálculo - análise de fadiga", titulo))
     historia.append(
         Paragraph(
-            "Relatório gerado pelo Mecânica Toolkit com fatores de Marin, "
+            "Relatório gerado pelo GBEnger Studio com fatores de Marin, "
             "verificações de Goodman e Soderberg e estimativa de vida S-N.",
             subtitulo,
         )
@@ -395,7 +395,7 @@ def gerar_memorial_fadiga_pdf(
         canvas.line(16 * mm, 13 * mm, 194 * mm, 13 * mm)
         canvas.setFont(fonte.regular, 7)
         canvas.setFillColor(cinza)
-        canvas.drawString(16 * mm, 8.5 * mm, "Mecânica Toolkit - memorial de fadiga")
+        canvas.drawString(16 * mm, 8.5 * mm, "GBEnger Studio - memorial de fadiga")
         canvas.drawRightString(
             194 * mm,
             8.5 * mm,

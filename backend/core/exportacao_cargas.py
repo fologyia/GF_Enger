@@ -670,7 +670,7 @@ def texto_leia_me(
     vertical = eixo_vertical(eixos)
     linhas = [
         f"Plano de cargas — {titulo}" if titulo else "Plano de cargas",
-        f"Gerado em {datetime.now().strftime('%d/%m/%Y %H:%M')} pelo Mecânica Toolkit.",
+        f"Gerado em {datetime.now().strftime('%d/%m/%Y %H:%M')} pelo GBEnger Studio.",
         "",
         "UNIDADES E EIXOS",
         f"Unidades: {sistema.nome} (força em {sistema.forca}, comprimento em {sistema.comprimento}).",

@@ -760,26 +760,30 @@ _PARECE_CANTONEIRA = re.compile(
 )
 
 
-def _u_pela_altura_e_massa(altura: float, massa: float) -> str | None:
-    """O U do catálogo com essa altura e essa massa (defeito 13 do Studio).
+def _u_ou_i_pela_altura_e_massa(prefixo: str, altura: float, massa: float) -> str | None:
+    """O U ou o I do catálogo com essa altura e essa massa (defeitos 13 e 16 do Studio).
 
-    Em polegadas sem as aspas (``U 6 x 12,2``) a unidade da massa não está escrita: vale o kg/m da
-    bitola brasileira e, se nenhuma bater, o lb/ft americano (``U 6 x 8.2``). Massa longe de todas as
-    bitolas da altura não é nenhuma delas: fica sem perfil, em vez de trocar a peça por outra.
+    Em polegadas sem as aspas (``U 6 x 12,2``, ``I 6 x 18,6``) a unidade da massa não está escrita:
+    vale o kg/m da bitola brasileira e, se nenhuma bater, o lb/ft americano (``U 6 x 8.2``). O ``S``
+    é o I americano, sempre em lb/ft (``S6X12.5``). Massa longe de todas as bitolas da altura não é
+    nenhuma delas: fica sem perfil, em vez de trocar a peça por outra.
     """
     from core import section_catalog as sc
 
     em_polegadas = altura < 50
     altura_mm = altura * 25.4 if em_polegadas else altura
+    familia = "I " if prefixo == "S" else f"{prefixo} "
     candidatos = {
         n: p.massa_kg_m
         for n, p in sc.listar_perfis().items()
-        if n.startswith("U ") and abs(p.altura_mm - altura_mm) <= 15
+        if n.startswith(familia) and abs(p.altura_mm - altura_mm) <= 15
     }
     if not candidatos:
         return None
     # Sem a unidade escrita a folga é menor: as leituras em kg/m e em lb/ft não podem se confundir.
     leituras, folga = ((massa, massa * 1.48816), 0.05) if em_polegadas else ((massa,), 0.10)
+    if em_polegadas and prefixo == "S":
+        leituras = (massa * 1.48816,)
     for kg_m in leituras:
         escolhido = min(candidatos, key=lambda n: abs(candidatos[n] - kg_m))
         if abs(candidatos[escolhido] - kg_m) <= folga * kg_m:
@@ -787,11 +791,56 @@ def _u_pela_altura_e_massa(altura: float, massa: float) -> str | None:
     return None
 
 
+#: Altura (pol) e massa que as duas tabelas têm para bitolas diferentes: ``W 8 x 15`` é o
+#: W 200 x 15,0 em kg/m e o W 200 x 22,5 em lb/ft. Só o jeito de escrever diz qual é.
+_W_NAS_DUAS_TABELAS = {(8, 15), (16, 67), (18, 60), (18, 97), (18, 106), (21, 101)}
+
+
+def _w_ou_hp_pela_altura_e_massa(
+    prefixo: str, altura: float, massa: float, *, escrita_americana: bool = False
+) -> str | None:
+    """O W ou o HP do catálogo com essa altura e essa massa (defeito 16 do Studio).
+
+    Em polegadas sem as aspas a unidade da massa não está escrita. Com casa decimal ela é o kg/m
+    brasileiro (``W 8 x 22,5``). Inteira, pode ser o kg/m (``W 8 x 59``) ou o lb/ft americano
+    (``W8X31``): vale a que bate com uma bitola. ``escrita_americana`` (``W8X15``, tudo junto e com
+    o X maiúsculo) desempata os números que existem nas duas tabelas. Massa que não é de nenhuma
+    bitola da altura fica sem perfil, em vez de trocar a peça por outra.
+    """
+    from core import section_catalog as sc
+
+    em_polegadas = altura < 50
+    altura_mm = altura * 25.4 if em_polegadas else altura
+    candidatos = {}
+    for nome, perfil in sc.listar_perfis().items():
+        if nome.startswith(f"{prefixo} "):
+            # O W é chamado pela altura nominal; a real muda com a massa (o W 310 x 202 tem 341 mm).
+            nominal = float(re.findall(r"\d+", nome)[0]) if prefixo == "W" else perfil.altura_mm
+            if abs(nominal - altura_mm) <= 15:
+                candidatos[nome] = perfil.massa_kg_m
+    if not candidatos:
+        return None
+    # A massa americana é um número inteiro; a única com casa decimal é a do W6X8.5.
+    if not em_polegadas or not (massa.is_integer() or massa == 8.5):
+        escolhido = min(candidatos, key=lambda n: abs(candidatos[n] - massa))
+        folga = (0.05 if em_polegadas else 0.10) * massa
+        return escolhido if abs(candidatos[escolhido] - massa) <= folga else None
+    so_em_lb = escrita_americana and (altura, massa) in _W_NAS_DUAS_TABELAS
+    leituras = []
+    for nome, kg_m in candidatos.items():
+        em_kg, em_lb = abs(kg_m - massa), abs(kg_m / 1.48816 - massa)
+        if em_kg <= 0.15 and not so_em_lb:
+            leituras.append((em_kg, nome))
+        if em_lb <= min(1.0, 0.03 * massa):
+            leituras.append((em_lb, nome))
+    return min(leituras)[1] if leituras else None
+
+
 def perfil_do_nome(nome: str) -> str | None:
     """O perfil do catálogo que o nome da viga do SolidWorks indica, se indicar.
 
     ``Canal c C8X13.75`` → o U 8" mais próximo em massa; ``Ângulo l L2.5X2.5X0.25`` → L 2 1/2" × 1/4";
-    ``W8X31`` e ``W 200 x 35.9`` → o W do catálogo com a mesma altura nominal e a massa mais próxima.
+    ``W8X31`` e ``W 200 x 35.9`` → o W do catálogo com a mesma altura nominal e essa massa.
     Os nomes do padrão de papéis (``P-A1``, ``V-N1-L1-L2``, ``Viga-3(C-N0-01)``) não dizem perfil:
     a letra da grade não é cantoneira.
     """
@@ -827,35 +876,19 @@ def perfil_do_nome(nome: str) -> str | None:
         from core import cantoneiras as ct
 
         return ct.cantoneira_pelo_nome(nome)
-    m = re.search(r"\bW\s*(\d+)\s*[xX]\s*([\d.]+)", texto)
-    if m:
-        altura, massa = float(m.group(1)), float(m.group(2))
-        if altura < 50:  # polegadas e lb/ft
-            altura, massa = altura * 25.4, massa * 1.48816
-        candidatos = {
-            n: k
-            for n, k in catalogo.items()
-            if n.startswith("W ") and abs(float(re.findall(r"\d+", n)[0]) - altura) <= 15
-        }
-        return min(candidatos, key=lambda n: abs(candidatos[n] - massa)) if candidatos else None
-    # U, I e HP pela altura (mm; em polegadas se for pequena) e pela massa: os nomes métricos de um
-    # catálogo próprio ("U 152 x 12,2", "HP 200 x 53") e o S americano (S6X12.5 → I 6").
-    m = re.search(r"\b(U|I|HP|S)\s*(\d+)\s*[xX]\s*([\d.]+)", texto)
-    if m:
-        from core import section_catalog as sc
-
-        prefixo = "I" if m.group(1) == "S" else m.group(1)
-        altura, massa = float(m.group(2)), float(m.group(3))
-        if prefixo == "U":
-            return _u_pela_altura_e_massa(altura, massa)
-        if altura < 50:  # polegadas e lb/ft
-            altura, massa = altura * 25.4, massa * 1.48816
-        candidatos = {
-            n: p.massa_kg_m
-            for n, p in sc.listar_perfis().items()
-            if n.startswith(f"{prefixo} ") and abs(p.altura_mm - altura) <= 15
-        }
-        return min(candidatos, key=lambda n: abs(candidatos[n] - massa)) if candidatos else None
+    # W, U, I e HP pela altura (mm; em polegadas se for pequena) e pela massa: os nomes métricos
+    # ("W 200 x 35.9", "U 152 x 12,2", "HP 200 x 53"), os em polegadas sem as aspas ("W 8 x 22,5") e
+    # os americanos (W8X31; o S6X12.5 → I 6").
+    for familias in ("W", "U|I|HP|S"):
+        m = re.search(rf"\b({familias})\s*(\d+)\s*[xX]\s*(\d+(?:\.\d+)?)", texto)
+        if m:
+            prefixo, altura, massa = m.group(1), float(m.group(2)), float(m.group(3))
+            if prefixo in ("W", "HP"):
+                americana = re.search(r"\bW\d+X\d+(?![\d.,])", nome) is not None
+                return _w_ou_hp_pela_altura_e_massa(
+                    prefixo, altura, massa, escrita_americana=americana
+                )
+            return _u_ou_i_pela_altura_e_massa(prefixo, altura, massa)
     return None
 
 

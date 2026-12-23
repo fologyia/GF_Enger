@@ -1,0 +1,20 @@
+--- a/core/degrau_relatorio.py
++++ b/core/degrau_relatorio.py
+@@ -543,7 +543,7 @@
+         canvas.drawRightString(
+             landscape(A4)[0] - 12 * mm,
+             7 * mm,
+-            texto_para_fonte(f"Mecânica Toolkit · página {documento.page}", fonte),
++            texto_para_fonte(f"GBEnger Studio · página {documento.page}", fonte),
+         )
+         canvas.restoreState()
+ 
+@@ -555,7 +555,7 @@
+         topMargin=12 * mm,
+         bottomMargin=13 * mm,
+         title=titulo_doc,
+-        author=str(ident.get("responsavel") or "Mecânica Toolkit"),
++        author=str(ident.get("responsavel") or "GBEnger Studio"),
+         subject="Degrau de escada em grade eletrofundida: verificação e seleção do modelo",
+     )
+     documento.build(historia, onFirstPage=rodape, onLaterPages=rodape)
