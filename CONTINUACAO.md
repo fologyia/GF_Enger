@@ -2151,7 +2151,33 @@ Pedido do usuário depois da 11.43 ("Pode subir tudo pra vps e main com as corre
 - Publicado na VPS: release `r1798027546056` (commit `76ce1e5`). O backup da troca já tinha 1 projeto e nenhum documento;
   os 2 projetos e 10 documentos anteriores estão em `/var/backups/gbenger/r1798024765528/dados.tar.gz`.
 
-### 11.47. Análise de peças: módulo e tela próprios (23/12/2026)
+### 11.47. Memorial da estrutura desenhada e apoio distribuído (23/12/2026)
+
+Pedido do usuário: o memorial da página Estruturas não trazia os dados da seção desenhada; e a ferramenta de apoio distribuído.
+
+- **Memorial** (`app/calculo/conjuntos/`): `memorial.py` faz as contas e os blocos, `desenho.py` as figuras,
+  `secoes_usadas.py` acha o desenho de cada seção e `memorial_word.py` monta o Word. Traz a seção com cotas e propriedades, o
+  esquema, os diagramas, o equilíbrio, cada verificação com a conta escrita, o mapa de tensões, as hipóteses e a conclusão.
+  - A seção desenhada só entra se a geometria dela for a que a peça usa. Se o desenho mudou depois, o memorial avisa.
+  - A rota `/assemblies/report/docx` recebe `documento` para achar o projeto e as seções (só os que a conta pode ver).
+  - O registro ("Memorial separado") e o memorial geral saem das mesmas contas. Cada figura é gravada uma vez, no
+    primeiro registro que a usa (`figuras_studio`), e os outros a citam em `figuras_usadas`.
+  - O registro da estrutura passou de "Calculado" para Atende, Atenção ou Não atende.
+- **O memorial confere mais que a tela:** na seção desenhada, o U da página é só tensão normal e flecha. O memorial confere
+  também cisalhamento e tensão combinada, e uma nota diz isso. Levar as duas para o U da tela depende do usuário.
+- **Apoio distribuído** (tecla B, `Portico.apoios_distribuidos`): base elástica de Winkler num trecho da peça, com rigidez
+  `k` por milímetro de peça (N/mm²) através e ao longo dela. `k` padrão de 1.000 N/mm²; o painel calcula o de um calço (E·b/h).
+  - A base segura nos dois sentidos, não descola. Quando a reação troca de sentido no trecho, sai um aviso.
+  - Com ele a barra reta não passa pelo núcleo de vigas (que não conhece a base): torque e fadiga ficam de fora.
+  - Conferido com a solução de Hetényi e com a flambagem em base elástica.
+- Testes: `tests_studio/test_apoio_distribuido.py`, `test_memorial_da_pagina_estruturas.py`, `tests/unit/apoio-distribuido.test.ts`
+  e o e2e `estruturas`.
+- Validação, num contêiner Linux: 1.858 testes do Studio no backend passaram (1 pulado) e 81 falharam, os mesmos 81 da versão
+  anterior ali (comparam a imagem ou a última casa com o que foi gerado no Windows); 592 unitários, typecheck, build e 147
+  e2e. A pasta `tests`, do original, não foi repetida: o núcleo não mudou.
+- Falta publicar na VPS: a chave dela só existe no computador do usuário (`scripts/atualizar_vps.ps1`).
+
+### 11.48. Análise de peças: módulo e tela próprios (23/12/2026)
 
 - **Pedido do usuário:** tirar os Resultados do SolidWorks das Análises avançadas, com tela própria e o máximo de espaço
   para trabalhar. Decisão e medidas na ADR 0013; guia em `documentation/resultados_fea.md`.

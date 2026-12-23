@@ -12,7 +12,7 @@
  */
 import type { components } from "@/types/api"
 
-import { fmt, type Portico, type ResultadoDoCaso } from "./portico"
+import { comprimento, fmt, trechoDoApoio, type Portico, type ResultadoDoCaso } from "./portico"
 
 type Propriedades = components["schemas"]["PropriedadesDaPeca"]
 export type Verificacao = components["schemas"]["VerificacaoDaPeca"]
@@ -52,7 +52,11 @@ function pontasSoltas(portico: Portico, pecaId: string): { i: boolean; j: boolea
   for (const p of portico.pecas) for (const n of [p.no_i, p.no_j]) usos.set(n, (usos.get(n) ?? 0) + 1)
   // nó no meio de outra peça (ligação em T) também prende
   const solta = (n: string) => !presos.has(n) && (usos.get(n) ?? 0) <= 1 && !emT(portico, n, pecaId)
-  return { i: solta(peca.no_i), j: solta(peca.no_j) }
+  // a ponta em cima de um apoio distribuído também está presa (a mesma folga do servidor)
+  const bases = (portico.apoios_distribuidos ?? []).filter((a) => a.peca === pecaId).map((a) => trechoDoApoio(portico, a))
+  const l = comprimento(portico, peca)
+  const sobreBase = (s: number) => bases.some((t) => t && t.b > t.a && s >= t.a - 0.5 && s <= t.b + 0.5)
+  return { i: solta(peca.no_i) && !sobreBase(0), j: solta(peca.no_j) && !sobreBase(l) }
 }
 
 function emT(portico: Portico, no: string, alem: string): boolean {

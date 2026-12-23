@@ -23,25 +23,32 @@ from core.record_charts import imagens_do_registro
 from core.technical_records import normalizar_registro_tecnico
 
 
-def imagem_do_estudio(registro: Mapping[str, Any]) -> dict[str, Any] | None:
-    figura = registro.get("figura_studio")
-    if not isinstance(figura, str):
-        return None
-    png = b64decode(figura, validate=True)
-    with Image.open(BytesIO(png)) as imagem:
-        largura, altura = imagem.size
-    return {
-        "titulo": str(registro.get("titulo_do_documento") or "Estrutura"),
-        "legenda": str(registro.get("figura_studio_legenda") or "Esquema do pórtico da versão registrada."),
-        "png": png,
-        "largura_px": largura,
-        "altura_px": altura,
-        "largura_pol": 6.0,
-    }
+def imagens_do_estudio(registro: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """As figuras que o registro guarda: uma (``figura_studio``) ou várias (``figuras_studio``)."""
+    gravadas = [f for f in registro.get("figuras_studio") or [] if isinstance(f, Mapping)]
+    if isinstance(figura := registro.get("figura_studio"), str):
+        gravadas = [{
+            "png": figura, "titulo": registro.get("titulo_do_documento") or "Estrutura",
+            "legenda": registro.get("figura_studio_legenda") or "Esquema do pórtico da versão registrada.",
+        }, *gravadas]
+    saida = []
+    for f in gravadas:
+        png = b64decode(f["png"], validate=True)
+        with Image.open(BytesIO(png)) as imagem:
+            largura, altura = imagem.size
+        saida.append({
+            "titulo": str(f.get("titulo") or "Estrutura"), "legenda": str(f.get("legenda") or ""), "png": png,
+            "largura_px": largura, "altura_px": altura, "largura_pol": float(f.get("largura_pol") or 6.0),
+        })
+    return saida
 
 
 def _esquemas_do_estudio(_projeto: Mapping[str, Any], contexto: Mapping[str, Any]) -> dict[str, Any]:
-    imagens = [figura for r in contexto["registros"] if (figura := imagem_do_estudio(r))]
+    imagens = [
+        {**figura, "legenda": f"{r.get('titulo_do_documento') or 'Estrutura'}: {figura['titulo']}. {figura['legenda']}"}
+        if r.get("figuras_studio") else figura
+        for r in contexto["registros"] for figura in imagens_do_estudio(r)
+    ]
     return {"imagens": imagens} if imagens else {}
 
 
@@ -271,7 +278,17 @@ def restaurar_registro(conteudo: dict[str, Any], id_: str, componente_id: str) -
     }))
 
 
+def _sem_conta_repetida(registro: Mapping[str, Any]) -> Mapping[str, Any]:
+    """A estrutura grava a conta em equações e em texto (o memorial geral só usa o texto); aqui ficam as equações."""
+    resultados = registro.get("resultados") or {}
+    if registro.get("capacidade_id") != "estruturas.portico" or not resultados.get("verificações"):
+        return registro
+    itens = [{**x, "fórmula": ""} if x.get("equações") else x for x in resultados["verificações"]]
+    return {**registro, "resultados": {**resultados, "verificações": itens}}
+
+
 def trecho(registro: Mapping[str, Any], *, motivo: str | None = None) -> bytes:
+    registro = _sem_conta_repetida(registro)
     with nucleo.TRAVA:
         doc = memorial_trecho.Trecho()
         imagens: list[dict[str, Any]] = []
@@ -279,8 +296,7 @@ def trecho(registro: Mapping[str, Any], *, motivo: str | None = None) -> bytes:
             doc.paragrafo(f"Registro superado. Figuras omitidas. {motivo}")
         else:
             imagens, aviso = imagens_do_registro(registro, {})
-            if figura := imagem_do_estudio(registro):
-                imagens.append(figura)
+            imagens += imagens_do_estudio(registro)
             if aviso:
                 doc.paragrafo(aviso)
         memorial_trecho.escrever_registro(doc, registro, imagens=imagens)

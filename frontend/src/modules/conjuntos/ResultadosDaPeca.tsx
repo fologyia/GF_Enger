@@ -23,7 +23,7 @@ export function ResumoDasForcas({ portico, caso, selecionar }: { portico: Portic
   return (
     <>
       <UsosDasResistencias caso={caso} selecionar={selecionar} />
-      <Secao titulo="Reações nos apoios">
+      {(caso.reacoes.length > 0 || !caso.distribuidas?.length) && <Secao titulo="Reações nos apoios">
         <table className="w-full text-[12px]" aria-label="Reações nos apoios" data-testid="tabela-de-reacoes">
           <thead><tr className="text-left text-muted"><th>Apoio</th><th>Rx kN</th><th>Ry kN</th><th>M kN·m</th></tr></thead>
           <tbody>
@@ -38,7 +38,8 @@ export function ResumoDasForcas({ portico, caso, selecionar }: { portico: Portic
             })}
           </tbody>
         </table>
-      </Secao>
+      </Secao>}
+      <ReacoesDistribuidas portico={portico} caso={caso} selecionar={selecionar} />
       <Secao titulo="Esforços máximos por peça (clique para ver o corpo livre)">
         <table className="w-full text-[12px]" aria-label="Esforços máximos">
           <thead><tr className="text-left text-muted"><th>Peça</th><th>N kN</th><th>V kN</th><th>M kN·m</th><th>δ mm</th><th>σ MPa</th></tr></thead>
@@ -56,6 +57,43 @@ export function ResumoDasForcas({ portico, caso, selecionar }: { portico: Portic
         </table>
       </Secao>
     </>
+  )
+}
+
+/** A reação dos apoios distribuídos: a resultante, onde ela passa na peça e a força por metro. */
+export function ReacoesDistribuidas({ portico, caso, selecionar, so }: {
+  portico: Portico; caso: ResultadoDoCaso; selecionar?: (id: string) => void
+  /** Só a deste apoio (o painel dele). */
+  so?: string
+}) {
+  const lista = (caso.distribuidas ?? []).filter((d) => !so || d.apoio === so)
+  if (!lista.length) return null
+  return (
+    <Secao titulo={so ? "Reação do apoio" : "Reações dos apoios distribuídos"}>
+      <table className="w-full text-[12px]" aria-label="Reações dos apoios distribuídos" data-testid="tabela-de-reacoes-distribuidas">
+        <thead><tr className="text-left text-muted"><th>Apoio</th><th>Rx kN</th><th>Ry kN</th><th>em s mm</th><th>kN/m</th><th>MPa</th></tr></thead>
+        <tbody>
+          {lista.map((d) => {
+            const largura = (portico.apoios_distribuidos ?? []).find((a) => a.id === d.apoio)?.largura_mm
+            const pico = Math.max(Math.abs(d.q_max), Math.abs(d.q_min))
+            const limpo = (q: number) => fmt(Math.abs(q) < 1e-6 * pico ? 0 : q)
+            return (
+              <tr key={d.apoio} className={cx(selecionar && "cursor-pointer hover:bg-surface")} onClick={() => selecionar?.(d.apoio)}
+                data-testid={`linha-reacao-distribuida-${d.apoio}`}>
+                <td>{d.apoio}</td>
+                <td className="font-mono">{kN(d.rx)}</td><td className="font-mono">{kN(d.ry)}</td>
+                <td className="font-mono">{d.s_resultante == null ? "—" : fmt(d.s_resultante)}</td>
+                <td className="font-mono">{limpo(d.q_min)} a {limpo(d.q_max)}</td>
+                <td className="font-mono">{largura ? fmt(pico / largura) : "—"}</td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+      <p className="mt-1 text-[11px] text-muted">
+        "em s": onde a resultante cruza a linha da peça, a partir do início dela. MPa: a maior pressão, com a largura informada no apoio.
+      </p>
+    </Secao>
   )
 }
 

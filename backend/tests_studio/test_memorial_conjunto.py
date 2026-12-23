@@ -51,13 +51,13 @@ def test_memorial_do_modelo_das_tabelas_traz_a_solucao_global() -> None:
 def test_memorial_do_conjunto_desenhado_tem_esquema_e_reacoes() -> None:
     dados = memorial.gerar("Gerber", None, pt.Portico.model_validate(GERBER), None)
     doc = Document(BytesIO(dados))
-    assert len(doc.inline_shapes) == 1  # o esquema
+    assert len(doc.inline_shapes) == 2  # o esquema e os diagramas
     texto = _texto(dados)
     assert "isostático" in texto
     # R_A = R_C = 5 kN e M_A = 5 kN·m.
-    assert "5" in texto and "Balanço" in texto and "Apoiada" in texto
-    linhas = [[celula.text for celula in linha.cells] for linha in doc.tables[3].rows]
-    assert linhas[0] == ["Apoio", "Nó", "Rx (kN)", "Ry (kN)", "M (kN·m)"]
+    assert "Balanço" in texto and "Apoiada" in texto
+    tabelas = [[[celula.text for celula in linha.cells] for linha in tabela.rows] for tabela in doc.tables]
+    linhas = next(tb for tb in tabelas if tb[0] == ["Apoio", "Nó", "Rx (kN)", "Ry (kN)", "M (kN·m)"])
     a1 = next(linha for linha in linhas if linha[0] == "A1")
     assert float(a1[3].replace(",", ".")) == pytest.approx(5) and abs(float(a1[4].replace(",", "."))) == pytest.approx(5)
     assert "Peça sem seção" in texto  # nenhuma peça tem seção

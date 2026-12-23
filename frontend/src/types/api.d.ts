@@ -2562,7 +2562,7 @@ export interface paths {
         put?: never;
         /**
          * Memorial
-         * @description Memorial do conjunto (premissas, esquema, resultados, revisão, procedência e limitações).
+         * @description Memorial da estrutura: o esquema, as seções desenhadas, os esforços, as verificações e a procedência.
          */
         post: operations["memorial_api_v1_assemblies_report_docx_post"];
         delete?: never;
@@ -5061,6 +5061,37 @@ export interface components {
             kv_N_mm?: number | null;
             /** Kr Nmm Rad */
             kr_Nmm_rad?: number | null;
+        };
+        /**
+         * ApoioDistribuido
+         * @description Apoio contínuo num trecho da peça (base elástica de Winkler): em cada mm do trecho, uma mola
+         *     perpendicular à peça e outra ao longo dela. A reação sai distribuída, em N/mm, e é maior onde a peça
+         *     mais se desloca. A base segura nos dois sentidos: não descola quando a peça levanta.
+         */
+        ApoioDistribuido: {
+            /** Id */
+            id: string;
+            /** Peca */
+            peca: string;
+            /**
+             * A
+             * @default 0
+             */
+            a: number;
+            /** B */
+            b?: number | null;
+            /**
+             * K N Mm2
+             * @default 1000
+             */
+            k_N_mm2: number;
+            /**
+             * Kt N Mm2
+             * @default 1000
+             */
+            kt_N_mm2: number;
+            /** Largura Mm */
+            largura_mm?: number | null;
         };
         /**
          * ApoioDoEstudo
@@ -15400,6 +15431,8 @@ export interface components {
             nome: string;
             /** Versao */
             versao?: number | null;
+            /** Documento */
+            documento?: string | null;
             portico?: components["schemas"]["Portico"] | null;
             /** Conjunto */
             conjunto?: {
@@ -16012,6 +16045,18 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /**
+         * PontoDaReacao
+         * @description A reação por mm de peça num ponto do apoio distribuído (N/mm = kN/m), sobre a peça.
+         */
+        PontoDaReacao: {
+            /** S */
+            s: number;
+            /** Q */
+            q: number;
+            /** Qt */
+            qt: number;
+        };
         /** PontoDoDiagrama */
         PontoDoDiagrama: {
             /** S */
@@ -16153,6 +16198,11 @@ export interface components {
              * @default []
              */
             apoios: components["schemas"]["Apoio"][];
+            /**
+             * Apoios Distribuidos
+             * @default []
+             */
+            apoios_distribuidos: components["schemas"]["ApoioDistribuido"][];
             /**
              * Cargas
              * @default []
@@ -16509,6 +16559,34 @@ export interface components {
             mz_kNm: number;
             /** Mt Knm */
             mt_kNm: number;
+        };
+        /**
+         * ReacaoDistribuida
+         * @description O que o apoio distribuído faz sobre a peça: a resultante (globais, N) e a curva ao longo do trecho.
+         */
+        ReacaoDistribuida: {
+            /** Apoio */
+            apoio: string;
+            /** Peca */
+            peca: string;
+            /** A */
+            a: number;
+            /** B */
+            b: number;
+            /** Rx */
+            rx: number;
+            /** Ry */
+            ry: number;
+            /** Mz */
+            mz: number;
+            /** S Resultante */
+            s_resultante?: number | null;
+            /** Q Max */
+            q_max: number;
+            /** Q Min */
+            q_min: number;
+            /** Pontos */
+            pontos: components["schemas"]["PontoDaReacao"][];
         };
         /** ReacaoDoApoio */
         ReacaoDoApoio: {
@@ -17792,6 +17870,11 @@ export interface components {
              * @default []
              */
             usos: components["schemas"]["UsoDaCapacidade"][];
+            /**
+             * Distribuidas
+             * @default []
+             */
+            distribuidas: components["schemas"]["ReacaoDistribuida"][];
         };
         /** ResultadoDoCircuito */
         ResultadoDoCircuito: {

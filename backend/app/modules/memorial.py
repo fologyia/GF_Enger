@@ -28,6 +28,7 @@ from app.calculo.vigas import ErroDoModelo
 from app.models import tabelas as t
 from app.modules import variaveis, vigas
 from app.modules.conjuntos import memorial as memorial_do_conjunto
+from app.modules.plataforma import documentos_projeto as dp
 from app.modules.plataforma import vinculos
 from app.schemas import analise_desenho as sa
 from app.schemas.montador import FaixaDaFolha
@@ -116,7 +117,11 @@ def _memoriais(doc: t.Documento) -> list[tuple[str, bytes]]:
     if doc.tipo in ("assembly", "beam"):
         portico, conjunto = memorial_do_conjunto.de_conteudo(conteudo)
         if memorial_do_conjunto.tem_portico(portico) or memorial_do_conjunto.tem_conjunto(conjunto):
-            return [(f"{base}.docx", memorial_do_conjunto.gerar(doc.nome, doc.versao, portico, conjunto))]
+            projeto = getattr(doc, "projeto", None)
+            return [(f"{base}.docx", memorial_do_conjunto.gerar(
+                doc.nome, doc.versao, portico, conjunto,
+                memorial_do_conjunto.fontes(projeto.documentos) if projeto else None, dp.mapa(projeto) if projeto else None,
+            ))]
     return []
 
 

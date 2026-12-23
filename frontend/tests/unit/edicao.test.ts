@@ -71,7 +71,7 @@ describe("seleção por janela", () => {
   const p = exemplo()
   it("da esquerda para a direita só pega o que está inteiro dentro", () => {
     const ids = selecionarNaJanela(p, caixaDe({ x: -100, y: -100 }, { x: 4100, y: 3100 }), false)
-    expect(contar(p, ids)).toEqual({ nos: 4, pecas: 3, apoios: 2, cargas: 2 })
+    expect(contar(p, ids)).toEqual({ nos: 4, pecas: 3, apoios: 2, bases: 0, cargas: 2 })
     const meia = selecionarNaJanela(p, caixaDe({ x: -100, y: -100 }, { x: 100, y: 3100 }), false)
     expect(meia).toContain("P1")
     expect(meia).not.toContain("P2")

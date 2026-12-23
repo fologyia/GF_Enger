@@ -10,7 +10,7 @@ import { vinculoDoCampo, type VinculoDeVariavel } from "@/lib/variaveis"
 
 import { esticarPeca } from "./esticar"
 import { ancoraDoS, unidadeDaAncora } from "./parametrico"
-import { comprimento, noPorId, trocar, type Apoio, type Carga, type No, type Peca, type Portico, type SecaoDaPeca } from "./portico"
+import { comprimento, comRigidez, noPorId, trocar, type Apoio, type ApoioDistribuido, type Carga, type No, type Peca, type Portico, type SecaoDaPeca } from "./portico"
 
 interface CampoComVariavel {
   /** A unidade da tela; a da distância depende de onde se mede (mm, ou % do comprimento). */
@@ -55,6 +55,7 @@ function resistencia(chave: "forca_N" | "momento_Nmm", fator: number): CampoComV
 const no = (p: Portico, id: string) => noPorId(p, id)
 const peca = (p: Portico, id: string) => (p.pecas ?? []).find((x) => x.id === id)
 const apoio = (p: Portico, id: string) => (p.apoios ?? []).find((x) => x.id === id)
+const base = (p: Portico, id: string) => (p.apoios_distribuidos ?? []).find((x) => x.id === id)
 const r6 = (v: number) => Math.round(v * 1e6) / 1e6
 
 /** Move o fim da peça para dar o comprimento `l` ou a inclinação `graus`, com o início parado. */
@@ -74,6 +75,16 @@ function doApoio(chave: "angulo_graus" | "kx_N_mm" | "ky_N_mm" | "kr_Nmm_rad", u
     unidade,
     ler: (p, id) => { const a = apoio(p, id); return a ? (a[chave] ?? 0) / fator : null },
     gravar: (p, id, v) => trocar<Apoio>(p, "apoios", id, { [chave]: minimo === null ? v * fator : Math.max(minimo, v * fator) }),
+  }
+}
+
+/** Número de um apoio distribuído. `ler` dá o valor de agora (o fim vazio é o fim da peça). */
+function daBase(unidade: string, ler: (p: Portico, d: ApoioDistribuido) => number | null,
+  mudar: (d: ApoioDistribuido, v: number) => Partial<ApoioDistribuido>): CampoComVariavel {
+  return {
+    unidade,
+    ler: (p, id) => { const d = base(p, id); return d ? ler(p, d) : null },
+    gravar: (p, id, v) => { const d = base(p, id); return d ? trocar<ApoioDistribuido>(p, "apoios_distribuidos", id, mudar(d, v)) : p },
   }
 }
 
@@ -174,6 +185,12 @@ export const CAMPOS_COM_VARIAVEL: Record<string, CampoComVariavel> = {
   kx: doApoio("kx_N_mm", "N/mm"),
   ky: doApoio("ky_N_mm", "N/mm"),
   kr: doApoio("kr_Nmm_rad", "kN·m/rad", 1e6),
+  // O apoio distribuído.
+  base_a: daBase("mm", (_p, d) => d.a ?? 0, (_d, v) => ({ a: Math.max(0, v) })),
+  base_b: daBase("mm", (p, d) => d.b ?? (() => { const pc = peca(p, d.peca); return pc ? r6(comprimento(p, pc)) : null })(), (_d, v) => ({ b: Math.max(0, v) })),
+  base_k: daBase("N/mm²", (_p, d) => d.k_N_mm2, (d, v) => comRigidez(d, Math.max(0, v))),
+  base_kt: daBase("N/mm²", (_p, d) => d.kt_N_mm2, (_d, v) => ({ kt_N_mm2: Math.max(0, v) })),
+  base_largura: daBase("mm", (_p, d) => d.largura_mm ?? null, (_d, v) => ({ largura_mm: v > 0 ? v : null })),
   // A estrutura toda.
   limite_flecha: {
     unidade: "",

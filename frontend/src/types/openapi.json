@@ -8704,7 +8704,7 @@
           "conjuntos"
         ],
         "summary": "Memorial",
-        "description": "Memorial do conjunto (premissas, esquema, resultados, revisão, procedência e limitações).",
+        "description": "Memorial da estrutura: o esquema, as seções desenhadas, os esforços, as verificações e a procedência.",
         "operationId": "memorial_api_v1_assemblies_report_docx_post",
         "requestBody": {
           "content": {
@@ -19362,6 +19362,65 @@
           "x_m"
         ],
         "title": "ApoioDaViga"
+      },
+      "ApoioDistribuido": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "peca": {
+            "type": "string",
+            "title": "Peca"
+          },
+          "a": {
+            "type": "number",
+            "title": "A",
+            "default": 0.0
+          },
+          "b": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B"
+          },
+          "k_N_mm2": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "K N Mm2",
+            "default": 1000.0
+          },
+          "kt_N_mm2": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Kt N Mm2",
+            "default": 1000.0
+          },
+          "largura_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Largura Mm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "peca"
+        ],
+        "title": "ApoioDistribuido",
+        "description": "Apoio contínuo num trecho da peça (base elástica de Winkler): em cada mm do trecho, uma mola\nperpendicular à peça e outra ao longo dela. A reação sai distribuída, em N/mm, e é maior onde a peça\nmais se desloca. A base segura nos dois sentidos: não descola quando a peça levanta."
       },
       "ApoioDoEstudo": {
         "properties": {
@@ -43225,6 +43284,17 @@
             ],
             "title": "Versao"
           },
+          "documento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documento"
+          },
           "portico": {
             "anyOf": [
               {
@@ -44774,6 +44844,30 @@
         ],
         "title": "PontoDaEvolucao"
       },
+      "PontoDaReacao": {
+        "properties": {
+          "s": {
+            "type": "number",
+            "title": "S"
+          },
+          "q": {
+            "type": "number",
+            "title": "Q"
+          },
+          "qt": {
+            "type": "number",
+            "title": "Qt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "s",
+          "q",
+          "qt"
+        ],
+        "title": "PontoDaReacao",
+        "description": "A reação por mm de peça num ponto do apoio distribuído (N/mm = kN/m), sobre a peça."
+      },
       "PontoDoDiagrama": {
         "properties": {
           "s": {
@@ -45067,6 +45161,14 @@
             },
             "type": "array",
             "title": "Apoios",
+            "default": []
+          },
+          "apoios_distribuidos": {
+            "items": {
+              "$ref": "#/components/schemas/ApoioDistribuido"
+            },
+            "type": "array",
+            "title": "Apoios Distribuidos",
             "default": []
           },
           "cargas": {
@@ -46050,6 +46152,79 @@
           "mt_kNm"
         ],
         "title": "ReacaoDaViga"
+      },
+      "ReacaoDistribuida": {
+        "properties": {
+          "apoio": {
+            "type": "string",
+            "title": "Apoio"
+          },
+          "peca": {
+            "type": "string",
+            "title": "Peca"
+          },
+          "a": {
+            "type": "number",
+            "title": "A"
+          },
+          "b": {
+            "type": "number",
+            "title": "B"
+          },
+          "rx": {
+            "type": "number",
+            "title": "Rx"
+          },
+          "ry": {
+            "type": "number",
+            "title": "Ry"
+          },
+          "mz": {
+            "type": "number",
+            "title": "Mz"
+          },
+          "s_resultante": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "S Resultante"
+          },
+          "q_max": {
+            "type": "number",
+            "title": "Q Max"
+          },
+          "q_min": {
+            "type": "number",
+            "title": "Q Min"
+          },
+          "pontos": {
+            "items": {
+              "$ref": "#/components/schemas/PontoDaReacao"
+            },
+            "type": "array",
+            "title": "Pontos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "apoio",
+          "peca",
+          "a",
+          "b",
+          "rx",
+          "ry",
+          "mz",
+          "q_max",
+          "q_min",
+          "pontos"
+        ],
+        "title": "ReacaoDistribuida",
+        "description": "O que o apoio distribuído faz sobre a peça: a resultante (globais, N) e a curva ao longo do trecho."
       },
       "ReacaoDoApoio": {
         "properties": {
@@ -49461,6 +49636,14 @@
             },
             "type": "array",
             "title": "Usos",
+            "default": []
+          },
+          "distribuidas": {
+            "items": {
+              "$ref": "#/components/schemas/ReacaoDistribuida"
+            },
+            "type": "array",
+            "title": "Distribuidas",
             "default": []
           }
         },
