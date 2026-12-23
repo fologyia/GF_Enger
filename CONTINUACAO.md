@@ -2108,3 +2108,5 @@ Pedido do usuário depois da 11.43 ("Pode subir tudo pra vps e main com as corre
   "GBEnger Studio". O memorial em Word não precisa mais da troca que o Studio fazia depois de gerar.
 - Testes: `tests_studio/test_correcoes_do_nucleo.py` (defeitos 15, 16 e 17) e `tests/test_malha_do_modelo.py`.
 - Validação: 7.745 testes de backend (4 pulados), 342 unitários, typecheck, build e 133 e2e.
+- Publicado na VPS: release `r1797989049192` (commit `1d259db`), serviço ativo, projetos protegidos (401), 2 projetos
+  e 10 documentos mantidos. Backup em `/var/backups/gbenger/r1797989049192/dados.tar.gz`.
