@@ -1845,7 +1845,7 @@ def gerar_relatorio_industrial_pdf(
         canvas.setStrokeColor(borda)
         canvas.setFillColor(azul)
         canvas.setFont(fonte.negrito, 6.8)
-        canvas.drawString(15 * mm, 289 * mm, "MECÂNICA TOOLKIT | MEMORIAL DE CÁLCULO")
+        canvas.drawString(15 * mm, 289 * mm, "GBEnger Studio | MEMORIAL DE CÁLCULO")
         canvas.setFillColor(cinza)
         canvas.setFont(fonte.regular, 6.8)
         identificacao_curta = (

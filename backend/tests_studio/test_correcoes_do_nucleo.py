@@ -199,6 +199,23 @@ def test_defeito_12_propriedades_do_perfil_que_e_a_secao_e_nota_do_verificado() 
                                 "1,72", "96,4", "13,0"]]
 
 
+@pytest.mark.parametrize(("nome", "perfil"), [
+    ("U 6 x 12,2", 'U 6" x 12,20'), ("U 8 x 17,1", 'U 8" x 17,10'), ("U 4 x 8,04", 'U 4" x 8,04'),
+    ("Viga-2(U 10 x 22,7(1)[2])", 'U 10" x 22,77'),
+    ("U 6 x 8.2", 'U 6" x 12,20'), ("U 12 x 25", 'U 12" x 37,00'),  # sem bitola em kg/m perto: lb/ft americano
+    ("U 152 x 12,2", 'U 6" x 12,20'), ('U 6" x 15,6', 'U 6" x 15,62'),
+    ("U 6 x 99", None), ('U 6" x 99', None), ("U 150 x 50 x 3", None),  # nenhuma bitola perto: não chuta
+])
+def test_defeito_13_perfil_u_sem_as_aspas(nome: str, perfil: str | None) -> None:
+    """`U 6 x 12,2` saía como `U 6" x 15,62`: 10 peças de 6 m davam 937,2 kg em vez de 732,0 kg."""
+    from core import esforcos_modelo as em
+    from core import lista_de_material as lm
+
+    assert em.perfil_do_nome(nome) == perfil
+    conhecido = lm.perfil_conhecido(nome) if "(" not in nome else None
+    assert conhecido is None or conhecido.nome == perfil
+
+
 @pytest.mark.parametrize("arquivo", json.loads((RAIZ / "migration/correcoes.json").read_text(encoding="utf-8"))["correcoes"],
                          ids=lambda c: c["arquivo"])
 def test_cada_correcao_tem_patch_e_defeito_registrado(arquivo: dict) -> None:

@@ -96,6 +96,9 @@ test("registra Montador, Estruturas e Seção e emite os memoriais dos component
   await page.getByRole("textbox", { name: "Código do documento" }).fill("MC 001/A")
   await page.getByRole("textbox", { name: "Revisão" }).fill("2")
   await baixar("Memorial geral em PDF", "MC-001-A_Rev2_memorial-geral.pdf")
+  // Sem modelo estrutural, o pacote de entrega leva só o memorial, nos dois formatos.
+  await expect(page.getByTestId("no-pacote")).toHaveText("O pacote leva: memorial em PDF e Word.")
+  await baixar("Pacote de entrega (ZIP)", "MC-001-A_Rev2_pacote-de-entrega.zip")
   // O caminho para completar o cadastro, e o que se escreveu continua na volta.
   await antes.getByRole("button", { name: "Preencher os dados do projeto" }).click()
   await expect(page.getByRole("textbox", { name: "Vida requerida" })).toBeVisible()

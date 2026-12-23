@@ -172,9 +172,9 @@ VIRTUAL_ENV=../legacy-venv uv pip install -r ../engenering/requirements.txt -r .
 - Gravar só posições não muda a assinatura (`rg.assinatura` ignora x e y). Então não refaça conta
   depois de salvar.
 
-## 7. Defeitos achados no original (corrigidos com autorização: 1 a 9 em 06/12/2026, 10 em 10/12/2026, 11 e 12 em 15/12/2026, 14 em 22/12/2026; o 13 está aberto)
+## 7. Defeitos achados no original (corrigidos com autorização: 1 a 9 em 06/12/2026, 10 em 10/12/2026, 11 e 12 em 15/12/2026, 13 a 15 em 22/12/2026; o 16 está aberto)
 
-Os 14 defeitos e onde cada correção está ficam em `documentation/defeitos_encontrados.md`. Os
+Os 16 defeitos e onde cada correção está ficam em `documentation/defeitos_encontrados.md`. Os
 testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`. Resumo:
 
 1. "O que mais pesa" ignorava os casos de carga: o Studio recalcula sem o cache da tela.
@@ -195,13 +195,16 @@ testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`. Resumo:
 12. "Propriedades das seções" com o nome da seção do Robot e os valores do perfil da verificação:
     cada linha traz as do perfil que é a seção; com barra verificada noutro perfil, coluna Perfil,
     linha do perfil verificado e nota com as barras.
+13. Perfil U escrito sem as aspas (`U 6 x 12,2`) saía com o peso de outra bitola: `core/esforcos_modelo.py` lê
+    primeiro em kg/m, e massa longe de qualquer bitola fica sem perfil.
 14. A macro da lista de corte (v8) parava em peça com membro estrutural e media errado pilar H de mesa larga
     e chapa girada: a v10 corrige, e `core/leitura_do_modelo.py` espera a v10.
+15. O cabeçalho do memorial trazia "MECÂNICA TOOLKIT": agora "GBEnger Studio" (`core/project_report.py`).
 
 Em aberto, à espera de autorização:
 
-13. Perfil U escrito sem as aspas (`U 6 x 12,2`) sai com o peso de outra bitola (`U 6" x 15,62`) na
-    lista de material. Achado em 22/12/2026.
+16. Perfis I e W sem as aspas (`I 6 x 18,6`, `W 8 x 22,5`) saem com o peso e a seção de outra bitola. Achado
+    em 22/12/2026.
 
 Defeitos novos voltam à regra 3: registrar e esperar autorização.
 
@@ -2073,3 +2076,46 @@ foi integrada em 14/12/2026.
 - Publicado na VPS: release `r1797963266147` (commit `81c8b82`, igual ao `main`), serviço ativo, projetos
   protegidos (401), 2 projetos e 8 documentos mantidos. Backup em
   `/var/backups/gbenger/r1797963266147/dados.tar.gz`.
+
+### 11.43. Pacote de entrega, perfil U sem aspas e cabeçalho do memorial (22/12/2026)
+
+Pedido do usuário depois da 11.42 ("pode fazer tudo e subir pra main e VPS").
+
+- **Pacote de entrega (ZIP):** botão na tela Documentação, ao lado do memorial em Word e PDF. Leva o memorial nos dois
+  formatos (com o perfil, a identificação e os cálculos escolhidos na tela), a lista de material, o quadro das
+  fundações, as reações nas bases e o `00-conteudo.txt` com a lista dos arquivos e as ressalvas. Com o código do documento, os
+  nomes saem `MC-001_Rev0_…`. A tela diz antes o que entra, o que ainda não tem dados, os casos sem resultado, as
+  reações preliminares e os itens sem peso. Rotas `GET` e `POST /projects/{id}/delivery-package`
+  (`app/modules/entrega.py`, `modelo.planilhas_de_entrega`). As planilhas são as das telas do modelo, calculadas na hora com
+  os dados atuais; as do módulo Modelo não entram se a conta não tem o módulo.
+- **Perfil U sem aspas (defeito 13)** e **cabeçalho "GBEnger Studio" (defeito 15)** corrigidos no núcleo, com autorização. No
+  Word, a marca é trocada em `memoriais._com_a_marca`. Comparados 11.238 nomes de perfil antes e depois: só mudaram os U.
+- **Em aberto:** defeito 16 (I e W sem aspas) e o nome antigo nos outros relatórios (fadiga, degraus, cargas e elementos
+  finitos), à espera de autorização.
+- Testes: `tests_studio/plataforma/test_pacote_de_entrega.py`, `test_correcoes_do_nucleo.py` e o e2e
+  `registros-e-memoriais`.
+- Validação: 7.716 testes de backend (4 pulados), 342 unitários, typecheck, build e 133 e2e.
+- Publicado na VPS: release `r1797966996207` (commit `e86946b`), serviço ativo, projetos protegidos (401), 2 projetos
+  e 8 documentos mantidos. Backup em `/var/backups/gbenger/r1797966996207/dados.tar.gz`.
+
+### 11.44. Tela de entrada, croquis novos e Cálculos (22/12/2026)
+
+- **Entrada por áreas** (ADR 0011): o programa começa nos retângulos, e cada área tem a primeira tela dela.
+- **Croquis.** Os 69 casos de Cálculo de peças são desenhados no frontend (`modules/maquinas/croquis/`), com o kit
+  `components/desenho/tracos.tsx`, o mesmo dos desenhos da entrada. O backend manda só `cotas` e `geometria`. As figuras
+  prontas do núcleo tomam as cores do tema (`components/desenho/cores.ts` e `.desenho-no-tema`).
+- **Cálculos** (ADR 0012), a quinta área: contas rápidas de qualquer assunto, no lugar de boa parte do Excel.
+  - Motor em `frontend/src/lib/calculo/`. O texto é a conta; `bonita.ts` é o desenho dela (fração, expoente, raiz) e o
+    que cada tecla faz. Regra que não se quebra: digitar como no Excel dá a mesma conta do Excel.
+  - Tela em `modules/calculos/`: `Contas.tsx` (uma por linha), `Estudo.tsx` com `Matriz.tsx` e `Grafico.tsx`, e
+    `Tabela.tsx` (fórmula por coluna, teclado do Excel, só as linhas à vista são desenhadas).
+  - Servidor em `app/modules/calculos/`: um JSON por caderno em `data_dir/cadernos/<conta>/`, com versão (409 quando
+    outra janela salvou antes). O excluído vai para `excluidos/`. Entra no backup junto com o resto de `data_dir`.
+  - **Excel.** `lib/calculo/excel/formula.ts` escreve a fórmula do Excel; `importar.ts` lê a planilha e confere com os
+    valores guardados nela. Depois de mexer em `formula.ts`, rode `scripts/conferir_no_excel.py` (Windows com Excel): ele
+    recalcula 439 fórmulas no Excel de verdade. Foi assim que apareceu que um nome `L`, `C` ou `L1C1` impede o arquivo de
+    abrir no Excel em português.
+- Testes: `tests/unit/{motor-de-calculo,conta-bonita,tabela-do-caderno,excel-do-caderno,croquis}.test.*`, os e2e `calculos`,
+  `calculos-tabelas` e `tela-de-entrada`, e `tests_studio/plataforma/test_cadernos*.py`.
+- Em aberto: gráfico direto de uma tabela, texto e memorial em Word do caderno, e as fórmulas salvas do módulo Fórmulas
+  como funções nos Cálculos.

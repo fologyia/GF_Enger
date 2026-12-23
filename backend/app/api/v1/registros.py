@@ -9,12 +9,13 @@ from app.calculo import memoriais
 from app.dependencias_de_conta import UsuarioAtual
 from app.erros import FalhaDaApi
 from app.models import tabelas as t
-from app.modules import registros
+from app.modules import entrega, registros
 from app.modules.liberacao import RESPOSTA_DE_BLOQUEIO, Acesso
 from app.modules.plataforma import documentos_projeto as dp
 from app.repositories.banco import Banco
 from app.schemas.analises import NOMES as TIPOS_ANALISES
 from app.schemas.cargas import NOMES as TIPOS_DE_CARGAS
+from app.schemas.entrega import ConteudoDaEntrega
 from app.schemas.fluidos import NOMES as TIPOS_DE_FLUIDOS
 from app.schemas.juntas import NOMES as TIPOS_JUNTAS
 from app.schemas.maquinas import NOMES as TIPOS_MAQUINAS
@@ -154,16 +155,52 @@ def emitir_memorial(
 ) -> Response:
     """O memorial geral no perfil escolhido, com a identificação, a concepção e os cálculos escolhidos."""
     projeto = _projeto(banco, projeto_id, conta)
-    documento = _documento_do_memorial(projeto, banco)
-    dados = memoriais.geral(
+    dados = _emitir(_documento_do_memorial(projeto, banco), formato, pedido)
+    _gravar_escolhas(banco, projeto, pedido)
+    return _arquivo(dados, "memorial-geral", formato)
+
+
+def _emitir(documento: dict[str, object], formato: Literal["docx", "pdf"], pedido: PedidoDoMemorial) -> bytes:
+    return memoriais.geral(
         documento, formato, perfil=pedido.perfil, identificacao=pedido.identificacao.model_dump(),
         contexto=pedido.contexto.model_dump(), registros=pedido.registros,
     )
-    if pedido.gravar:
-        gravados = registros.listar(banco, projeto_id)
-        registros.gravar_configuracao_do_memorial(banco, projeto, {
-            "registros_fora": registros.fora_do_memorial(gravados, _atuais(gravados, projeto), pedido.registros),
-            "perfil": pedido.perfil, "identificacao": pedido.identificacao.model_dump(),
-            "contexto_estrutural": pedido.contexto.model_dump(), "registros": pedido.registros,
-        })
-    return _arquivo(dados, "memorial-geral", formato)
+
+
+def _gravar_escolhas(banco: Banco, projeto: t.Projeto, pedido: PedidoDoMemorial) -> None:
+    if not pedido.gravar:
+        return
+    gravados = registros.listar(banco, projeto.id)
+    registros.gravar_configuracao_do_memorial(banco, projeto, {
+        "registros_fora": registros.fora_do_memorial(gravados, _atuais(gravados, projeto), pedido.registros),
+        "perfil": pedido.perfil, "identificacao": pedido.identificacao.model_dump(),
+        "contexto_estrutural": pedido.contexto.model_dump(), "registros": pedido.registros,
+    })
+
+
+@router.get("/projects/{projeto_id}/delivery-package", response_model=ConteudoDaEntrega)
+def conteudo_da_entrega(projeto_id: str, banco: Banco, conta: UsuarioAtual, acesso: Acesso) -> ConteudoDaEntrega:
+    """O que o pacote de entrega leva além do memorial, o que falta e as ressalvas, antes de gerar."""
+    projeto = _projeto(banco, projeto_id, conta)
+    return entrega.conteudo(entrega.planilhas(projeto, liberado=acesso.motivo("modelo") is None))
+
+
+@router.post("/projects/{projeto_id}/delivery-package", response_class=Response,
+             responses={200: {"content": {"application/zip": {"schema": {"type": "string", "format": "binary"}}}}})
+def pacote_de_entrega(
+    projeto_id: str, pedido: PedidoDoMemorial, banco: Banco, conta: UsuarioAtual, acesso: Acesso,
+) -> Response:
+    """Um ZIP para enviar: o memorial em PDF e em Word e as planilhas que o projeto já tem."""
+    projeto = _projeto(banco, projeto_id, conta)
+    documento = _documento_do_memorial(projeto, banco)
+    planilhas = entrega.planilhas(projeto, liberado=acesso.motivo("modelo") is None)
+    prefixo = entrega.prefixo(
+        pedido.identificacao.codigo.strip() or str(documento.get("codigo") or ""),
+        pedido.identificacao.revisao.strip() or projeto.revisao or "",
+    )
+    dados = entrega.montar(projeto.nome, prefixo, {
+        "memorial_pdf": _emitir(documento, "pdf", pedido), "memorial_word": _emitir(documento, "docx", pedido),
+    }, planilhas)
+    _gravar_escolhas(banco, projeto, pedido)
+    return Response(dados, media_type="application/zip",
+                    headers={"Content-Disposition": 'attachment; filename="pacote-de-entrega.zip"'})

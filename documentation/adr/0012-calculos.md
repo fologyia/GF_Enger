@@ -1,6 +1,6 @@
 # ADR 0012 — Cálculos: contas rápidas de qualquer assunto
 
-Estado: decidido e em implementação desde 22/12/2026.
+Estado: decidido e implementado em 22/12/2026.
 
 ## Contexto
 
@@ -28,6 +28,12 @@ conta se monte já na forma bonita, com a fração, o expoente e a raiz aparecen
   `Custo/(1 − 12% − 9% − 20%)` dar o preço certo; entre parênteses, uma depois da outra.
 - **O estudo refaz a conta de verdade em cada célula**, sem aproximar. O caderno é montado uma vez e só o que
   depende dos dados que variam roda de novo (`variar`, em `caderno.ts`).
+
+- **Tabela tem uma fórmula por coluna, com nome.** O valor digitado por cima vale, mas fica marcado. Trocar um nome
+  atualiza quem o usa.
+- **Entra e sai em Excel com fórmula.** Quem escreve e lê as fórmulas é o navegador, que tem o motor; o servidor só
+  monta e abre o arquivo. Ao abrir, cada resultado é comparado com o que o Excel tinha guardado, e a tela mostra o que
+  ficou diferente, o que entrou como valor e os erros que a planilha já trazia.
 
 ## Consequências
 

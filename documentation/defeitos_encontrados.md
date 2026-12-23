@@ -81,9 +81,11 @@ original: as correções só mudam os casos descritos abaixo.
     perfil de massa mais próxima, sem limite de diferença. Na lista de material, `U 6 x 12,2` vira
     `U 6" x 15,62`: 10 peças de 6 m dão 937,2 kg em vez de 732,0 kg, sem pendência. Também
     `U 8 x 17,1` → 20,50, `U 4 x 8,04` → 9,30 e `U 10 x 22,7` → 30,80; e `U 6 x 99`, que não existe,
-    vira `U 6" x 15,62`. Com as aspas (`U 6" x 12,2`) sai certo. **Aberto:** achado em 22/12/2026,
-    espera autorização. Proposta: no U com altura em polegadas, procurar primeiro a massa em kg/m, e
-    massa longe de qualquer bitola fica sem perfil, com a pendência que a lista já tem.
+    vira `U 6" x 15,62`. Com as aspas (`U 6" x 12,2`) sai certo. **Corrigido** em 22/12/2026, com
+    autorização (`_u_pela_altura_e_massa`): no U com a altura em polegadas vale primeiro a massa em kg/m e,
+    se nenhuma bitola bater (folga de 5%), a massa em lb/ft (`U 6 x 8.2`). Massa longe de todas as bitolas
+    fica sem perfil, com a pendência que a lista já tem; isso vale também para a altura em mm
+    (`U 150 x 50 x 3`, chapa dobrada, saía como `U 6" x 15,62`). O nome americano com C não mudou.
 14. **A macro da lista de corte (v8) parava em peça com membro estrutural.** O VBA recusava a chamada
     `GuardarLinha vSeg(s)` ("Tipo incompatível de argumento ByRef"): a lista saía vazia e o esqueleto só
     com o cabeçalho. A mesma versão gravava a mesa como alma nos perfis H de mesa igual ou maior que a
@@ -95,3 +97,13 @@ original: as correções só mudam os casos descritos abaixo.
     usuário em 22/12/2026 (19 tubos, 65.616 mm, igual ao TOTAL LENGTH); a v10 acrescenta só a troca de
     "898.400 mm" por "898,400 mm", que a leitura tomava por 898 m. Chapa, pilar H e item excluído só
     foram vistos na simulação.
+15. **O memorial saía com o nome do programa antigo no cabeçalho.** O PDF trazia "MECÂNICA TOOLKIT |
+    MEMORIAL DE CÁLCULO". **Corrigido** em 22/12/2026, com autorização (`core/project_report.py`): "GBEnger
+    Studio | MEMORIAL DE CÁLCULO". No Word, a troca é feita pelo Studio depois de gerar
+    (`app/calculo/memoriais.py`), sem mexer em `core/memorial_word.py`. O nome antigo continua no autor do PDF
+    sem responsável e nos relatórios de fadiga, de degraus, de cargas e dos estudos por elementos finitos.
+16. **Perfis I e W sem as aspas têm o mesmo problema do 13.** `I 6 x 18,6` vira `I 6" x 22,00`,
+    `W 8 x 22,5` vira `W 200 x 31,3` e `W 8 x 31,3` vira `W 200 x 46,1 (H)`: o peso sai maior e, se a barra for
+    verificada com esse perfil, a resistência também. **Aberto:** achado em 22/12/2026, espera autorização. No W
+    a massa pode ser mesmo lb/ft (`W8X31` do SolidWorks é o W 200 x 46,1), então a correção precisa separar os
+    dois casos.
