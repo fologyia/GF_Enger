@@ -1,9 +1,11 @@
 """Registro técnico de uma avaliação pelo contrato v2 do original."""
 
 from collections.abc import Mapping, Sequence
+from math import isfinite
 from typing import Any, TypedDict, Unpack
 
 from app.calculo.capacidades import REGISTRO
+from core.project_records import utilizacao_registro
 from core.technical_records import criar_registro_tecnico as criar_registro_original
 
 
@@ -53,3 +55,14 @@ def criar_registro_tecnico(
     )
     registro["capacidade_id"] = capacidade_id
     return registro
+
+
+def veredito(status: object, resultados: object) -> tuple[bool | None, float | None]:
+    """Se o cálculo atende (``None`` quando ele não julga nada) e o maior aproveitamento, em fração."""
+    texto = str(status or "").casefold()
+    if texto.startswith(("não atende", "não ok", "reprovado")):
+        atende: bool | None = False
+    else:
+        atende = True if texto.startswith(("atende", "aprovado")) or texto == "ok" else None
+    uso = utilizacao_registro({"resultados": resultados}) if atende is not None else None
+    return atende, uso if uso is None or isfinite(uso) else None

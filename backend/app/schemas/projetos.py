@@ -8,6 +8,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.registros import RegistroNoPacote
+from app.schemas.tempo import Instante
 
 TipoDeDocumento = Literal[
     "formula", "drawing", "section", "assembly", "beam", "variables",
@@ -54,8 +55,19 @@ class ResumoDeDocumento(BaseModel):
     tipo: TipoDeDocumento
     nome: str
     versao: int
-    criado_em: datetime
-    atualizado_em: datetime
+    criado_em: Instante
+    atualizado_em: Instante
+
+
+class DocumentoRecente(ResumoDeDocumento):
+    """Um documento em "Continuar": onde ele abre e, se o cálculo julga alguma coisa, se atende."""
+
+    projeto: str
+    modulo: str
+    ferramenta: str
+    atende: bool | None = None
+    #: O maior aproveitamento, em fração (0,96 = 96 %).
+    uso: float | None = None
 
 
 class Projeto(BaseModel):
@@ -67,8 +79,8 @@ class Projeto(BaseModel):
     descricao: str
     responsavel: str
     revisao: str
-    criado_em: datetime
-    atualizado_em: datetime
+    criado_em: Instante
+    atualizado_em: Instante
     documentos: list[ResumoDeDocumento] = []
 
 
@@ -119,7 +131,7 @@ class Revisao(BaseModel):
     id: str
     numero: int
     motivo: str
-    criado_em: datetime
+    criado_em: Instante
 
 
 # --- cópia do projeto em arquivo (backup e restauração) ------------------------------------------
@@ -131,7 +143,7 @@ class RevisaoNoPacote(BaseModel):
     numero: int
     motivo: str = ""
     conteudo: dict[str, Any] = {}
-    criado_em: datetime | None = None
+    criado_em: Instante | None = None
 
 
 class DocumentoNoPacote(BaseModel):

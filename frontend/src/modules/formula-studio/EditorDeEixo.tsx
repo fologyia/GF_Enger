@@ -200,7 +200,7 @@ export function TabelasDoEixo({
       </p>
       {dados.figura && (
         <figure>
-          <img className="mx-auto max-h-64 max-w-full object-contain" alt="Desenho do eixo com trechos" src={`data:image/png;base64,${dados.figura.png}`} />
+          <img className="desenho-no-tema mx-auto max-h-64 max-w-full object-contain" alt="Desenho do eixo com trechos" src={`data:image/png;base64,${dados.figura.png}`} />
           <figcaption className="text-muted">{dados.figura.legenda}</figcaption>
         </figure>
       )}

@@ -10,4 +10,5 @@ MANIFESTO = manifesto(
         ferramenta("calor_no_tempo", "Transient heat transfer", tipos_documento=(CALOR,), situacao="disponivel"),
         formulas_recebidas("termica"),
     ),
+    areas=("fluidos_termica",),
 )

@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
 
+import { abrirModulo } from "./ajudas"
+
 /**
  * Estruturas paramétrico: carga medida "de tal lugar" (fim da peça), comprimento ligado a uma
  * variável criada no campo (vao = 3000), repetir com padrão digitado e prévia antes de confirmar,
@@ -7,11 +9,11 @@ import { expect, test, type Page } from "@playwright/test"
  */
 
 async function novoProjeto(page: Page, nome: string): Promise<string> {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`${nome} ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
-  await expect(page.getByRole("button", { name: "Engenharia", exact: true })).toBeVisible()
+  await expect(page.getByTestId("trocar-area")).toBeVisible()
   const lerProjeto = () => page.evaluate(() => {
     const salvo = localStorage.getItem("gbenger-studio:estacao")
     return salvo ? (JSON.parse(salvo) as { state: { projetoId?: string | null } }).state.projetoId ?? null : null
@@ -28,8 +30,7 @@ interface PorticoGravado {
 
 test("carga medida do fim, comprimento por variável, repetir com prévia e variáveis no desenho", async ({ page, request }) => {
   const projeto = await novoProjeto(page, "Paramétrico")
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   const prancheta = page.getByTestId("prancheta-do-conjunto")
   const inicial = (await prancheta.boundingBox())!
@@ -154,8 +155,7 @@ test("carga medida do fim, comprimento por variável, repetir com prévia e vari
 
 test("nó ligado no meio da peça acompanha; medida digitada com =variável liga a peça", async ({ page }) => {
   await novoProjeto(page, "Nó preso")
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   const prancheta = page.getByTestId("prancheta-do-conjunto")
   const inicial = (await prancheta.boundingBox())!

@@ -11,7 +11,7 @@ test("usa a base técnica ao calcular o contraventamento", async ({ page, reques
   const base = (await consulta.json()).padroes.anglo
   expect((await request.put(rota, { data: { versao: 0, base } })).ok()).toBe(true)
 
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await page.getByRole("button", { name: "Buscar ferramentas", exact: true }).click()
   const busca = page.getByRole("dialog", { name: "Buscar ferramentas" })

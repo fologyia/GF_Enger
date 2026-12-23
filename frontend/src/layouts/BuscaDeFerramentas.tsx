@@ -5,11 +5,15 @@ import { useRef, useState, type KeyboardEvent, type RefObject } from "react"
 import { BotaoIcone } from "@/components/ui"
 import { tituloNoIdioma } from "@/idioma"
 import type { ModuloDoCatalogo } from "@/services/api"
+import { abrirDocumentoDoProjeto } from "@/modules/plataforma/projeto-consultas"
+import { useProjetos } from "@/services/consultas"
 import { motivoDeBloqueio } from "@/services/liberacao"
-import type { Modulo } from "@/stores/workspace"
+import { useEstacao, type Modulo } from "@/stores/workspace"
 
 import { situacaoDaFerramenta, vistaDaFerramenta } from "./NavegacaoDeModulos"
 
+const LINHA = "flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-[13px] outline-none hover:bg-surface focus:bg-accent-soft"
+const SEPARADOR = "border-t border-line px-4 pt-2 pb-1 text-[11px] font-medium text-muted first:border-t-0"
 const normalizar = (texto: string) => texto.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("pt-BR")
 
 export function BuscaDeFerramentas({ dialogo, modulos, carregando, erro, abrir }: {
@@ -33,10 +37,18 @@ export function BuscaDeFerramentas({ dialogo, modulos, carregando, erro, abrir }
       modulo, ferramenta, vista: vistaDaFerramenta(modulo, ferramenta), motivo: motivoDeBloqueio(modulo),
     })))
 
-  function escolher(vista: Modulo) {
+  // Projetos e documentos só entram com alguma coisa escrita: sem isso, a lista é a das ferramentas.
+  const { data: projetos } = useProjetos()
+  const tem = (nome: string) => termos.length > 0 && termos.every((termo) => normalizar(nome).includes(termo))
+  const documentos = (projetos ?? []).flatMap((p) => p.documentos.map((d) => ({ d, projeto: p.nome })))
+    .filter(({ d }) => tem(d.nome)).sort((a, b) => b.d.atualizado_em.localeCompare(a.d.atualizado_em)).slice(0, 8)
+  const achados = (projetos ?? []).filter((p) => tem(p.nome)).slice(0, 5)
+
+  function fazer(acao: () => void) {
     dialogo.current?.close()
-    abrir(vista)
+    acao()
   }
+  const escolher = (vista: Modulo) => fazer(() => abrir(vista))
 
   function navegar(e: KeyboardEvent) {
     if (e.key === "Escape") {
@@ -70,7 +82,7 @@ export function BuscaDeFerramentas({ dialogo, modulos, carregando, erro, abrir }
       </div>
       {carregando && <p role="status" className="px-4 py-3 text-[12px] text-muted">{t("shell.loadingTools")}</p>}
       {erro && <p role="status" className="px-4 py-3 text-[12px] text-muted">{t("shell.toolsUnavailable")}</p>}
-      {!carregando && !erro && !resultados.length && (
+      {!carregando && !erro && !resultados.length && !documentos.length && !achados.length && (
         <p role="status" className="px-4 py-3 text-[12px] text-muted">{t("shell.noTools")}</p>
       )}
       <ul ref={lista} className="max-h-[56vh] overflow-y-auto py-1">
@@ -78,7 +90,7 @@ export function BuscaDeFerramentas({ dialogo, modulos, carregando, erro, abrir }
           <li key={`${modulo.id}:${ferramenta.id}`}>
             {vista ? (
               <button type="button" onClick={() => escolher(vista)}
-                className="flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-[13px] outline-none hover:bg-surface focus:bg-accent-soft">
+                className={LINHA}>
                 <span>{tituloNoIdioma(ferramenta.titulo)}</span>
                 <span className="shrink-0 text-[11px] text-muted">{tituloNoIdioma(modulo.titulo)}</span>
               </button>
@@ -90,6 +102,21 @@ export function BuscaDeFerramentas({ dialogo, modulos, carregando, erro, abrir }
             )}
           </li>
         ))}
+        {documentos.length > 0 && <li className={SEPARADOR}>{t("shell.foundDocuments")}</li>}
+        {documentos.map(({ d, projeto }) => <li key={d.id}>
+          <button type="button" className={LINHA} onClick={() => fazer(() => abrirDocumentoDoProjeto(d))}>
+            <span className="truncate">{d.nome}</span><span className="shrink-0 text-[11px] text-muted">{projeto}</span>
+          </button>
+        </li>)}
+        {achados.length > 0 && <li className={SEPARADOR}>{t("shell.foundProjects")}</li>}
+        {achados.map((p) => <li key={p.id}>
+          <button type="button" className={LINHA} onClick={() => fazer(() => {
+            useEstacao.getState().abrirProjeto(p.id)
+            useEstacao.getState().irPara("overview")
+          })}>
+            <span className="truncate">{p.nome}</span><span className="shrink-0 text-[11px] text-muted">{t("area.documents", { count: p.documentos.length })}</span>
+          </button>
+        </li>)}
       </ul>
     </dialog>
   )

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useEffect } from "react"
 import { create } from "zustand"
 
 import { api, dados, type ResumoDeDocumento } from "@/services/api"
@@ -55,6 +56,10 @@ export const vistasProjeto: Partial<Record<ResumoDeDocumento["tipo"], Modulo>> =
   fea_study: "ferramenta:analises/resultados_solidworks",
   machine_fit: "ferramenta:maquinas/ajustes_e_tolerancias",
   bolted_joint: "ferramenta:maquinas/juntas_aparafusadas",
+  pipe_network: "ferramenta:fluidos/rede_de_tubos",
+  tanks_and_lines: "ferramenta:fluidos/tanques_e_linhas",
+  closed_circuit: "ferramenta:termica/circuito_fechado",
+  transient_heat: "ferramenta:termica/calor_no_tempo",
 }
 
 export function useCarteira(responsavel = "") {
@@ -120,7 +125,18 @@ export const useDocumentoPedido = create<{ id: string | null; pedir: (id: string
   id: null, pedir: (id) => set({ id }),
 }))
 
-export function abrirDocumentoDoProjeto(doc: ResumoDeDocumento) {
+/** Abre o documento pedido de fora (o explorador, o "Continuar") assim que ele estiver na lista da ferramenta. */
+export function useAtenderPedido<T extends { documento: { id: string } }>(lista: readonly T[] | undefined, abrir: (doc: T) => void) {
+  const { id, pedir } = useDocumentoPedido()
+  useEffect(() => {
+    const achado = id ? lista?.find((d) => d.documento.id === id) : undefined
+    if (!achado) return
+    pedir(null)
+    abrir(achado)
+  }, [id, lista])
+}
+
+export function abrirDocumentoDoProjeto(doc: Pick<ResumoDeDocumento, "id" | "tipo" | "nome" | "projeto_id">) {
   const estacao = useEstacao.getState()
   const vista = vistasProjeto[doc.tipo]
   if (vista) {

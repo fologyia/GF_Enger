@@ -58,7 +58,7 @@ test("emenda padronizada do Robot: talas sugeridas e emenda a emenda", async ({ 
   const vista = await importou.json()
   expect((await request.put(`/api/v1/modelo/projects/${id}`, { data: { versao: vista.documento.versao, membros } })).ok()).toBe(true)
 
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await abrir(page, "Emenda de pilar")
   const origem = page.getByRole("combobox", { name: "Trazer do modelo" })

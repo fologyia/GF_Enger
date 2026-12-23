@@ -11,7 +11,7 @@ test("Tanques e linhas: as quatro abas do exemplo, os vasos e o cálculo no proj
   test.setTimeout(120_000)
   const nome = `Caixa d'água ${Date.now()}`
   expect((await request.post("/api/v1/projects", { data: { nome } })).ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await abrirTanques(page)
 
@@ -59,7 +59,7 @@ test("Tanques e linhas: as quatro abas do exemplo, os vasos e o cálculo no proj
 })
 
 test("Tanques e linhas: nível acima da altura dá o erro do original", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await abrirTanques(page)
   await page.getByRole("spinbutton", { name: "Nível inicial (m)" }).fill("5")
   await expect(page.getByTestId("resultado-dos-tanques").getByRole("alert"))

@@ -12,7 +12,7 @@ async function abrir(page: Page, termo: string, titulo = termo) {
 test("abre Variáveis, Seção, Estruturas, Análise e Montador em inglês", async ({ page, request }) => {
   const nome = "L2 " + Date.now()
   expect((await request.post("/api/v1/projects", { data: { nome } })).ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: nome }).first().click()
   await abrir(page, "Project variables")
   await expect(page.getByRole("button", { name: "Start with an example" })).toBeVisible()

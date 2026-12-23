@@ -15,11 +15,12 @@ def test_catalogo_preserva_paginas_e_apelidos_do_original(cliente: TestClient) -
     assert resposta.status_code == 200
     catalogo = [ManifestoDeModulo.model_validate(m) for m in resposta.json()]
     assert [m.id for m in catalogo] == [
-        "plataforma", "calculo", "formulas", "estruturas", "cargas", "modelo", "metalica", "maquinas",
+        "plataforma", "calculo", "formulas", "calculos", "estruturas", "cargas", "modelo", "metalica", "maquinas",
         "analises", "fluidos", "termica",
     ]
     assert {m.id: m.situacao for m in catalogo} == {
-        "plataforma": "disponivel", "calculo": "disponivel", "formulas": "disponivel", "estruturas": "disponivel", "cargas": "disponivel",
+        "plataforma": "disponivel", "calculo": "disponivel", "formulas": "disponivel", "calculos": "disponivel",
+        "estruturas": "disponivel", "cargas": "disponivel",
         "modelo": "disponivel", "metalica": "disponivel", "maquinas": "disponivel", "analises": "disponivel",
         "fluidos": "disponivel", "termica": "disponivel",
     }

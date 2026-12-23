@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs"
 import { expect, test } from "@playwright/test"
 
+import { abrirModulo } from "./ajudas"
+
 test("importa um plano do SolidWorks e adota perfis em um pórtico no navegador", async ({ page, request }) => {
   const nome = `Perfis por grupo ${Date.now()}`
   const novo = await request.post("/api/v1/projects", { data: { nome } })
@@ -29,10 +31,9 @@ test("importa um plano do SolidWorks e adota perfis em um pórtico no navegador"
   expect(estrutura.ok()).toBe(true)
   const documento = (await estrutura.json()).id as string
 
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByRole("button", { name: "Importar esqueleto" }).click()
   const importacao = page.getByRole("dialog", { name: "Importar esqueleto" })
   await expect(importacao.getByLabel("Plano do esqueleto")).toBeVisible()

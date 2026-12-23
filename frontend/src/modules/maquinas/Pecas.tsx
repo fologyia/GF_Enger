@@ -1,11 +1,13 @@
 import { useTranslation } from "react-i18next"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { ArrowLeft, Search, Undo2 } from "lucide-react"
-import { useId, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 
 import { Tex } from "@/components/Tex"
 import { traduzir as t } from "@/idioma"
 import { Botao } from "@/components/ui"
+import { usePecaPedida } from "@/modules/inicio/abrir"
+import { ComIndice } from "@/modules/inicio/pecas"
 import { RepassesDaPeca } from "@/modules/analises/RepassesDaPeca"
 import { useBiblioteca } from "@/modules/plataforma/bibliotecas/consultas"
 import { Caixa, campo, ErroProjeto, Numero } from "@/modules/plataforma/ProjetoUI"
@@ -14,10 +16,10 @@ import { TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalcul
 import { useEstacao } from "@/stores/workspace"
 
 import { Campos, Documentos, padroes, rota, rotulo, texto, visivel, trocarCota, useCatalogo, usePrevia, type Campo, type Catalogo, type Entrada, type Pedido } from "./comum"
+import { camposDoCroqui, identidade, QuadroDoCroqui } from "./croquis/Quadro"
 import { CartaoDoResultado, DesenhoDoResultado, Hipoteses, TabelasDoResultado } from "./Resultados"
 
 const normal = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase()
-const identidade = (c: Projetos["CotaMaquina"]) => [c.campo, c.linha, c.coluna].join("|")
 
 function Painel({ catalogo, recentes, abrir }: { catalogo: Catalogo; recentes: string[]; abrir: (id: string) => void }) {
   const [busca, buscar] = useState("")
@@ -147,9 +149,12 @@ function Croqui({ id, entrada, modelo, mudar }: {
         modo: id, entrada: dados, campo: medida.campo, linha: medida.linha, coluna: medida.coluna,
       }),
   })
+  // Clicou na medida: o valor já fica marcado, é só digitar por cima.
+  const barra = useRef<HTMLFormElement>(null)
+  useEffect(() => { if (foco) barra.current?.querySelector("input")?.select() }, [foco])
   const croqui = busca.data
   if (!croqui) return <ErroProjeto erro={busca.error} />
-  const cota = croqui.cotas.find((c) => identidade(c) === foco)
+  const cota = croqui.cotas.find((c) => identidade(c) === foco), valores = { ...padroes(modelo.campos), ...entrada }
   const estudoAtual = cota && estudo.variables?.dados === entrada && identidade(estudo.variables.medida) === foco
   function escolher(c: Projetos["CotaMaquina"]) {
     focar(identidade(c))
@@ -167,28 +172,11 @@ function Croqui({ id, entrada, modelo, mudar }: {
     mudar(trocarCota(cota, entrada, modelo.campos, v))
     avisar(false)
   }
+  const noDesenho = camposDoCroqui(id, valores, croqui.geometria), fora = croqui.cotas.filter((c) => !noDesenho.has(identidade(c)))
   return <Caixa nome="machines.sketch">
-    {croqui.svg && <div data-testid="croqui-maquina" className="mx-auto max-w-4xl rounded bg-[#f1f5f9] px-12 py-2 [&_svg]:overflow-visible
-      [&_svg]:max-h-[calc(66vh-320px)] [&_svg]:min-h-56 [&_svg]:w-full [&_[data-cota]]:cursor-pointer [&_[data-cota]]:fill-[#075985] [&_[data-cota]]:underline"
-      onClick={(e) => {
-        const alvo = (e.target as Element).closest("[data-cota]")
-        const medida = croqui.cotas.find((c) => String(c.indice) === alvo?.getAttribute("data-cota"))
-        if (medida) escolher(medida)
-      }}
-      dangerouslySetInnerHTML={{ __html: croqui.svg }} />}
+    <QuadroDoCroqui id={id} valores={valores} geometria={croqui.geometria} cotas={croqui.cotas} foco={foco} escolher={escolher} />
     <ErroProjeto erro={busca.error} />
-    <div className="mt-2 flex flex-wrap gap-1">
-      {croqui.cotas.filter((c) => c.letra).map((c) => <Botao key={identidade(c)} aria-pressed={foco === identidade(c)}
-        onClick={() => escolher(c)}>{c.letra} {texto(c.valor)} {c.unidade}</Botao>)}
-      {anterior && <Botao onClick={() => { mudar(anterior); memorizar(null); focar("") }}><Undo2 size={13} /> {t("machines.undoDimension")}</Botao>}
-    </div>
-    <details className="mt-2">
-      <summary className="cursor-pointer text-muted">{t("machines.allDimensions")}</summary>
-      <div className="mt-1 flex flex-wrap gap-1">
-        {croqui.cotas.map((c) => <Botao key={identidade(c)} onClick={() => escolher(c)}>{c.nome}</Botao>)}
-      </div>
-    </details>
-    {cota && <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); aplicar(digitado) }}>
+    {cota ? <form ref={barra} className="mt-2 flex flex-wrap items-end gap-2 rounded-md border border-line bg-panel px-3 py-2" onSubmit={(e) => { e.preventDefault(); aplicar(digitado) }}>
       <Numero nome={cota.nome + (cota.unidade ? " (" + cota.unidade + ")" : "")} valor={digitado}
         mudar={digitar} passo={cota.inteiro ? 1 : "any"} minimo={cota.minimo ?? undefined} maximo={cota.maximo ?? undefined} />
       {!!cota.comerciais.length && <div className="grid gap-1">
@@ -212,7 +200,16 @@ function Croqui({ id, entrada, modelo, mudar }: {
         </div>
       </div>}
       {invalida && <p role="alert" className="w-full text-err">{t("machines.dimensionRange")}</p>}
-    </form>}
+    </form> : <p className="mt-2 text-[12px] text-muted">{t("machines.sketchHint")}</p>}
+    <div className="mt-2 flex flex-wrap items-start gap-2">
+      {anterior && <Botao onClick={() => { mudar(anterior); memorizar(null); focar("") }}><Undo2 size={13} /> {t("machines.undoDimension")}</Botao>}
+      {fora.length > 0 && <details>
+        <summary className="cursor-pointer text-[12px] text-muted">{t("machines.otherDimensions")}</summary>
+        <div className="mt-1.5 flex flex-wrap gap-1">
+          {fora.map((c) => <Botao key={identidade(c)} aria-pressed={foco === identidade(c)} onClick={() => escolher(c)}><ComIndice texto={t(c.nome)} /> {texto(c.valor)} {c.unidade}</Botao>)}
+        </div>
+      </details>}
+    </div>
   </Caixa>
 }
 
@@ -238,6 +235,14 @@ export function Pecas() {
     listar((r) => [p.modo, ...r.filter((c) => c !== p.modo)].slice(0, 6))
   }
   const mudar = (v: Entrada) => { if (id) editar({ modo: id, entrada: v }) }
+  // A tela de Elementos de máquinas abre um caso direto do índice dela.
+  const { caso: pedida, pedir } = usePecaPedida()
+  useEffect(() => {
+    if (!pedida) return
+    editar({ modo: pedida, entrada: {} })
+    listar((r) => [pedida, ...r.filter((c) => c !== pedida)].slice(0, 6))
+    pedir(null)
+  }, [pedida, pedir])
   const r = id && !previa.erro ? previa.resultado : undefined
   const temTabelas = !!modelo.data?.campos.some((c) => c.colunas.length)
 

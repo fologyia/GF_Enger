@@ -18,4 +18,5 @@ MANIFESTO = manifesto(
     ),
     prefixo_api="/api/v1/analysis",
     dados_do_projeto=("materiais_projeto",),
+    areas=("estruturas_metalicas", "maquinas"),
 )

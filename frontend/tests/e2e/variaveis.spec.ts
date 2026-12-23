@@ -1,12 +1,14 @@
 import { expect, test } from "@playwright/test"
 
+import { abrirModulo, irParaTela } from "./ajudas"
+
 /**
  * O pedido: uma ação de 10 kN no braço, o pino recebe 25 % dela e o braço o resto. A força do conjunto
  * e o momento da montagem vêm das variáveis; F muda, os dois avisam, atualizam com um clique e o
  * memorial consolidado só sai com tudo em dia.
  */
 test("variáveis do projeto: conjunto e montagem recebem a variável, avisam quando ela muda e atualizam", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Variáveis ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
@@ -27,8 +29,7 @@ test("variáveis do projeto: conjunto e montagem recebem a variável, avisam qua
   await expect(page.getByTestId("estado-das-variaveis")).toHaveText("Gravado")
 
   // Conjunto: viga biapoiada e uma força que recebe =F_pino (a lista aparece ao digitar "=").
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   const caixa = (await page.getByTestId("prancheta-do-conjunto").boundingBox())!
   const ponto = (fx: number) => ({ x: caixa.x + caixa.width * fx, y: caixa.y + caixa.height * 0.5 })
@@ -84,11 +85,10 @@ test("variáveis do projeto: conjunto e montagem recebem a variável, avisam qua
   await page.getByTestId("variavel-1-usos").click()
   await expect(page.getByTestId("usos-de-F_pino")).toContainText("Força")
 
-  await page.getByRole("button", { name: "Documentação", exact: true }).click()
+  await irParaTela(page, "Documentação")
   await expect(page.getByTestId("memorial-bloqueado-por-variavel")).toBeVisible()
   await expect(page.getByTestId("emitir-memorial")).toBeDisabled()
 
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
   await page.getByRole("tab", { name: /^Estrutura/ }).click()
   await expect(page.getByTestId("aviso-de-variaveis")).toContainText("2,5 → 3 kN")
   await page.getByTestId("atualizar-variaveis").click()
@@ -110,25 +110,23 @@ test("variáveis do projeto: conjunto e montagem recebem a variável, avisam qua
   await page.getByRole("button", { name: "Salvar", exact: true }).click()
   await expect(page.getByRole("button", { name: "Montagem salva.", exact: true }).first()).toBeVisible()
 
-  await page.getByRole("button", { name: "Documentação", exact: true }).click()
+  await irParaTela(page, "Documentação")
   await expect(page.getByTestId("memorial-bloqueado-por-variavel")).toHaveCount(0)
   await expect(page.getByRole("list", { name: "Variáveis do projeto" })).toBeVisible()
 
   // Reabrir: o selo e o vínculo voltam do documento salvo.
   await page.reload()
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
   await page.getByRole("tab", { name: /^Montagem/ }).click()
   await expect(momento).toHaveValue("2,7")
   await expect(page.getByTestId("selo-da-variavel").first()).toHaveText("=M_braco")
 })
 
 test("cria a variável na hora: no campo (nome = valor) e pelo botão Variável, na unidade de trabalho", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Na hora ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
 
   // Pelo botão, sem tabela de variáveis ainda: "22" fica em mm.
@@ -160,7 +158,7 @@ test("cria a variável na hora: no campo (nome = valor) e pelo botão Variável,
 
   // As duas estão na tabela do projeto.
   const menu = page.getByRole("region", { name: "Workspace", exact: true })
-  await page.getByRole("button", { name: "Projetos", exact: true }).click()
+  await irParaTela(page, "Projetos")
   await menu.getByRole("button", { name: "Variáveis do projeto", exact: true }).click()
   await expect(page.getByTestId("variavel-0-nome")).toHaveValue("aba_longa")
   await expect(page.getByTestId("variavel-0-valor")).toHaveText("22 mm")

@@ -12,13 +12,13 @@ test("encontra uma peça, edita a cota no croqui e registra a versão calculada"
   expect((await request.post("/api/v1/projects", { data: { nome } })).ok()).toBe(true)
   const falhas: string[] = []
   page.on("pageerror", (erro) => falhas.push(erro.message))
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await abrir(page, "Cálculo de peças")
   await page.getByRole("searchbox", { name: "Buscar caso de cálculo" }).fill("parafuso axial")
   await page.getByRole("button", { name: /Parafuso sob tração/ }).first().click()
   await expect(page.getByTestId("status-maquinas")).toBeVisible()
-  const cota = page.getByTestId("croqui-maquina").locator('[data-cota="0"]').first()
+  const cota = page.getByTestId("croqui-maquina").locator('[data-cota="forca_kN"]')
   await cota.click()
   await page.locator("form").getByRole("spinbutton").fill("50")
   await page.getByRole("button", { name: "Aplicar cota" }).click()
@@ -35,7 +35,7 @@ test("encontra uma peça, edita a cota no croqui e registra a versão calculada"
 })
 
 test("compara ajustes, calcula aperto e exporta cadeia de cotas", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await abrir(page, "Ajustes e tolerâncias")
   await expect(page.getByRole("img", { name: "Zonas de tolerância em micrômetros" })).toBeVisible()
   await page.getByRole("combobox", { name: "Ajuste recomendado" }).selectOption("H7/s6")
@@ -54,7 +54,7 @@ test("compara ajustes, calcula aperto e exporta cadeia de cotas", async ({ page 
 
 /** O material do catálogo preenche a peça certa, o seletor mostra o escolhido e solta quando o valor muda. */
 test("o material do catálogo vai para cada peça e fica marcado", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await abrir(page, "Cálculo de peças")
   await page.getByRole("searchbox", { name: "Buscar caso de cálculo" }).fill("pino cisalhamento")
   await page.getByRole("button", { name: /Pino sob cisalhamento/ }).first().click()
@@ -81,7 +81,7 @@ test("o material do catálogo vai para cada peça e fica marcado", async ({ page
 })
 
 test("o arrancamento de rosca também calcula o parafuso que empurra", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await abrir(page, "Cálculo de peças")
   await page.getByRole("searchbox", { name: "Buscar caso de cálculo" }).fill("parafuso de encosto")
   await page.getByRole("button", { name: /Arrancamento de rosca/ }).first().click()
@@ -89,7 +89,9 @@ test("o arrancamento de rosca também calcula o parafuso que empurra", async ({ 
   await page.getByRole("combobox", { name: "Sentido da força" }).selectOption("Compressão (empurra)")
   await expect(page.getByRole("spinbutton", { name: "Trecho livre L_l (mm)" })).toBeVisible()
   await expect(page.getByTestId("material-apoio")).toBeVisible()
-  await expect(page.getByTestId("croqui-maquina")).toContainText("L_l")
+  // O desenho passa a ter o trecho livre e o diâmetro da ponta.
+  await expect(page.getByTestId("croqui-maquina").locator('[data-cota="livre_mm"]')).toContainText("30")
+  await expect(page.getByTestId("croqui-maquina").locator('[data-cota="dp_mm"]')).toContainText("8")
   const resultado = page.getByRole("region", { name: "Resultado do cálculo" })
   await expect(resultado).toContainText(/flamba|escoa/)
   await page.getByRole("spinbutton", { name: "Trecho livre L_l (mm)" }).fill("150")

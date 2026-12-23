@@ -8,7 +8,7 @@ async function abrir(page: Page, ferramenta: string) {
 }
 
 test("gira Mohr, verifica o tensor espacial e repassa o estado plano à análise estática", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await abrir(page, "Círculo de Mohr")
   await page.getByLabel("Ângulo de rotação (°)", { exact: true }).fill("30")
   await page.getByRole("button", { name: "Calcular análise", exact: true }).click()
@@ -30,7 +30,7 @@ test("gira Mohr, verifica o tensor espacial e repassa o estado plano à análise
 test("registra estática, carrega as entradas na sensibilidade e executa Monte Carlo", async ({ page, request }) => {
   const nome = "Projeto de análises " + Date.now()
   expect((await request.post("/api/v1/projects", { data: { nome } })).ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await abrir(page, "Análise estática")
   await page.getByLabel("Nome da análise").fill("Ponto A")
@@ -47,7 +47,7 @@ test("registra estática, carrega as entradas na sensibilidade e executa Monte C
 })
 
 test("calcula fadiga com fator de tamanho de perfil I e exporta PDF", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await abrir(page, "Análise de fadiga")
   await page.getByRole("combobox", { name: "Geometria da seção" }).selectOption("perfil_i")
   await page.getByRole("combobox", { name: "Modelo de Marin" }).selectOption("shigley")
@@ -59,7 +59,7 @@ test("calcula fadiga com fator de tamanho de perfil I e exporta PDF", async ({ p
 })
 
 test("leva as tensões de uma seção calculada na frente G para Mohr", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await abrir(page, "Cálculo de peças")
   await page.getByRole("searchbox", { name: "Buscar caso de cálculo" }).fill("flexão e cisalhamento na seção")
   await page.getByRole("button", { name: /Flexão e cisalhamento na seção/ }).first().click()

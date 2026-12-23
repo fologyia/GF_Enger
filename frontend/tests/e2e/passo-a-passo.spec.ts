@@ -12,7 +12,7 @@ const faixa = (page: Page) => page.getByTestId("faixa-da-etapa")
 test("a peça entra, os casos saem para o SolidWorks e os resultados voltam, sem sair da sequência", async ({ page, request }) => {
   const nome = "Mesa passo a passo " + Date.now()
   expect((await request.post("/api/v1/projects", { data: { nome } })).ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
 
   // Da tela do projeto à página com as etapas, na ordem do trabalho.
@@ -90,7 +90,7 @@ test("a peça entra, os casos saem para o SolidWorks e os resultados voltam, sem
 test("no envio do Robot a etapa continua à vista antes da primeira remessa", async ({ page, request }) => {
   const nome = "Robot passo a passo " + Date.now()
   expect((await request.post("/api/v1/projects", { data: { nome } })).ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await page.getByTestId("passo-a-passo").click()
   await page.getByTestId("sequencia-do-modelo").getByRole("button", { name: /Lista de corte e esqueleto/ }).click()

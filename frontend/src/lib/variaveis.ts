@@ -15,7 +15,7 @@ const F: Dim = [1, 0, 0], L: Dim = [0, 1, 0], T: Dim = [0, 0, 1], PURO: Dim = [0
 const MOMENTO: Dim = [1, 1, 0], TENSAO: Dim = [1, -2, 0], POTENCIA: Dim = [1, 1, -1], MASSA: Dim = [1, -1, 2]
 
 /** Unidade → [quanto vale na base, grandeza, é ângulo]. */
-const UNIDADES: Record<string, [number, Dim, boolean?]> = {
+export const UNIDADES: Record<string, [number, Dim, boolean?]> = {
   N: [1, F], kN: [1e3, F], MN: [1e6, F], kgf: [9.80665, F], tf: [9806.65, F], lbf: [4.4482216, F],
   µm: [1e-3, L], um: [1e-3, L], mm: [1, L], cm: [10, L], dm: [100, L], m: [1000, L], km: [1e6, L], pol: [25.4, L], in: [25.4, L],
   ft: [304.8, L], pe: [304.8, L],

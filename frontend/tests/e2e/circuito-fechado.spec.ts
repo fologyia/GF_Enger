@@ -11,7 +11,7 @@ test("Circuito fechado: o exemplo atende, um tubo mudado refaz a conta, o tempo 
   test.setTimeout(120_000)
   const nome = `Resfriamento ${Date.now()}`
   expect((await request.post("/api/v1/projects", { data: { nome } })).ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await abrirCircuito(page)
 
@@ -52,7 +52,7 @@ test("Circuito fechado: o exemplo atende, um tubo mudado refaz a conta, o tempo 
 })
 
 test("Circuito fechado: um tubo sem diâmetro e o desenho vazio dão os erros do original", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await abrirCircuito(page)
   const resultado = page.getByTestId("resultado-do-circuito")
   await expect(resultado.getByRole("status")).toBeVisible({ timeout: 30_000 })

@@ -9,4 +9,5 @@ MANIFESTO = manifesto(
     ),
     prefixo_api="/api/v1/formulas",
     dados_do_projeto=("documentos", "variaveis"),
+    areas=("maquinas", "formulas"),
 )

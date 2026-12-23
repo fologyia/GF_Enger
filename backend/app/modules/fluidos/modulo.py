@@ -9,4 +9,5 @@ MANIFESTO = manifesto(
         ferramenta("tanques_e_linhas", "Transient tanks and pipelines", tipos_documento=(TANQUES,), situacao="disponivel"),
         formulas_recebidas("fluidos"),
     ),
+    areas=("fluidos_termica",),
 )

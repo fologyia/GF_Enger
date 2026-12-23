@@ -11,7 +11,7 @@ test("calcula como a página original, troca de caso, grava, registra e reabre p
   const nome = `Travamentos ${Date.now()}`
   const projeto = await request.post("/api/v1/projects", { data: { nome } })
   expect(projeto.ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await abrir(page, "Contenção lateral")
   const tela = page.getByRole("main", { name: "Contenção lateral (travamentos)" })
@@ -56,7 +56,7 @@ test("calcula como a página original, troca de caso, grava, registra e reabre p
 })
 
 test("a Flambagem de colunas abre a contenção com N_Sd, o maior trecho e os travamentos", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await abrir(page, "Flambagem de colunas")
   const coluna = page  // os dados ficam no painel da direita, a resposta no centro
   // Caso "travamentos_padrao" da referência do botão: perfil I, 4 m, um travamento no meio.
@@ -74,7 +74,7 @@ test("a Flambagem de colunas abre a contenção com N_Sd, o maior trecho e os tr
 })
 
 test("sem projeto: o erro de perfil para a conta, como na página", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await abrir(page, "Contenção lateral")
   const tela = page.getByRole("main", { name: "Contenção lateral (travamentos)" })
   await expect(tela.getByText("Sem projeto aberto", { exact: false })).toBeVisible()
@@ -88,7 +88,7 @@ test.describe("em inglês", () => {
   test.use({ locale: "en-GB" })
 
   test("a tela e as escolhas em inglês", async ({ page }) => {
-    await page.goto("/")
+    await page.goto("/#overview")
     await page.getByRole("button", { name: "Find tools", exact: true }).click()
     const busca = page.getByRole("dialog", { name: "Find tools" })
     await busca.getByRole("searchbox").fill("Lateral restraints")

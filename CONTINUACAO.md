@@ -458,20 +458,25 @@ sobre os recursos existentes.
 
 | Nível | Pergunta | Organização |
 |---|---|---|
-| Global | Onde quero trabalhar? | Projetos, Engenharia, Bibliotecas e Documentação |
-| Ambiente de Engenharia | Qual ferramenta preciso usar? | Fórmulas, Desenhos e Seções nesta fase |
+| Global | Onde quero trabalhar? | Tela de entrada com as áreas; Projetos, Bibliotecas e Documentação servem a todas |
+| Área | Qual ferramenta preciso usar? | Os módulos da área no trilho e todas as ferramentas na primeira tela dela |
 | Modo do documento | Que parte do trabalho estou fazendo? | Abas próprias da ferramenta ativa |
 
 | Área global | Responsabilidade |
 |---|---|
 | Projetos | Página inicial com projetos recentes, arquivos, documentos, revisões e resumo por tipo de documento. Um projeto pode reunir os cálculos, desenhos e seções de um equipamento, instalação ou estrutura. |
-| Engenharia | Entrada para o Montador de fórmulas, a Análise sobre desenho e o Desenhar seção. |
+| Áreas de trabalho | Estruturas metálicas, Elementos de máquinas, Fluidos e térmica e Fórmulas ([ADR 0011](documentation/adr/0011-entrada-por-areas.md)). |
 | Bibliotecas | Gestão dos dados, componentes e metodologias reutilizáveis em projetos. |
 | Documentação | Organização e exportação de memoriais, relatórios e registros que reúnem documentos do projeto. |
 
 Configurações, ajuda e perfil ficam em comandos auxiliares. Calcular, salvar, registrar revisão e
 exportar são comandos do contexto ativo. Modelo, Resultados e Exploração aparecem no documento
 da ferramenta a que pertencem.
+
+**Atualização de 22/12/2026:** o programa começa pela **tela de entrada**, com um retângulo por área, e
+o trilho mostra só os módulos da área aberta. Código em `frontend/src/modules/inicio/` (áreas, desenhos
+e a primeira tela de cada uma), `layouts/Cabecalho.tsx` (a barra única) e `layouts/endereco.ts` (a tela
+no endereço). Os módulos dizem a área em `areas`, no manifesto. Leia o ADR 0011 antes de criar uma área.
 
 **Atualização de 11/12/2026:** o trilho de Engenharia passa a ser **por módulo**, com as
 ferramentas do módulo no explorador, cadeado quando bloqueado e busca por Ctrl+K. Está no §2 de
@@ -2112,3 +2117,28 @@ Pedido do usuário depois da 11.43 ("Pode subir tudo pra vps e main com as corre
 - Validação: 7.745 testes de backend (4 pulados), 342 unitários, typecheck, build e 133 e2e.
 - Publicado na VPS: release `r1797989049192` (commit `1d259db`), serviço ativo, projetos protegidos (401), 2 projetos
   e 10 documentos mantidos. Backup em `/var/backups/gbenger/r1797989049192/dados.tar.gz`.
+
+### 11.45. Tela de entrada, croquis novos e Cálculos (22/12/2026)
+
+- **Entrada por áreas** (ADR 0011): o programa começa nos retângulos, e cada área tem a primeira tela dela.
+- **Croquis.** Os 69 casos de Cálculo de peças são desenhados no frontend (`modules/maquinas/croquis/`), com o kit
+  `components/desenho/tracos.tsx`, o mesmo dos desenhos da entrada. O backend manda só `cotas` e `geometria`. As figuras
+  prontas do núcleo tomam as cores do tema (`components/desenho/cores.ts` e `.desenho-no-tema`).
+- **Cálculos** (ADR 0012), a quinta área: contas rápidas de qualquer assunto, no lugar de boa parte do Excel.
+  - Motor em `frontend/src/lib/calculo/`. O texto é a conta; `bonita.ts` é o desenho dela (fração, expoente, raiz) e o
+    que cada tecla faz. Regra que não se quebra: digitar como no Excel dá a mesma conta do Excel.
+  - Tela em `modules/calculos/`: `Contas.tsx` (uma por linha), `Estudo.tsx` com `Matriz.tsx` e `Grafico.tsx`, e
+    `Tabela.tsx` (fórmula por coluna, teclado do Excel, só as linhas à vista são desenhadas).
+  - Servidor em `app/modules/calculos/`: um JSON por caderno em `data_dir/cadernos/<conta>/`, com versão (409 quando
+    outra janela salvou antes). O excluído vai para `excluidos/`. Entra no backup junto com o resto de `data_dir`.
+  - **Excel.** `lib/calculo/excel/formula.ts` escreve a fórmula do Excel; `importar.ts` lê a planilha e confere com os
+    valores guardados nela. Depois de mexer em `formula.ts`, rode `scripts/conferir_no_excel.py` (Windows com Excel): ele
+    recalcula 439 fórmulas no Excel de verdade. Foi assim que apareceu que um nome `L`, `C` ou `L1C1` impede o arquivo de
+    abrir no Excel em português.
+- Testes: `tests/unit/{motor-de-calculo,conta-bonita,tabela-do-caderno,excel-do-caderno,croquis}.test.*`, os e2e `calculos`,
+  `calculos-tabelas` e `tela-de-entrada`, e `tests_studio/plataforma/test_cadernos*.py`.
+- Em aberto: gráfico direto de uma tabela, texto e memorial em Word do caderno, e as fórmulas salvas do módulo Fórmulas
+  como funções nos Cálculos.
+- Validação (já com a `main` em `64bd0a2`): 1.897 testes do Studio no backend (1 pulado; a pasta `tests`, do original, não
+  foi repetida porque este ramo não mexe no núcleo), 583 unitários, typecheck, build, 146 e2e e 439 fórmulas no Excel.
+- Publicado na VPS em 23/12/2026: release r1798024765528, commit 63c19a1.

@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test"
 
+import { irParaTela } from "./ajudas"
+
 test("registra Montador, Estruturas e Seção e emite os memoriais dos componentes e do projeto", async ({ page, request }) => {
   const nome = `Memoriais ${Date.now()}`
   const projeto = await request.post("/api/v1/projects", { data: { nome } })
@@ -34,9 +36,9 @@ test("registra Montador, Estruturas e Seção e emite os memoriais dos component
     cargas: [{ id: "F", tipo: "forca", no: "B", fy: -10000 }],
   } })
 
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).click()
-  await page.getByRole("button", { name: "Documentação", exact: true }).click()
+  await irParaTela(page, "Documentação")
   await expect(page.getByRole("button", { name: "Memorial geral em Word" })).toBeDisabled()
 
   async function registrar(documento: string) {
@@ -69,7 +71,7 @@ test("registra Montador, Estruturas e Seção e emite os memoriais dos component
   expect(trechoDaBarra.suggestedFilename()).toBe("memorial-do-componente.docx")
   expect(await trechoDaBarra.failure()).toBeNull()
 
-  await page.getByRole("button", { name: "Documentação", exact: true }).click()
+  await irParaTela(page, "Documentação")
   const registros = page.getByRole("list", { name: "Registros técnicos" })
   await expect(registros.getByRole("listitem")).toHaveCount(4)
 
@@ -100,6 +102,6 @@ test("registra Montador, Estruturas e Seção e emite os memoriais dos component
   // O caminho para completar o cadastro, e o que se escreveu continua na volta.
   await antes.getByRole("button", { name: "Preencher os dados do projeto" }).click()
   await expect(page.getByRole("textbox", { name: "Vida requerida" })).toBeVisible()
-  await page.getByRole("button", { name: "Documentação", exact: true }).click()
+  await irParaTela(page, "Documentação")
   await expect(page.getByRole("textbox", { name: /^Conclusão geral/ })).toHaveValue("A viga atende às cargas deste memorial.")
 })

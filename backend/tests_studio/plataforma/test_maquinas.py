@@ -45,7 +45,9 @@ def test_catalogo_e_medidas_editaveis(cliente: TestClient) -> None:
     assert _ok(cliente.get(PREFIXO + "/parts/parafuso_axial"))["campos"]
     antes = _ok(cliente.post(PREFIXO + "/sketch", json={"modo": "parafuso_axial"}))
     depois = _ok(cliente.post(PREFIXO + "/sketch", json={"modo": "parafuso_axial", "entrada": {"forca_kN": 50}}))
-    assert antes["svg"] != depois["svg"] and 'data-cota="0"' in depois["svg"]
+    # O croqui é desenhado na tela; daqui saem as cotas, com o valor de agora, e a geometria.
+    assert set(depois) == {"cotas", "geometria"}
+    assert antes["cotas"][0]["valor"] != 50
     assert depois["cotas"][0]["campo"] == "forca_kN" and depois["cotas"][0]["valor"] == 50
     estudo = _ok(cliente.post(PREFIXO + "/study", json={"modo": "parafuso_axial", "campo": "forca_kN"}))
     limite = next(o for o in estudo["opcoes"] if o["rotulo"] == "Maior que passa")

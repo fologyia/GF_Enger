@@ -15,7 +15,7 @@ test("importa o esqueleto, consulta nomes e registra o modelo 3D do projeto", as
   const nome = "Modelo estrutural " + Date.now()
   const projeto = await request.post("/api/v1/projects", { data: { nome } })
   expect(projeto.ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await abrir(page, "Nomes das barras")
   await page.getByLabel("Escolher arquivos", { exact: true }).first().setInputFiles({

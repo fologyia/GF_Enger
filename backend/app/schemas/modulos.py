@@ -7,6 +7,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.schemas.erros import ErroDaApi
 
 type AreaDaPlataforma = Literal["projetos", "bibliotecas", "documentacao", "configuracoes"]
+#: Os retângulos da tela de entrada. Um módulo pode estar em mais de um.
+type AreaDeTrabalho = Literal["estruturas_metalicas", "maquinas", "fluidos_termica", "formulas", "calculos"]
 type SituacaoDaFerramenta = Literal["disponivel", "em_migracao", "planejado"]
 
 
@@ -39,6 +41,7 @@ class ManifestoDeModulo(BaseModel):
     situacao: SituacaoDaFerramenta
     prefixo_api: str
     dados_do_projeto: tuple[str, ...]
+    areas: tuple[AreaDeTrabalho, ...] = ()
     ferramentas: tuple[FerramentaDoModulo, ...]
 
 

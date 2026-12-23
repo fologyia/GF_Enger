@@ -1,16 +1,17 @@
 import { expect, test } from "@playwright/test"
 
+import { abrirModulo, irParaTela } from "./ajudas"
+
 /**
  * Adendo A, P2: a viga biapoiada com pinos e chapas (fixtures/exemplos). Com F = 40λ e Q = 20λ kN
  * a 0,5 m e 1,5 m, R_A = 35λ e R_B = 25λ kN; com F = 80λ, R_A = 0,75·80 + 0,25·20 = 65λ kN.
  */
 test("Avançado: carrega o exemplo, resolve, edita a força, salva e reabre o conjunto", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Conjunto E2E ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   await page.getByTestId("modo-Avançado").click()
 
@@ -64,12 +65,11 @@ test("Avançado: carrega o exemplo, resolve, edita a força, salva e reabre o co
 
 /** Montar só com o mouse: viga, pino, rolete e força; Forças mostra reações, corpo livre e diagramas. */
 test("desenha uma viga biapoiada e vê as forças", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Conjunto desenhado ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   await expect(page.getByTestId("guia-do-que-falta")).toContainText("Desenhe uma peça")
 
@@ -120,12 +120,11 @@ test("desenha uma viga biapoiada e vê as forças", async ({ page }) => {
  * 5·0,5 = 2,5 kN·m.
  */
 test("duas peças ligadas por pino: reações, momento e salvar/reabrir", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Conjunto com pino ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   await expect(page.getByTestId("guia-do-que-falta")).toContainText("Desenhe uma peça")
 
@@ -197,12 +196,11 @@ test("duas peças ligadas por pino: reações, momento e salvar/reabrir", async 
  * total 84 kN). Reforçando a chapa A para 63 kN, λ = 1,60 e a viga passa a governar (total 96 kN).
  */
 test("P3: λ máximo, governante e a troca de governante com a chapa A reforçada", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Trajetória ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   await page.getByTestId("modo-Avançado").click()
   await page.getByTestId("carregar-exemplo-viga-pinos-chapas").click()
@@ -236,12 +234,11 @@ test("P3: λ máximo, governante e a troca de governante com a chapa A reforçad
 
 /** Adendo A, P4 (§10.6): duas molas paralelas, F = 100 kN, k₁ = 200 e k₂ = 100 kN/mm. */
 test("P4: duas molas paralelas dividem a força pela rigidez", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Molas ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   await page.getByTestId("modo-Avançado").click()
   await page.getByTestId("carregar-exemplo-duas-molas").click()
@@ -268,12 +265,11 @@ test("P4: duas molas paralelas dividem a força pela rigidez", async ({ page }) 
  * avisa e o memorial consolidado não sai até atualizar (ou manter fixada). O conjunto tem o Word dele.
  */
 test("vínculo da peça com a seção, memorial do conjunto e consolidado", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Conjunto com seção ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
 
   const caixa = (await page.getByTestId("prancheta-do-conjunto").boundingBox())!
@@ -322,7 +318,7 @@ test("vínculo da peça com a seção, memorial do conjunto e consolidado", asyn
   await page.getByTestId("aplicar-modelo").click()
   await page.getByTestId("salvar-secao").click()
   await expect(page.getByText("Seção salva no projeto.").first()).toBeVisible()
-  await page.getByRole("button", { name: "Documentação", exact: true }).click()
+  await irParaTela(page, "Documentação")
   await expect(page.getByTestId("memorial-bloqueado")).toBeVisible()
   await expect(page.getByTestId("emitir-memorial")).toBeDisabled()
 
@@ -335,7 +331,7 @@ test("vínculo da peça com a seção, memorial do conjunto e consolidado", asyn
   await page.getByTestId("salvar-conjunto").click()
   await expect(page.getByText("Estrutura salva no projeto.").first()).toBeVisible()
 
-  await page.getByRole("button", { name: "Documentação", exact: true }).click()
+  await irParaTela(page, "Documentação")
   await expect(page.getByTestId("memorial-bloqueado")).toHaveCount(0)
   await expect(page.getByRole("list", { name: "Estruturas" })).toBeVisible()
   const [zip] = await Promise.all([page.waitForEvent("download"), page.getByTestId("emitir-memorial").click()])
@@ -344,12 +340,11 @@ test("vínculo da peça com a seção, memorial do conjunto e consolidado", asyn
 
 /** Item 6 e 7: peça que nasce no meio de uma peça inclinada fica ligada; cargas com dois cliques; casos; "resiste a". */
 test("liga no meio da peça inclinada, cargas com dois cliques, casos e resiste a", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Conjunto ligado ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   const prancheta = page.getByTestId("prancheta-do-conjunto")
   const inicial = (await prancheta.boundingBox())!
@@ -425,12 +420,11 @@ test("liga no meio da peça inclinada, cargas com dois cliques, casos e resiste 
 })
 
 test("começa de um modelo pronto: mão francesa com escora articulada", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Mão francesa ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
   await page.getByTestId("ferramenta-selecionar").click()
   await page.getByTestId("modelo-pronto-mao-francesa").click()

@@ -10,7 +10,7 @@ test("lê os resultados do SolidWorks, mostra a peça em 3D, emite o Word e guar
   page.on("pageerror", (e) => erros.push(e.message))
   const projeto = "Projeto FEA " + Date.now()
   expect((await request.post("/api/v1/projects", { data: { nome: projeto } })).ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(projeto) }).first().click()
   await page.getByRole("button", { name: "Buscar ferramentas", exact: true }).click()
   const busca = page.getByRole("dialog", { name: "Buscar ferramentas" })
@@ -63,7 +63,7 @@ test("lê os resultados do SolidWorks, mostra a peça em 3D, emite o Word e guar
 test("lê o pacote da macro: deformada, reações, diferença entre rodadas, forças e ponto crítico", async ({ page }) => {
   const erros: string[] = []
   page.on("pageerror", (e) => erros.push(e.message))
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: "Buscar ferramentas", exact: true }).click()
   const busca = page.getByRole("dialog", { name: "Buscar ferramentas" })
   await busca.getByRole("searchbox").fill("Resultados do SolidWorks")
@@ -101,7 +101,7 @@ test("lê o pacote da macro: deformada, reações, diferença entre rodadas, for
 test("macro nova: o estudo se preenche, mostra as peças e acompanha os ciclos", async ({ page }) => {
   const erros: string[] = []
   page.on("pageerror", (e) => erros.push(e.message))
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: "Buscar ferramentas", exact: true }).click()
   const busca = page.getByRole("dialog", { name: "Buscar ferramentas" })
   await busca.getByRole("searchbox").fill("Resultados do SolidWorks")
@@ -150,7 +150,7 @@ test("macro nova: o estudo se preenche, mostra as peças e acompanha os ciclos",
 test("estudo de fadiga do SolidWorks: a vida contra a exigida, a curva S-N e a ressalva justificada", async ({ page }) => {
   const erros: string[] = []
   page.on("pageerror", (e) => erros.push(e.message))
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: "Buscar ferramentas", exact: true }).click()
   const busca = page.getByRole("dialog", { name: "Buscar ferramentas" })
   await busca.getByRole("searchbox").fill("Resultados do SolidWorks")

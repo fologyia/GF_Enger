@@ -11,7 +11,7 @@ test("calcula como a página original, adota o perfil mais leve, grava, registra
   const nome = `Plataforma metálica ${Date.now()}`
   const projeto = await request.post("/api/v1/projects", { data: { nome } })
   expect(projeto.ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await abrir(page, "Vigas de piso")
   const tela = page.getByRole("main", { name: "Vigas de piso" })
@@ -77,7 +77,7 @@ test("calcula como a página original, adota o perfil mais leve, grava, registra
 })
 
 test("sem projeto aberto, mostra os erros de entrada do motor como a página original", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await abrir(page, "Vigas de piso")
   const tela = page.getByRole("main", { name: "Vigas de piso" })
   await expect(tela.getByText("Sem projeto aberto", { exact: false }).first()).toBeVisible()

@@ -10,7 +10,7 @@ async function abrirRede(page: Page) {
 test("Rede de tubos: o exemplo resolve, o painel muda um nó, o dia toca e a rede vai para o projeto", async ({ page, request }) => {
   const nome = `Água da planta ${Date.now()}`
   expect((await request.post("/api/v1/projects", { data: { nome } })).ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await abrirRede(page)
 
@@ -73,7 +73,7 @@ test("Rede de tubos: o exemplo resolve, o painel muda um nó, o dia toca e a red
 })
 
 test("Rede de tubos: desenho vazio pede o desenho, e um tubo sem diâmetro dá o erro do original", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await abrirRede(page)
   const resultado = page.getByTestId("resultado-da-rede")
   await expect(resultado).toBeVisible()

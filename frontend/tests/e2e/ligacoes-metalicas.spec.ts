@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test"
 test("verifica uma ligação estrutural, grava a revisão e baixa o memorial", async ({ page, request }) => {
   const nome = "Projeto de ligações " + Date.now()
   expect((await request.post("/api/v1/projects", { data: { nome } })).ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await page.getByRole("button", { name: "Buscar ferramentas", exact: true }).click()
   const busca = page.getByRole("dialog", { name: "Buscar ferramentas" })
@@ -26,7 +26,7 @@ test("verifica uma ligação estrutural, grava a revisão e baixa o memorial", a
 test("muda uma cota no desenho da emenda de pilar e a conta refaz sozinha", async ({ page, request }) => {
   const nome = "Projeto de emenda " + Date.now()
   expect((await request.post("/api/v1/projects", { data: { nome } })).ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await page.getByRole("button", { name: "Buscar ferramentas", exact: true }).click()
   const busca = page.getByRole("dialog", { name: "Buscar ferramentas" })

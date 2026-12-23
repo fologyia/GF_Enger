@@ -2,10 +2,12 @@ import { Buffer } from "node:buffer"
 
 import { expect, type Page, test } from "@playwright/test"
 
+import { abrirModulo } from "./ajudas"
+
 const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jE1sAAAAASUVORK5CYII="
 
 async function novoProjeto(page: Page, nome: string): Promise<string> {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`${nome} ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
@@ -18,7 +20,7 @@ async function novoProjeto(page: Page, nome: string): Promise<string> {
 }
 
 async function abrirAnaliseComFundo(page: Page) {
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
+  await abrirModulo(page, "calculo")
   await page.getByRole("button", { name: "Análise sobre desenho", exact: true }).click()
   await page.getByRole("button", { name: "Nova análise sobre desenho" }).click()
   const prancheta = page.getByTestId("prancheta-da-analise")

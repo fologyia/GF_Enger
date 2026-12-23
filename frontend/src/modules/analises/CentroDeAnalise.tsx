@@ -8,7 +8,7 @@ import { baixarArquivo } from "@/modules/documentacao/emissao"
 import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
 import { CartaoDoResultado, DesenhoDoResultado, Hipoteses, TabelasDoResultado } from "@/modules/maquinas/Resultados"
 import { campo, ErroProjeto, TabelaProjeto } from "@/modules/plataforma/ProjetoUI"
-import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
+import { pedido, useAtenderPedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
 import { TelaDeCalculo, type AbaDaTela } from "@/modules/plataforma/TelaDeCalculo"
 import { listarRegistros, mensagemDoErro } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
@@ -148,6 +148,7 @@ export function CentroDeAnalise({ ferramenta }: { ferramenta: FerramentaAnalise 
     setOrigem(d.pedido.origem ?? undefined)
     enviar({ entrada: { ...padroes[ferramenta], ...d.pedido.entrada }, origem: d.pedido.origem ?? undefined })
   }
+  useAtenderPedido(lista.data, (d) => { if (d.documento.id !== documento?.documento.id) abrir(d.documento.id) })
   const r = previa.data
   const podeSalvar = !!r && pronto && !previa.isFetching && !previa.error
   const sujo = documento && (JSON.stringify(documento.pedido.entrada) !== JSON.stringify(entrada)

@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test"
 
+import { abrirModulo, irParaArea, irParaTela } from "./ajudas"
+
 test("navega pelo catálogo, distingue ferramentas planejadas e busca por apelido", async ({ page }) => {
-  await page.goto("/")
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  const trilho = page.getByRole("navigation", { name: "Módulos de engenharia" })
-  await expect(trilho.getByRole("button")).toHaveCount(10)
+  await page.goto("/#overview")
+  await irParaArea(page, "estruturas_metalicas")
+  const trilho = page.getByRole("navigation", { name: "Módulos da área" })
+  await expect(trilho.getByRole("button")).toHaveCount(5)
   await trilho.getByRole("button", { name: "Estrutura metálica", exact: true }).click()
   const explorador = page.getByRole("navigation", { name: "Ferramentas de Estrutura metálica" })
   await expect(explorador.getByRole("region", { name: "Barras e vigas" })).toContainText("Viga de monovia")
@@ -23,6 +25,13 @@ test("navega pelo catálogo, distingue ferramentas planejadas e busca por apelid
   await page.keyboard.press("Escape")
   await expect(busca).not.toBeVisible()
 
+  // A busca acha ferramenta de outra área e troca de área sozinha.
+  await page.keyboard.press("Control+k")
+  await entrada.fill("montador térmico")
+  await entrada.press("Enter")
+  await expect(page.getByTestId("trocar-area")).toContainText("Fluidos e térmica")
+  await expect(trilho.getByRole("button")).toHaveCount(2)
+
   await page.keyboard.press("Control+k")
   await entrada.fill("portico plano")
   await entrada.press("Enter")
@@ -31,16 +40,15 @@ test("navega pelo catálogo, distingue ferramentas planejadas e busca por apelid
   await expect(trilho.getByRole("button", { name: "Estruturas", exact: true })).toHaveAttribute("aria-pressed", "true")
 
   // Nas bibliotecas o trilho dos módulos some; Desenhar seção abre o estudo de seção em Estruturas.
-  await page.getByRole("button", { name: "Bibliotecas", exact: true }).click()
+  await irParaTela(page, "Bibliotecas")
   await expect(trilho).not.toBeVisible()
   await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
   await expect(page.getByRole("main", { name: "Estudo de seção" })).toBeVisible()
 })
 
 test("Fórmulas é um módulo próprio, com as Fórmulas de artigos", async ({ page }) => {
-  await page.goto("/")
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByRole("navigation", { name: "Módulos de engenharia" }).getByRole("button", { name: "Fórmulas", exact: true }).click()
+  await page.goto("/#overview")
+  await abrirModulo(page, "formulas")
   await page.getByRole("button", { name: /Fórmulas de artigos/ }).first().click()
   await expect(page.getByRole("region", { name: "Folhas do projeto" })).toBeVisible()
   await expect(page.getByRole("heading", { name: "Fórmulas de artigos" }).first()).toBeVisible()

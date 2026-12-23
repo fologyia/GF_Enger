@@ -1,12 +1,14 @@
 import { expect, test } from "@playwright/test"
 
+import { abrirModulo, irParaTela } from "./ajudas"
+
 /** Valores do programa original (fixtures/referencias/secoes_tela.json, modelo I). */
 test("aplica um modelo, muda uma medida, salva e reabre a seção do projeto", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Seção E2E ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
-  await page.getByRole("button", { name: "Bibliotecas", exact: true }).click()
+  await irParaTela(page, "Bibliotecas")
   await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
   await page.getByTestId("nova-secao").click()
 
@@ -41,11 +43,11 @@ test("aplica um modelo, muda uma medida, salva e reabre a seção do projeto", a
 })
 
 test("abre um DXF, salva no catálogo, reabre e encosta um perfil", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Seção DXF ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
-  await page.getByRole("button", { name: "Bibliotecas", exact: true }).click()
+  await irParaTela(page, "Bibliotecas")
   await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
   await page.getByTestId("nova-secao").click()
 
@@ -69,11 +71,11 @@ test("abre um DXF, salva no catálogo, reabre e encosta um perfil", async ({ pag
 })
 
 test("calcula as tensões da seção com os mapas e as junções", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Seção tensões ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
-  await page.getByRole("button", { name: "Bibliotecas", exact: true }).click()
+  await irParaTela(page, "Bibliotecas")
   await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
   await page.getByTestId("nova-secao").click()
   await page.getByTestId("modelo-de-secao").selectOption("i")
@@ -109,11 +111,11 @@ test("testa o desenho com letras: faixa, regras e configurações", async ({ pag
   const salvo = await request.post("/api/v1/sections/catalog", { data: { nome, esboco: ref.faixa.base } })
   expect(salvo.ok()).toBeTruthy()
 
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Seção letras ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
-  await page.getByRole("button", { name: "Bibliotecas", exact: true }).click()
+  await irParaTela(page, "Bibliotecas")
   await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
   await page.getByTestId("nova-secao").click()
   await page.getByTestId("abrir-salva").selectOption(nome)
@@ -130,11 +132,11 @@ test("testa o desenho com letras: faixa, regras e configurações", async ({ pag
 })
 
 test("gera o memorial da seção: Word e desenho", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Seção memorial ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
-  await page.getByRole("button", { name: "Bibliotecas", exact: true }).click()
+  await irParaTela(page, "Bibliotecas")
   await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
   await page.getByTestId("nova-secao").click()
   await page.getByTestId("modelo-de-secao").selectOption("i")
@@ -150,7 +152,7 @@ test("gera o memorial da seção: Word e desenho", async ({ page }) => {
 })
 
 test("três ferramentas em abas no mesmo projeto e a documentação reunida", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Projeto completo ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")  // projeto criado e aberto
@@ -163,7 +165,7 @@ test("três ferramentas em abas no mesmo projeto e a documentação reunida", as
   await page.getByRole("button", { name: "Nova análise sobre desenho" }).click()
   await expect(page.getByTestId("prancheta-da-analise")).toBeVisible()
 
-  await page.getByRole("button", { name: "Bibliotecas", exact: true }).click()
+  await irParaTela(page, "Bibliotecas")
   await page.getByRole("button", { name: "Desenhar seção", exact: true }).click()
   await page.getByTestId("nova-secao").click()
   await page.getByTestId("modelo-de-secao").selectOption("i")
@@ -177,7 +179,7 @@ test("três ferramentas em abas no mesmo projeto e a documentação reunida", as
   await page.getByRole("tab", { name: /^Seção/ }).click()
   await expect(page.getByRole("tab", { name: "Propriedades" })).toHaveAttribute("aria-selected", "true")
 
-  await page.getByRole("button", { name: "Documentação", exact: true }).click()
+  await irParaTela(page, "Documentação")
   await expect(page.getByTestId("resumo-da-documentacao")).toHaveText(
     "Montador de fórmulas: 1 · Análise sobre desenho: 1 · Desenhar seção: 1 · Estruturas: 0")
   await page.getByRole("list", { name: "Desenhar seção" }).getByRole("button", { name: /^Abrir / }).click()
@@ -186,12 +188,11 @@ test("três ferramentas em abas no mesmo projeto e a documentação reunida", as
 })
 
 test("Estudo de seção nas Estruturas: polígono livre fecha e vira seção", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Polígono E2E ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByRole("button", { name: "Estudo de seção", exact: true }).click()
   await page.getByTestId("nova-secao").click()
 
@@ -215,12 +216,11 @@ test("Estudo de seção nas Estruturas: polígono livre fecha e vira seção", a
 })
 
 test("polígono regular: centro, vértice, esboço, lados e confirmação", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Polígono regular E2E ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByRole("button", { name: "Estudo de seção", exact: true }).click()
   await page.getByTestId("nova-secao").click()
 
@@ -248,12 +248,11 @@ test("polígono regular: centro, vértice, esboço, lados e confirmação", asyn
 })
 
 test("polígono livre: o comprimento do lado digitado vira cota", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Lado digitado E2E ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByRole("button", { name: "Estudo de seção", exact: true }).click()
   await page.getByTestId("nova-secao").click()
 
@@ -280,12 +279,11 @@ test("polígono livre: o comprimento do lado digitado vira cota", async ({ page 
 })
 
 test("clicar numa curva e virar construção (e voltar)", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByTestId("nome-do-projeto").fill(`Construção E2E ${Date.now()}`)
   await page.getByTestId("criar-projeto").click()
   await expect(page.getByTestId("nome-do-projeto")).toHaveValue("")
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  await page.getByTestId("modulo-estruturas").click()
+  await abrirModulo(page, "estruturas")
   await page.getByRole("button", { name: "Estudo de seção", exact: true }).click()
   await page.getByTestId("nova-secao").click()
 
@@ -303,7 +301,10 @@ test("clicar numa curva e virar construção (e voltar)", async ({ page }) => {
   await prancheta.locator('[data-f="selecionar"]').first().click()
   const curva = esboco.locator("circle.curva").first()
   await expect(curva).toBeVisible()
-  const circulo = (await curva.boundingBox())!
+  // O cálculo que chega redesenha a curva: por um instante ela não tem lugar na tela.
+  let medida: Awaited<ReturnType<typeof curva.boundingBox>> = null
+  await expect.poll(async () => (medida = await curva.boundingBox())).not.toBeNull()
+  const circulo = medida!
   await page.mouse.click(circulo.x + circulo.width / 2, circulo.y + 1)
   await prancheta.getByRole("button", { name: /Virar construção/ }).click()
   await expect(esboco.locator(".curva.construcao")).toHaveCount(1)

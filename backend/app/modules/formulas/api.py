@@ -129,8 +129,12 @@ def areas(config: Configuracao, acesso: Acesso) -> list[s.AreaDeDestino]:
 
 
 @router.get("")
-def listar(conta: UsuarioAtual, config: Configuracao, parte: s.ParteDoMontador = "solidos") -> list[s.FormulaSalva]:
-    """As fórmulas salvas da parte, na última versão."""
+def listar(
+    conta: UsuarioAtual, config: Configuracao, parte: s.ParteDoMontador = "solidos", all: bool = False,
+) -> list[s.FormulaSalva]:
+    """As fórmulas salvas da parte, na última versão. Com ``all``, as de todas, da última salva para a primeira."""
+    if all:
+        return formulas_salvas.todas(config.data_dir, conta)
     return formulas_salvas.listar(config.data_dir, parte, conta)
 
 

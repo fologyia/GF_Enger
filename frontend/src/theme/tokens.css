@@ -22,7 +22,20 @@
   --yellow: #e5c04b;
   --teal: #3cc2c9;
   --gray: #8a99ab;
+  --blue: #5aa9f8;
+  /* Desenhos esquemáticos dos cartões: aço, linha fina, carga e deformada. */
+  --traco: #9aabbd;
+  --traco-fino: #5f7286;
+  --carga: #ff8a8a;
+  --deformada: #5a9cff;
   --grid: rgba(156, 174, 192, 0.12);
+  /* Curvas de um estudo, em ordem: um azul só, do mais apagado ao mais forte. */
+  --curva-1: #1b579f;
+  --curva-2: #2370c4;
+  --curva-3: #3987e5;
+  --curva-4: #66a3ec;
+  --curva-5: #93bff3;
+  --curva-6: #c1dbf9;
   color-scheme: dark;
 }
 
@@ -43,7 +56,18 @@
   --yellow: #a98a14;
   --teal: #16878d;
   --gray: #6b7a8c;
+  --blue: #1d6fcc;
+  --traco: #56687b;
+  --traco-fino: #9aa9b9;
+  --carga: #cf4a54;
+  --deformada: #1d6fcc;
   --grid: rgba(20, 32, 51, 0.08);
+  --curva-1: #86b6ef;
+  --curva-2: #649fe6;
+  --curva-3: #3f85da;
+  --curva-4: #246cc4;
+  --curva-5: #1a539b;
+  --curva-6: #113c74;
   color-scheme: light;
 }
 
@@ -65,10 +89,15 @@
   --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
 }
 
-/* Desenhos e figuras do núcleo vêm em papel branco (as mesmas do memorial). No tema escuro a
-   claridade de cada cor se inverte e o matiz fica: fundo escuro, traço claro, azul segue azul. */
+/* Figuras prontas do núcleo vêm em papel branco (as mesmas do memorial). O papel some na cor do painel:
+   no claro, multiplicando; no escuro, a claridade de cada cor se inverte, o matiz fica, e só o que é mais
+   claro que o painel aparece. */
+.desenho-no-tema {
+  mix-blend-mode: multiply;
+}
 :root[data-theme="dark"] .desenho-no-tema {
-  filter: invert(0.9) hue-rotate(180deg);
+  filter: invert(0.95) hue-rotate(180deg) saturate(1.2);
+  mix-blend-mode: lighten;
 }
 
 html,

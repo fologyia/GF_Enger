@@ -15,7 +15,7 @@ for (const [ferramenta, modelo] of [
   test(`${ferramenta}: cria a montagem no projeto e abre no primeiro modelo da parte`, async ({ page, request }) => {
     const nome = `Utilidades ${Date.now()}`
     expect((await request.post("/api/v1/projects", { data: { nome } })).ok()).toBe(true)
-    await page.goto("/")
+    await page.goto("/#overview")
     await page.getByRole("button", { name: new RegExp(nome) }).first().click()
     await abrir(page, ferramenta)
     const porta = page.getByRole("main", { name: ferramenta })
@@ -33,7 +33,7 @@ for (const [ferramenta, modelo] of [
 test("Nova montagem pergunta o tipo e abre com a biblioteca da parte", async ({ page, request }) => {
   const nome = `Tipos ${Date.now()}`
   expect((await request.post("/api/v1/projects", { data: { nome } })).ok()).toBe(true)
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).first().click()
   await page.getByRole("button", { name: "Nova montagem", exact: true }).first().click()
   const dialogo = page.getByRole("dialog", { name: "Nova montagem" })

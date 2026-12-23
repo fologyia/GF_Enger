@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test"
 
+import { irParaArea, irParaTela } from "./ajudas"
+
 const motivo = "Módulo Cálculo e desenho não liberado para esta conta"
 
 test("mostra o bloqueio, preserva documentos e desativa o atalho de Estruturas para o Montador", async ({ page, request }) => {
@@ -41,19 +43,24 @@ test("mostra o bloqueio, preserva documentos e desativa o atalho de Estruturas p
   const contasBloqueadas: string[] = []
   page.on("request", (req) => {
     const url = new URL(req.url())
-    if (/\/api\/v1\/(?:components$|formulas\/|drawing-analysis\/)/.test(url.pathname)) contasBloqueadas.push(url.pathname)
+    if (/\/api\/v1\/(?:components$|formulas\/(?!received)|drawing-analysis\/)/.test(url.pathname)) contasBloqueadas.push(url.pathname)
   })
 
-  await page.goto("/")
+  await page.goto("/#overview")
   await page.getByRole("button", { name: new RegExp(nome) }).click()
   const novaMontagem = page.getByTestId("nova-montagem")
   await expect(novaMontagem).toBeDisabled()
   await expect(novaMontagem).toHaveAttribute("title", motivo)
-  await page.getByRole("button", { name: "Engenharia", exact: true }).click()
-  const trilho = page.getByRole("navigation", { name: "Módulos de engenharia" })
-  await expect(trilho.getByTestId("cadeado-calculo")).toBeVisible()
+  const trilho = page.getByRole("navigation", { name: "Módulos da área" })
+  await irParaArea(page, "estruturas_metalicas")
   await expect(trilho.getByTestId("cadeado-estruturas")).toHaveCount(0)
-  // Engenharia já abre o Montador (o primeiro módulo); clicar de novo nele só esconderia o explorador.
+  await irParaArea(page, "maquinas")
+  await expect(trilho.getByTestId("cadeado-calculo")).toBeVisible()
+  // Na tela da área a ferramenta aparece fechada, com o motivo; o módulo no trilho diz o mesmo.
+  const montador = page.getByTestId("ferramentas-da-area").getByRole("button", { name: "Montador de fórmulas" })
+  await expect(montador).toBeDisabled()
+  await expect(montador).toHaveAttribute("title", motivo)
+  await trilho.getByTestId("modulo-calculo").click()
   await expect(page.getByRole("main")).toContainText(motivo)
 
   await page.keyboard.press("Control+k")
@@ -64,7 +71,7 @@ test("mostra o bloqueio, preserva documentos e desativa o atalho de Estruturas p
   await expect(resultado.getByRole("button")).toHaveCount(0)
   await page.keyboard.press("Escape")
 
-  await page.getByRole("button", { name: "Documentação", exact: true }).click()
+  await irParaTela(page, "Documentação")
   await expect(page.getByTestId("emitir-memorial")).toBeDisabled()
   await expect(page.getByTestId("memorial-bloqueado-por-modulo")).toContainText(motivo)
   await page.getByRole("button", { name: "Abrir Montagem guardada" }).click()

@@ -3,8 +3,10 @@ import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-quer
 import { useEffect, useLayoutEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { DefinicoesDoDesenho } from "@/components/desenho/tracos"
 import { Botao, Vazio } from "@/components/ui"
 import { aplicarIdiomaDaConta } from "@/idioma"
+import { abrirPeloEndereco } from "@/layouts/endereco"
 import { Estacao } from "@/layouts/Estacao"
 import { CHAVE_DA_SESSAO, ContextoDaConta } from "@/modules/contas/contexto"
 import { Entrar } from "@/modules/contas/Entrar"
@@ -26,11 +28,16 @@ function EstacaoDaConta({ sessao }: { sessao: SessaoPublica }) {
   useLayoutEffect(() => { if (!local) aplicarIdiomaDaConta(conta.idioma) }, [conta.idioma, local])
   useEffect(() => {
     let cancelado = false
-    void carregarEstacao(local ? undefined : conta.id).then((ok) => { if (!cancelado) definirPronta(ok) })
+    void carregarEstacao(local ? undefined : conta.id).then((ok) => {
+      if (cancelado) return
+      // O programa sempre começa pela tela de entrada, a não ser que o endereço peça outra.
+      if (ok) abrirPeloEndereco()
+      definirPronta(ok)
+    })
     return () => { cancelado = true }
   }, [conta.id, local])
   if (!pronta) return <Vazio titulo={t("accounts.sessionLoading")} />
-  return <ContextoDaConta.Provider value={sessao}><Estacao /></ContextoDaConta.Provider>
+  return <ContextoDaConta.Provider value={sessao}><DefinicoesDoDesenho /><Estacao /></ContextoDaConta.Provider>
 }
 
 function SessaoDoStudio() {
