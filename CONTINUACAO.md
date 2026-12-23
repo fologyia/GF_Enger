@@ -2234,3 +2234,5 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
   máquina (duas de outra sessão) a memória livre caiu a 0,5 GB e dois testes de `ligacoes-metalicas` falharam uma vez
   cada, num deles porque uma parte do programa não chegou do servidor de desenvolvimento. Repetidos, passaram (vinte
   vezes seguidas o da emenda de pilar).
+- **No ar** em 23/12/2026: `main` e VPS no commit `362c68e`, release `r1798063417353`. Conferido no servidor:
+  `W 12" x 143` e `W 12" x 158` dão a bitola certa.
