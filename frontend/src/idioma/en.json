@@ -7828,5 +7828,10 @@
   "fea.addFilesHelp": "CSV, STL, .zip or the macro folder. You can also drop them anywhere on the screen: they join this study.",
   "fea.fit": "Fit the part",
   "fea.display": "Display",
-  "fea.ofLimit": "{{demanda}} of {{limite}}"
+  "fea.ofLimit": "{{demanda}} of {{limite}}",
+  "crash.title": "This screen stopped working",
+  "crash.help": "What was already saved is safe. Reload the page or open another tool.",
+  "crash.newVersion": "A new version of the program is out",
+  "crash.newVersionHelp": "This tab was still on the previous one. Reload the page to continue.",
+  "crash.reload": "Reload the page"
 }

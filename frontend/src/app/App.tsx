@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { DefinicoesDoDesenho } from "@/components/desenho/tracos"
+import { Protecao } from "@/components/Protecao"
 import { Botao, Vazio } from "@/components/ui"
 import { aplicarIdiomaDaConta } from "@/idioma"
 import { abrirPeloEndereco } from "@/layouts/endereco"
@@ -63,7 +64,7 @@ export function App() {
   return (
     <QueryClientProvider client={cliente}>
       <Tooltip.Provider>
-        <SessaoDoStudio />
+        <Protecao><SessaoDoStudio /></Protecao>
       </Tooltip.Provider>
     </QueryClientProvider>
   )

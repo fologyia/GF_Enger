@@ -21,6 +21,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Panel, PanelGroup, PanelResizeHandle, type ImperativePanelHandle } from "react-resizable-panels"
 
 import { NomeEditavel, useMenuDeContexto } from "@/components/MenuDeContexto"
+import { Protecao } from "@/components/Protecao"
 import { BotaoIcone, cx, TituloDePainel, Vazio } from "@/components/ui"
 import { DialogoNovaMontagem } from "@/modules/formula-studio/NovaMontagem"
 import { AREAS, areaDaVista, areaDoModulo, modulosDaArea, vistaDaArea } from "@/modules/inicio/areas"
@@ -327,7 +328,7 @@ export function Estacao() {
       <Cabecalho area={area} secao={ferramentaAtual?.area ?? undefined} modulos={modulos} abrirBusca={abrirBusca}
         menus={!naEntrada && !area?.semMenus} projeto={!naEntrada && area?.id !== "calculos"}
         aoNovaMontagem={novaMontagem} motivoNovaMontagem={motivoNovaMontagem} />
-      {naEntrada ? <main className="min-h-0 flex-1 overflow-y-auto bg-bg" aria-label={t("area.home")}><Inicio abrirBusca={abrirBusca} /></main> :
+      <Protecao tela={modulo}>{naEntrada ? <main className="min-h-0 flex-1 overflow-y-auto bg-bg" aria-label={t("area.home")}><Inicio abrirBusca={abrirBusca} /></main> :
       <div className="flex min-h-0 flex-1">
         {!semTrilho && <div className="flex w-11 shrink-0 flex-col items-center gap-1 border-r border-line bg-panel py-2">
           {area && <>
@@ -437,7 +438,7 @@ export function Estacao() {
             </>
           )}
         </PanelGroup>}
-      </div>}
+      </div>}</Protecao>
       <BuscaDeFerramentas dialogo={busca} modulos={modulos} carregando={catalogo.isPending} erro={catalogo.isError} abrir={abrirFerramenta} />
       {!naEntrada && !casa && !inteira && <BarraDeStatus montadorLiberado={!motivoNovaMontagem} />}
       <DialogoNovaMontagem />

@@ -7819,5 +7819,10 @@
   "fea.addFilesHelp": "CSV, STL, .zip ou a pasta da macro. Também dá para soltar em qualquer ponto da tela: entram neste estudo.",
   "fea.fit": "Enquadrar a peça",
   "fea.display": "Exibição",
-  "fea.ofLimit": "{{demanda}} de {{limite}}"
+  "fea.ofLimit": "{{demanda}} de {{limite}}",
+  "crash.title": "Esta tela parou de funcionar",
+  "crash.help": "O que já foi salvo está guardado. Recarregue a página ou abra outra ferramenta.",
+  "crash.newVersion": "Saiu uma versão nova do programa",
+  "crash.newVersionHelp": "Esta aba ainda estava com a anterior. Recarregue a página para continuar.",
+  "crash.reload": "Recarregar a página"
 }
