@@ -57,6 +57,14 @@ def test_o_projeto_nasce_com_a_peca_e_ja_tem_foto(cliente: TestClient) -> None:
     assert x._ok(cliente.get(f"/api/v1/modelo/projects/{projeto['projeto_id']}/sequence"))["proxima"] == "piso"
 
 
+def test_o_modelo_que_veio_do_robot_tambem_tem_foto(cliente: TestClient) -> None:
+    _, rota, _ = x._projeto(cliente)
+    x._enviar(cliente, rota, x.ORACULO["robot"]["arquivos"], "robot")
+    projeto, = _lista(cliente).values()
+    assert projeto["foto"] and projeto["na_sequencia"]
+    assert _desenhado(_foto(cliente, projeto["projeto_id"])).mean() > 0.02
+
+
 @pytest.mark.parametrize(("arquivos", "codigo"), [
     (RESULTADOS, "sem_estrutura"), ({"notas.csv": "a;b\n1;2\n"}, None)])
 def test_arquivos_sem_a_peca_nao_deixam_projeto_vazio_para_tras(

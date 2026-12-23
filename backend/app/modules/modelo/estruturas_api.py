@@ -24,7 +24,6 @@ from app.schemas import cargas, verificacoes_metalicas
 from app.schemas import modelo as s
 from app.schemas.portico import Portico
 from app.schemas.projetos import DocumentoRecente
-from core import robot
 
 router = APIRouter(prefix="/modelo/structures", tags=["modelo estrutural"])
 _DA_AREA = Depends(exigir_um_dos("modelo", "metalica", "cargas", "estruturas"))
@@ -65,10 +64,9 @@ def listar(banco: Banco, conta: UsuarioAtual, acesso: Acesso) -> list[s.Estrutur
     # Só o sinal de que há o que desenhar: o conteúdo de um modelo passa fácil de 1 MB.
     desenhaveis = {
         id_ for id_, *sinais in banco.execute(
-            select(d.id, d.conteudo["modelo"]["geometria_do_modelo"]["arquivo"].as_string(),
-                   d.conteudo["modelo"][robot.CAMPO]["nome"].as_string(), d.conteudo[("portico", "pecas", 0, "id")].as_string(),
-                   d.conteudo[("registro", "entradas", "elementos", 0, "perfil")].as_string())
-            .join(p).where(d.tipo.in_([s.TIPO_MODELO, *_PORTICOS]), _visivel(conta))) if any(sinais)
+            select(d.id, *(d.conteudo[onde].as_string() for onde in foto_da_estrutura.SINAIS)).join(p)
+            .where(d.tipo.in_([s.TIPO_MODELO, *_PORTICOS]), _visivel(conta))
+        ) if any(sinais)
     }
     ultimos = {id_: next((doc for doc in dele if doc.tipo in daqui), None) for id_, dele in docs.items()}
     vereditos = vereditos_de(banco, [(doc.id, doc.versao) for doc in ultimos.values() if doc])

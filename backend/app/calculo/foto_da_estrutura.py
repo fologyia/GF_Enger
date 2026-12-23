@@ -18,10 +18,17 @@ from app.calculo.conjuntos.secoes_usadas import FonteDeSecao, SecaoUsada, levant
 from app.schemas import portico as pt
 from app.schemas.modelo import Opcoes
 from core import cena_3d as c3
+from core import robot
 from core import secao_desenhada as sd
 
 #: Muda quando o desenho muda: as fotos já reveladas deixam de valer.
 VERSAO = "1"
+#: Onde cada documento diz que tem o que desenhar: o esqueleto do SolidWorks, o modelo do Robot, a primeira peça da
+#: tela Estruturas e a primeira barra de Barras, treliças e pórticos.
+SINAIS: tuple[tuple[str | int, ...], ...] = (
+    ("modelo", "geometria_do_modelo", "arquivo"), ("modelo", robot.CAMPO, "nome"),
+    ("portico", "pecas", 0, "id"), ("registro", "entradas", "elementos", 0, "perfil"),
+)
 #: Uma cor por seção: num engate ou numa mão francesa é o que separa uma peça da outra.
 _CORES = ("#3f6fb5", "#d9822b", "#5b9a8b", "#8a6fb0", "#b5563f", "#c2a03a")
 _APOIO = "#6f7f90"
