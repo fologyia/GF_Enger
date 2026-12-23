@@ -2142,3 +2142,11 @@ Pedido do usuário depois da 11.43 ("Pode subir tudo pra vps e main com as corre
 - Validação (já com a `main` em `64bd0a2`): 1.897 testes do Studio no backend (1 pulado; a pasta `tests`, do original, não
   foi repetida porque este ramo não mexe no núcleo), 583 unitários, typecheck, build, 146 e2e e 439 fórmulas no Excel.
 - Publicado na VPS em 23/12/2026: release r1798024765528, commit 63c19a1.
+
+### 11.46. Canais americanos e dois perfis U do catálogo (23/12/2026)
+
+- **Defeito 18:** nome C que não é de nenhuma bitola do catálogo (`C4X4.5`, `C10X30`) fica sem perfil.
+- **Defeito 19:** `U 10" x 30,80` e `U 12" x 29,76` tinham a altura trocada; agora `U 10" x 29,76` e `U 12" x 30,80`.
+- Validação, já com a tela de entrada e os Cálculos: 7.795 testes de backend (4 pulados), 583 unitários, typecheck, build e 146 e2e.
+- Publicado na VPS: release `r1798027546056` (commit `76ce1e5`). O backup da troca já tinha 1 projeto e nenhum documento;
+  os 2 projetos e 10 documentos anteriores estão em `/var/backups/gbenger/r1798024765528/dados.tar.gz`.
