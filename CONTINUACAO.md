@@ -2170,12 +2170,12 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
   - A base segura nos dois sentidos, não descola. Quando a reação troca de sentido no trecho, sai um aviso.
   - Com ele a barra reta não passa pelo núcleo de vigas (que não conhece a base): torque e fadiga ficam de fora.
   - Conferido com a solução de Hetényi e com a flambagem em base elástica.
-- Testes: `tests_studio/test_apoio_distribuido.py`, `test_memorial_da_pagina_estruturas.py`, `tests/unit/apoio-distribuido.test.ts`
+- Testes: `tests_studio/test_apoio_distribuido_studio.py`, `test_memorial_da_pagina_estruturas.py`, `tests/unit/apoio-distribuido.test.ts`
   e o e2e `estruturas`.
 - Validação, num contêiner Linux: 1.858 testes do Studio no backend passaram (1 pulado) e 81 falharam, os mesmos 81 da versão
   anterior ali (comparam a imagem ou a última casa com o que foi gerado no Windows); 592 unitários, typecheck, build e 147
   e2e. A pasta `tests`, do original, não foi repetida: o núcleo não mudou.
-- Falta publicar na VPS: a chave dela só existe no computador do usuário (`scripts/atualizar_vps.ps1`).
+- Publicado na VPS com a 11.48, release `r1798047266172` (a chave dela só existe no computador do usuário).
 
 ### 11.48. Análise de peças: módulo e tela próprios (23/12/2026)
 
@@ -2191,3 +2191,7 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
   leva o nome do modelo.
 - Depois de mexer em `aberto.ts` com o Vite rodando, reinicie-o: ele pode servir duas cópias do arquivo, e a tela fica
   com dois estudos abertos ao mesmo tempo.
+- **Validação, já com a 11.47 junta:** servidor 7.829 testes, unidade 605 e telas 148, sem falha; `ruff`, `mypy`,
+  tipos e build limpos. O teste do polígono livre falhava uma vez em doze por medir o desenho no meio da troca; agora
+  espera, e passou em vinte repetições.
+- **No ar** em 23/12/2026: `main` e VPS no commit `6c26dce`, release `r1798047266172`.
