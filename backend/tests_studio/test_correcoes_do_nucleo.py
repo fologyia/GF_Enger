@@ -308,3 +308,19 @@ def test_cada_correcao_tem_patch_e_defeito_registrado(arquivo: dict) -> None:
     defeitos = (RAIZ / "documentation/defeitos_encontrados.md").read_text(encoding="utf-8")
     for numero in arquivo["defeitos"]:
         assert f"\n{numero}. " in defeitos
+
+
+def test_defeito_20_o_w_com_aspas_e_achado_pela_altura_nominal() -> None:
+    """`W 12" x 143` virava o W 310 x 129 e `W 12" x 158` ficava sem perfil: a altura real passa da nominal."""
+    from core import esforcos_modelo as em
+    from core import section_catalog as sc
+
+    escritas = {}
+    for nome, perfil in sc.listar_perfis().items():
+        if nome.startswith("W "):
+            altura = round(int(nome.split()[1]) / 25.4)
+            escritas[f'W {altura}" x {perfil.massa_kg_m:g}'.replace(".", ",")] = nome
+    assert len(escritas) > 80
+    assert {q: em.perfil_do_nome(q) for q in escritas} == escritas
+    # O W 310 x 202 tem 341 mm de altura e era confundido com um W de 14".
+    assert em.perfil_do_nome('W 14" x 202') is None

@@ -25,11 +25,12 @@
       "defeitos": [
         13,
         16,
-        18
+        18,
+        20
       ],
-      "autorizado_em": "2026-12-22",
+      "autorizado_em": "2026-12-23",
       "sha256_original": "ce5332765c1d4b68efc77800fddfd8f5f249994eb0b62a62edac629aa883a415",
-      "sha256_corrigido": "85209768a6a1b7bc8d2e53dd82d169068d8fadcdd1e1ba8590eb29853737393d",
+      "sha256_corrigido": "cfd241ef15f751e5c1b9ca93c3551c3fc8552cea1b4026c6430c77c133230432",
       "patch": "migration/correcoes/core__esforcos_modelo.py.patch"
     },
     {
