@@ -29,7 +29,7 @@ _VAZIO = "#2b3440"
 _FUNDO = (251, 251, 253)
 _LARGURA, _ALTURA, _FOLGA = 720, 540, 22
 #: No alto do cartão ficam os selos: a estrutura começa abaixo deles.
-_TOPO = 84
+_TOPO = 104
 #: A foto é desenhada maior e encolhida no fim, para as bordas saírem lisas.
 _VEZES = 2
 
