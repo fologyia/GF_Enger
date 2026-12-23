@@ -301,7 +301,10 @@ test("clicar numa curva e virar construção (e voltar)", async ({ page }) => {
   await prancheta.locator('[data-f="selecionar"]').first().click()
   const curva = esboco.locator("circle.curva").first()
   await expect(curva).toBeVisible()
-  const circulo = (await curva.boundingBox())!
+  // O cálculo que chega redesenha a curva: por um instante ela não tem lugar na tela.
+  let medida: Awaited<ReturnType<typeof curva.boundingBox>> = null
+  await expect.poll(async () => (medida = await curva.boundingBox())).not.toBeNull()
+  const circulo = medida!
   await page.mouse.click(circulo.x + circulo.width / 2, circulo.y + 1)
   await prancheta.getByRole("button", { name: /Virar construção/ }).click()
   await expect(esboco.locator(".curva.construcao")).toHaveCount(1)
