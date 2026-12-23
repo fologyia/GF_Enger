@@ -2253,5 +2253,6 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
 - **Memorial e entrega** (`modules/documentacao`): registrar ali mesmo, um a um ou todos os que faltam; emissão fixa ao lado;
   os textos gravam sem emitir. A tela guarda o que fica **de fora** do memorial, para o cálculo novo entrar sozinho.
 - **Conferência:** cada achado com categoria conhecida leva à parte onde se resolve (`ONDE_RESOLVER`).
-- **Validação:** ver o commit; testes novos em `tests/unit/projetos.test.ts` e `tests/e2e/pagina-do-projeto.spec.ts`.
+- **Validação:** unidade 614 e telas 152, sem falha; tipos e build limpos; o servidor não mudou. Testes novos em `tests/unit/projetos.test.ts` e `tests/e2e/pagina-do-projeto.spec.ts`.
   Conferido no navegador em 1920×1080 e 2560×1440, claro e escuro.
+- **No ar** em 23/12/2026: `main` e VPS no commit `ecacb08`, release `r1798064136445`.
