@@ -2139,4 +2139,4 @@ Pedido do usuário depois da 11.43 ("Pode subir tudo pra vps e main com as corre
   como funções nos Cálculos.
 - Validação (já com a `main` em `64bd0a2`): 1.897 testes do Studio no backend (1 pulado; a pasta `tests`, do original, não
   foi repetida porque este ramo não mexe no núcleo), 583 unitários, typecheck, build, 146 e2e e 439 fórmulas no Excel.
-- Ainda não publicado na VPS.
+- Publicado na VPS em 23/12/2026: release r1798024765528, commit 63c19a1.
