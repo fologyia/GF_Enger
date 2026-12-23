@@ -145,7 +145,7 @@ export function Distribuicao({ r, campo, fy }: { r: ResultadoDaRodada; campo: Ca
   const retaX = useMemo<Reta[]>(() => fy ? [{ valor: fy, nome: "fy", eixo: "x" }] : [], [fy])
 
   if (!vm) return <p className="text-muted">{t("fea.needsStress")}</p>
-  return <div className="grid gap-3 lg:grid-cols-2">
+  return <div className="grid gap-3 @3xl:grid-cols-2">
     <Grafico titulo={t("fea.chart.histogram")} x="σvM (MPa)" y={t("fea.nodes")} series={faixas} />
     {doCampo ? <Grafico titulo={t("fea.chart.cumulative")} x="σvM (MPa)" y={t("fea.nodesBelow")} series={acumulada} retas={retaX} />
       : <p className="self-center text-center text-muted">{t("fea.chooseStress")}</p>}
@@ -185,7 +185,7 @@ export function Lei({ r, fy }: { r: ResultadoDaRodada; fy: number | null }) {
   const retas = useMemo<Reta[]>(() => fy ? [{ valor: fy, nome: "fy", eixo: "y" }] : [], [fy])
   if (!series.length) return <p className="text-muted">{t("fea.lawNeeds")}</p>
   const v = r.verificacoes?.find((x) => x.codigo === "lei")
-  return <div className="grid gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(16rem,2fr)]">
+  return <div className="grid gap-3 @3xl:grid-cols-[minmax(0,3fr)_minmax(16rem,2fr)]">
     <Grafico titulo={t("fea.chart.law")} x="ESTRN (%)" y="σvM (MPa)" series={series} retas={retas} altura={330} />
     <div className="space-y-2">
       <p className="font-medium">{t(`fea.behavior.${lei!.comportamento}`)}</p>
@@ -245,7 +245,7 @@ export function PecasNoTempo({ r, unidade }: { r: ResultadoDaRodada; unidade: st
     ].filter((g) => g.series.length)
   }, [r, eixo, unidade, t])
   const fy = useMemo<Reta[]>(() => [{ valor: 100, nome: "fy", eixo: "y" }], [])
-  return <div className="grid gap-3 lg:grid-cols-2">
+  return <div className="grid gap-3 @3xl:grid-cols-2">
     {graficos.map((g) => <Grafico key={g.titulo} titulo={g.titulo} x={g.x} y={g.y} series={g.series} retas={g.retas ? fy : SEM_RETAS} altura={300} />)}
   </div>
 }
@@ -273,7 +273,7 @@ export function Evolucao({ r, unidade, fy }: { r: ResultadoDaRodada; unidade: st
   }, [r.evolucao, t])
   const retas = useMemo<Reta[]>(() => fy ? [{ valor: fy, nome: "fy", eixo: "y" }] : [], [fy])
   if (!campos.length && !abertura.length && !reacao.length) return <p className="text-muted">{t("fea.evolutionNeeds")}</p>
-  return <div className="grid gap-3 lg:grid-cols-2">
+  return <div className="grid gap-3 @3xl:grid-cols-2">
     {campos.map(({ g, series }) => <Grafico key={g} titulo={t("fea.chart.byStep", { campo: t(`fea.q.${g}`) })} x={eixo.nome}
       y={g === "tensao_vm" ? "σvM (MPa)" : g === "ures" ? "mm" : "%"} series={series} retas={g === "tensao_vm" ? retas : SEM_RETAS} />)}
     {abertura.length > 0 && <Grafico titulo={t("fea.chart.opening")} x={eixo.nome} y="mm" series={abertura} />}
@@ -303,7 +303,7 @@ export function Convergencia({ resultado }: { resultado: Resultado }) {
       nome: t("fea.peak"), modo: "lines+markers", cor: 0, x: linhas.map((l) => l.tamanho_do_elemento_mm!), y: linhas.map((l) => l.tensao_maxima_MPa!), texto: linhas.map((l) => l.nome),
     }]
   }, [resultado, t])
-  if (regioes.length) return <div className="grid gap-3 lg:grid-cols-2">
+  if (regioes.length) return <div className="grid gap-3 @3xl:grid-cols-2">
     {regioes.map((r) => <Grafico key={r.nome} titulo={t("fea.mesh.chart", { nome: r.nome })} x={t("fea.elementSize")} y="σvM (MPa)" series={r.series} />)}
   </div>
   return series.length ? <Grafico titulo={t("fea.chart.mesh")} x={t("fea.elementSize")} y="σvM (MPa)" series={series} /> : null
@@ -325,7 +325,7 @@ export function Conectores({ r, unidade }: { r: ResultadoDaRodada; unidade: stri
       return series.some((s) => s.x.length > 1 && s.y.some((v) => v > 0)) ? [{ titulo, y, series }] : []
     })
   }, [r.solver, eixo])
-  return <div className="grid gap-3 lg:grid-cols-3">
+  return <div className="grid gap-3 @4xl:grid-cols-3">
     {graficos.map((g) => <Grafico key={g.titulo} titulo={t("fea.chart.byStep", { campo: t(g.titulo) })} x={eixo.nome} y={g.y} series={g.series} />)}
   </div>
 }
@@ -349,7 +349,7 @@ export function Boca({ r, unidade, sobrecarga }: { r: ResultadoDaRodada; unidade
     ]
   }, [tes, t])
   const retas = useMemo<Reta[]>(() => sobrecarga ? [{ valor: sobrecarga, nome: t("fea.proj.overload"), eixo: "y" }] : [], [sobrecarga, t])
-  return <div className="grid gap-3 lg:grid-cols-2">
+  return <div className="grid gap-3 @3xl:grid-cols-2">
     {abertura.length > 0 && <Grafico titulo={t("fea.proj.openingTitle")} x={eixo.nome} y="Δa (mm)" series={abertura} altura={300} />}
     {curva.length > 0 && <Grafico titulo={t("fea.proj.tesTitle")} x="Δa (mm)" y={`${t("fea.load")} (${unidade})`} series={curva} retas={retas} altura={300} />}
   </div>

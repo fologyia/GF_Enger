@@ -127,17 +127,18 @@ export function Linha({ rotulo, valor, mono = true }: { rotulo: ReactNode; valor
  * Escolher arquivo no idioma da tela: o campo nativo do navegador mostra "Choose File" no sistema em
  * inglês e não segue o tema. O campo continua ali (escondido), com o nome em `rotulo`.
  */
-export function EntradaDeArquivo({ rotulo, className, onChange, multiple, disabled, ...props }:
-  Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & { rotulo: string }) {
+export function EntradaDeArquivo({ rotulo, chamada, className, onChange, multiple, disabled, ...props }:
+  /** `chamada`: o texto do botão quando os arquivos vão para uma lista da tela, sem os nomes ao lado. */
+  Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & { rotulo: string; chamada?: string }) {
   const { t } = useTranslation()
   const [nomes, setNomes] = useState<string[]>([])
   return (
     <label className={cx("flex min-w-0 items-center gap-2 text-[12px] focus-within:[&>span:first-child]:ring-1 focus-within:[&>span:first-child]:ring-accent",
       disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer", className)}>
       <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded border border-line bg-surface px-2.5 font-medium text-text hover:bg-surface-2">
-        <Upload size={13} aria-hidden />{t(multiple ? "file.chooseMany" : "file.choose")}
+        <Upload size={13} aria-hidden />{chamada ?? t(multiple ? "file.chooseMany" : "file.choose")}
       </span>
-      <span className="min-w-0 truncate text-muted">{nomes.length ? nomes.join(", ") : t(multiple ? "file.noneMany" : "file.none")}</span>
+      {!chamada && <span className="min-w-0 truncate text-muted">{nomes.length ? nomes.join(", ") : t(multiple ? "file.noneMany" : "file.none")}</span>}
       <input {...props} type="file" className="sr-only" aria-label={rotulo} multiple={multiple} disabled={disabled}
         onChange={(e) => { setNomes(Array.from(e.currentTarget.files ?? []).map((f) => f.name)); onChange?.(e) }} />
     </label>

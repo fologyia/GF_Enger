@@ -17,6 +17,7 @@ def ferramenta(
     *,
     pt_br: str | None = None,
     secao: str | None = None,
+    outros_nomes: tuple[str, ...] = (),
     tipos_documento: tuple[str, ...] = (),
     situacao: SituacaoDaFerramenta = "planejado",
     area: AreaDaPlataforma | None = None,
@@ -26,7 +27,7 @@ def ferramenta(
         raise ValueError(f"A ferramenta {id!r} precisa de título e seção.")
     titulo_original = original.titulo if original else ""
     titulo = pt_br if pt_br is not None else titulo_original
-    outros_nomes = original.outros_nomes if original else ()
+    outros_nomes = (*(original.outros_nomes if original else ()), *outros_nomes)
     if original and titulo != titulo_original:
         outros_nomes = (titulo_original, *outros_nomes)
     return FerramentaDoModulo(

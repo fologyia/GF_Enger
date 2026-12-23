@@ -11,6 +11,8 @@ export interface TelaDaFerramenta {
   comandos?: ComponentType
   /** Usa a largura toda, sem explorador, abas nem painéis: a tela tem as partes dela. */
   inteira?: boolean
+  /** Com `inteira`: nem o trilho da área fica, porque a tela tem a faixa de botões dela no mesmo lugar. */
+  semTrilho?: boolean
 }
 
 type TelasDoModulo = Record<string, TelaDaFerramenta>

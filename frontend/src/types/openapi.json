@@ -14713,20 +14713,19 @@
         }
       }
     },
-    "/api/v1/analysis/solidworks-results/files": {
+    "/api/v1/part-analysis/files": {
       "post": {
         "tags": [
-          "análises avançadas",
-          "resultados do SolidWorks"
+          "análise de peças"
         ],
         "summary": "Enviar",
         "description": "Lê os arquivos e devolve o estudo com eles no lugar. O que não dá para ler volta com o motivo.",
-        "operationId": "enviar_api_v1_analysis_solidworks_results_files_post",
+        "operationId": "enviar_api_v1_part_analysis_files_post",
         "requestBody": {
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/Body_enviar_api_v1_analysis_solidworks_results_files_post"
+                "$ref": "#/components/schemas/Body_enviar_api_v1_part_analysis_files_post"
               }
             }
           },
@@ -14771,15 +14770,14 @@
         ]
       }
     },
-    "/api/v1/analysis/solidworks-results/tools/{qual}": {
+    "/api/v1/part-analysis/tools/{qual}": {
       "get": {
         "tags": [
-          "análises avançadas",
-          "resultados do SolidWorks"
+          "análise de peças"
         ],
         "summary": "Ferramenta",
         "description": "A macro de exportação e a planilha para preencher as forças à mão.",
-        "operationId": "ferramenta_api_v1_analysis_solidworks_results_tools__qual__get",
+        "operationId": "ferramenta_api_v1_part_analysis_tools__qual__get",
         "security": [
           {
             "APIKeyCookie": []
@@ -14830,15 +14828,14 @@
         }
       }
     },
-    "/api/v1/analysis/solidworks-results/reference": {
+    "/api/v1/part-analysis/reference": {
       "get": {
         "tags": [
-          "análises avançadas",
-          "resultados do SolidWorks"
+          "análise de peças"
         ],
         "summary": "Casos De Referencia",
         "description": "Os casos com resposta exata, rodados pela versão que está no ar.",
-        "operationId": "casos_de_referencia_api_v1_analysis_solidworks_results_reference_get",
+        "operationId": "casos_de_referencia_api_v1_part_analysis_reference_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -14878,14 +14875,13 @@
         ]
       }
     },
-    "/api/v1/analysis/solidworks-results/preview": {
+    "/api/v1/part-analysis/preview": {
       "post": {
         "tags": [
-          "análises avançadas",
-          "resultados do SolidWorks"
+          "análise de peças"
         ],
         "summary": "Analisar Estudo",
-        "operationId": "analisar_estudo_api_v1_analysis_solidworks_results_preview_post",
+        "operationId": "analisar_estudo_api_v1_part_analysis_preview_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14935,14 +14931,13 @@
         ]
       }
     },
-    "/api/v1/analysis/solidworks-results/field": {
+    "/api/v1/part-analysis/field": {
       "post": {
         "tags": [
-          "análises avançadas",
-          "resultados do SolidWorks"
+          "análise de peças"
         ],
         "summary": "Campo Na Peca",
-        "operationId": "campo_na_peca_api_v1_analysis_solidworks_results_field_post",
+        "operationId": "campo_na_peca_api_v1_part_analysis_field_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14992,15 +14987,128 @@
         ]
       }
     },
-    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/{doc_id}/links": {
+    "/api/v1/part-analysis/studies": {
       "get": {
         "tags": [
-          "análises avançadas",
-          "resultados do SolidWorks"
+          "análise de peças"
+        ],
+        "summary": "Estudos",
+        "description": "Os estudos de todos os projetos que a conta enxerga, do último mexido para o primeiro.",
+        "operationId": "estudos_api_v1_part_analysis_studies_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EstudoNaLista"
+                  },
+                  "type": "array",
+                  "title": "Response Estudos Api V1 Part Analysis Studies Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/part-analysis/projects/{projeto_id}/{doc_id}/picture": {
+      "get": {
+        "tags": [
+          "análise de peças"
+        ],
+        "summary": "Figura",
+        "description": "A peça com o ponto crítico, como foi gravada com o estudo, em tamanho de lista.",
+        "operationId": "figura_api_v1_part_analysis_projects__projeto_id___doc_id__picture_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/jpeg": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/part-analysis/projects/{projeto_id}/{doc_id}/links": {
+      "get": {
+        "tags": [
+          "análise de peças"
         ],
         "summary": "Ligacoes",
         "description": "As análises de fadiga e as juntas aparafusadas feitas a partir deste estudo.",
-        "operationId": "ligacoes_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__links_get",
+        "operationId": "ligacoes_api_v1_part_analysis_projects__projeto_id___doc_id__links_get",
         "security": [
           {
             "APIKeyCookie": []
@@ -15060,14 +15168,13 @@
         }
       }
     },
-    "/api/v1/analysis/solidworks-results/projects/{projeto_id}": {
+    "/api/v1/part-analysis/projects/{projeto_id}": {
       "get": {
         "tags": [
-          "análises avançadas",
-          "resultados do SolidWorks"
+          "análise de peças"
         ],
         "summary": "Documentos",
-        "operationId": "documentos_api_v1_analysis_solidworks_results_projects__projeto_id__get",
+        "operationId": "documentos_api_v1_part_analysis_projects__projeto_id__get",
         "security": [
           {
             "APIKeyCookie": []
@@ -15094,7 +15201,7 @@
                   "items": {
                     "$ref": "#/components/schemas/FeaGravado"
                   },
-                  "title": "Response Documentos Api V1 Analysis Solidworks Results Projects  Projeto Id  Get"
+                  "title": "Response Documentos Api V1 Part Analysis Projects  Projeto Id  Get"
                 }
               }
             }
@@ -15123,11 +15230,10 @@
       },
       "post": {
         "tags": [
-          "análises avançadas",
-          "resultados do SolidWorks"
+          "análise de peças"
         ],
         "summary": "Criar",
-        "operationId": "criar_api_v1_analysis_solidworks_results_projects__projeto_id__post",
+        "operationId": "criar_api_v1_part_analysis_projects__projeto_id__post",
         "security": [
           {
             "APIKeyCookie": []
@@ -15188,14 +15294,13 @@
         }
       }
     },
-    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/{doc_id}": {
+    "/api/v1/part-analysis/projects/{projeto_id}/{doc_id}": {
       "put": {
         "tags": [
-          "análises avançadas",
-          "resultados do SolidWorks"
+          "análise de peças"
         ],
         "summary": "Atualizar",
-        "operationId": "atualizar_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__put",
+        "operationId": "atualizar_api_v1_part_analysis_projects__projeto_id___doc_id__put",
         "security": [
           {
             "APIKeyCookie": []
@@ -15266,11 +15371,10 @@
       },
       "delete": {
         "tags": [
-          "análises avançadas",
-          "resultados do SolidWorks"
+          "análise de peças"
         ],
         "summary": "Apagar",
-        "operationId": "apagar_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__delete",
+        "operationId": "apagar_api_v1_part_analysis_projects__projeto_id___doc_id__delete",
         "security": [
           {
             "APIKeyCookie": []
@@ -15332,15 +15436,14 @@
         }
       }
     },
-    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/{doc_id}/accept": {
+    "/api/v1/part-analysis/projects/{projeto_id}/{doc_id}/accept": {
       "post": {
         "tags": [
-          "análises avançadas",
-          "resultados do SolidWorks"
+          "análise de peças"
         ],
         "summary": "Aceitar",
         "description": "Aceita o estudo como está gravado: refaz o parecer, emite o memorial, guarda o Word e trava o estudo.",
-        "operationId": "aceitar_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__accept_post",
+        "operationId": "aceitar_api_v1_part_analysis_projects__projeto_id___doc_id__accept_post",
         "security": [
           {
             "APIKeyCookie": []
@@ -15410,15 +15513,14 @@
         }
       }
     },
-    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/{doc_id}/revision": {
+    "/api/v1/part-analysis/projects/{projeto_id}/{doc_id}/revision": {
       "post": {
         "tags": [
-          "análises avançadas",
-          "resultados do SolidWorks"
+          "análise de peças"
         ],
         "summary": "Nova Revisao",
         "description": "Um estudo novo, com os mesmos dados, que aponta para este. O de origem fica como está.",
-        "operationId": "nova_revisao_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__revision_post",
+        "operationId": "nova_revisao_api_v1_part_analysis_projects__projeto_id___doc_id__revision_post",
         "security": [
           {
             "APIKeyCookie": []
@@ -15488,15 +15590,14 @@
         }
       }
     },
-    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/{doc_id}/memorial": {
+    "/api/v1/part-analysis/projects/{projeto_id}/{doc_id}/memorial": {
       "get": {
         "tags": [
-          "análises avançadas",
-          "resultados do SolidWorks"
+          "análise de peças"
         ],
         "summary": "Memorial Aceito",
         "description": "O Word emitido no aceite, byte a byte: não é gerado de novo.",
-        "operationId": "memorial_aceito_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__memorial_get",
+        "operationId": "memorial_aceito_api_v1_part_analysis_projects__projeto_id___doc_id__memorial_get",
         "security": [
           {
             "APIKeyCookie": []
@@ -15552,14 +15653,13 @@
         }
       }
     },
-    "/api/v1/analysis/solidworks-results/report/{formato}": {
+    "/api/v1/part-analysis/report/{formato}": {
       "post": {
         "tags": [
-          "análises avançadas",
-          "resultados do SolidWorks"
+          "análise de peças"
         ],
         "summary": "Emitir",
-        "operationId": "emitir_api_v1_analysis_solidworks_results_report__formato__post",
+        "operationId": "emitir_api_v1_part_analysis_report__formato__post",
         "security": [
           {
             "APIKeyCookie": []
@@ -15621,15 +15721,14 @@
         }
       }
     },
-    "/api/v1/analysis/solidworks-results/templates": {
+    "/api/v1/part-analysis/templates": {
       "get": {
         "tags": [
-          "análises avançadas",
-          "resultados do SolidWorks"
+          "análise de peças"
         ],
         "summary": "Listar Modelos",
         "description": "Os do programa e os gravados em qualquer projeto que a conta enxerga.",
-        "operationId": "listar_modelos_api_v1_analysis_solidworks_results_templates_get",
+        "operationId": "listar_modelos_api_v1_part_analysis_templates_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -15640,7 +15739,7 @@
                     "$ref": "#/components/schemas/ModeloGravado"
                   },
                   "type": "array",
-                  "title": "Response Listar Modelos Api V1 Analysis Solidworks Results Templates Get"
+                  "title": "Response Listar Modelos Api V1 Part Analysis Templates Get"
                 }
               }
             }
@@ -15673,14 +15772,13 @@
         ]
       }
     },
-    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/templates": {
+    "/api/v1/part-analysis/projects/{projeto_id}/templates": {
       "post": {
         "tags": [
-          "análises avançadas",
-          "resultados do SolidWorks"
+          "análise de peças"
         ],
         "summary": "Gravar Modelo",
-        "operationId": "gravar_modelo_api_v1_analysis_solidworks_results_projects__projeto_id__templates_post",
+        "operationId": "gravar_modelo_api_v1_part_analysis_projects__projeto_id__templates_post",
         "security": [
           {
             "APIKeyCookie": []
@@ -15741,15 +15839,14 @@
         }
       }
     },
-    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/templates/{doc_id}": {
+    "/api/v1/part-analysis/projects/{projeto_id}/templates/{doc_id}": {
       "delete": {
         "tags": [
-          "análises avançadas",
-          "resultados do SolidWorks"
+          "análise de peças"
         ],
         "summary": "Apagar Modelo",
         "description": "Apagar o modelo não muda os estudos: cada um guarda o modelo como estava ao ser aplicado.",
-        "operationId": "apagar_modelo_api_v1_analysis_solidworks_results_projects__projeto_id__templates__doc_id__delete",
+        "operationId": "apagar_modelo_api_v1_part_analysis_projects__projeto_id__templates__doc_id__delete",
         "security": [
           {
             "APIKeyCookie": []
@@ -19419,6 +19516,7 @@
         "enum": [
           "estruturas_metalicas",
           "maquinas",
+          "pecas",
           "fluidos_termica",
           "formulas",
           "calculos"
@@ -20276,7 +20374,7 @@
         ],
         "title": "Body_camadas_do_dxf_api_v1_drawing_analysis_background_layers_post"
       },
-      "Body_enviar_api_v1_analysis_solidworks_results_files_post": {
+      "Body_enviar_api_v1_part_analysis_files_post": {
         "properties": {
           "arquivos": {
             "items": {
@@ -20297,7 +20395,7 @@
         "required": [
           "arquivos"
         ],
-        "title": "Body_enviar_api_v1_analysis_solidworks_results_files_post"
+        "title": "Body_enviar_api_v1_part_analysis_files_post"
       },
       "Body_importar_api_v1_formulas_import_post": {
         "properties": {
@@ -31955,6 +32053,80 @@
           "opcoes"
         ],
         "title": "EstudoMaquina"
+      },
+      "EstudoNaLista": {
+        "properties": {
+          "documento": {
+            "$ref": "#/components/schemas/ResumoDeDocumento"
+          },
+          "projeto": {
+            "type": "string",
+            "title": "Projeto"
+          },
+          "modelo": {
+            "type": "string",
+            "title": "Modelo",
+            "default": ""
+          },
+          "material": {
+            "type": "string",
+            "title": "Material",
+            "default": ""
+          },
+          "conclusao": {
+            "type": "string",
+            "title": "Conclusao",
+            "default": ""
+          },
+          "resumo": {
+            "type": "string",
+            "title": "Resumo",
+            "default": ""
+          },
+          "utilizacao": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utilizacao"
+          },
+          "revisao": {
+            "type": "integer",
+            "title": "Revisao",
+            "default": 0
+          },
+          "aceito": {
+            "type": "boolean",
+            "title": "Aceito",
+            "default": false
+          },
+          "desatualizado": {
+            "type": "boolean",
+            "title": "Desatualizado",
+            "default": false
+          },
+          "substituido": {
+            "type": "boolean",
+            "title": "Substituido",
+            "default": false
+          },
+          "figura": {
+            "type": "boolean",
+            "title": "Figura",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "projeto"
+        ],
+        "title": "EstudoNaLista",
+        "description": "Um estudo gravado, na lista da área: onde está, o que concluiu e se ainda vale."
       },
       "Etapa": {
         "properties": {
@@ -49995,6 +50167,17 @@
             "type": "array",
             "title": "Mudancas Do Modelo",
             "default": []
+          },
+          "utilizacao": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utilizacao"
           }
         },
         "type": "object",

@@ -1,8 +1,25 @@
 # Resultados do SolidWorks
 
-Ferramenta em **Análises avançadas › Resultados do SolidWorks**. Lê o que o Simulation exporta, mostra
+Módulo **Análise de peças**, com área e tela próprias (ADR 0013). Lê o que o Simulation exporta, mostra
 as tensões na peça em 3D, verifica e emite o memorial em Word. O texto sai de regras fixas
 (`interpretacao.py`): os mesmos dados geram sempre o mesmo memorial.
+
+## A bancada
+
+A tela da área recebe os arquivos soltos (CSV, STL, `.zip` ou a pasta inteira da macro) e lista os estudos
+guardados de todos os projetos, com a figura da peça, o parecer e o uso (`GET /part-analysis/studies`).
+
+O estudo abre na **bancada** (`frontend/src/modules/pecas/Bancada.tsx`):
+
+- **A peça em 3D fica no centro** e recebe todo espaço que um painel solta. Os controles pairam sobre ela.
+- **Os dados ficam à esquerda, uma parte por vez**: Arquivos, Escopo, Material, Cargas, Critérios, Medições e
+  Memorial. A faixa mostra quantas pendências cada parte tem; clicar na parte aberta recolhe o painel.
+- **Os resultados ficam ao lado ou embaixo** da peça. As divisórias se arrastam, e dois cliques voltam ao tamanho
+  de fábrica. O arranjo fica guardado no navegador (`vista.ts`).
+- **O nome do estudo, o parecer e as ações** (salvar, Word e o menu "Mais ações") vão na barra do programa.
+- Atalhos: Ctrl+S salva, Ctrl+B recolhe os dados, Ctrl+J os resultados, Ctrl+Shift+M deixa só a peça, F ajusta a vista.
+- Salvar sem projeto aberto cria um com o nome do estudo. Sem nome digitado, o estudo leva o do modelo do SolidWorks.
+- O estudo aberto, salvo ou não, fica na aba do navegador (`aberto.ts`) e volta depois do F5.
 
 ## O que enviar
 
@@ -241,7 +258,7 @@ com o esperado tirado de fórmula fechada (`caso.json`, com a conta de cada núm
 Os arquivos saem de `backend/tests_studio/gerar_casos_fea.py`, e um teste confere que são os mesmos.
 `test_fea_referencia.py` exige todos dentro da tolerância a cada versão. O memorial ganha o capítulo
 "Verificação do programa" com o quadro, e a aba **Arquivos** roda os casos sob pedido
-(`GET /solidworks-results/reference`). Os arquivos são sintéticos: conferem leitura, unidades e
+(`GET /part-analysis/reference`). Os arquivos são sintéticos: conferem leitura, unidades e
 contas, não o solver. Os mesmos casos rodados no SolidWorks entram no lugar deles, com
 `"origem": "solidworks"` e as tolerâncias da malha real.
 
@@ -250,10 +267,11 @@ contas, não o solver. Os mesmos casos rodados no SolidWorks entram no lugar del
 Cada verificação e cada pendência dizem onde se resolvem (`destino` e `campo`, em `parecer.DESTINOS`).
 O resultado traz o `roteiro`: primeiro o que bloqueia o parecer, depois o que o escopo exige e por fim
 o que completa os dados, sem repetir uma pendência que já é verificação. Na tela, a resposta mostra os
-três primeiros passos e a aba **Leitura e pendências** mostra todos; o botão **Resolver** abre o grupo
-do inspetor e põe o foco no campo (`abrirGrupo` em `TelaDeCalculo`). O que pede exportar no SolidWorks
-leva ao envio dos arquivos. No Word, o capítulo "Roteiro para fechar o estudo" tem o mesmo quadro,
-com o lugar em palavras ("Inspetor › Escopo do estudo").
+três primeiros passos e a aba **Leitura e pendências** mostra todos; o botão **Resolver** traz a parte dos
+dados onde está o campo e põe o foco nele (`secaoDa` em `vista.ts`, `abrirGrupo` em `TelaDeCalculo`). O que
+pede exportar no SolidWorks leva ao envio dos arquivos. No Word, o capítulo "Roteiro para fechar o estudo"
+tem o mesmo quadro, com o lugar em palavras ("Dados › Escopo"): `parecer.ONDE` e os textos `fea.where.*`
+seguem os nomes das partes na tela.
 
 ## Modelos de escopo
 
@@ -261,7 +279,7 @@ Um modelo guarda o escopo, os critérios e os limites C1 a C7 de uma peça, com 
 pares de nós (a numeração muda com a malha). O programa traz o da chave de contra-aperto Rev. C
 (`modelos.DO_PROGRAMA`); a justificativa do limite plástico fica para o responsável. O engenheiro grava
 os seus no projeto (`fea_template`), e eles aparecem em todos os projetos da conta
-(`GET /solidworks-results/templates`). Aplicar troca escopo, critérios e limites e guarda no estudo o
+(`GET /part-analysis/templates`). Aplicar troca escopo, critérios e limites e guarda no estudo o
 modelo como estava (`estudo.modelo`): apagar ou mudar o modelo depois não muda o estudo. O resultado
 traz `mudancas_do_modelo`, que a tela lista no grupo do escopo e o memorial põe em "Mudanças em relação
 ao modelo".
@@ -299,19 +317,17 @@ cortante em Fx, e a origem de cada caso (estudo, versão, conector, etapa). Flex
 entram na junta. As juntas gravadas com essas cargas voltam listadas no estudo, com a conclusão e a versão
 de onde vieram. O memorial traz o capítulo "Ligação com outras análises".
 
-A tela guarda o estudo aberto (gravado ou não) ao trocar de ferramenta e o reabre na volta.
-
 ## Onde está
 
 - Contas: `backend/app/calculo/fea/` (`leitura`, `entrada`, `malha`, `campos`, `solver`,
   `historico`, `verificacoes`, `criterios`, `linearizacao`, `inventario`, `convergencia`, `referencia`, `modelos`, `fadiga`, `ligacoes`, `parecer`, `analise`, `interpretacao`, `cena`, `desenho`, `memorial`).
-- Contrato e API: `backend/app/schemas/resultados_fea.py`, `backend/app/modules/analises/fea_api.py`.
-- Tela: `frontend/src/modules/analises/fea/` e `frontend/src/components/cena-3d/CampoNaPeca.tsx`.
+- Contrato e API: `backend/app/schemas/resultados_fea.py`, `backend/app/modules/pecas/` (`/api/v1/part-analysis`).
+- Tela: `frontend/src/modules/pecas/`, `frontend/src/modules/inicio/casas/Pecas.tsx` e `frontend/src/components/cena-3d/CampoNaPeca.tsx`.
 - Gravação: `fea_study` (configuração, resultado, revisão e aceite), `fea_file` (arquivo compactado,
   citado pelo sha256, inclusive o Word do aceite) e `fea_template` (modelo de escopo). Não há tabela nova.
 - Desempenho: cada arquivo é lido uma vez por conteúdo (`leitura.ler_uma_vez`). A forma refinada da
   peça e as faces ficam guardadas (`malha.guardada`); o campo do 3D leva um resumo da forma
   (`geometria`) e a tela, que guarda as últimas formas, diz quais já tem: a forma não volta a cada
   etapa. Os deslocamentos de cada vértice só vão com a deformada ligada.
-- Testes: `backend/tests_studio/plataforma/test_resultados_fea*.py` (dados sintéticos) e
-  `frontend/tests/e2e/resultados-fea.spec.ts`.
+- Testes: `backend/tests_studio/plataforma/test_resultados_fea*.py`, `test_fea_*.py` e `test_modulo_de_pecas.py`
+  (dados sintéticos), `frontend/tests/unit/bancada-de-pecas.test.ts` e `frontend/tests/e2e/resultados-fea.spec.ts`.

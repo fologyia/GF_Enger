@@ -5,7 +5,7 @@
  */
 import { areaDaVista } from "@/modules/inicio/areas"
 import { obterDocumento } from "@/services/api"
-import { deDocumento, moduloDaAba, MODULOS_DE_DOCUMENTO, useEstacao, VISTA_DO_CADERNO, type Aba, type Modulo } from "@/stores/workspace"
+import { deDocumento, moduloDaAba, MODULOS_DE_DOCUMENTO, MUDARAM, useEstacao, VISTA_DO_CADERNO, type Aba, type Modulo } from "@/stores/workspace"
 
 const FIXAS: readonly string[] = ["overview", "library", "documentation", "settings"]
 const COMPOSTAS = /^(modulo|ferramenta):[a-z0-9_]+(\/[a-z0-9_]+)?$/
@@ -20,7 +20,7 @@ export function enderecoDe({ modulo, abas, abaAtiva, caderno }: Estado): string 
 }
 
 export function lerEndereco(depois: string): { modulo: Modulo; documento?: string; caderno?: string } | null {
-  const texto = depois.replace(/^#/, ""), caderno = /^caderno:([a-z0-9]+)$/.exec(texto)?.[1]
+  const pedido = depois.replace(/^#/, ""), texto = MUDARAM[pedido] ?? pedido, caderno = /^caderno:([a-z0-9]+)$/.exec(texto)?.[1]
   if (caderno) return { modulo: VISTA_DO_CADERNO, caderno }
   if (texto.startsWith("area:")) return areaDaVista(texto as Modulo) ? { modulo: texto as Modulo } : null
   if (FIXAS.includes(texto) || COMPOSTAS.test(texto)) return { modulo: texto as Modulo }

@@ -1,5 +1,5 @@
 /** As áreas de trabalho: os retângulos da tela de entrada, com os módulos que cada uma junta. */
-import { Building2, Cog, Droplet, Table2, Variable, type LucideIcon } from "lucide-react"
+import { Building2, Cog, Droplet, ScanSearch, Table2, Variable, type LucideIcon } from "lucide-react"
 
 import type { AreaDeTrabalho, FerramentaDoModulo, ModuloDoCatalogo } from "@/services/api"
 import type { Modulo } from "@/stores/workspace"
@@ -14,6 +14,8 @@ export interface AreaDoPrograma {
   etiquetas: readonly string[]
   /** O que se faz na área, quando ela tem uma ferramenta só: chaves de texto. */
   dizeres?: readonly string[]
+  /** As telas da área têm as ações delas: sem os menus de documento na barra do alto. */
+  semMenus?: boolean
 }
 
 export const AREAS: readonly AreaDoPrograma[] = [
@@ -26,12 +28,19 @@ export const AREAS: readonly AreaDoPrograma[] = [
     etiquetas: ["maquinas/assistente_cargas", "calculo/montador_formulas", "maquinas/juntas_aparafusadas",
       "maquinas/ajustes_e_tolerancias", "calculo/analise_sobre_desenho", "analises"],
   },
+  {
+    id: "pecas", Icone: ScanSearch, cor: "var(--rose)", modulos: ["pecas"], etiquetas: [], semMenus: true,
+    dizeres: ["area.does.part3d", "area.does.partChecks", "area.does.partMesh", "area.does.partReport"],
+  },
   { id: "fluidos_termica", Icone: Droplet, cor: "var(--teal)", modulos: ["fluidos", "termica"], etiquetas: ["fluidos", "termica"] },
   {
     id: "formulas", Icone: Variable, cor: "var(--purple)", modulos: ["formulas", "calculo"],
     etiquetas: ["formulas/formulas_de_artigos", "calculo/montador_formulas", "formulas/formulas_recebidas"],
   },
-  { id: "calculos", Icone: Table2, cor: "var(--ok)", modulos: ["calculos"], etiquetas: [], dizeres: ["area.does.quick", "area.does.study", "area.does.tables", "area.does.excel"] },
+  {
+    id: "calculos", Icone: Table2, cor: "var(--ok)", modulos: ["calculos"], etiquetas: [], semMenus: true,
+    dizeres: ["area.does.quick", "area.does.study", "area.does.tables", "area.does.excel"],
+  },
 ]
 
 export const vistaDaArea = (id: AreaDeTrabalho): Modulo => `area:${id}`

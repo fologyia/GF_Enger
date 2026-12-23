@@ -16,12 +16,12 @@ def test_catalogo_preserva_paginas_e_apelidos_do_original(cliente: TestClient) -
     catalogo = [ManifestoDeModulo.model_validate(m) for m in resposta.json()]
     assert [m.id for m in catalogo] == [
         "plataforma", "calculo", "formulas", "calculos", "estruturas", "cargas", "modelo", "metalica", "maquinas",
-        "analises", "fluidos", "termica",
+        "pecas", "analises", "fluidos", "termica",
     ]
     assert {m.id: m.situacao for m in catalogo} == {
         "plataforma": "disponivel", "calculo": "disponivel", "formulas": "disponivel", "calculos": "disponivel",
         "estruturas": "disponivel", "cargas": "disponivel",
-        "modelo": "disponivel", "metalica": "disponivel", "maquinas": "disponivel", "analises": "disponivel",
+        "modelo": "disponivel", "metalica": "disponivel", "maquinas": "disponivel", "pecas": "disponivel", "analises": "disponivel",
         "fluidos": "disponivel", "termica": "disponivel",
     }
     ferramentas = {f.id: f for m in catalogo for f in m.ferramentas}

@@ -831,6 +831,7 @@ def analisar(estudo: s.EstudoFea, carregar: Carregar) -> s.ResultadoFea:
         comparacao=comparacao, referencias=REFERENCIAS + (REFERENCIAS_DA_FADIGA if any(r.fadigas for r in rodadas) else []), motor={"metodo": METODO, "versao": VERSAO_DO_MOTOR},
         hash_entrada=hashlib.sha256(entrada.encode()).hexdigest(), revisao_das_regras=parecer.REVISAO_DAS_REGRAS, convergencia=conv,
         mudancas_do_modelo=modelos.diferencas(estudo),
+        utilizacao=None if principal.bloqueios else parecer.aproveitamento(principal.verificacoes),
     )
     resultado.interpretacao = interpretacao.escrever(estudo, resultado, principal)
     resultado.hipoteses = interpretacao.hipoteses(estudo, principal)

@@ -808,7 +808,7 @@ class CampoLido(_Modelo):
     piores: list[PontoMedido] = []
 
 
-#: Os grupos do inspetor onde uma ação se resolve. "arquivos": exportar no SolidWorks e enviar de novo.
+#: Os grupos do painel de dados onde uma ação se resolve. "arquivos": exportar no SolidWorks e enviar de novo.
 Destino = Literal["escopo", "identificacao", "material", "criterios", "projeto", "rodada", "linhas", "regioes", "arquivos"]
 
 
@@ -1118,6 +1118,8 @@ class ResultadoFea(_Modelo):
     convergencia: ConvergenciaDaMalha | None = None
     #: O que o estudo mudou em relação ao modelo de escopo aplicado: item, no modelo, no estudo.
     mudancas_do_modelo: list[tuple[str, str, str]] = []
+    #: O maior aproveitamento entre as verificações obrigatórias da rodada principal, em fração.
+    utilizacao: float | None = None
 
 
 # --------------------------------------------------------------------------- API
@@ -1198,6 +1200,25 @@ class FeaGravado(_Modelo):
     aceite: Aceite | None = None
     #: Já existe uma revisão mais nova deste estudo.
     substituido: bool = False
+
+
+class EstudoNaLista(_Modelo):
+    """Um estudo gravado, na lista da área: onde está, o que concluiu e se ainda vale."""
+
+    documento: ResumoDeDocumento
+    projeto: str
+    #: A peça ou a montagem do SolidWorks e o material dela.
+    modelo: str = ""
+    material: str = ""
+    conclusao: str = ""
+    resumo: str = ""
+    utilizacao: float | None = None
+    revisao: int = 0
+    aceito: bool = False
+    desatualizado: bool = False
+    substituido: bool = False
+    #: Tem figura da peça para mostrar na lista.
+    figura: bool = False
 
 
 class FadigaDoEstudo(_Modelo):

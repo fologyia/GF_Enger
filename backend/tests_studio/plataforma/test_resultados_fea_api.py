@@ -17,7 +17,7 @@ from fastapi.testclient import TestClient
 
 from tests_studio import dados_fea as d
 
-RAIZ = "/api/v1/analysis/solidworks-results"
+RAIZ = "/api/v1/part-analysis"
 
 
 def _bloco() -> dict[str, bytes]:

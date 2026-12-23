@@ -8,7 +8,7 @@ from app.schemas.erros import ErroDaApi
 
 type AreaDaPlataforma = Literal["projetos", "bibliotecas", "documentacao", "configuracoes"]
 #: Os retângulos da tela de entrada. Um módulo pode estar em mais de um.
-type AreaDeTrabalho = Literal["estruturas_metalicas", "maquinas", "fluidos_termica", "formulas", "calculos"]
+type AreaDeTrabalho = Literal["estruturas_metalicas", "maquinas", "pecas", "fluidos_termica", "formulas", "calculos"]
 type SituacaoDaFerramenta = Literal["disponivel", "em_migracao", "planejado"]
 
 

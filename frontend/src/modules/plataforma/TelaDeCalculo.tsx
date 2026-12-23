@@ -14,10 +14,11 @@ import { create } from "zustand"
 
 import { cx } from "@/components/ui"
 
-const usePaineis = create<{ inspetor: HTMLElement | null; inferior: HTMLElement | null }>(
-  () => ({ inspetor: null, inferior: null }))
+const usePaineis = create<{ inspetor: HTMLElement | null; inferior: HTMLElement | null; barra: HTMLElement | null }>(
+  () => ({ inspetor: null, inferior: null, barra: null }))
 const noInspetor = (inspetor: HTMLElement | null) => usePaineis.setState({ inspetor })
 const noInferior = (inferior: HTMLElement | null) => usePaineis.setState({ inferior })
+const naBarra = (barra: HTMLElement | null) => usePaineis.setState({ barra })
 
 export function LugarDoInspetor() {
   return <div ref={noInspetor} data-testid="lugar-do-inspetor" className="min-h-0 flex-1 overflow-y-auto" />
@@ -25,6 +26,14 @@ export function LugarDoInspetor() {
 
 export function LugarInferior() {
   return <div ref={noInferior} data-testid="lugar-inferior" className="h-full min-h-0 bg-panel" />
+}
+
+/** O meio da barra do alto, livre nas áreas sem menus: uma tela inteira põe ali as ações dela e não gasta outra linha. */
+export const LugarDaBarra = () => <div ref={naBarra} className="@container ml-2 flex min-w-0 flex-1 items-center self-stretch" />
+
+export function NaBarra({ children }: { children: ReactNode }) {
+  const barra = usePaineis((s) => s.barra)
+  return barra && createPortal(children, barra)
 }
 
 export type AbaDaTela = { id: string; titulo: string; contagem?: number; conteudo: ReactNode }
@@ -53,7 +62,7 @@ export function TelaDeCalculo({ titulo, barra, children, resposta, dados, abas }
   </>
 }
 
-function Abas({ abas }: { abas: AbaDaTela[] }) {
+export function Abas({ abas }: { abas: AbaDaTela[] }) {
   const [escolhida, escolher] = useState<string>()
   const base = useId()
   const ativa = abas.find((a) => a.id === escolhida) ?? abas[0]
@@ -116,17 +125,19 @@ export function Resposta({ rotulo, tom, veredito, aproveitamento, percentual, go
 const EM_LINHA = "[&_[data-campo]]:grid [&_[data-campo]]:grid-cols-[minmax(0,1fr)_minmax(0,11rem)] "
   + "[&_[data-campo]]:items-center [&_[data-campo]]:gap-x-2"
 
-const ABRIR_GRUPO = "tela:abrir-grupo"
+/** Uma tela que mostra uma parte dos dados por vez ouve o mesmo pedido, para trazer a parte certa. */
+export const ABRIR_GRUPO = "tela:abrir-grupo"
 
-/** Abre o grupo do inspetor com esta âncora, leva a vista até ele e põe o foco no campo marcado com `data-alvo`. */
+/** Abre o grupo de dados com esta âncora, leva a vista até ele e põe o foco no campo marcado com `data-alvo`. */
 export function abrirGrupo(ancora: string, alvo = "") {
   window.dispatchEvent(new CustomEvent(ABRIR_GRUPO, { detail: { ancora, alvo } }))
 }
 
 /** Um grupo de dados do painel: fecha e, fechado, mostra o resumo do que tem dentro.
- * Com `ancora`, outro ponto da tela pode abri-lo e levar o foco a um campo dele (`abrirGrupo`). */
-export function Grupo({ titulo, ajuda, resumo, fechado = false, ancora, children }: {
-  titulo: string; ajuda?: ReactNode; resumo?: ReactNode; fechado?: boolean; ancora?: string; children: ReactNode
+ * Com `ancora`, outro ponto da tela pode abri-lo e levar o foco a um campo dele (`abrirGrupo`).
+ * `fixo`: sempre aberto e sem a linha do título, que já está no alto do painel. */
+export function Grupo({ titulo, ajuda, resumo, fechado = false, fixo = false, ancora, children }: {
+  titulo: string; ajuda?: ReactNode; resumo?: ReactNode; fechado?: boolean; fixo?: boolean; ancora?: string; children: ReactNode
 }) {
   const { t } = useTranslation()
   const [aberto, abrir] = useState(!fechado)
@@ -150,8 +161,8 @@ export function Grupo({ titulo, ajuda, resumo, fechado = false, ancora, children
     window.addEventListener(ABRIR_GRUPO, ouvir)
     return () => window.removeEventListener(ABRIR_GRUPO, ouvir)
   }, [ancora])
-  return <section ref={secao} aria-label={titulo} data-ancora={ancora} className="border-b border-line px-3 py-2">
-    <div className="flex items-center gap-1.5">
+  return <section ref={secao} aria-label={titulo} data-ancora={ancora} className={cx("border-line px-3 py-2", !fixo && "border-b")}>
+    {!fixo && <div className="flex items-center gap-1.5">
       <button type="button" aria-expanded={aberto} aria-controls={id} title={t(aberto ? "screen.collapse" : "screen.expand")}
         className="flex min-w-0 items-center gap-1 text-left font-semibold" onClick={() => abrir(!aberto)}>
         {aberto ? <ChevronDown size={13} aria-hidden /> : <ChevronRight size={13} aria-hidden />}
@@ -159,8 +170,8 @@ export function Grupo({ titulo, ajuda, resumo, fechado = false, ancora, children
       </button>
       {ajuda}
       {!aberto && resumo && <span className="ml-auto truncate text-muted">{resumo}</span>}
-    </div>
-    <div id={id} hidden={!aberto} className={cx("mt-2 space-y-2", EM_LINHA)}>{children}</div>
+    </div>}
+    <div id={id} hidden={!aberto && !fixo} className={cx("space-y-2", !fixo && "mt-2", EM_LINHA)}>{children}</div>
   </section>
 }
 

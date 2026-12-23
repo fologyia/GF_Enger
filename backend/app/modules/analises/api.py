@@ -10,7 +10,6 @@ from app.dependencias_de_conta import UsuarioAtual
 from app.erros import FalhaDaApi
 from app.models import tabelas as t
 from app.modules import registros
-from app.modules.analises import fea_api
 from app.modules.plataforma import documentos_projeto as dp
 from app.modules.plataforma.projeto_api import _executar
 from app.repositories.banco import Banco
@@ -18,8 +17,6 @@ from app.schemas import analises as s
 from app.schemas.projetos import ResumoDeDocumento
 
 router = APIRouter(prefix="/analysis", tags=["análises avançadas"])
-# As rotas fixas dos resultados do SolidWorks vêm antes das genéricas "/{ferramenta}/...".
-router.include_router(fea_api.router)
 _MIMES = {"csv": "text/csv", "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "pdf": "application/pdf"}
 
 

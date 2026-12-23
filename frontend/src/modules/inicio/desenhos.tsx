@@ -5,7 +5,7 @@
 import type { ReactNode } from "react"
 
 import {
-  ACO, ApoioFixo, ApoioMovel, AZUL, Barra, cada, Caixa, CARGA, Centro, Chao, Circ, circulo, COR, Corpo, dentes, Disco, Distribuida, EIXO, FINO, fundo, MancalEmCorte, Mola, Momento, naVolta, PAPEL,
+  ACO, ApoioFixo, ApoioMovel, AZUL, Barra, cada, Caixa, CARGA, Centro, Chao, Circ, circulo, COR, Corpo, dentes, Disco, Distribuida, EIXO, Engaste, FINO, fundo, MancalEmCorte, Mola, Momento, naVolta, PAPEL,
   poligono, Reta, Ret, Rosca, serie, Seta, Sextavada, TRACEJADO, Traco, type Ponto,
 } from "@/components/desenho/tracos"
 
@@ -169,6 +169,19 @@ const GRANDES = {
     <Caixa x={178} y={34} w={96} h={52} raio={24} e={2.3} brilho="deitado" />{cada([45, 55, 65, 75], (y) => <Reta de={[196, y]} ate={[256, y]} cor={COR} e={2.6} />)}{cada([196, 256], (x) => <Reta de={[x, 36]} ate={[x, 84]} e={2} />)}{cada([212, 240], (x) => <Caixa x={x - 6} y={x < 220 ? 25 : 86} w={12} h={9} e={1.6} />)}
     <Seta de={[212, 0]} ate={[212, 24]} e={2.6} /><Seta de={[240, 97]} ate={[240, 122]} e={2.6} /><Seta de={[275, 60]} ate={[299, 60]} cor={COR} e={2.8} />
   </>,
+  /** A cantoneira carregada na ponta, com a tensão crescendo até o canto de dentro, e a escala de cores. */
+  pecas: () => {
+    const peca = "M58,14H86V92Q86,114 108,114H226V142H58Z", forca = [14, 26, 42, 62, 88]
+    return <>
+      <clipPath id="d-peca-carregada"><path d={peca} /></clipPath><Engaste x={58} y1={8} y2={150} />
+      <Corpo d={peca} cor={COR} e={0} quanto={10} brilho={null} /><g clipPath="url(#d-peca-carregada)">{cada(forca, (k, i) => <circle cx={91} cy={109} r={78 - i * 15.5} fill={fundo(COR, k)} />)}
+        {cada(serie(9), (i) => <><Reta de={[58 + i * 21, 114]} ate={[58 + i * 21, 142]} cor={FINO} e={0.8} /><Reta de={[58 + i * 21, 142]} ate={[79 + i * 21, 114]} cor={FINO} e={0.8} /></>)}
+        {cada(serie(5), (i) => <><Reta de={[58, 14 + i * 20]} ate={[86, 14 + i * 20]} cor={FINO} e={0.8} /><Reta de={[58, 34 + i * 20]} ate={[86, 14 + i * 20]} cor={FINO} e={0.8} /></>)}</g>
+      <path d={peca} fill="url(#d-luz)" /><Traco d={peca} cor={COR} e={2.6} /><Traco d="M108,142C150,143 196,149 228,161" cor={AZUL} e={1.8} traco={TRACEJADO} /><Seta de={[212, 58]} ate={[212, 111]} e={3} t={7} />
+      <Circ c={[92, 108]} r={5} cor={PAPEL} e={2} cheio="var(--text)" /><Reta de={[97, 102]} ate={[126, 68]} cor="var(--muted)" e={1.1} traco="4 4" />
+      {cada([...forca].reverse(), (k, i) => <Caixa x={262} y={22 + i * 24} w={14} h={24} cor={COR} e={1} quanto={k} brilho={null} />)}{cada(serie(6), (i) => <Reta de={[280, 22 + i * 24]} ate={[290, 22 + i * 24]} cor={FINO} e={i ? 1.4 : 2.6} />)}
+    </>
+  },
   /** Atrás da fórmula: a curva que ela dá. */
   formulas: () => <>
     {cada([40, 70, 100], (y) => <Reta de={[30, y]} ate={[280, y]} cor={FINO} e={0.8} />)}{cada([80, 130, 180, 230], (x) => <Reta de={[x, 16]} ate={[x, 140]} cor={FINO} e={0.8} />)}<path d="M30,136C120,132 196,104 272,22V140H30Z" fill={fundo(COR, 14)} /><Traco d="M30,12V140H286" cor={FINO} e={1.8} /><Traco d="M30,136C120,132 196,104 272,22" cor={COR} e={3} />

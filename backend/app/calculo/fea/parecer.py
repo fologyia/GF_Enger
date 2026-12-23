@@ -33,7 +33,7 @@ class Regra:
 #: Natureza de cada regra. Analogia e indicador exploratório começam como informativos; controle é coerência dos dados,
 #: que age pelos bloqueios. Requisito de projeto decide quando o escopo o pede.
 REGRAS: dict[str, Regra] = {
-    "escopo": Regra("FEA-00", "projeto", "Preencha o escopo do estudo no inspetor: peça, uso e modos de falha."),
+    "escopo": Regra("FEA-00", "projeto", "Preencha o escopo do estudo: peça, uso e modos de falha."),
     "pecas_fora": Regra("FEA-01", "projeto", "Justifique cada peça fora da verificação, com o papel dela no caminho da carga."),
     "pecas_sem_dado": Regra("FEA-02", "projeto", "Exporte a tensão das peças que faltam, ou desmarque Verificar nelas e justifique."),
     "escoamento": Regra("FEA-10", "projeto", "Envie a tensão de von Mises e confira o fy."),
@@ -74,7 +74,7 @@ REGRAS: dict[str, Regra] = {
 }
 
 
-#: Onde cada ação se resolve: o grupo do inspetor e o campo que recebe o foco.
+#: Onde cada ação se resolve: o grupo do painel de dados e o campo que recebe o foco.
 DESTINOS: dict[str, tuple[s.Destino, str]] = {
     "escopo": ("escopo", "peca"), "pecas_fora": ("rodada", "pecas"), "inicio": ("rodada", "carga_nominal"),
     "falha_plastica": ("escopo", "justificativa_plastica"), "falha_local": ("escopo", "justificativa_plastica"),
@@ -93,10 +93,10 @@ DESTINOS_DAS_PENDENCIAS: dict[str, tuple[s.Destino, str]] = {
 
 #: O destino em palavras, para o Word.
 ONDE: dict[s.Destino, str] = {
-    "escopo": "Inspetor › Escopo do estudo", "identificacao": "Inspetor › Identificação", "material": "Inspetor › Material",
-    "criterios": "Inspetor › Critérios", "projeto": "Inspetor › Critérios do projeto (C1 a C7)",
-    "rodada": "Inspetor › Dados da rodada", "linhas": "Inspetor › Linhas na espessura",
-    "regioes": "Inspetor › Regiões de convergência", "arquivos": "SolidWorks, depois Inspetor › Arquivos",
+    "escopo": "Dados › Escopo", "identificacao": "Dados › Memorial", "material": "Dados › Material",
+    "criterios": "Dados › Critérios", "projeto": "Dados › Critérios (C1 a C7)",
+    "rodada": "Dados › Cargas", "linhas": "Dados › Medições (linhas na espessura)",
+    "regioes": "Dados › Medições (regiões de convergência)", "arquivos": "Exporte no SolidWorks e envie em Arquivos",
 }
 
 
@@ -343,6 +343,11 @@ def _anotar(v: s.VerificacaoFea, estudo: s.EstudoFea, r: s.ResultadoDaRodada) ->
         v.proxima_acao = {"NOT_EVALUATED": regra.acao, "FAIL": regra.se_falha}.get(v.status, "")
     if v.destino is None:
         v.destino, v.campo = destino(v.codigo)
+
+
+def aproveitamento(verificacoes: list[s.VerificacaoFea]) -> float | None:
+    """O maior uso entre as obrigatórias que têm número: é ele que a lista de estudos mostra."""
+    return max((v.utilizacao for v in verificacoes if v.obrigatoria and v.utilizacao is not None), default=None)
 
 
 def concluir(verificacoes: list[s.VerificacaoFea], bloqueios: list[str]) -> tuple[s.Conclusao, str]:

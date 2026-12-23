@@ -1,5 +1,6 @@
 """O que a tela de entrada pede ao servidor: as áreas de cada módulo e os últimos documentos."""
 
+import time
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -8,8 +9,17 @@ from fastapi.testclient import TestClient
 from app.calculo.registros import veredito
 from app.config import settings
 from app.modules.liberacao import liberacoes_da_conta
+from tests_studio.plataforma.test_fea_aceite import _estudo
+from tests_studio.plataforma.test_resultados_fea_api import RAIZ as PECAS
 
 RECENTES = "/api/v1/platform/recent"
+
+
+def _proxima_hora() -> None:
+    """O relógio do Windows anda aos saltos: sem esperar, dois documentos seguidos podem ficar com a mesma hora."""
+    antes = datetime.now(UTC)
+    while datetime.now(UTC) <= antes:
+        time.sleep(0.001)
 
 
 def _projeto(cliente: TestClient, nome: str = "Galpão") -> str:
@@ -20,6 +30,7 @@ def _montagem(cliente: TestClient, projeto: str, nome: str, **conteudo: str) -> 
     resposta = cliente.post(
         f"/api/v1/projects/{projeto}/documents", json={"tipo": "formula", "nome": nome, "conteudo": conteudo})
     assert resposta.status_code == 201, resposta.text
+    _proxima_hora()
     return resposta.json()["id"]
 
 
@@ -28,6 +39,7 @@ def _peca(cliente: TestClient, projeto: str, nome: str, **entrada: float) -> dic
         f"/api/v1/machines/assistente_cargas/projects/{projeto}",
         json={"modo": "parafuso_axial", "entrada": entrada, "nome": nome, "versao": 0})
     assert resposta.status_code == 201, resposta.text
+    _proxima_hora()
     return resposta.json()
 
 
@@ -44,8 +56,10 @@ def test_todo_modulo_de_engenharia_esta_num_retangulo(cliente: TestClient) -> No
     # O Montador serve às peças e às fórmulas; as análises, à estrutura e às peças.
     assert modulos["calculo"] == ["maquinas", "formulas"]
     assert modulos["analises"] == ["estruturas_metalicas", "maquinas"]
-    assert {a for areas in modulos.values() for a in areas} >= {
-        "estruturas_metalicas", "maquinas", "fluidos_termica", "formulas"}
+    # A análise de peças tem o retângulo só dela.
+    assert modulos["pecas"] == ["pecas"]
+    assert {a for areas in modulos.values() for a in areas} == {
+        "estruturas_metalicas", "maquinas", "pecas", "fluidos_termica", "formulas", "calculos"}
 
 
 def test_recentes_saem_do_ultimo_para_o_primeiro_e_por_area(cliente: TestClient) -> None:
@@ -88,6 +102,20 @@ def test_recente_diz_se_o_calculo_atende(cliente: TestClient) -> None:
     assert situacoes["Fraco"][0] is False
 
 
+def test_estudo_de_peca_nos_recentes_da_area_dele(cliente: TestClient) -> None:
+    projeto = _projeto(cliente)
+    _peca(cliente, projeto, "Parafuso da tampa")
+    for nome, fechado in (("Garra", True), ("Gancho", False)):
+        r = cliente.post(f"{PECAS}/projects/{projeto}", json={"estudo": _estudo(cliente, fechado), "nome": nome, "versao": 0})
+        assert r.status_code == 201, r.text
+    assert _nomes(cliente, area="pecas") == ["Gancho", "Garra"] and _nomes(cliente, area="maquinas") == ["Parafuso da tampa"]
+    recentes = {d["nome"]: d for d in cliente.get(RECENTES, params={"area": "pecas"}).json()}
+    assert (recentes["Garra"]["modulo"], recentes["Garra"]["ferramenta"]) == ("pecas", "resultados_solidworks")
+    # O reprovado aparece como não atende, com o uso; o que ainda não fechou não julga nada.
+    assert recentes["Garra"]["atende"] is False and recentes["Garra"]["uso"] > 1
+    assert (recentes["Gancho"]["atende"], recentes["Gancho"]["uso"]) == (None, None)
+
+
 @pytest.mark.parametrize(("status", "resultados", "esperado"), [
     ("Atende", {"utilizacao_maxima": 0.96}, (True, 0.96)),
     ("Não atende", {"utilizacao": 1.08}, (False, 1.08)),
@@ -96,6 +124,8 @@ def test_recente_diz_se_o_calculo_atende(cliente: TestClient) -> None:
     ("Atende", {"utilizacao_maxima": None}, (True, None)),
     ("Atende", None, (True, None)),
     (None, None, (None, None)),
+    ("REPROVADO", {"utilizacao": 1.2}, (False, 1.2)),
+    ("INCOMPLETO", {"utilizacao": 0.4}, (None, None)),
 ])
 def test_veredito(status: object, resultados: object, esperado: tuple[bool | None, float | None]) -> None:
     assert veredito(status, resultados) == esperado

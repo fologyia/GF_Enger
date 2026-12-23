@@ -8,14 +8,15 @@ import {
 
 import { corDe, deslocar, faceDoPonto, pontoPerto, texturaDaRampa, type CampoAberto, type Escala } from "./campo"
 import { liberarCena } from "./geometria"
-import { montarPalco, type Palco } from "./palco"
+import { montarPalco, type Margens, type Palco } from "./palco"
 
-export type Vista = "iso" | "front" | "top" | "side" | "back"
+/** `atual`: a peça inteira de novo, de onde já se olha. */
+export type Vista = "iso" | "front" | "top" | "side" | "back" | "atual"
 export interface Corte { eixo: 0 | 1 | 2; posicao: number; inverter: boolean }
 export interface PontoLido { id: number; valor: number; x: number; y: number; z: number; face: string; faceId: string }
 export interface Foco { ponto: readonly [number, number, number]; alcance: number; chave: number }
 
-const DIRECOES: Record<Vista, [number, number, number]> = {
+const DIRECOES: Record<Exclude<Vista, "atual">, [number, number, number]> = {
   iso: [1, 0.75, 1], front: [0, 0, 1], top: [0, 1, 0.0001], side: [1, 0, 0], back: [-1, 0.75, -1],
 }
 
@@ -157,7 +158,7 @@ function montarPeca(c: CampoAberto) {
 }
 
 export function CampoNaPeca({
-  campo, escala, translucida, mostrarPontos, mostrarZonas, mostrarApoios, rotuloDaForca, deformar, animar, corte, vista, foco, texto, apelido, aoEscolher,
+  campo, escala, translucida, mostrarPontos, mostrarZonas, mostrarApoios, rotuloDaForca, deformar, animar, corte, vista, foco, margens, texto, apelido, aoEscolher,
 }: {
   campo: CampoAberto; escala: Escala; translucida: boolean; mostrarPontos: boolean; mostrarZonas: boolean; mostrarApoios: boolean
   rotuloDaForca: (newtons: number) => string
@@ -168,6 +169,8 @@ export function CampoNaPeca({
   corte: Corte | null
   vista: { nome: Vista; chave: number }
   foco: Foco | null
+  /** O que os controles da tela tomam nas bordas. */
+  margens: Margens
   /** Valor com a unidade, do jeito que a tela escreve. */
   texto: (valor: number) => string
   /** Nome da face do ponto, com o que o usuário escreveu. */
@@ -186,7 +189,7 @@ export function CampoNaPeca({
   const forcas = useRef<HTMLDivElement>(null)
   const peca = useRef<ReturnType<typeof montarPeca> | null>(null)
   const palco = useRef<Palco | null>(null)
-  const ajustes = useRef({ corte, texto, apelido, aoEscolher, mostrarZonas, mostrarApoios })
+  const ajustes = useRef({ corte, texto, apelido, aoEscolher, mostrarZonas, mostrarApoios, margens })
   const ultimaVista = useRef(new Vector3(...DIRECOES.iso))
   const tamanhoAnterior = useRef("")
   /** O palco montado: muda a cada montagem, e é o que refaz cores, camadas e corte na cena nova. */
@@ -194,7 +197,7 @@ export function CampoNaPeca({
   const [erro, definirErro] = useState("")
   const { bruto } = campo
 
-  useEffect(() => { ajustes.current = { corte, texto, apelido, aoEscolher, mostrarZonas, mostrarApoios } })
+  useEffect(() => { ajustes.current = { corte, texto, apelido, aoEscolher, mostrarZonas, mostrarApoios, margens } })
 
   useEffect(() => {
     const painel = suporte.current
@@ -214,7 +217,7 @@ export function CampoNaPeca({
       el.hidden = x < 0 || y < 0 || x > largura || y > altura
       el.style.transform = `translate(${x}px, ${y}px)`
       // Perto da borda direita o texto vira para a esquerda.
-      el.dataset.lado = x > largura - 190 ? "esquerda" : "direita"
+      el.dataset.lado = x > largura - 190 - ajustes.current.margens.direita ? "esquerda" : "direita"
     }
 
     const doPico = campo.pontosId.indexOf(bruto.pico.id)
@@ -272,6 +275,7 @@ export function CampoNaPeca({
 
     void montarPalco({
       painel, cena: modelo.cena, limites: modelo.limites, acima: new Vector3(0, 1, 0), descricao: idDaDescricao, raioMinimo: 0.01,
+      justa: { margens: ajustes.current.margens, pontos: campo.vertices.length ? campo.vertices : campo.pontos },
       antes: ({ direcao, camera }) => {
         modelo.luz.position.copy(direcao).add(camera.up.clone().multiplyScalar(0.5))
         ultimaVista.current.copy(direcao)
@@ -342,6 +346,7 @@ export function CampoNaPeca({
     })
     return () => cancelAnimationFrame(quadro)
   }, [deformar, animar, pronto])
+  useEffect(() => { palco.current?.margear(margens) }, [margens, pronto])
   useEffect(() => { peca.current?.cortar(corte); palco.current?.redesenhar() }, [corte, pronto])
   // A peça mudou de tamanho (outra rodada): volta para a vista inteira.
   useEffect(() => {
@@ -351,7 +356,9 @@ export function CampoNaPeca({
       palco.current?.olhar(new Vector3(...DIRECOES.iso))
     }
   }, [pronto, bruto])
-  useEffect(() => { if (vista.chave) palco.current?.olhar(new Vector3(...DIRECOES[vista.nome])) }, [vista])
+  useEffect(() => {
+    if (vista.chave) palco.current?.olhar(vista.nome === "atual" ? ultimaVista.current.clone() : new Vector3(...DIRECOES[vista.nome]))
+  }, [vista])
   useEffect(() => {
     if (foco) palco.current?.olhar(ultimaVista.current.clone(), new Vector3(...foco.ponto), foco.alcance)
   }, [foco])
@@ -359,7 +366,7 @@ export function CampoNaPeca({
   const marca = "pointer-events-none absolute top-0 left-0 [&[data-lado=esquerda]>span]:right-3 [&[data-lado=esquerda]>span]:left-auto"
   const rotulo = "absolute bottom-2 left-3 rounded border border-line bg-panel px-1.5 py-0.5 text-[11.5px] font-medium whitespace-nowrap shadow-sm"
   return <div ref={suporte} data-testid="campo-na-peca" data-superficie={bruto.superficie} data-pronto={!!pronto}
-    className="relative h-full min-h-[18rem] overflow-hidden rounded-md border border-line bg-bg">
+    data-margens={[margens.topo, margens.direita, margens.base, margens.esquerda].join(" ")} className="relative h-full overflow-hidden bg-bg">
     <span id={idDaDescricao} className="sr-only">{t("fea.canvas")}</span>
     <div ref={sobre} className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
       <div ref={numeros} className="contents">

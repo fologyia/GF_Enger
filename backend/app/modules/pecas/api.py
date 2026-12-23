@@ -1,20 +1,23 @@
-"""Resultados do SolidWorks: envio dos arquivos, análise, campo do 3D, memorial e documentos do projeto."""
+"""Análise de peças: envio dos resultados do SolidWorks, verificação, campo do 3D, memorial e estudos dos projetos."""
 
 import hashlib
 import json
+from base64 import b64decode
 from datetime import UTC, datetime
 from pathlib import Path, PurePath
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, File, Form, Response, UploadFile, status
 from pydantic import ValidationError
+from sqlalchemy import select
 
-from app.api.v1.projetos import _projeto
+from app.api.v1.projetos import _projeto, _visivel
 from app.calculo.analises import calculo as analises
 from app.calculo.fea import (
     VERSAO_DO_MOTOR,
     analisar,
     cena,
+    desenho,
     entrada,
     leitura,
     memorial,
@@ -25,7 +28,7 @@ from app.dependencias_de_conta import UsuarioAtual
 from app.erros import FalhaDaApi
 from app.models import tabelas as t
 from app.modules import registros
-from app.modules.analises import fea_arquivos as guarda
+from app.modules.pecas import arquivos as guarda
 from app.modules.plataforma import documentos_projeto as dp
 from app.modules.plataforma.projeto_api import _executar
 from app.repositories.banco import Banco
@@ -33,7 +36,7 @@ from app.schemas import resultados_fea as s
 from app.schemas.analises import PedidoAnalise
 from app.schemas.projetos import ResumoDeDocumento
 
-router = APIRouter(prefix="/solidworks-results", tags=["resultados do SolidWorks"])
+router = APIRouter(prefix="/part-analysis", tags=["análise de peças"])
 
 
 def _receber(arquivos: list[UploadFile]) -> list[tuple[str, bytes]]:
@@ -143,6 +146,40 @@ def campo_na_peca(pedido: s.PedidoDeCampo, banco: Banco, conta: UsuarioAtual) ->
     return _executar(cena.montar, pedido, guarda.carregador(banco, conta, pedido.estudo))
 
 
+@router.get("/studies")
+def estudos(banco: Banco, conta: UsuarioAtual) -> list[s.EstudoNaLista]:
+    """Os estudos de todos os projetos que a conta enxerga, do último mexido para o primeiro."""
+    d, c = t.Documento, t.Documento.conteudo
+    # Só o que a lista mostra: o conteúdo inteiro leva a figura e a lista de arquivos de cada estudo.
+    linhas = banco.execute(
+        select(d, t.Projeto.nome, c["conclusao"].as_string(), c["resumo"].as_string(), c["utilizacao"].as_float(),
+               c["revisao_do_estudo"].as_integer(), c["motor_versao"].as_string(), c["origem"].as_string(),
+               c["aceite"]["em"].as_string(), c["registro"]["entradas"]["Modelo e estudo"].as_string(),
+               c["estudo"]["material"]["nome"].as_string(), c["registro"]["figura_studio_legenda"].as_string())
+        .join(t.Projeto).where(d.tipo == s.FEA_STUDY, _visivel(conta)).order_by(d.atualizado_em.desc(), d.id)
+    ).all()
+    origens = {linha[7] for linha in linhas}
+    return [
+        s.EstudoNaLista(
+            documento=ResumoDeDocumento.model_validate(doc), projeto=projeto, modelo=modelo or "", material=material or "",
+            conclusao=conclusao or "", resumo=resumo or "", utilizacao=uso, revisao=revisao or 0, aceito=bool(aceito),
+            desatualizado=motor != VERSAO_DO_MOTOR, substituido=doc.id in origens, figura=bool(figura))
+        for doc, projeto, conclusao, resumo, uso, revisao, motor, _, aceito, modelo, material, figura in linhas
+    ]
+
+
+@router.get("/projects/{projeto_id}/{doc_id}/picture", response_class=Response,
+            responses={200: {"content": {"image/jpeg": {}}}})
+def figura(projeto_id: str, doc_id: str, banco: Banco, conta: UsuarioAtual) -> Response:
+    """A peça com o ponto crítico, como foi gravada com o estudo, em tamanho de lista."""
+    doc = dp.encontrar(_projeto(banco, projeto_id, conta), doc_id, s.FEA_STUDY)
+    gravada = (doc.conteudo.get("registro") or {}).get("figura_studio")
+    if not gravada:
+        raise FalhaDaApi(404, "estudo_sem_figura", "Este estudo não tem figura da peça.")
+    return Response(_executar(desenho.miniatura, b64decode(gravada)), media_type="image/jpeg",
+                    headers={"Cache-Control": "private, max-age=86400"})
+
+
 def _aceite(doc: t.Documento) -> s.Aceite | None:
     bruto = doc.conteudo.get("aceite")
     return s.Aceite.model_validate(bruto) if bruto else None
@@ -238,7 +275,7 @@ def _salvar(banco: Banco, conta: t.Usuario, projeto: t.Projeto, pedido: s.Guarda
         revisao, origem = int(doc.conteudo.get("revisao_do_estudo", 0)), str(doc.conteudo.get("origem", ""))
     conteudo = {
         "estudo": estudo.model_dump(mode="json"), "conclusao": resultado.conclusao, "resumo": resultado.resumo,
-        "motor_versao": VERSAO_DO_MOTOR, "hash_entrada": resultado.hash_entrada,
+        "utilizacao": resultado.utilizacao, "motor_versao": VERSAO_DO_MOTOR, "hash_entrada": resultado.hash_entrada,
         "registro": _executar(memorial.registro, estudo, resultado, carregar),
         "revisao_do_estudo": revisao, "origem": origem,
     }

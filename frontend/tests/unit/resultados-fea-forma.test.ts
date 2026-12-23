@@ -10,7 +10,7 @@ vi.mock("@/modules/plataforma/projeto-consultas", () => ({
   }),
 }))
 
-const { pedirCampo } = await import("@/modules/analises/fea/modelo")
+const { pedirCampo } = await import("@/modules/pecas/modelo")
 
 const forma = { vertices: "V", triangulos: "T", faces: "F", contorno: "C", nomes_das_faces: ["Raiz"] }
 const vazia = { vertices: "", triangulos: "", faces: "", contorno: "", nomes_das_faces: [] }

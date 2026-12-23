@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next"
 
 import { BotaoIcone, cx } from "@/components/ui"
 import { AREAS, modulosDaArea, vistaDaArea, type AreaDoPrograma } from "@/modules/inicio/areas"
+import { LugarDaBarra } from "@/modules/plataforma/TelaDeCalculo"
 import type { ModuloDoCatalogo } from "@/services/api"
 import { useProjeto, useProjetos } from "@/services/consultas"
 import { motivoDeBloqueio } from "@/services/liberacao"
@@ -88,7 +89,7 @@ function ProjetoAberto() {
   </Menu.Root>
 }
 
-export function Cabecalho({ area, secao, modulos, aoNovaMontagem, motivoNovaMontagem, abrirBusca, menus }: {
+export function Cabecalho({ area, secao, modulos, aoNovaMontagem, motivoNovaMontagem, abrirBusca, menus, projeto }: {
   area?: AreaDoPrograma
   secao?: SecaoComum
   modulos: readonly ModuloDoCatalogo[]
@@ -97,6 +98,8 @@ export function Cabecalho({ area, secao, modulos, aoNovaMontagem, motivoNovaMont
   abrirBusca: () => void
   /** Os menus são do trabalho em documentos; a tela de entrada não os tem. */
   menus: boolean
+  /** O projeto aberto, onde ele diz algo: os cadernos de Cálculos não são de projeto. */
+  projeto: boolean
 }) {
   const { t } = useTranslation()
   const { tema, definirTema, modulo, irPara } = useEstacao()
@@ -120,9 +123,11 @@ export function Cabecalho({ area, secao, modulos, aoNovaMontagem, motivoNovaMont
         <ChevronRight size={14} aria-hidden className="shrink-0 text-muted" />
         <TrocarDeArea area={area} secao={secao} modulos={modulos} />
       </nav>}
-      {menus && <div className="ml-2 shrink-0"><MenusDoPrograma aoNovaMontagem={aoNovaMontagem} motivoNovaMontagem={motivoNovaMontagem} /></div>}
+      {menus ? <div className="ml-2 shrink-0"><MenusDoPrograma aoNovaMontagem={aoNovaMontagem} motivoNovaMontagem={motivoNovaMontagem} /></div>
+        : !naEntrada && <LugarDaBarra />}
       <div className="ml-auto flex min-w-0 items-center gap-1">
-        {menus && <><EstadoDoDocumento montadorLiberado={!motivoNovaMontagem} /><ProjetoAberto /></>}
+        {menus && <EstadoDoDocumento montadorLiberado={!motivoNovaMontagem} />}
+        {projeto && <ProjetoAberto />}
         <BotaoIcone rotulo={t("shell.find")} atalho="Ctrl+K" aria-keyshortcuts="Control+K Meta+K" onClick={abrirBusca}><Search size={16} /></BotaoIcone>
         <BotaoIcone rotulo={tema === "dark" ? t("shell.lightTheme") : t("shell.darkTheme")} onClick={() => definirTema(tema === "dark" ? "light" : "dark")}>
           {tema === "dark" ? <Sun size={16} /> : <Moon size={16} />}

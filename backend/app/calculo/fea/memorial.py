@@ -1323,8 +1323,8 @@ def registro(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar)
     tabelas += [tabela_das_faces(r)] if r.faces else []
     tabelas += [tabela_das_zonas(r)] if r.zonas else []
     reg = criar_registro_tecnico(
-        "analises.resultados_solidworks", modulo="analises", id_tecnico="resultados_solidworks",
-        titulo_do_modulo="Análises avançadas", titulo=estudo.nome or r.nome,
+        "pecas.resultados_solidworks", modulo="pecas", id_tecnico="resultados_solidworks",
+        titulo_do_modulo="Análise de peças", titulo=estudo.nome or r.nome,
         status="Calculado" if resultado.conclusao in ("APROVADO", "REPROVADO") else "Pendente", resumo=resultado.resumo,
         entradas={
             "Modelo e estudo": r.nome, "Tipo de análise": _ANALISE[r.analise], "Etapa avaliada": _etapa(r.etapa_avaliada),

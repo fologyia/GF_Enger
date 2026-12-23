@@ -23,6 +23,10 @@ export type NomeDoComando =
   | "baixarExcel"
   | "rastrear"
   | "limpar"
+  /** Ctrl+B, Ctrl+J e Ctrl+Shift+M numa tela com painéis próprios. */
+  | "alternarDados"
+  | "alternarResultados"
+  | "maximizar"
 
 export type Comandos = Partial<Record<NomeDoComando, () => void>>
 

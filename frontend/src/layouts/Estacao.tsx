@@ -193,6 +193,7 @@ export function Estacao() {
   const vistaAtiva = (moduloAtual && ferramentaDaPrancheta && vistaDaFerramenta(moduloAtual, ferramentaDaPrancheta)) || modulo
   const podeAbrir = !emEngenharia || moduloAtual?.liberado === true
   const inteira = !!tela?.inteira && podeAbrir
+  const semTrilho = inteira && !!tela?.semTrilho
   const motivoNovaMontagem = motivoDoModulo(catalogo.data, "calculo")
   const documentoAtivo = tela && estacao.abas.find((a) => a.documentoId === estacao.abaAtiva && moduloDaAba(a.tipo) === modulo)
   const Centro = podeAbrir ? tela?.centro : undefined
@@ -287,13 +288,13 @@ export function Estacao() {
         executarComando("salvar")
       } else if (ctrl && e.shiftKey && tecla === "m") {
         e.preventDefault()
-        alternarMaximizado()
+        if (!executarComando("maximizar")) alternarMaximizado()
       } else if (ctrl && tecla === "b") {
         e.preventDefault()
-        alternarPainel("explorador")
+        if (!executarComando("alternarDados")) alternarPainel("explorador")
       } else if (ctrl && tecla === "j") {
         e.preventDefault()
-        alternarPainel("inferior")
+        if (!executarComando("alternarResultados")) alternarPainel("inferior")
       } else if (ctrl && e.altKey && tecla === "i") {
         e.preventDefault()
         alternarPainel("inspetor")
@@ -323,11 +324,12 @@ export function Estacao() {
     <div className="flex h-full flex-col">
       {comandosDosModulos.map(({ id, modulo: dono, Comandos }) =>
         motivoDoModulo(catalogo.data, dono) === null && <Comandos key={id} />)}
-      <Cabecalho area={area} secao={ferramentaAtual?.area ?? undefined} modulos={modulos} menus={!naEntrada && area?.id !== "calculos"} abrirBusca={abrirBusca}
+      <Cabecalho area={area} secao={ferramentaAtual?.area ?? undefined} modulos={modulos} abrirBusca={abrirBusca}
+        menus={!naEntrada && !area?.semMenus} projeto={!naEntrada && area?.id !== "calculos"}
         aoNovaMontagem={novaMontagem} motivoNovaMontagem={motivoNovaMontagem} />
       {naEntrada ? <main className="min-h-0 flex-1 overflow-y-auto bg-bg" aria-label={t("area.home")}><Inicio abrirBusca={abrirBusca} /></main> :
       <div className="flex min-h-0 flex-1">
-        <div className="flex w-11 shrink-0 flex-col items-center gap-1 border-r border-line bg-panel py-2">
+        {!semTrilho && <div className="flex w-11 shrink-0 flex-col items-center gap-1 border-r border-line bg-panel py-2">
           {area && <>
             <BotaoIcone rotulo={t("area.all", { nome: t(`area.title.${area.id}`) })} ativo={!!casa} data-testid="casa-da-area" className="h-9 w-9 shrink-0"
               onClick={() => irPara(vistaDaArea(area.id))}>
@@ -351,7 +353,7 @@ export function Estacao() {
               <PanelRight size={16} />
             </BotaoIcone>
           </div>}
-        </div>
+        </div>}
         {casa ? <main className="min-h-0 min-w-0 flex-1 bg-bg" aria-label={t(`area.title.${casa.id}`)}><CasaDaArea key={casa.id} area={casa} /></main> :
         inteira && Centro ? <main className="min-h-0 min-w-0 flex-1 bg-bg" aria-label={tituloNoIdioma(ferramentaAtual?.titulo)}><Centro /></main> :
         <PanelGroup direction="horizontal" autoSaveId="gbenger-studio:paineis-h" className="min-w-0 flex-1">

@@ -1,7 +1,6 @@
 /** Ligação com a Análise de fadiga e as Juntas aparafusadas: o estudo manda o ponto crítico e os parafusos, e o resultado da fadiga volta ao parecer. */
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
-import { create } from "zustand"
 
 import { Botao } from "@/components/ui"
 import { abrirAnalise } from "@/modules/analises/repasse"
@@ -11,16 +10,12 @@ import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
 import { registrarDocumento } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
 
-import { numero, rota, type Escopo, type Estudo, type FadigaDoSolid, type Gravado, type ResultadoDaRodada } from "./modelo"
+import { useEstudoDaTela } from "./aberto"
+import { numero, rota, type Escopo, type FadigaDoSolid, type Gravado, type ResultadoDaRodada } from "./modelo"
 
 type PontoParaFadiga = Projetos["PontoParaFadiga"]
 type Ligacoes = Projetos["LigacoesDoEstudo"]
 type FadigaDoEstudo = Projetos["FadigaDoEstudo"]
-
-/** O estudo da tela e o documento gravado dele, publicados pela barra do documento. Ficam aqui para a tela voltar
- * como estava depois de ir à Análise de fadiga ou às Juntas. */
-export const useEstudoAberto = create<{ projeto: string | null; doc: Gravado | null; alterado: boolean; como: string; estudo: Estudo | null }>(
-  () => ({ projeto: null, doc: null, alterado: false, como: "", estudo: null }))
 
 const MODULO = "Resultados do SolidWorks"
 // A mesma tolerância do servidor: 1 % ou 0,5 MPa.
@@ -30,7 +25,7 @@ const arredondar = (v: number) => Math.round(v * 10) / 10
 
 function useLigacoes() {
   const projeto = useEstacao((s) => s.projetoId)
-  const doc = useEstudoAberto((s) => s.doc)
+  const { doc } = useEstudoDaTela()
   return useQuery({
     queryKey: ["ligacoes-fea", projeto, doc?.documento.id], enabled: !!projeto && !!doc, refetchOnWindowFocus: true,
     queryFn: () => pedido<Ligacoes>(`${rota}/projects/${projeto}/${doc!.documento.id}/links`, "GET"),
@@ -59,7 +54,7 @@ export function FadigaDoEscopo({ e, r, trocar, travado }: {
   e: Escopo; r: ResultadoDaRodada | undefined; trocar: (novo: Partial<Escopo>) => void; travado: boolean
 }) {
   const { t } = useTranslation()
-  const { doc, alterado } = useEstudoAberto()
+  const { doc, alterado } = useEstudoDaTela()
   const ligacoes = useLigacoes()
   const pontos = r?.para_fadiga ?? []
   const enviar = useMutation({
@@ -136,13 +131,13 @@ export function FadigaDoSolidNoEscopo({ e, r, trocar }: { e: Escopo; r: Resultad
 /** Na aba das forças: cada parafuso do estudo vai às Juntas aparafusadas com um caso de carga por etapa. */
 export function ParafusosParaJuntas({ r }: { r: ResultadoDaRodada }) {
   const { t } = useTranslation()
-  const { doc, alterado } = useEstudoAberto()
+  const { doc, alterado, titulo } = useEstudoDaTela()
   const ligacoes = useLigacoes()
   const parafusos = r.para_juntas ?? []
   if (!parafusos.length) return null
   const kN = (v: number) => numero(v / 1000, 2)
   const enviar = (c: (typeof parafusos)[number]) => abrirJunta({
-    nome: `${c.nome} · ${doc?.documento.nome || t("fea.defaultName")}`, parafuso: c.nome, diametro_mm: c.diametro_mm ?? null,
+    nome: `${c.nome} · ${titulo}`, parafuso: c.nome, diametro_mm: c.diametro_mm ?? null,
     cargas: c.casos.map((x) => ({
       nome: x.etapa != null ? `${t("fea.step")} ${x.etapa}` : t("fea.links.study"),
       Fx_N: x.cortante_N, Fy_N: 0, Fz_N: x.axial_N, Mx_Nmm: 0, My_Nmm: 0, Mz_Nmm: 0, ponto_x_mm: 0, ponto_y_mm: 0, ponto_z_mm: 0,

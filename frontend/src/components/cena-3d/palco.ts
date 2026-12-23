@@ -4,6 +4,9 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js"
 
 import { criarRenderizador, type Backend3D } from "./renderizador"
 
+/** Faixas da tela, em pixels, tomadas por controles que pairam sobre a cena. */
+export interface Margens { topo: number; direita: number; base: number; esquerda: number }
+
 export interface Palco {
   canvas: HTMLCanvasElement
   camera: OrthographicCamera
@@ -15,6 +18,8 @@ export interface Palco {
   redesenhar: () => void
   /** Olha na direção dada; com `alvo` e `alcance`, aproxima daquele ponto. */
   olhar: (direcao: Vector3, alvo?: Vector3, alcance?: number) => void
+  /** Os controles sobre a cena mudaram de tamanho: a vista se ajusta ao que sobrou. */
+  margear: (margens: Margens) => void
   /** Cursor em coordenadas da câmera, já posto no raio. */
   apontar: (event: PointerEvent) => Raycaster
   liberar: () => void
@@ -29,6 +34,8 @@ type Opcoes = {
   descricao: string
   backend?: Backend3D
   raioMinimo?: number
+  /** A cena vista inteira ocupa o que sobra entre as margens, pelo tamanho que estes pontos (x, y, z…) têm de cada lado. */
+  justa?: { margens: Margens; pontos: Float32Array }
   antes?: (palco: Palco) => void
   depois?: (palco: Palco, largura: number, altura: number) => void
   aoClicar?: (event: PointerEvent) => void
@@ -65,6 +72,46 @@ export async function montarPalco(o: Opcoes, cancelado: () => boolean): Promise<
   let pedido = 0
   let perdido = false
   let inicioDoClique: Vector2 | null = null
+  /** De onde se pediu para olhar a cena inteira: é essa vista que se ajusta à tela. */
+  const pedida = new Vector3(1, 0.75, 1)
+  let inteira = true
+  /** Metade do lado menor da vista inteira, em unidades da cena. */
+  let meia = raio
+
+  /** Do menor ao maior ponto da cena nessa direção, a partir do centro. */
+  const extensao = (eixo: Vector3, pontos: Float32Array): [number, number] => {
+    const meio = centro.dot(eixo)
+    let menor = Infinity, maior = -Infinity
+    for (let i = 0; i + 2 < pontos.length; i += 3) {
+      const v = pontos[i]! * eixo.x + pontos[i + 1]! * eixo.y + pontos[i + 2]! * eixo.z - meio
+      if (v < menor) menor = v
+      if (v > maior) maior = v
+    }
+    return menor <= maior ? [menor, maior] : [-raio, raio]
+  }
+
+  const enquadrar = () => {
+    if (!largura || !altura) return
+    const aspecto = largura / altura
+    let meiaAltura = raio * 1.08 / Math.min(aspecto, 1)
+    if (o.justa) {
+      const { topo, direita, base, esquerda } = o.justa.margens
+      const livreNaLargura = Math.max(largura - esquerda - direita, largura / 3), livreNaAltura = Math.max(altura - topo - base, altura / 3)
+      const lado = new Vector3().crossVectors(o.acima, pedida).normalize(), alto = new Vector3().crossVectors(pedida, lado).normalize()
+      const [x1, x2] = extensao(lado, o.justa.pontos), [y1, y2] = extensao(alto, o.justa.pontos)
+      const porPixel = 1.04 * Math.max((x2 - x1) / livreNaLargura, (y2 - y1) / livreNaAltura, 0.02 * raio / livreNaAltura)
+      meiaAltura = porPixel * altura / 2
+      meia = porPixel * Math.min(livreNaLargura, livreNaAltura) / 2
+      // Em pixels: ao aproximar de um ponto, ele fica no meio do que sobra; a cena inteira se centra pelo contorno dela.
+      const [x, y] = inteira ? [(x1 + x2) / 2 / porPixel, (y1 + y2) / 2 / porPixel] : [0, 0]
+      camera.setViewOffset(largura, altura, (direita - esquerda) / 2 + x, (base - topo) / 2 - y, largura, altura)
+    }
+    camera.top = meiaAltura
+    camera.bottom = -meiaAltura
+    camera.left = -meiaAltura * aspecto
+    camera.right = meiaAltura * aspecto
+    camera.updateProjectionMatrix()
+  }
 
   const palco: Palco = {
     canvas, camera, centro, raio, direcao: new Vector3(), medir: renderer.medir,
@@ -81,11 +128,20 @@ export async function montarPalco(o: Opcoes, cancelado: () => boolean): Promise<
       })
     },
     olhar: (direcao, alvo, alcance) => {
+      inteira = !alvo
+      if (inteira) pedida.copy(direcao).normalize()
+      enquadrar()
       controles.target.copy(alvo ?? centro)
       camera.position.copy(direcao).normalize().multiplyScalar(raio * 4).add(controles.target)
-      camera.zoom = alcance ? Math.min(controles.maxZoom, raio / alcance) : 1
+      camera.zoom = alcance ? Math.min(controles.maxZoom, meia / alcance) : 1
       camera.updateProjectionMatrix()
       controles.update()
+      palco.redesenhar()
+    },
+    margear: (margens) => {
+      if (!o.justa) return
+      o.justa.margens = margens
+      enquadrar()
       palco.redesenhar()
     },
     apontar: (event) => {
@@ -111,13 +167,7 @@ export async function montarPalco(o: Opcoes, cancelado: () => boolean): Promise<
     largura = painel.clientWidth
     altura = painel.clientHeight
     if (!largura || !altura) return
-    const aspecto = largura / altura
-    const meiaAltura = raio * 1.08 / Math.min(aspecto, 1)
-    camera.top = meiaAltura
-    camera.bottom = -meiaAltura
-    camera.left = -meiaAltura * aspecto
-    camera.right = meiaAltura * aspecto
-    camera.updateProjectionMatrix()
+    enquadrar()
     renderer.tamanho(largura, altura)
     palco.redesenhar()
   }

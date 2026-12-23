@@ -13,6 +13,7 @@ from app.modules.liberacao import AcessoAosModulos
 from app.schemas import analises, juntas, maquinas, verificacoes_metalicas
 from app.schemas.modulos import AreaDeTrabalho
 from app.schemas.projetos import DocumentoRecente
+from app.schemas.resultados_fea import FEA_STUDY
 
 #: Onde abre a montagem de cada parte do Montador.
 _DA_PARTE = {
@@ -52,6 +53,11 @@ def _vereditos(banco: Session, docs: Sequence[tuple[str, int]]) -> dict[tuple[st
         select(d.id, d.versao, d.conteudo["registro"]["status"].as_string(), d.conteudo["registro"]["resultados"])
         .where(d.id.in_([id_ for id_, _ in docs]), d.tipo.in_(_COM_REGISTRO))
     )
+    # A análise de peças conclui no próprio estudo: o registro dela diz só que foi calculada.
+    estudos = banco.execute(
+        select(d.id, d.versao, d.conteudo["conclusao"].as_string(), d.conteudo["utilizacao"].as_float())
+        .where(d.id.in_([id_ for id_, _ in docs]), d.tipo == FEA_STUDY)
+    )
     registrados = banco.execute(
         select(r.documento_id, r.versao_documento, r.conteudo["status"].as_string(), r.conteudo["resultados"])
         .where(tuple_(r.documento_id, r.versao_documento).in_(docs)).order_by(r.criado_em, r.id)
@@ -59,6 +65,8 @@ def _vereditos(banco: Session, docs: Sequence[tuple[str, int]]) -> dict[tuple[st
     saida: dict[tuple[str, int], tuple[bool | None, float | None]] = {}
     for id_, versao, status, resultados in gravados:
         saida[id_, versao] = veredito(status, resultados)
+    for id_, versao, conclusao, uso in estudos:
+        saida[id_, versao] = veredito(conclusao, {"utilizacao": uso})
     do_projeto: dict[tuple[str, int], list[tuple[bool | None, float | None]]] = {}
     for id_, versao, status, resultados in registrados:
         do_projeto.setdefault((id_, versao), []).append(veredito(status, resultados))

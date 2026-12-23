@@ -10,7 +10,7 @@ parte e os Cálculos chegando, o usuário pediu "um menu anterior ao programa", 
 ## Decisão
 
 - **O programa sempre começa pela tela de entrada**, com um retângulo por área: Estruturas metálicas,
-  Elementos de máquinas, Fluidos e térmica, Fórmulas e, quando existir, Cálculos. Em cima, os últimos
+  Elementos de máquinas, Análise de peças (ADR 0013), Fluidos e térmica, Fórmulas e Cálculos. Em cima, os últimos
   documentos, com Atende ou Não atende.
 - **A área é do módulo.** Cada `modulo.py` diz em `areas` onde aparece; um módulo pode estar em mais de
   uma (Análises avançadas está em Estruturas e em Máquinas). Uma área sem módulo no catálogo não

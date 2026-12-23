@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test"
 const AREA_DO_MODULO = {
   metalica: "estruturas_metalicas", estruturas: "estruturas_metalicas", cargas: "estruturas_metalicas", modelo: "estruturas_metalicas",
   analises: "estruturas_metalicas", maquinas: "maquinas", calculo: "maquinas", fluidos: "fluidos_termica", termica: "fluidos_termica",
-  formulas: "formulas",
+  formulas: "formulas", pecas: "pecas",
 } as const
 
 export async function irParaArea(page: Page, area: string) {

@@ -6,7 +6,7 @@ import { abrirCampo } from "@/components/cena-3d/campo"
 import { idiomaAtual } from "@/idioma"
 import { pedido, type Projetos } from "@/modules/plataforma/projeto-consultas"
 
-export const rota = "/api/v1/analysis/solidworks-results"
+export const rota = "/api/v1/part-analysis"
 
 type EstudoApi = Projetos["EstudoFea"]
 export type Peca = Projetos["PecaDaRodada"]
@@ -21,6 +21,7 @@ export type Verificacao = Projetos["VerificacaoFea"]
 export type FadigaDoSolid = Projetos["FadigaDoSolid"]
 export type Arquivo = Projetos["ArquivoFea"]
 export type Gravado = Projetos["FeaGravado"]
+export type EstudoNaLista = Projetos["EstudoNaLista"]
 export type Grandeza = Projetos["PedidoDeCampo"]["grandeza"]
 /** Campos calculados de dois ciclos iguais: dependem da carga e da fase de cada etapa. */
 export const DOS_CICLOS: Grandeza[] = ["regime", "deformacao_somada", "deformacao_volta"]
@@ -60,6 +61,9 @@ export const aEstudo = (e: EstudoApi): Estudo => ({
   escopo: { ...escopoInicial(), ...e.escopo }, regioes_de_malha: e.regioes_de_malha ?? [],
   rodadas: (e.rodadas ?? []).map((r) => ({ ...r, arquivos: r.arquivos ?? [], etapas: r.etapas ?? [], pecas: r.pecas ?? [], vinculos_declarados: r.vinculos_declarados ?? [] })),
 })
+
+/** O modelo do SolidWorks, sem a extensão: é o nome do estudo até alguém dar outro. */
+export const nomeDoModelo = (e: Estudo) => (e.rodadas[0]?.modelo ?? "").replace(/\.sld(prt|asm)$/i, "").trim()
 
 export const estudoInicial = (): Estudo => ({
   nome: "", principal: "", rodadas: [], nomes_das_faces: {}, linhas: [],

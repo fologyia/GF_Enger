@@ -1,4 +1,4 @@
-/** A resposta e as abas: verificações, leitura, faces, gráficos, zonas, lei do material, etapas, campos e arquivos. */
+/** Os resultados: a resposta e as abas de verificações, leitura, faces, gráficos, zonas, lei do material, etapas, campos e arquivos. */
 import { useQuery } from "@tanstack/react-query"
 import type { TFunction } from "i18next"
 import { lazy, Suspense, useState, type ReactNode } from "react"
@@ -8,7 +8,7 @@ import type { CampoAberto } from "@/components/cena-3d/campo"
 import { Botao, cx } from "@/components/ui"
 import { TabelaProjeto } from "@/modules/plataforma/ProjetoUI"
 import { pedido } from "@/modules/plataforma/projeto-consultas"
-import { abrirGrupo, Resposta, type AbaDaTela, type Tom } from "@/modules/plataforma/TelaDeCalculo"
+import { abrirGrupo, Abas, Resposta, type AbaDaTela, type Tom } from "@/modules/plataforma/TelaDeCalculo"
 
 import { ciclos, medida, numero, valorDoCampo, porcento, situacao, uso, type Arquivo, type PassoDoRoteiro, type Estudo, type FadigaDoSolid, type Grandeza, type Resultado, type ResultadoDaRodada, type Status, rota, type VerificacaoDoPrograma } from "./modelo"
 
@@ -32,13 +32,14 @@ const giroLivre = (boca: number, cantos: number) => 30 - Math.acos(Math.min(boca
 
 const TOM: Record<Resultado["conclusao"], Tom> = { APROVADO: "ok", REPROVADO: "erro", INCOMPLETO: "alerta", BLOQUEADO: "erro" }
 const COR: Record<Status, string> = { PASS: "text-ok", FAIL: "text-err", ALERTA: "text-warn", NOT_EVALUATED: "text-warn", NOT_APPLICABLE: "text-muted" }
+const BARRA: Record<Status, string> = { PASS: "bg-ok", FAIL: "bg-err", ALERTA: "bg-warn", NOT_EVALUATED: "bg-line", NOT_APPLICABLE: "bg-line" }
 export type Focar = (ponto: readonly [number, number, number], alcance?: number) => void
 
 /** O título traduzido pelo código da verificação; sem tradução, o que veio do servidor. */
 const checagem = (t: TFunction, codigo: string, titulo: string) => t(`fea.check.${codigo}`, { defaultValue: titulo })
 const trio = (v: readonly number[], junta = " × ") => v.map((x) => numero(x, 1)).join(junta)
 
-/** Abre o grupo do inspetor onde a ação se resolve e põe o foco no campo. */
+/** Abre a parte dos dados onde a ação se resolve e põe o foco no campo. */
 function Resolver({ destino, campo, chave }: { destino: PassoDoRoteiro["destino"]; campo?: string; chave: string }) {
   const { t } = useTranslation()
   return <button type="button" className="whitespace-nowrap text-accent underline-offset-2 hover:underline"
@@ -73,7 +74,7 @@ function Ver({ ir }: { ir: () => void }) {
   return <button type="button" className="whitespace-nowrap text-accent underline-offset-2 hover:underline" onClick={ir}>{t("fea.show")}</button>
 }
 
-export function Cartao({ r, pendente }: { r: ResultadoDaRodada; pendente: boolean }) {
+function Cartao({ r, pendente }: { r: ResultadoDaRodada; pendente: boolean }) {
   const { t } = useTranslation()
   // Bloqueado não tem veredito: a barra e o percentual enganariam.
   const dona = r.governa ? (r.verificacoes ?? []).find((v) => v.codigo === r.governa) : undefined
@@ -100,25 +101,35 @@ export function Cartao({ r, pendente }: { r: ResultadoDaRodada; pendente: boolea
   </Resposta>
 }
 
+/** Uma verificação por item, com a barra de uso. Na faixa ao lado da peça cada uma empilha; com largura, abre em colunas. */
 function Verificacoes({ r, so }: { r: ResultadoDaRodada; so?: string[] }) {
   const { t } = useTranslation()
-  return <TabelaProjeto colunas={["fea.col.check", "fea.col.status", "fea.col.demand", "fea.col.capacity", "fea.col.use", "fea.col.detail", "fea.col.reference"]}
-    linhas={(r.verificacoes ?? []).filter((v) => !so || so.includes(v.codigo)).map((v) => {
+  return <ul className="divide-y divide-line/70" aria-label={t("fea.tab.checks")}>
+    {(r.verificacoes ?? []).filter((v) => !so || so.includes(v.codigo)).map((v, i) => {
       const s = situacao(v)
-      return [
-        <span key="t" className="font-medium">{checagem(t, v.codigo, v.titulo)}
-          <em className="block font-normal text-muted" title={v.revisao ? t("fea.ruleRevision", { revisao: v.revisao }) : undefined}>
-            {[v.regra, t(v.obrigatoria ? "fea.required" : "fea.informative"), t(`fea.nature.${v.natureza ?? "controle"}`)].filter(Boolean).join(" · ")}</em></span>,
-        <b key="s" className={cx("whitespace-nowrap", COR[s])}>{t(`fea.status.${s}`)}</b>,
-        <span key="d" className="whitespace-nowrap tabular-nums">{medida(v.demanda, v.unidade)}</span>,
-        <span key="c" className="whitespace-nowrap tabular-nums">{medida(v.capacidade, v.unidade)}</span>,
-        <span key="u" className="whitespace-nowrap tabular-nums">{uso(v.utilizacao)}</span>,
-        <span key="x" className="block max-w-[52rem]">{v.texto}{v.substituicao && <span className="block text-muted">{v.equacao && `${v.equacao}: `}{v.substituicao}</span>}
-          {v.proxima_acao && <span className="block text-accent"><b className="font-medium">{t("fea.nextAction")}</b> {v.proxima_acao}
-            {v.destino && <> <Resolver destino={v.destino} campo={v.campo} chave={r.chave} /></>}</span>}</span>,
-        <span key="r" className="text-muted">{v.referencia}</span>,
-      ]
-    })} />
+      return <li key={`${v.codigo}-${i}`}
+        className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 py-2 first:pt-0 @4xl:grid-cols-[minmax(12rem,1.1fr)_6.5rem_minmax(11rem,0.8fr)_minmax(0,3fr)]">
+        <div className="min-w-0"><p className="font-semibold">{checagem(t, v.codigo, v.titulo)}</p>
+          <p className="text-[11px] text-muted" title={v.revisao ? t("fea.ruleRevision", { revisao: v.revisao }) : undefined}>
+            {[v.regra, t(v.obrigatoria ? "fea.required" : "fea.informative"), t(`fea.nature.${v.natureza ?? "controle"}`)].filter(Boolean).join(" · ")}</p></div>
+        <b className={cx("whitespace-nowrap", COR[s])}>{t(`fea.status.${s}`)}</b>
+        {v.demanda != null && <div className="col-span-2 @4xl:col-span-1 @4xl:col-start-3">
+          <p className="flex flex-wrap items-baseline justify-between gap-x-3 tabular-nums">
+            <span>{v.capacidade != null ? t("fea.ofLimit", { demanda: medida(v.demanda, v.unidade), limite: medida(v.capacidade, v.unidade) }) : medida(v.demanda, v.unidade)}</span>
+            {v.utilizacao != null && <b>{uso(v.utilizacao)}</b>}</p>
+          {v.utilizacao != null && <div aria-hidden className="mt-1 h-1.5 overflow-hidden rounded-full bg-line/60">
+            <div className={cx("h-full rounded-full", BARRA[s])} style={{ width: `${Math.min(100, Math.max(0, 100 * v.utilizacao))}%` }} /></div>}
+        </div>}
+        <div className="col-span-2 space-y-0.5 @4xl:col-span-1 @4xl:col-start-4">
+          {v.texto && <p>{v.texto}</p>}
+          {v.substituicao && <p className="text-muted">{v.equacao && `${v.equacao}: `}{v.substituicao}</p>}
+          {v.proxima_acao && <p className="text-accent"><b className="font-medium">{t("fea.nextAction")}</b> {v.proxima_acao}
+            {v.destino && <> <Resolver destino={v.destino} campo={v.campo} chave={r.chave} /></>}</p>}
+          {v.referencia && <p className="text-[11px] text-muted">{v.referencia}</p>}
+        </div>
+      </li>
+    })}
+  </ul>
 }
 
 function Faces({ r, estudo, renomear, focar }: { r: ResultadoDaRodada; estudo: Estudo; renomear: (chave: string, nome: string) => void; focar: Focar }) {
@@ -127,16 +138,20 @@ function Faces({ r, estudo, renomear, focar }: { r: ResultadoDaRodada; estudo: E
   if (!faces.length) return <p className="text-muted">{t("fea.needsStress")}</p>
   return <div className="space-y-2">
     <p className="text-muted">{t("fea.facesHelp")}</p>
-    <TabelaProjeto colunas={["fea.col.face", "fea.col.kind", "fea.nodes", "fea.col.mean", "P95 (MPa)", "fea.col.max", "fea.col.above", "fea.col.box", "fea.col.peakNode", ""]}
+    <TabelaProjeto colunas={["fea.col.face", "fea.col.mean", "P95 (MPa)", "fea.col.max", "fea.col.above", ""]}
       linhas={faces.map((f) => {
         const chave = `${r.chave}:${f.id}`
         return [
-          <input key={chave} aria-label={t("fea.faceName", { nome: f.id })} placeholder={f.nome} value={estudo.nomes_das_faces[chave] ?? ""} maxLength={80}
-            className="w-52 rounded border border-line bg-bg px-1.5 py-1 outline-none focus:border-accent" onChange={(e) => renomear(chave, e.currentTarget.value)} />,
-          <span key="k">{t(`fea.kind.${f.tipo}`)}{f.sem_carga && <em className="block text-warn">{t("fea.unloaded")}</em>}</span>,
-          f.estatistica.n, numero(f.estatistica.media, 1), numero(f.estatistica.p95, 1), <b key="m" className="tabular-nums">{numero(f.estatistica.maximo, 1)}</b>,
+          <div key={chave} className="min-w-44 space-y-1">
+            <input aria-label={t("fea.faceName", { nome: f.id })} placeholder={f.nome} value={estudo.nomes_das_faces[chave] ?? ""} maxLength={80}
+              className="w-full max-w-80 rounded border border-line bg-bg px-1.5 py-1 outline-none focus:border-accent" onChange={(e) => renomear(chave, e.currentTarget.value)} />
+            <p className="text-[11px] text-muted">
+              {[t(`fea.kind.${f.tipo}`), t("fea.nodeCount", { count: f.estatistica.n }), `${trio(f.caixa_mm)} mm`, t("fea.peakAt", { id: f.pico.id })].join(" · ")}
+              {f.sem_carga && <em className="text-warn"> · {t("fea.unloaded")}</em>}</p>
+          </div>,
+          numero(f.estatistica.media, 1), numero(f.estatistica.p95, 1), <b key="m" className="tabular-nums">{numero(f.estatistica.maximo, 1)}</b>,
           f.acima_fy_pct != null ? `${porcento(f.acima_fy_pct, 1)} (${f.acima_fy_n})` : "—",
-          trio(f.caixa_mm), f.pico.id, <Ver key="b" ir={() => focar(f.pico.ponto, Math.max(...f.caixa_mm) * 0.6)} />,
+          <Ver key="b" ir={() => focar(f.pico.ponto, Math.max(...f.caixa_mm) * 0.6)} />,
         ]
       })} />
   </div>
@@ -151,10 +166,10 @@ function Zonas({ r, focar }: { r: ResultadoDaRodada; focar: Focar }) {
       <h3 className="font-medium">{t("fea.zonesTitle")}</h3>
       {r.zonas_limite == null ? <p className="text-muted">{t("fea.zonesNeed")}</p> : <>
         <p className="text-muted">{t("fea.zonesSummary", {
-          total: r.zonas_total, n: r.zonas_n, limite: `${numero(r.zonas_limite, casas)} ${unidade}`, campo: t(`fea.q.${r.zonas_grandeza}`),
+          total: numero(r.zonas_total ?? 0, 0), n: numero(r.zonas_n ?? 0, 0), limite: `${numero(r.zonas_limite, casas)} ${unidade}`, campo: t(`fea.q.${r.zonas_grandeza}`),
         })}</p>
         {!!r.zonas?.length && <TabelaProjeto colunas={["#", "fea.col.points", "fea.col.max2", "fea.col.center", "fea.col.box", ""]}
-          linhas={r.zonas.map((z, i) => [i + 1, z.n, `${numero(z.maximo, casas)} ${unidade}`, trio(z.centro, "; "), trio(z.caixa_mm),
+          linhas={r.zonas.map((z, i) => [i + 1, numero(z.n, 0), `${numero(z.maximo, casas)} ${unidade}`, trio(z.centro, "; "), trio(z.caixa_mm),
             <Ver key="b" ir={() => focar(z.centro, Math.max(...z.caixa_mm, 5) * 1.2)} />])} />}
       </>}
     </section>
@@ -175,12 +190,12 @@ function Zonas({ r, focar }: { r: ResultadoDaRodada; focar: Focar }) {
 function Campos({ r, focar }: { r: ResultadoDaRodada; focar: Focar }) {
   const { t } = useTranslation()
   const vm = r.campos?.find((c) => c.grandeza === "tensao_vm" && c.etapa === r.etapa_avaliada) ?? r.campos?.[0]
-  return <div className="grid items-start gap-4 xl:grid-cols-2">
+  return <div className="grid items-start gap-4 @4xl:grid-cols-2">
     <section className="space-y-1"><h3 className="font-medium">{t("fea.allFields")}</h3>
       <TabelaProjeto colunas={["fea.field", "fea.step", "n", "fea.col.min", "fea.col.mean2", "P95", "P99", "fea.col.max2"]}
         linhas={(r.campos ?? []).map((c) => {
           const v = (x: number) => valorDoCampo(x, c.grandeza)
-          return [`${t(`fea.q.${c.grandeza}`)}${c.unidade ? ` (${c.unidade === "ciclos" ? t("fea.fat.unit.ciclos") : c.unidade})` : ""}`, c.etapa ?? "—", c.estatistica.n, v(c.estatistica.minimo), v(c.estatistica.media),
+          return [`${t(`fea.q.${c.grandeza}`)}${c.unidade ? ` (${c.unidade === "ciclos" ? t("fea.fat.unit.ciclos") : c.unidade})` : ""}`, c.etapa ?? "—", numero(c.estatistica.n, 0), v(c.estatistica.minimo), v(c.estatistica.media),
             v(c.estatistica.p95), v(c.estatistica.p99), <b key="m">{v(c.estatistica.maximo)}</b>]
         })} /></section>
     {vm && <section className="space-y-1"><h3 className="font-medium">{t("fea.worst", { campo: t(`fea.q.${vm.grandeza}`) })}</h3>
@@ -214,7 +229,7 @@ function Fadiga({ f, justificada, focar, ver }: { f: FadigaDoSolid; justificada:
       <p className="text-muted">{f.texto}</p>
       {f.proxima_acao && <p className="text-accent"><b className="font-medium">{t("fea.nextAction")}</b> {f.proxima_acao}</p>}
     </div>
-    <div className="grid items-start gap-4 xl:grid-cols-2">
+    <div className="grid items-start gap-4 @4xl:grid-cols-2">
       <div className="space-y-3">
         <CurvaSN f={f} />
         {(f.curvas ?? []).filter((x) => !x.ciclos?.length && x.origem).map((x) => <p key={x.material} className="text-muted">
@@ -246,7 +261,7 @@ function Fadiga({ f, justificada, focar, ver }: { f: FadigaDoSolid; justificada:
 function PontoCritico({ m, focar }: { m: NonNullable<ResultadoDaRodada["mohr"]>; focar: Focar }) {
   const { t } = useTranslation()
   const tensor = [["SX", m.sx], ["SY", m.sy], ["SZ", m.sz], ["TXY", m.txy], ["TYZ", m.tyz], ["TXZ", m.txz]] as const
-  return <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(18rem,2fr)]">
+  return <div className="grid items-start gap-4 @3xl:grid-cols-[minmax(0,3fr)_minmax(18rem,2fr)]">
     <Mohr m={m} />
     <div className="space-y-2">
       <p className="font-medium">{t(`fea.state.${m.estado}`)}</p>
@@ -340,7 +355,7 @@ function DoProjeto({ r, estudo, unidade }: { r: ResultadoDaRodada; estudo: Estud
       <Boca r={r} unidade={unidade} sobrecarga={p.sobrecarga ?? rodada?.carga_de_verificacao ?? null} />
     </Suspense>
     {r.tes && <p className="text-muted">{t("fea.proj.tesHelp", { k: numero(r.tes.rigidez, 2), u: unidade, origem: numero(r.tes.origem_mm, 3) })}</p>}
-    <div className="grid items-start gap-4 xl:grid-cols-2">
+    <div className="grid items-start gap-4 @4xl:grid-cols-2">
       {bocas.length > 0 && <Bloco titulo="fea.proj.openingTitle" ajuda="fea.proj.openingHelp">
         <TabelaProjeto colunas={["fea.step", "fea.load", "fea.phase", ...bocas.map((a) => `${a.nome} (${a.e} → ${a.d})`)]}
           linhas={etapas.map((e) => {
@@ -376,7 +391,7 @@ function Linearizacao({ r }: { r: ResultadoDaRodada }) {
         mpa(x.membrana_MPa), mpa(x.flexao_MPa), <b key="mb">{mpa(x.membrana_flexao_MPa)}</b>, mpa(x.pico_MPa), mpa(x.total_max_MPa)])} />
     {linhas.filter((x) => !x.avaliada).map((x) => <p key={x.nome} className="text-warn"><b className="font-medium">{x.nome}:</b> {x.motivo}</p>)}
     <Suspense fallback={<p role="status" className="text-muted">{t("fea.updating")}</p>}>
-      <div className="grid gap-3 lg:grid-cols-2">{linhas.filter((x) => x.avaliada).map((x) => <Linearizada key={x.nome} x={x} />)}</div>
+      <div className="grid gap-3 @3xl:grid-cols-2">{linhas.filter((x) => x.avaliada).map((x) => <Linearizada key={x.nome} x={x} />)}</div>
     </Suspense>
   </div>
 }
@@ -388,7 +403,7 @@ function DoEstudo({ s }: { s: NonNullable<ResultadoDaRodada["solver"]> }) {
   const curva = (c: [number, number][] | undefined) => c?.length ? c.map(([tempo, k]) => `${numero(tempo, 2)} s: ${numero(100 * k, 0)} %`).join(" · ") : "—"
   const valor = (c: (typeof cargas)[number]) => c.tipo === "torque" ? `${numero((c.valor ?? 0) / 1000, 3)} kN·m` : c.tipo === "pressao" ? `${numero((c.valor ?? 0) / 1e6, 3)} MPa`
     : c.tipo === "gravidade" ? `${numero(c.valor, 2)} m/s²` : `${numero((c.valor ?? 0) / 1000, 3)} kN`
-  return <div className="grid items-start gap-4 xl:grid-cols-2">
+  return <div className="grid items-start gap-4 @4xl:grid-cols-2">
     {cargas.length > 0 && <Bloco titulo="fea.studyLoads"><TabelaProjeto colunas={["fea.col.name", "fea.load", "fea.parts", "fea.loadCurve"]}
       linhas={cargas.map((c) => [c.nome, valor(c), c.pecas || "—", curva(c.curva)])} /></Bloco>}
     {vinculos.length > 0 && <Bloco titulo="fea.studyFixtures"><TabelaProjeto colunas={["fea.col.name", "fea.col.kind", "fea.parts", "fea.imposed"]}
@@ -412,7 +427,7 @@ function Forcas({ r, unidade, focar }: { r: ResultadoDaRodada; unidade: string; 
   const daEtapa = apoios.filter((a) => (a.etapa ?? null) === (r.etapa_avaliada ?? null))
   return <div className="space-y-4">
     {r.solver && <DoEstudo s={r.solver} />}
-    <div className="grid items-start gap-4 xl:grid-cols-2">
+    <div className="grid items-start gap-4 @4xl:grid-cols-2">
       {reacoes.length > 0 && <Bloco titulo="fea.reactions" ajuda="fea.reactionsHelp">
         <TabelaProjeto colunas={["fea.step", "Fx (kN)", "Fy (kN)", "Fz (kN)", "F (kN)", ...(temMomento ? ["M (kN·m)"] : []), ...(naCarga ? ["fea.onLoad"] : [])]}
           linhas={reacoes.map((x) => [x.etapa ?? "—", ...x.forca_N.map(kN), <b key="f">{kN(x.forca_total_N)}</b>,
@@ -470,7 +485,7 @@ function Lista({ titulo, itens }: { titulo: string; itens: string[] | undefined 
 }
 
 function Leitura({ r, resultado }: { r: ResultadoDaRodada; resultado: Resultado }) {
-  return <div className="grid items-start gap-5 xl:grid-cols-2">
+  return <div className="grid items-start gap-5 @4xl:grid-cols-2">
     <div className="space-y-4">
       {/* A interpretação é escrita para a rodada principal. */}
       {resultado.principal === r.chave && <Lista titulo="fea.reading" itens={resultado.interpretacao} />}
@@ -485,7 +500,6 @@ function Leitura({ r, resultado }: { r: ResultadoDaRodada; resultado: Resultado 
 
 const PRINCIPAIS = ["tensao_vm", "fos", "deformacao_total", "deformacao_plastica", "ures", "pressao_contato", "erro_energia"]
 
-/** Cada arquivo com a unidade que trazia e a que foi usada, e a cobertura por grandeza e etapa. */
 /** Os casos com resposta exata, rodados pela versão no ar: só quando o engenheiro pede. */
 function ConferirOPrograma() {
   const { t } = useTranslation()
@@ -511,6 +525,7 @@ function ConferirOPrograma() {
   </section>
 }
 
+/** Cada arquivo com a unidade que trazia e a que foi usada, e a cobertura por grandeza e etapa. */
 function Inventario({ r }: { r: ResultadoDaRodada }) {
   const { t } = useTranslation()
   const familia = (g: string) => g.startsWith("tensao_") || g === "pressao_contato" ? t("fea.inv.stresses")
@@ -532,13 +547,16 @@ function Inventario({ r }: { r: ResultadoDaRodada }) {
         colunas={["fea.inv.quantity", ...(c.etapas ?? []).map((e) => e == null ? t("fea.inv.single") : t("fea.inv.step", { n: e }))]}
         linhas={principais.map(([g, linha]) => [t(`fea.q.${g}`), ...linha.map((n, i) => <span key={i} className={cx("tabular-nums", !n && "text-warn")}>{n ? numero(n, 0) : "—"}</span>)])} />}
     </section>}
-    <TabelaProjeto colunas={["fea.col.file", "fea.inv.units", "fea.inv.coords", "fea.step", "n", "fea.parts", "SHA-256"]}
+    <TabelaProjeto colunas={["fea.col.file", "fea.inv.units", "fea.inv.coords", "n"]}
       linhas={(r.inventario ?? []).map((x) => [
-        <span key="a" className="break-words">{x.arquivo}{x.corrigido && <em className="block text-muted">{t("fea.inv.corrected")}</em>}</span>,
+        <div key="a" className="min-w-40 [overflow-wrap:anywhere]">{x.arquivo}
+          <p className="text-[11px] text-muted">{[...(x.pecas ?? []), x.etapa != null && t("fea.inv.step", { n: x.etapa })].filter(Boolean).map((v) => `${v} · `)}
+            <code title={`SHA-256 ${x.sha256}`}>{x.sha256.slice(0, 12)}</code></p>
+          {x.corrigido && <em className="block text-muted">{t("fea.inv.corrected")}</em>}</div>,
         <span key="u" className={cx("block max-w-[34rem]", x.unidades?.some((u) => u.endsWith("(assumida)")) && "text-warn")}>
           {unidades(x) || (x.tipo === "stl" ? t("fea.inv.surfaceFile") : x.tipo === "estudo" ? t("fea.inv.studyFile") : "—")}</span>,
         <span key="c" className={x.coordenadas?.endsWith("(assumida)") ? "text-warn" : undefined}>{x.coordenadas || "—"}</span>,
-        x.etapa ?? "—", x.n || "—", (x.pecas ?? []).join(", ") || "—", <code key="h" title={x.sha256}>{x.sha256.slice(0, 12)}</code>,
+        x.n ? numero(x.n, 0) : "—",
       ])} />
   </div>
 }
@@ -582,4 +600,12 @@ export function abasDoEstudo({ r, resultado, estudo, arquivos, campo, focar, ren
       <ConferirOPrograma />
     </div> },
   ]
+}
+
+/** A resposta e as abas. Ao lado da peça, a resposta fica em cima; embaixo dela, à esquerda, com as abas no resto da largura. */
+export function PainelDeResultados({ r, pendente, abas, embaixo }: { r: ResultadoDaRodada; pendente: boolean; abas: AbaDaTela[]; embaixo: boolean }) {
+  return <div className={cx("flex h-full min-h-0 bg-panel text-[12px]", !embaixo && "flex-col")}>
+    <div className={cx("shrink-0 overflow-y-auto border-line", embaixo ? "w-80 border-r" : "max-h-[48%] border-b")}><Cartao r={r} pendente={pendente} /></div>
+    <div className="@container min-h-0 min-w-0 flex-1"><Abas abas={abas} /></div>
+  </div>
 }

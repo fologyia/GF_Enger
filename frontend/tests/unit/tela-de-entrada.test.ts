@@ -24,6 +24,10 @@ describe("endereço de cada tela", () => {
   it("a viga abre em Estruturas, com o endereço dela", () => {
     expect(enderecoDe({ modulo: "assembly", abas: [{ ...aba, tipo: "beam" }], abaAtiva: "d1" })).toBe("#assembly:d1")
   })
+  it("o endereço de uma ferramenta que mudou de módulo abre no lugar novo", () => {
+    expect(lerEndereco("#ferramenta:analises/resultados_solidworks")).toEqual({ modulo: "ferramenta:pecas/resultados_solidworks" })
+    expect(lerEndereco("#area:pecas")).toEqual({ modulo: "area:pecas" })
+  })
   it("endereço que não é de tela nenhuma volta para a entrada", () => {
     for (const texto of ["", "#", "#qualquer", "#area:inexistente", "#ferramenta:../x", "#javascript:alert(1)"]) expect(lerEndereco(texto)).toBeNull()
   })

@@ -115,12 +115,12 @@ REGISTRO = MappingProxyType({
             (Campo("resultado", juntas.ResultadoDaJunta, "N, mm, MPa, N·mm"),), ("maquinas",),
         ),
         Capacidade(
-            "analises.resultados_solidworks", "1.0",
+            "pecas.resultados_solidworks", "1.0",
             "Resultados do SolidWorks Simulation: escoamento com FS na análise linear; deformação plástica e carga "
             "de verificação na não linear; coerência do material, cobertura e pico localizado",
             ("EN 1993-1-5, Anexo C (por analogia)",),
             (Campo("pedido", resultados_fea.PedidoFea, "mm, MPa, %"),),
-            (Campo("resultado", resultados_fea.ResultadoFea, "mm, MPa, %"),), ("analises",),
+            (Campo("resultado", resultados_fea.ResultadoFea, "mm, MPa, %"),), ("pecas",),
         ),
         Capacidade(
             "fluidos.rede_de_tubos", "1.0",

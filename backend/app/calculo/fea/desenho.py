@@ -250,6 +250,17 @@ def vista(
     return _png(img)
 
 
+def miniatura(png: bytes, largura: int = 360) -> bytes:
+    """Só a peça de uma figura de ``vista``, sem o título nem a escala de cores: vai na lista de estudos."""
+    with Image.open(BytesIO(png)) as aberta:
+        img = aberta.convert("RGB")
+    img = img.crop((0, 30, img.width - 130, img.height))
+    img = img.resize((largura, round(img.height * largura / img.width)), Image.Resampling.LANCZOS)
+    buf = BytesIO()
+    img.save(buf, "JPEG", quality=88)
+    return buf.getvalue()
+
+
 def _png(img: Image.Image) -> bytes:
     menor = img.resize((img.width // _SUAVE, img.height // _SUAVE), Image.Resampling.LANCZOS)
     buf = BytesIO()

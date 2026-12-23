@@ -40,7 +40,7 @@ def test_roteiro_diz_o_que_falta_como_e_onde(cliente: TestClient) -> None:
     # Sem escopo, o primeiro passo exigido é defini-lo, no grupo do escopo.
     assert {k: passos[0][k] for k in ("codigo", "prioridade", "destino", "campo")} == {
         "codigo": "escopo", "prioridade": "obrigatoria", "destino": "escopo", "campo": "peca"}
-    assert passos[0]["onde"] == "Inspetor › Escopo do estudo"
+    assert passos[0]["onde"] == "Dados › Escopo"
     por_codigo = {p["codigo"]: p for p in passos}
     # O dado digitado vai ao campo; o que falta exportar vai para o envio dos arquivos.
     assert (por_codigo["fy"]["destino"], por_codigo["fy"]["campo"]) == ("material", "fy_MPa")
@@ -55,7 +55,7 @@ def test_roteiro_diz_o_que_falta_como_e_onde(cliente: TestClient) -> None:
 def test_roteiro_no_word(cliente: TestClient) -> None:
     r = cliente.post(f"{RAIZ}/report/docx", json={"estudo": _estudo(cliente, fechado=False)})
     texto = _texto(r.content)
-    assert "Roteiro para fechar o estudo" in texto and "Inspetor › Escopo do estudo" in texto and "Exigido" in texto
+    assert "Roteiro para fechar o estudo" in texto and "Dados › Escopo" in texto and "Exigido" in texto
 
 
 # --------------------------------------------------------------------------- modelos de escopo

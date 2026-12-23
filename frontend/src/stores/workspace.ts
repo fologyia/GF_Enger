@@ -82,6 +82,12 @@ export const abasDoModulo = (modulo: Modulo): readonly string[] => (modulo === "
 /** A tela de um caderno de cálculo. */
 export const VISTA_DO_CADERNO: Modulo = "ferramenta:calculos/cadernos"
 
+/** Ferramentas que mudaram de módulo: a tela guardada e o favorito antigo abrem no lugar novo. */
+export const MUDARAM: Readonly<Record<string, Modulo>> = {
+  "ferramenta:calculo/formulas_de_artigos": "ferramenta:formulas/formulas_de_artigos",
+  "ferramenta:analises/resultados_solidworks": "ferramenta:pecas/resultados_solidworks",
+}
+
 const CHAVE_DA_ESTACAO = "gbenger-studio:estacao"
 
 export const useEstacao = create<EstadoDaEstacao>()(
@@ -158,14 +164,15 @@ export const useEstacao = create<EstadoDaEstacao>()(
     {
       name: CHAVE_DA_ESTACAO,
       skipHydration: true,
-      version: 3,
+      version: 4,
       // v2: Vigas e eixos entrou em Estruturas (o módulo "beam" não existe mais no trilho).
-      // v3: Fórmulas de artigos saiu de Cálculo e desenho para o módulo Fórmulas.
+      // v3 e v4: Fórmulas de artigos e Resultados do SolidWorks ganharam módulo próprio (MUDARAM).
       migrate: (salvo, versao) => {
-        const s = salvo as { modulo?: Modulo }
+        const s = salvo as { modulo?: Modulo; usos?: Record<string, number> }
         if (versao < 2 && s?.modulo === "beam") s.modulo = "assembly"
-        if (versao < 3 && (s?.modulo as string) === "ferramenta:calculo/formulas_de_artigos") {
-          s.modulo = "ferramenta:formulas/formulas_de_artigos" as Modulo
+        if (versao < 4 && s) {
+          if (s.modulo) s.modulo = MUDARAM[s.modulo] ?? s.modulo
+          if (s.usos) s.usos = Object.fromEntries(Object.entries(s.usos).map(([vista, vezes]) => [MUDARAM[vista] ?? vista, vezes]))
         }
         return s as EstadoDaEstacao
       },

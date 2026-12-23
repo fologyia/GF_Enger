@@ -3886,7 +3886,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/analysis/solidworks-results/files": {
+    "/api/v1/part-analysis/files": {
         parameters: {
             query?: never;
             header?: never;
@@ -3899,14 +3899,14 @@ export interface paths {
          * Enviar
          * @description Lê os arquivos e devolve o estudo com eles no lugar. O que não dá para ler volta com o motivo.
          */
-        post: operations["enviar_api_v1_analysis_solidworks_results_files_post"];
+        post: operations["enviar_api_v1_part_analysis_files_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/analysis/solidworks-results/tools/{qual}": {
+    "/api/v1/part-analysis/tools/{qual}": {
         parameters: {
             query?: never;
             header?: never;
@@ -3917,7 +3917,7 @@ export interface paths {
          * Ferramenta
          * @description A macro de exportação e a planilha para preencher as forças à mão.
          */
-        get: operations["ferramenta_api_v1_analysis_solidworks_results_tools__qual__get"];
+        get: operations["ferramenta_api_v1_part_analysis_tools__qual__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3926,7 +3926,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/analysis/solidworks-results/reference": {
+    "/api/v1/part-analysis/reference": {
         parameters: {
             query?: never;
             header?: never;
@@ -3937,7 +3937,7 @@ export interface paths {
          * Casos De Referencia
          * @description Os casos com resposta exata, rodados pela versão que está no ar.
          */
-        get: operations["casos_de_referencia_api_v1_analysis_solidworks_results_reference_get"];
+        get: operations["casos_de_referencia_api_v1_part_analysis_reference_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3946,7 +3946,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/analysis/solidworks-results/preview": {
+    "/api/v1/part-analysis/preview": {
         parameters: {
             query?: never;
             header?: never;
@@ -3956,14 +3956,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Analisar Estudo */
-        post: operations["analisar_estudo_api_v1_analysis_solidworks_results_preview_post"];
+        post: operations["analisar_estudo_api_v1_part_analysis_preview_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/analysis/solidworks-results/field": {
+    "/api/v1/part-analysis/field": {
         parameters: {
             query?: never;
             header?: never;
@@ -3973,14 +3973,54 @@ export interface paths {
         get?: never;
         put?: never;
         /** Campo Na Peca */
-        post: operations["campo_na_peca_api_v1_analysis_solidworks_results_field_post"];
+        post: operations["campo_na_peca_api_v1_part_analysis_field_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/{doc_id}/links": {
+    "/api/v1/part-analysis/studies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Estudos
+         * @description Os estudos de todos os projetos que a conta enxerga, do último mexido para o primeiro.
+         */
+        get: operations["estudos_api_v1_part_analysis_studies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/part-analysis/projects/{projeto_id}/{doc_id}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Figura
+         * @description A peça com o ponto crítico, como foi gravada com o estudo, em tamanho de lista.
+         */
+        get: operations["figura_api_v1_part_analysis_projects__projeto_id___doc_id__picture_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/part-analysis/projects/{projeto_id}/{doc_id}/links": {
         parameters: {
             query?: never;
             header?: never;
@@ -3991,7 +4031,7 @@ export interface paths {
          * Ligacoes
          * @description As análises de fadiga e as juntas aparafusadas feitas a partir deste estudo.
          */
-        get: operations["ligacoes_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__links_get"];
+        get: operations["ligacoes_api_v1_part_analysis_projects__projeto_id___doc_id__links_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4000,7 +4040,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/analysis/solidworks-results/projects/{projeto_id}": {
+    "/api/v1/part-analysis/projects/{projeto_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -4008,17 +4048,17 @@ export interface paths {
             cookie?: never;
         };
         /** Documentos */
-        get: operations["documentos_api_v1_analysis_solidworks_results_projects__projeto_id__get"];
+        get: operations["documentos_api_v1_part_analysis_projects__projeto_id__get"];
         put?: never;
         /** Criar */
-        post: operations["criar_api_v1_analysis_solidworks_results_projects__projeto_id__post"];
+        post: operations["criar_api_v1_part_analysis_projects__projeto_id__post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/{doc_id}": {
+    "/api/v1/part-analysis/projects/{projeto_id}/{doc_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -4027,16 +4067,16 @@ export interface paths {
         };
         get?: never;
         /** Atualizar */
-        put: operations["atualizar_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__put"];
+        put: operations["atualizar_api_v1_part_analysis_projects__projeto_id___doc_id__put"];
         post?: never;
         /** Apagar */
-        delete: operations["apagar_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__delete"];
+        delete: operations["apagar_api_v1_part_analysis_projects__projeto_id___doc_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/{doc_id}/accept": {
+    "/api/v1/part-analysis/projects/{projeto_id}/{doc_id}/accept": {
         parameters: {
             query?: never;
             header?: never;
@@ -4049,14 +4089,14 @@ export interface paths {
          * Aceitar
          * @description Aceita o estudo como está gravado: refaz o parecer, emite o memorial, guarda o Word e trava o estudo.
          */
-        post: operations["aceitar_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__accept_post"];
+        post: operations["aceitar_api_v1_part_analysis_projects__projeto_id___doc_id__accept_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/{doc_id}/revision": {
+    "/api/v1/part-analysis/projects/{projeto_id}/{doc_id}/revision": {
         parameters: {
             query?: never;
             header?: never;
@@ -4069,14 +4109,14 @@ export interface paths {
          * Nova Revisao
          * @description Um estudo novo, com os mesmos dados, que aponta para este. O de origem fica como está.
          */
-        post: operations["nova_revisao_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__revision_post"];
+        post: operations["nova_revisao_api_v1_part_analysis_projects__projeto_id___doc_id__revision_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/{doc_id}/memorial": {
+    "/api/v1/part-analysis/projects/{projeto_id}/{doc_id}/memorial": {
         parameters: {
             query?: never;
             header?: never;
@@ -4087,7 +4127,7 @@ export interface paths {
          * Memorial Aceito
          * @description O Word emitido no aceite, byte a byte: não é gerado de novo.
          */
-        get: operations["memorial_aceito_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__memorial_get"];
+        get: operations["memorial_aceito_api_v1_part_analysis_projects__projeto_id___doc_id__memorial_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4096,7 +4136,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/analysis/solidworks-results/report/{formato}": {
+    "/api/v1/part-analysis/report/{formato}": {
         parameters: {
             query?: never;
             header?: never;
@@ -4106,14 +4146,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Emitir */
-        post: operations["emitir_api_v1_analysis_solidworks_results_report__formato__post"];
+        post: operations["emitir_api_v1_part_analysis_report__formato__post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/analysis/solidworks-results/templates": {
+    "/api/v1/part-analysis/templates": {
         parameters: {
             query?: never;
             header?: never;
@@ -4124,7 +4164,7 @@ export interface paths {
          * Listar Modelos
          * @description Os do programa e os gravados em qualquer projeto que a conta enxerga.
          */
-        get: operations["listar_modelos_api_v1_analysis_solidworks_results_templates_get"];
+        get: operations["listar_modelos_api_v1_part_analysis_templates_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4133,7 +4173,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/templates": {
+    "/api/v1/part-analysis/projects/{projeto_id}/templates": {
         parameters: {
             query?: never;
             header?: never;
@@ -4143,14 +4183,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Gravar Modelo */
-        post: operations["gravar_modelo_api_v1_analysis_solidworks_results_projects__projeto_id__templates_post"];
+        post: operations["gravar_modelo_api_v1_part_analysis_projects__projeto_id__templates_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/analysis/solidworks-results/projects/{projeto_id}/templates/{doc_id}": {
+    "/api/v1/part-analysis/projects/{projeto_id}/templates/{doc_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -4164,7 +4204,7 @@ export interface paths {
          * Apagar Modelo
          * @description Apagar o modelo não muda os estudos: cada um guarda o modelo como estava ao ser aplicado.
          */
-        delete: operations["apagar_modelo_api_v1_analysis_solidworks_results_projects__projeto_id__templates__doc_id__delete"];
+        delete: operations["apagar_modelo_api_v1_part_analysis_projects__projeto_id__templates__doc_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5078,7 +5118,7 @@ export interface components {
             quantas: number;
         };
         /** @enum {string} */
-        AreaDeTrabalho: "estruturas_metalicas" | "maquinas" | "fluidos_termica" | "formulas" | "calculos";
+        AreaDeTrabalho: "estruturas_metalicas" | "maquinas" | "pecas" | "fluidos_termica" | "formulas" | "calculos";
         /** ArquivoDeNorma */
         ArquivoDeNorma: {
             /** Id */
@@ -5436,8 +5476,8 @@ export interface components {
             /** Arquivo */
             arquivo: string;
         };
-        /** Body_enviar_api_v1_analysis_solidworks_results_files_post */
-        Body_enviar_api_v1_analysis_solidworks_results_files_post: {
+        /** Body_enviar_api_v1_part_analysis_files_post */
+        Body_enviar_api_v1_part_analysis_files_post: {
             /** Arquivos */
             arquivos: string[];
             /**
@@ -10583,6 +10623,62 @@ export interface components {
             texto: string;
             /** Opcoes */
             opcoes: components["schemas"]["OpcaoEstudoMaquina"][];
+        };
+        /**
+         * EstudoNaLista
+         * @description Um estudo gravado, na lista da área: onde está, o que concluiu e se ainda vale.
+         */
+        EstudoNaLista: {
+            documento: components["schemas"]["ResumoDeDocumento"];
+            /** Projeto */
+            projeto: string;
+            /**
+             * Modelo
+             * @default
+             */
+            modelo: string;
+            /**
+             * Material
+             * @default
+             */
+            material: string;
+            /**
+             * Conclusao
+             * @default
+             */
+            conclusao: string;
+            /**
+             * Resumo
+             * @default
+             */
+            resumo: string;
+            /** Utilizacao */
+            utilizacao?: number | null;
+            /**
+             * Revisao
+             * @default 0
+             */
+            revisao: number;
+            /**
+             * Aceito
+             * @default false
+             */
+            aceito: boolean;
+            /**
+             * Desatualizado
+             * @default false
+             */
+            desatualizado: boolean;
+            /**
+             * Substituido
+             * @default false
+             */
+            substituido: boolean;
+            /**
+             * Figura
+             * @default false
+             */
+            figura: boolean;
         };
         /**
          * Etapa
@@ -18012,6 +18108,8 @@ export interface components {
                 string,
                 string
             ][];
+            /** Utilizacao */
+            utilizacao?: number | null;
         };
         /** ResultadoMaquina */
         ResultadoMaquina: {
@@ -29677,7 +29775,7 @@ export interface operations {
             };
         };
     };
-    enviar_api_v1_analysis_solidworks_results_files_post: {
+    enviar_api_v1_part_analysis_files_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -29686,7 +29784,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["Body_enviar_api_v1_analysis_solidworks_results_files_post"];
+                "multipart/form-data": components["schemas"]["Body_enviar_api_v1_part_analysis_files_post"];
             };
         };
         responses: {
@@ -29719,7 +29817,7 @@ export interface operations {
             };
         };
     };
-    ferramenta_api_v1_analysis_solidworks_results_tools__qual__get: {
+    ferramenta_api_v1_part_analysis_tools__qual__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -29759,7 +29857,7 @@ export interface operations {
             };
         };
     };
-    casos_de_referencia_api_v1_analysis_solidworks_results_reference_get: {
+    casos_de_referencia_api_v1_part_analysis_reference_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -29797,7 +29895,7 @@ export interface operations {
             };
         };
     };
-    analisar_estudo_api_v1_analysis_solidworks_results_preview_post: {
+    analisar_estudo_api_v1_part_analysis_preview_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -29839,7 +29937,7 @@ export interface operations {
             };
         };
     };
-    campo_na_peca_api_v1_analysis_solidworks_results_field_post: {
+    campo_na_peca_api_v1_part_analysis_field_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -29881,7 +29979,86 @@ export interface operations {
             };
         };
     };
-    ligacoes_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__links_get: {
+    estudos_api_v1_part_analysis_studies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstudoNaLista"][];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    figura_api_v1_part_analysis_projects__projeto_id___doc_id__picture_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": unknown;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    ligacoes_api_v1_part_analysis_projects__projeto_id___doc_id__links_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -29922,7 +30099,7 @@ export interface operations {
             };
         };
     };
-    documentos_api_v1_analysis_solidworks_results_projects__projeto_id__get: {
+    documentos_api_v1_part_analysis_projects__projeto_id__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -29962,7 +30139,7 @@ export interface operations {
             };
         };
     };
-    criar_api_v1_analysis_solidworks_results_projects__projeto_id__post: {
+    criar_api_v1_part_analysis_projects__projeto_id__post: {
         parameters: {
             query?: never;
             header?: never;
@@ -30006,7 +30183,7 @@ export interface operations {
             };
         };
     };
-    atualizar_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__put: {
+    atualizar_api_v1_part_analysis_projects__projeto_id___doc_id__put: {
         parameters: {
             query?: never;
             header?: never;
@@ -30051,7 +30228,7 @@ export interface operations {
             };
         };
     };
-    apagar_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__delete: {
+    apagar_api_v1_part_analysis_projects__projeto_id___doc_id__delete: {
         parameters: {
             query: {
                 versao: number;
@@ -30092,7 +30269,7 @@ export interface operations {
             };
         };
     };
-    aceitar_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__accept_post: {
+    aceitar_api_v1_part_analysis_projects__projeto_id___doc_id__accept_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -30137,7 +30314,7 @@ export interface operations {
             };
         };
     };
-    nova_revisao_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__revision_post: {
+    nova_revisao_api_v1_part_analysis_projects__projeto_id___doc_id__revision_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -30182,7 +30359,7 @@ export interface operations {
             };
         };
     };
-    memorial_aceito_api_v1_analysis_solidworks_results_projects__projeto_id___doc_id__memorial_get: {
+    memorial_aceito_api_v1_part_analysis_projects__projeto_id___doc_id__memorial_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -30223,7 +30400,7 @@ export interface operations {
             };
         };
     };
-    emitir_api_v1_analysis_solidworks_results_report__formato__post: {
+    emitir_api_v1_part_analysis_report__formato__post: {
         parameters: {
             query?: never;
             header?: never;
@@ -30268,7 +30445,7 @@ export interface operations {
             };
         };
     };
-    listar_modelos_api_v1_analysis_solidworks_results_templates_get: {
+    listar_modelos_api_v1_part_analysis_templates_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -30306,7 +30483,7 @@ export interface operations {
             };
         };
     };
-    gravar_modelo_api_v1_analysis_solidworks_results_projects__projeto_id__templates_post: {
+    gravar_modelo_api_v1_part_analysis_projects__projeto_id__templates_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -30350,7 +30527,7 @@ export interface operations {
             };
         };
     };
-    apagar_modelo_api_v1_analysis_solidworks_results_projects__projeto_id__templates__doc_id__delete: {
+    apagar_modelo_api_v1_part_analysis_projects__projeto_id__templates__doc_id__delete: {
         parameters: {
             query: {
                 versao: number;

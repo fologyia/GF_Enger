@@ -2150,3 +2150,18 @@ Pedido do usuário depois da 11.43 ("Pode subir tudo pra vps e main com as corre
 - Validação, já com a tela de entrada e os Cálculos: 7.795 testes de backend (4 pulados), 583 unitários, typecheck, build e 146 e2e.
 - Publicado na VPS: release `r1798027546056` (commit `76ce1e5`). O backup da troca já tinha 1 projeto e nenhum documento;
   os 2 projetos e 10 documentos anteriores estão em `/var/backups/gbenger/r1798024765528/dados.tar.gz`.
+
+### 11.47. Análise de peças: módulo e tela próprios (23/12/2026)
+
+- **Pedido do usuário:** tirar os Resultados do SolidWorks das Análises avançadas, com tela própria e o máximo de espaço
+  para trabalhar. Decisão e medidas na ADR 0013; guia em `documentation/resultados_fea.md`.
+- **Módulo `pecas`** (`backend/app/modules/pecas/`, `/api/v1/part-analysis`) e área própria, a terceira da entrada. As contas
+  não mudaram. Conta liberada só para `analises` precisa também de `pecas`.
+- **Tela da área** (`modules/inicio/casas/Pecas.tsx`): soltar os arquivos e os estudos de todos os projetos, com figura.
+- **Bancada** (`frontend/src/modules/pecas/`): a peça no centro (48 % da tela em 1920×960, antes 23 %), os dados por
+  partes, os resultados ao lado ou embaixo, divisórias que se arrastam e "só a peça".
+- **Corrigido no caminho:** Ctrl+S logo depois de digitar era ignorado enquanto a tela recalculava; o enquadramento
+  usava a caixa da peça, e a escala cobria parte dela; estudo sem nome era salvo como "Resultados do SolidWorks" e agora
+  leva o nome do modelo.
+- Depois de mexer em `aberto.ts` com o Vite rodando, reinicie-o: ele pode servir duas cópias do arquivo, e a tela fica
+  com dois estudos abertos ao mesmo tempo.
