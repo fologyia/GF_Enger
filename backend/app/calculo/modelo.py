@@ -735,6 +735,11 @@ def _limites(limites: Sequence[Any]) -> dict[str, Any]:
     }
 
 
+def cena(projeto: Mapping[str, Any], opcoes: Opcoes) -> c3.Cena | None:
+    """A cena que a tela Modelo em 3D mostra, ou ``None`` enquanto o projeto não tem a geometria."""
+    return cast(c3.Cena | None, Modelo(projeto, opcoes)._geometria())
+
+
 def consultar(projeto: Mapping[str, Any], consulta: Consulta, opcoes: Opcoes) -> CalculoModelo:
     modelo = Modelo(projeto, opcoes)
     ferramentas = {

@@ -45,10 +45,14 @@ def procedencia() -> dict[str, Any]:
 
 
 def executar[**P, T](funcao: Callable[P, T], *args: P.args, **kwargs: P.kwargs) -> T:
-    """Executa na mesma trava usada pelos adaptadores que acessam estado do motor."""
+    """Executa na mesma trava usada pelos adaptadores que acessam estado do motor. O catálogo de perfis é lido
+    uma vez por conta: verificar um modelo o consulta milhares de vezes, e cada consulta ia ao disco."""
     with TRAVA:
         preparar()
-        return funcao(*args, **kwargs)
+        from core import section_catalog
+
+        with section_catalog.catalogo_estavel():
+            return funcao(*args, **kwargs)
 
 
 _preparado = False

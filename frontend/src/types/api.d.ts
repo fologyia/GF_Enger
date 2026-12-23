@@ -2882,6 +2882,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/modelo/structures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar
+         * @description Os projetos com alguma coisa de estrutura, e os que ainda não têm nada, do último mexido para o primeiro.
+         */
+        get: operations["listar_api_v1_modelo_structures_get"];
+        put?: never;
+        /**
+         * Comecar
+         * @description O projeto nasce com a peça da macro dentro; se os arquivos não servirem, nada é criado.
+         */
+        post: operations["comecar_api_v1_modelo_structures_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/modelo/structures/{projeto_id}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Foto
+         * @description O 3D do modelo do projeto ou, sem ele, do último pórtico desenhado.
+         */
+        get: operations["foto_api_v1_modelo_structures__projeto_id__picture_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/modelo/scenes/example": {
         parameters: {
             query?: never;
@@ -5506,6 +5550,13 @@ export interface components {
         Body_camadas_do_dxf_api_v1_drawing_analysis_background_layers_post: {
             /** Arquivo */
             arquivo: string;
+        };
+        /** Body_comecar_api_v1_modelo_structures_post */
+        Body_comecar_api_v1_modelo_structures_post: {
+            /** Arquivos */
+            arquivos: string[];
+            /** Nome */
+            nome: string;
         };
         /** Body_enviar_api_v1_part_analysis_files_post */
         Body_enviar_api_v1_part_analysis_files_post: {
@@ -10546,6 +10597,28 @@ export interface components {
             minimo: number;
             /** Maximo */
             maximo: number;
+        };
+        /**
+         * EstruturaNaLista
+         * @description Um projeto na tela da área de estruturas metálicas.
+         */
+        EstruturaNaLista: {
+            /** Projeto Id */
+            projeto_id: string;
+            /** Nome */
+            nome: string;
+            /**
+             * Atualizado Em
+             * Format: date-time
+             */
+            atualizado_em: string;
+            /** Documentos */
+            documentos: number;
+            /** Foto */
+            foto: string;
+            /** Na Sequencia */
+            na_sequencia: boolean;
+            ultimo: components["schemas"]["DocumentoRecente"] | null;
         };
         /**
          * EstudoDoEvento
@@ -18928,6 +19001,10 @@ export interface components {
             concluidas: number;
             /** Total */
             total: number;
+            /** Atende */
+            atende?: boolean | null;
+            /** Uso */
+            uso?: number | null;
         };
         /** SerieDeExploracao */
         SerieDeExploracao: {
@@ -26855,6 +26932,126 @@ export interface operations {
                 content: {
                     "text/csv": unknown;
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    listar_api_v1_modelo_structures_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstruturaNaLista"][];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    comecar_api_v1_modelo_structures_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_comecar_api_v1_modelo_structures_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VistaModelo"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    foto_api_v1_modelo_structures__projeto_id__picture_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": unknown;
                 };
             };
             /** @description Módulo não liberado para esta conta. */

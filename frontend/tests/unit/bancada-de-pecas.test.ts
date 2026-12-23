@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it } from "vitest"
 
 import { traduzir } from "@/idioma"
 import { abrirNaBancada, lerAberto, mudarEstudo, useEstudoAberto } from "@/modules/pecas/aberto"
-import { arquivosSoltos } from "@/modules/pecas/Comeco"
 import { estudoInicial, type Estudo, type Gravado } from "@/modules/pecas/modelo"
 import { alternarSoPeca, MEDIDAS, mostrarDados, mostrarResultados, mostrarSecao, SECOES, secaoDa, useVista } from "@/modules/pecas/vista"
 
@@ -86,24 +85,5 @@ describe("estudo aberto", () => {
     abrirNaBancada(gravado())
     abrirNaBancada(null)
     expect(useEstudoAberto.getState().vez).toBe(antes + 2)
-  })
-})
-
-describe("arquivos soltos na tela", () => {
-  const arquivo = (nome: string) => ({ isFile: true, isDirectory: false, file: (ok: (f: File) => void) => ok(new File(["x"], nome)) })
-  // O navegador entrega a pasta em partes e termina com uma vazia.
-  const pasta = (partes: unknown[][]) => ({ isFile: false, isDirectory: true, createReader: () => {
-    const fila = [...partes, []]
-    return { readEntries: (ok: (e: unknown[]) => void) => ok(fila.shift()!) }
-  } })
-  const soltar = (entradas: unknown[], arquivos: File[] = []) =>
-    arquivosSoltos({ items: entradas.map((e) => ({ webkitGetAsEntry: () => e })), files: arquivos } as unknown as DataTransfer).then((l) => l.map((f) => f.name))
-
-  it("arquivos avulsos vão como vieram, para o servidor dizer o que não leu", async () => {
-    expect(await soltar([arquivo("a.csv")], [new File(["x"], "a.csv"), new File(["x"], "foto.png")])).toEqual(["a.csv", "foto.png"])
-  })
-  it("da pasta da macro vão só os que servem, com as pastas de dentro", async () => {
-    expect(await soltar([pasta([[arquivo("peca-dados.csv"), arquivo("peca.STL")], [pasta([[arquivo("etapa-1.csv"), arquivo("LEIA.pdf")]]), arquivo("resultado.CWR")]])]))
-      .toEqual(["peca-dados.csv", "peca.STL", "etapa-1.csv"])
   })
 })

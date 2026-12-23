@@ -29,9 +29,11 @@ export const PAGINA_DA_SEQUENCIA: Modulo = "ferramenta:plataforma/roteiro_projet
 const ENTRADAS: Modulo[] = ["ferramenta:modelo/origem_do_modelo", "ferramenta:modelo/enviar_do_robot"]
 const FASES = ["preparar", "cargas", "solidworks", "verificar", "memorial"] as const
 
-export function useSequencia() {
+/** A sequência do projeto aberto ou, com `id`, a de outro; `null`: nenhuma. */
+export function useSequencia(id?: string | null) {
   const { t } = useTranslation()
-  const projetoId = useEstacao((s) => s.projetoId)
+  const aberto = useEstacao((s) => s.projetoId)
+  const projetoId = id === undefined ? aberto : id
   const tela = useEstacao((s) => s.modulo)
   const { data: modulos } = useModulos()
   const liberada = motivoDoModulo(modulos, "modelo") === null
@@ -95,15 +97,16 @@ function Marca({ etapa, proxima, grande = false }: { etapa: Etapa; proxima?: boo
   </span>
 }
 
-function Andamento({ dados }: { dados: Sequencia }) {
+/** `fim`: o que vai no fim da linha do texto. */
+export function Andamento({ dados, fim }: { dados: Pick<Sequencia, "concluidas" | "total">; fim?: ReactNode }) {
   const { t } = useTranslation()
-  return <div className="grid gap-1">
-    <div className="h-1.5 overflow-hidden rounded-full bg-line/60" role="progressbar" aria-label={t("model.flow.title")}
+  return <span className="grid gap-1">
+    <span className="h-1.5 overflow-hidden rounded-full bg-line/60" role="progressbar" aria-label={t("model.flow.title")}
       aria-valuemin={0} aria-valuemax={dados.total} aria-valuenow={dados.concluidas}>
-      <div className="h-full rounded-full bg-ok transition-[width]" style={{ width: `${(100 * dados.concluidas) / dados.total}%` }} />
-    </div>
-    <p className="text-[11px] text-muted">{t("model.flow.progress", { feitas: dados.concluidas, total: dados.total })}</p>
-  </div>
+      <span className="block h-full rounded-full bg-ok transition-[width]" style={{ width: `${(100 * dados.concluidas) / dados.total}%` }} />
+    </span>
+    <span className="flex gap-2 text-[11px] text-muted"><span className="truncate">{t("model.flow.progress", { feitas: dados.concluidas, total: dados.total })}</span>{fim}</span>
+  </span>
 }
 
 /** O painel da esquerda no passo a passo: as etapas em ordem, no lugar das ferramentas do módulo. */

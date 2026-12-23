@@ -5,7 +5,8 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 from app.schemas.cargas import Resultado
-from app.schemas.projetos import ResumoDeDocumento
+from app.schemas.projetos import DocumentoRecente, ResumoDeDocumento
+from app.schemas.tempo import Instante
 
 TIPO_MODELO = "structural_model"
 Consulta = Literal["esforcos_modelo", "reacoes_nas_bases", "nomes_das_barras", "colunas_do_modelo",
@@ -104,6 +105,24 @@ class SequenciaDaEstrutura(BaseModel):
     proxima: str
     concluidas: int
     total: int
+    #: A verificação das barras, registrada, em dia e com todos os casos do plano; o uso é em fração.
+    atende: bool | None = None
+    uso: float | None = None
+
+
+class EstruturaNaLista(BaseModel):
+    """Um projeto na tela da área de estruturas metálicas."""
+
+    projeto_id: str
+    nome: str
+    atualizado_em: Instante
+    documentos: int
+    #: A versão da foto; vazia enquanto não há estrutura para desenhar.
+    foto: str
+    #: Segue a sequência, da base técnica ao memorial; falso para quem só tem cálculos avulsos.
+    na_sequencia: bool
+    #: O último documento de estrutura que mudou.
+    ultimo: DocumentoRecente | None
 
 
 class ParametroDoTipo(BaseModel):

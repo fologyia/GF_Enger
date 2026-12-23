@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Poin
 import { useTranslation } from "react-i18next"
 
 import type { Foco } from "@/components/cena-3d/CampoNaPeca"
+import { useSoltar } from "@/components/soltar"
 import { cx } from "@/components/ui"
 import { ErroProjeto } from "@/modules/plataforma/ProjetoUI"
 import { mensagemDoErro } from "@/services/api"
@@ -15,7 +16,7 @@ import { useMensagens } from "@/stores/mensagens"
 import { abasDoEstudo, PainelDeResultados, type Focar } from "./Abas"
 import { mudarEstudo as mudar, useEnvio, useEstudoAberto, useEstudoDaTela } from "./aberto"
 import { Barra } from "./Barra"
-import { Comeco, useSoltar } from "./Comeco"
+import { ACEITOS, Comeco } from "./Comeco"
 import { Faixa, PainelDeDados } from "./Dados"
 import { useAbrirPedido, useDocumento } from "./documento"
 import { DA_FADIGA, DOS_CICLOS, useCampo, usePrevia, type Grandeza, type Referencia } from "./modelo"
@@ -146,7 +147,7 @@ function Trabalho() {
       onError: (e) => avisar("erro", mensagemDoErro(e)),
     })
   }
-  const { sobre, lugar: solta } = useSoltar(enviar)
+  const { sobre, lugar: solta } = useSoltar(enviar, ACEITOS)
 
   const daTela = useRef(acoes)
   useEffect(() => { daTela.current = acoes })

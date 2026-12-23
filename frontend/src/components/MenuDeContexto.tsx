@@ -24,7 +24,9 @@ export function useMenuDeContexto() {
   const abrir = (e: ME, itens: ItemDoMenu[]) => {
     e.preventDefault()
     e.stopPropagation()
-    definirAberto({ x: e.clientX, y: e.clientY, itens })
+    // O botão de ações acionado pelo teclado não tem ponteiro: o menu abre debaixo dele.
+    const botao = e.type === "click" && e.detail === 0 ? e.currentTarget.getBoundingClientRect() : null
+    definirAberto({ x: botao?.left ?? e.clientX, y: botao?.bottom ?? e.clientY, itens })
   }
   const menu = aberto ? <MenuFlutuante {...aberto} fechar={() => definirAberto(null)} /> : null
   return { abrir, menu }

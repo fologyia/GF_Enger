@@ -11,7 +11,8 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.calculo import ligacoes_metalicas, modelo
-from app.calculo.cargas import EIXOS_DO_PLANO, ELU_NORMAL, situacao_do_plano
+from app.calculo.cargas import EIXOS_DO_PLANO, ELU_NORMAL, FALTAM_CASOS, situacao_do_plano
+from app.calculo.registros import veredito
 from app.models import tabelas as t
 from app.modules import registros
 from app.modules.plataforma import documentos_projeto as dp
@@ -40,7 +41,8 @@ class _Sequencia:
         self.robot = self.resumo["origem"] == "Robot"
         self.acoes, self.acoes_de_vento, self.erros_do_plano = situacao_do_plano(self.dados)
         self.recebido = bool(self.resumo["robot"] if self.robot else self.resumo["casos_solidworks"])
-        resumos = registros.resumir(registros.listar(banco, projeto.id), projeto.documentos)
+        self.gravados = registros.listar(banco, projeto.id)
+        resumos = registros.resumir(self.gravados, projeto.documentos)
         self.atuais = [r for r in resumos if r.situacao == "atual"]
         self.registrados = {(r.documento_id, r.versao_documento) for r in self.atuais}
         self.reprovados = {(r.documento_id, r.versao_documento) for r in self.atuais
@@ -228,6 +230,15 @@ class _Sequencia:
               else [_detalhe("recordFirst")]),
             outras=[s.FerramentaDaEtapa(modulo="plataforma", ferramenta="central_validacao")])
 
+    def parecer(self) -> tuple[bool | None, float | None]:
+        """O da verificação das barras. Com caso do plano ainda sem resultado, ela não diz que a estrutura atende."""
+        atuais = {r.id for r in self.atuais}
+        registro = next((r.conteudo for r in self.gravados
+                         if r.id in atuais and r.componente == s.TIPOS_RESULTADO["esforcos_modelo"]), {})
+        atende, uso = veredito(registro.get("status"), registro.get("resultados"))
+        faltam = any(str(a).startswith(FALTAM_CASOS) for a in registro.get("alertas") or ())
+        return (None, None) if atende and faltam else (atende, uso)
+
     def montar(self) -> s.SequenciaDaEstrutura:
         etapas = [self.base(), self.modelo()]
         if not self.robot:
@@ -248,9 +259,10 @@ class _Sequencia:
             etapas.append(self.consulta("lista", "lista_de_material", opcional=True, com_dados=bool(self.resumo["materiais"])))
         etapas.append(self.memorial())
         contam = [e for e in etapas if not e.opcional]
+        atende, uso = self.parecer()
         return s.SequenciaDaEstrutura(
             origem=self.resumo["origem"], etapas=etapas, proxima=proxima(etapas),
-            concluidas=sum(e.estado == "ok" for e in contam), total=len(contam),
+            concluidas=sum(e.estado == "ok" for e in contam), total=len(contam), atende=atende, uso=uso,
         )
 
 

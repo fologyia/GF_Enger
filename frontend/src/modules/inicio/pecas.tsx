@@ -1,6 +1,6 @@
 /** As partes comuns da tela de entrada e das telas das áreas: título, continuar, cartões e listas. */
 import { ArrowRight, History, LockKeyhole, Search, Star, type LucideIcon } from "lucide-react"
-import type { CSSProperties, ReactNode } from "react"
+import { useState, type CSSProperties, type LiHTMLAttributes, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import { cx } from "@/components/ui"
@@ -91,6 +91,33 @@ export function Continuar({ area, projetoId, quantos = 4 }: { area?: AreaDeTraba
     </ul>
   </section>
 }
+
+/** Um trabalho guardado, para reconhecer de relance: a foto em cima, o nome e a situação embaixo. `children`: as ações dele. */
+export function CartaoComFoto({ foto, semFoto, marca, selo, nome, detalhes, dica, abrir, className, children, ...li }: LiHTMLAttributes<HTMLLIElement> & {
+  foto?: string; semFoto: ReactNode; marca?: string; selo?: { cor: string; texto: ReactNode; dica?: string } | null
+  nome: string; detalhes: ReactNode; dica?: string; abrir: () => void
+}) {
+  // A foto entra pronta: até lá, e se ela não vier, fica o desenho de baixo.
+  const [pronta, aprontar] = useState<string>()
+  const etiqueta = "absolute top-2 rounded-full border px-2 py-0.5 text-[11.5px] font-semibold"
+  return <li {...li} className={cx("flex flex-col overflow-hidden rounded-[9px] border border-line bg-panel focus-within:border-(--cor) hover:border-(--cor)", className)}>
+    <button type="button" onClick={abrir} title={dica} className="flex w-full flex-1 flex-col text-left outline-none">
+      <span className="relative grid aspect-[4/3] w-full place-items-center border-b border-line bg-surface">
+        {(!foto || pronta !== foto) && semFoto}
+        {foto && <img src={foto} alt="" loading="lazy" onLoad={() => aprontar(foto)} className={cx("absolute inset-0 size-full bg-white object-cover", pronta !== foto && "opacity-0")} />}
+        {marca && <span className={cx(etiqueta, "left-2 border-(--cor) text-(--cor)")} style={{ backgroundColor: "var(--panel)" }}>{marca}</span>}
+        {selo && <span title={selo.dica} className={cx(etiqueta, "right-2 tabular-nums", selo.cor)} style={{ backgroundColor: "var(--panel)" }}>{selo.texto}</span>}
+      </span>
+      <span className="flex w-full flex-1 flex-col gap-0.5 px-3 pt-2.5 pb-2.5">
+        <span className="truncate text-[13.5px] font-semibold">{nome}</span>
+        {detalhes}
+      </span>
+    </button>
+    {children}
+  </li>
+}
+
+export const GRADE_DE_FOTOS = "grid grid-cols-[repeat(auto-fill,minmax(15.5rem,1fr))] gap-3"
 
 export interface Cartao {
   chave: string

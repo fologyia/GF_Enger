@@ -18,7 +18,7 @@ const EXCLUIVEIS = new Set(["formula", "drawing", "section", "assembly", "beam"]
 export const podeExcluir = (tipo: string) => EXCLUIVEIS.has(tipo)
 
 export interface DocumentoParaApagar { id: string; nome: string; tipo: string; projeto_id: string }
-export interface ProjetoParaApagar { id: string; nome: string; documentos: unknown[] }
+export interface ProjetoParaApagar { id: string; nome: string; documentos: ArrayLike<unknown> }
 
 export function useApagarDocumento() {
   const consultas = useQueryClient()
@@ -52,7 +52,8 @@ export function useApagarProjeto() {
       estacao.abas.filter((a) => a.projetoId === projeto.id).forEach((a) => estacao.fecharAba(a.documentoId))
       if (useEstacao.getState().projetoId === projeto.id) {
         useEstacao.getState().abrirProjeto(null)
-        useEstacao.getState().irPara("overview")
+        // Na tela de uma área, a lista dos projetos continua ali.
+        if (!useEstacao.getState().modulo.startsWith("area:")) useEstacao.getState().irPara("overview")
       }
       consultas.removeQueries({ queryKey: ["projeto", projeto.id] })
       await consultas.invalidateQueries({ queryKey: ["projetos"] })

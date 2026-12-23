@@ -17,6 +17,11 @@ parte e os Cálculos chegando, o usuário pediu "um menu anterior ao programa", 
   aparece. O trilho mostra só os módulos da área; a busca procura em tudo e troca de área sozinha.
 - **A primeira tela da área abre a ferramenta com um clique**: as mais usadas em cartões e todas em
   colunas. "Mais usadas" conta neste navegador; antes de haver uso, valem as de sempre (`areas.ts`).
+- **Análise de peças e Estruturas metálicas começam pelos trabalhos guardados**, em cartões com foto
+  (`CartaoComFoto`), do último mexido para o primeiro, com o lugar de soltar os arquivos do SolidWorks em cima.
+  Em Estruturas o cartão é o projeto: a foto sai do 3D da própria estrutura, pintada pelo aproveitamento quando as
+  barras estão verificadas. Quem segue o passo a passo mostra as etapas feitas e a próxima; quem só tem um
+  cálculo avulso volta para ele. "Continuar" fica nas outras áreas e na entrada.
 - **Uma barra só no alto**: Início, área (com a troca ali mesmo), menus, projeto aberto, busca, tema,
   configurações e conta. Projetos, Bibliotecas e Documentação servem a todas e ficam no menu da área.
 - **A tela vai no endereço** (`#area:maquinas`, `#ferramenta:metalica/viga_de_piso`, `#formula:<doc>`).

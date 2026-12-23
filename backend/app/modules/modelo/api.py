@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Response
 
 from app.calculo import cenas, modelo_importacao, nucleo
 from app.modules.liberacao import RESPOSTA_DE_BLOQUEIO, exigir_modulo
-from app.modules.modelo import projeto_api
+from app.modules.modelo import estruturas_api, projeto_api
 from app.schemas.cenas import CenaEmJson, CenaParaVisualizar, PedidoDeFigura3D
 
 _MIME_WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -34,6 +34,9 @@ def memorial(pedido: PedidoDeFigura3D) -> Response:
         headers={"Content-Disposition": 'attachment; filename="modelo-3d.docx"'},
     )
 
+
+#: A lista dos projetos da área serve a qualquer módulo dela, e não só ao modelo.
+router_publico = estruturas_api.router
 
 router = APIRouter()
 router.include_router(_cenas)

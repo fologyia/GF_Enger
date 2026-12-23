@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next"
 
-import { CartaoDaSequencia } from "@/modules/modelo/Sequencia"
 import { useEstacao } from "@/stores/workspace"
 
 import { ehRecebidas, maisUsados } from "../areas"
@@ -8,9 +7,10 @@ import type { NomeDoDesenho } from "../desenhos"
 import { iconeDoModulo } from "@/layouts/NavegacaoDeModulos"
 import { Cartoes, Colunas, useFerramentas } from "../pecas"
 import { GrupoDasRecebidas, GruposDoModulo } from "./comuns"
+import { ProjetosDeEstrutura } from "./ProjetosDeEstrutura"
 import type { Casa } from "./tipos"
 
-const DESENHOS: Record<string, NomeDoDesenho> = {
+const DESENHOS: Partial<Record<string, NomeDoDesenho>> = {
   viga_de_piso: "viga", flambagem_colunas: "coluna", estruturas_aco: "trelica", ligacoes_estruturais: "ligacao", placa_de_base: "base",
   vento_nbr6123: "vento", contraventamento_estrutura: "contraventamento", lista_de_material: "lista", projeto_parafusos: "parafuso",
   estudo_secao: "secao", vigas_eixos: "trelica", vento_estrutura_aberta: "vento", plano_cargas: "viga", cargas_esqueleto: "viga",
@@ -27,12 +27,10 @@ export const Estruturas: Casa = ({ modulos, filtro }) => {
   const deSempre = DE_SEMPRE.map((id) => todas.find(({ f }) => f.id === id)?.item.chave ?? id)
   const destaques = maisUsados(todas, ({ item }) => item.chave, usos, deSempre, 6)
   return <>
-    {!filtro && <>
-      <CartaoDaSequencia />
-      <Cartoes titulo={t(destaques.some(({ item }) => usos[item.chave]) ? "area.mostUsed" : "area.start")} cartoes={destaques.map(({ m, f, item }) => ({
-        ...item, desenho: DESENHOS[f.id], Icone: iconeDoModulo(m), resumo: t(`area.card.${f.id}`, { defaultValue: "" }),
-      }))} />
-    </>}
+    <ProjetosDeEstrutura filtro={filtro} desenhos={DESENHOS} />
+    {!filtro && <Cartoes titulo={t(destaques.some(({ item }) => usos[item.chave]) ? "area.mostUsed" : "area.start")} cartoes={destaques.map(({ m, f, item }) => ({
+      ...item, desenho: DESENHOS[f.id], Icone: iconeDoModulo(m), resumo: t(`area.card.${f.id}`, { defaultValue: "" }),
+    }))} />}
     <Colunas>
       {modulos.map((m) => <GruposDoModulo key={m.id} modulo={m} filtro={filtro} porSecao={m.id === "metalica"} />)}
       <GrupoDasRecebidas modulos={modulos} filtro={filtro} />

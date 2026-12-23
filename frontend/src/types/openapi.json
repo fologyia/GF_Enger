@@ -9886,6 +9886,166 @@
         }
       }
     },
+    "/api/v1/modelo/structures": {
+      "get": {
+        "tags": [
+          "modelo estrutural"
+        ],
+        "summary": "Listar",
+        "description": "Os projetos com alguma coisa de estrutura, e os que ainda não têm nada, do último mexido para o primeiro.",
+        "operationId": "listar_api_v1_modelo_structures_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EstruturaNaLista"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Api V1 Modelo Structures Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "modelo estrutural"
+        ],
+        "summary": "Comecar",
+        "description": "O projeto nasce com a peça da macro dentro; se os arquivos não servirem, nada é criado.",
+        "operationId": "comecar_api_v1_modelo_structures_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_comecar_api_v1_modelo_structures_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VistaModelo"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/modelo/structures/{projeto_id}/picture": {
+      "get": {
+        "tags": [
+          "modelo estrutural"
+        ],
+        "summary": "Foto",
+        "description": "O 3D do modelo do projeto ou, sem ele, do último pórtico desenhado.",
+        "operationId": "foto_api_v1_modelo_structures__projeto_id__picture_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/jpeg": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/modelo/scenes/example": {
       "get": {
         "tags": [
@@ -20432,6 +20592,30 @@
           "arquivo"
         ],
         "title": "Body_camadas_do_dxf_api_v1_drawing_analysis_background_layers_post"
+      },
+      "Body_comecar_api_v1_modelo_structures_post": {
+        "properties": {
+          "arquivos": {
+            "items": {
+              "type": "string",
+              "contentMediaType": "application/octet-stream"
+            },
+            "type": "array",
+            "title": "Arquivos"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nome"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arquivos",
+          "nome"
+        ],
+        "title": "Body_comecar_api_v1_modelo_structures_post"
       },
       "Body_enviar_api_v1_part_analysis_files_post": {
         "properties": {
@@ -31929,6 +32113,57 @@
           "maximo"
         ],
         "title": "Estatistica"
+      },
+      "EstruturaNaLista": {
+        "properties": {
+          "projeto_id": {
+            "type": "string",
+            "title": "Projeto Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "atualizado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Atualizado Em"
+          },
+          "documentos": {
+            "type": "integer",
+            "title": "Documentos"
+          },
+          "foto": {
+            "type": "string",
+            "title": "Foto"
+          },
+          "na_sequencia": {
+            "type": "boolean",
+            "title": "Na Sequencia"
+          },
+          "ultimo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentoRecente"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "projeto_id",
+          "nome",
+          "atualizado_em",
+          "documentos",
+          "foto",
+          "na_sequencia",
+          "ultimo"
+        ],
+        "title": "EstruturaNaLista",
+        "description": "Um projeto na tela da área de estruturas metálicas."
       },
       "EstudoDoEvento": {
         "properties": {
@@ -52298,6 +52533,28 @@
           "total": {
             "type": "integer",
             "title": "Total"
+          },
+          "atende": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atende"
+          },
+          "uso": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uso"
           }
         },
         "type": "object",

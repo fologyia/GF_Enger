@@ -28,7 +28,7 @@ _COM_REGISTRO = (
 )
 
 
-def _donos(acesso: AcessoAosModulos) -> dict[str, tuple[str, str]]:
+def donos_dos_tipos(acesso: AcessoAosModulos) -> dict[str, tuple[str, str]]:
     """Tipo de documento → módulo e ferramenta. A seção é do módulo de engenharia, e não da biblioteca."""
     return {
         tipo: (m.id, f.id)
@@ -44,7 +44,7 @@ def _dono(donos: dict[str, tuple[str, str]], tipo: str, modo: str | None, parte:
     return _DA_PARTE.get(parte or "", _MONTADOR)
 
 
-def _vereditos(banco: Session, docs: Sequence[tuple[str, int]]) -> dict[tuple[str, int], tuple[bool | None, float | None]]:
+def vereditos_de(banco: Session, docs: Sequence[tuple[str, int]]) -> dict[tuple[str, int], tuple[bool | None, float | None]]:
     """O veredito de cada documento na versão atual: o do registro do projeto ou o gravado com ele."""
     if not docs:
         return {}
@@ -82,7 +82,7 @@ def listar(
     banco: Session, conta: t.Usuario, acesso: AcessoAosModulos, *,
     area: AreaDeTrabalho | None, projeto_id: str | None, limite: int,
 ) -> list[DocumentoRecente]:
-    donos = _donos(acesso)
+    donos = donos_dos_tipos(acesso)
     areas = {m.id: m.areas for m in acesso.catalogo if acesso.motivo(m.id) is None}
     d = t.Documento
 
@@ -104,7 +104,7 @@ def listar(
             achados.append((linha, dono))
             if len(achados) == limite:
                 break
-    vereditos = _vereditos(banco, [(linha[0], linha[4]) for linha, _ in achados])
+    vereditos = vereditos_de(banco, [(linha[0], linha[4]) for linha, _ in achados])
     saida = []
     for (id_, projeto, tipo, nome, versao, criado, atualizado, do_projeto, _, _), (modulo, ferramenta) in achados:
         atende, uso = vereditos.get((id_, versao), (None, None))
