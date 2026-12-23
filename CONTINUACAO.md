@@ -2175,7 +2175,7 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
 - Validação, num contêiner Linux: 1.858 testes do Studio no backend passaram (1 pulado) e 81 falharam, os mesmos 81 da versão
   anterior ali (comparam a imagem ou a última casa com o que foi gerado no Windows); 592 unitários, typecheck, build e 147
   e2e. A pasta `tests`, do original, não foi repetida: o núcleo não mudou.
-- Falta publicar na VPS: a chave dela só existe no computador do usuário (`scripts/atualizar_vps.ps1`).
+- Publicado na VPS com a 11.48, release `r1798047266172` (a chave dela só existe no computador do usuário).
 
 ### 11.48. Análise de peças: módulo e tela próprios (23/12/2026)
 
@@ -2194,3 +2194,4 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
 - **Validação, já com a 11.47 junta:** servidor 7.829 testes, unidade 605 e telas 148, sem falha; `ruff`, `mypy`,
   tipos e build limpos. O teste do polígono livre falhava uma vez em doze por medir o desenho no meio da troca; agora
   espera, e passou em vinte repetições.
+- **No ar** em 23/12/2026: `main` e VPS no commit `6c26dce`, release `r1798047266172`.
