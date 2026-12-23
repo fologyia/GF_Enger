@@ -1470,7 +1470,7 @@ def gerar_relatorio_industrial_pdf(
         topMargin=18 * mm,
         bottomMargin=17 * mm,
         title=str(metadata["titulo"]),
-        author=_texto(metadata["responsavel"], "Mecânica Toolkit"),
+        author=_texto(metadata["responsavel"], "GBEnger Studio"),
         subject="Memorial de cálculo de projeto industrial",
     )
     base = getSampleStyleSheet()

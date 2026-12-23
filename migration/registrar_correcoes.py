@@ -24,8 +24,12 @@ PATCHES = RAIZ / "migration" / "correcoes"
 
 #: Que defeito de ``documentation/defeitos_encontrados.md`` cada arquivo corrige.
 DEFEITOS = {
-    "core/esforcos_modelo.py": [13],
+    "core/esforcos_modelo.py": [13, 16],
     "core/project_report.py": [15],
+    "core/memorial_word.py": [15],
+    "core/fatigue_report.py": [15],
+    "core/degrau_relatorio.py": [15],
+    "core/exportacao_cargas.py": [15],
     "core/montador.py": [2, 3, 9],
     "core/montador_registro.py": [5, 6],
     "core/montador_casos.py": [5],
@@ -34,15 +38,21 @@ DEFEITOS = {
     "core/memorial_estrutura.py": [11, 12],
     "core/leitura_do_modelo.py": [14],
     "macros_solidworks/exportar_lista_de_corte.bas": [14],
+    "macros_solidworks/exportar_casos_de_carga.bas": [17],
 }
 
 #: Quando o usuário autorizou cada correção (as que não estão aqui: 06/12/2026).
 AUTORIZADO_EM = {
     "core/esforcos_modelo.py": "2026-12-22",
     "core/project_report.py": "2026-12-22",
+    "core/memorial_word.py": "2026-12-22",
+    "core/fatigue_report.py": "2026-12-22",
+    "core/degrau_relatorio.py": "2026-12-22",
+    "core/exportacao_cargas.py": "2026-12-22",
     "core/memorial_estrutura.py": "2026-12-15",
     "core/leitura_do_modelo.py": "2026-12-22",
     "macros_solidworks/exportar_lista_de_corte.bas": "2026-12-22",
+    "macros_solidworks/exportar_casos_de_carga.bas": "2026-12-22",
 }
 
 

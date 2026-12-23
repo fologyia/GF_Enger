@@ -11,14 +11,45 @@
       "patch": "migration/correcoes/core__analise_desenho.py.patch"
     },
     {
+      "arquivo": "core/degrau_relatorio.py",
+      "defeitos": [
+        15
+      ],
+      "autorizado_em": "2026-12-22",
+      "sha256_original": "2c5348f2a8de03e1ea683bd454aa5e8f5b285df4705b7403d8666e416c9a40be",
+      "sha256_corrigido": "2d8394eff5eb5de503d29f30978ba450a2134e7c86f73f895b75ad8512f54b74",
+      "patch": "migration/correcoes/core__degrau_relatorio.py.patch"
+    },
+    {
       "arquivo": "core/esforcos_modelo.py",
       "defeitos": [
-        13
+        13,
+        16
       ],
       "autorizado_em": "2026-12-22",
       "sha256_original": "ce5332765c1d4b68efc77800fddfd8f5f249994eb0b62a62edac629aa883a415",
-      "sha256_corrigido": "2882b1f2f1b5769695a33aa64893eca1478988e369b9679b8fbf1847ee75e882",
+      "sha256_corrigido": "820ee354c4e956ebef9cc4140fedb0ac48cf5b4d929d0fee0992d7ed969b5bf2",
       "patch": "migration/correcoes/core__esforcos_modelo.py.patch"
+    },
+    {
+      "arquivo": "core/exportacao_cargas.py",
+      "defeitos": [
+        15
+      ],
+      "autorizado_em": "2026-12-22",
+      "sha256_original": "f257bfb18b108aca1050d867cacfb996864cb948dbb1e68fa5262a69a73d87a6",
+      "sha256_corrigido": "2c5b26688e29dab51769557081b05649c1586272fc5a6eb56ebbb4fe3de64e89",
+      "patch": "migration/correcoes/core__exportacao_cargas.py.patch"
+    },
+    {
+      "arquivo": "core/fatigue_report.py",
+      "defeitos": [
+        15
+      ],
+      "autorizado_em": "2026-12-22",
+      "sha256_original": "b35a02804dfc3b621595b6a4447e9e2ba05b7c97f069ef37d8372ad4215c9b50",
+      "sha256_corrigido": "04f29323a9f8780985dc598ef7cf16de2084016f3ff360abb3b37c19fe9f2daf",
+      "patch": "migration/correcoes/core__fatigue_report.py.patch"
     },
     {
       "arquivo": "core/leitura_do_modelo.py",
@@ -40,6 +71,16 @@
       "sha256_original": "365fd9d64628b0f615a59b15485655c7385832b6678797a6006425d4e9060043",
       "sha256_corrigido": "e0ab4aa6dbadf9e84cb821f7d35a0c034a8dd5bfe7f6e7b204f39352d77cfd92",
       "patch": "migration/correcoes/core__memorial_estrutura.py.patch"
+    },
+    {
+      "arquivo": "core/memorial_word.py",
+      "defeitos": [
+        15
+      ],
+      "autorizado_em": "2026-12-22",
+      "sha256_original": "eaa4cb13d4bcea81d762e8d17809073d9d6765c18d6d2a23b60fae54246308cd",
+      "sha256_corrigido": "49d85287258bba5037a6904d5b1ad34a27b7cdb1d9dea72f84461f93190b0efc",
+      "patch": "migration/correcoes/core__memorial_word.py.patch"
     },
     {
       "arquivo": "core/montador.py",
@@ -91,8 +132,18 @@
       ],
       "autorizado_em": "2026-12-22",
       "sha256_original": "9a43a1a9ed90026c0d8fd4406759ce6789481f17243a7a774782f3f5570370f3",
-      "sha256_corrigido": "b608228f15d471878012f840f07b2ec5c129d94617a23e7d81069ffef9257b8f",
+      "sha256_corrigido": "7390b171614e753358c6a2e3d737d473ca1b7b0c4f28f878b57a5cb755e50581",
       "patch": "migration/correcoes/core__project_report.py.patch"
+    },
+    {
+      "arquivo": "macros_solidworks/exportar_casos_de_carga.bas",
+      "defeitos": [
+        17
+      ],
+      "autorizado_em": "2026-12-22",
+      "sha256_original": "2385867a64088623224f77825184784877eb0b918ab8d8cae8927a8de64d7639",
+      "sha256_corrigido": "d5c54b583a0ca0050eb1279b9a367dc8eb22be971ada7f6e5fffd92c42476015",
+      "patch": "migration/correcoes/macros_solidworks__exportar_casos_de_carga.bas.patch"
     },
     {
       "arquivo": "macros_solidworks/exportar_lista_de_corte.bas",

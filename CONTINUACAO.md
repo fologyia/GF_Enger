@@ -172,9 +172,9 @@ VIRTUAL_ENV=../legacy-venv uv pip install -r ../engenering/requirements.txt -r .
 - Gravar só posições não muda a assinatura (`rg.assinatura` ignora x e y). Então não refaça conta
   depois de salvar.
 
-## 7. Defeitos achados no original (corrigidos com autorização: 1 a 9 em 06/12/2026, 10 em 10/12/2026, 11 e 12 em 15/12/2026, 13 a 15 em 22/12/2026; o 16 está aberto)
+## 7. Defeitos achados no original (corrigidos com autorização: 1 a 9 em 06/12/2026, 10 em 10/12/2026, 11 e 12 em 15/12/2026, 13 a 17 em 22/12/2026)
 
-Os 16 defeitos e onde cada correção está ficam em `documentation/defeitos_encontrados.md`. Os
+Os 17 defeitos e onde cada correção está ficam em `documentation/defeitos_encontrados.md`. Os
 testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`. Resumo:
 
 1. "O que mais pesa" ignorava os casos de carga: o Studio recalcula sem o cache da tela.
@@ -199,12 +199,11 @@ testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`. Resumo:
     primeiro em kg/m, e massa longe de qualquer bitola fica sem perfil.
 14. A macro da lista de corte (v8) parava em peça com membro estrutural e media errado pilar H de mesa larga
     e chapa girada: a v10 corrige, e `core/leitura_do_modelo.py` espera a v10.
-15. O cabeçalho do memorial trazia "MECÂNICA TOOLKIT": agora "GBEnger Studio" (`core/project_report.py`).
-
-Em aberto, à espera de autorização:
-
-16. Perfis I e W sem as aspas (`I 6 x 18,6`, `W 8 x 22,5`) saem com o peso e a seção de outra bitola. Achado
-    em 22/12/2026.
+15. O memorial e os outros relatórios traziam "Mecânica Toolkit": agora "GBEnger Studio".
+16. Perfis I e W sem as aspas (`I 6 x 18,6`, `W 8 x 22,5`) saíam com o peso e a seção de outra bitola:
+    `core/esforcos_modelo.py` separa o kg/m brasileiro do lb/ft americano.
+17. A macro dos casos de carga (v18) terminava sem as forças das vigas no SOLIDWORKS 2026: a v20 lê o resultado
+    gravado pelo cálculo e confere cada elemento. Ainda não rodou dentro do SolidWorks.
 
 Defeitos novos voltam à regra 3: registrar e esperar autorização.
 
@@ -2090,15 +2089,34 @@ Pedido do usuário depois da 11.42 ("pode fazer tudo e subir pra main e VPS").
   os dados atuais; as do módulo Modelo não entram se a conta não tem o módulo.
 - **Perfil U sem aspas (defeito 13)** e **cabeçalho "GBEnger Studio" (defeito 15)** corrigidos no núcleo, com autorização. No
   Word, a marca é trocada em `memoriais._com_a_marca`. Comparados 11.238 nomes de perfil antes e depois: só mudaram os U.
-- **Em aberto:** defeito 16 (I e W sem aspas) e o nome antigo nos outros relatórios (fadiga, degraus, cargas e elementos
-  finitos), à espera de autorização.
+- O defeito 16 (I e W sem aspas) e o nome antigo nos outros relatórios ficaram para a 11.44.
 - Testes: `tests_studio/plataforma/test_pacote_de_entrega.py`, `test_correcoes_do_nucleo.py` e o e2e
   `registros-e-memoriais`.
 - Validação: 7.716 testes de backend (4 pulados), 342 unitários, typecheck, build e 133 e2e.
 - Publicado na VPS: release `r1797966996207` (commit `e86946b`), serviço ativo, projetos protegidos (401), 2 projetos
   e 8 documentos mantidos. Backup em `/var/backups/gbenger/r1797966996207/dados.tar.gz`.
 
-### 11.44. Tela de entrada, croquis novos e Cálculos (22/12/2026)
+### 11.44. Macro v20 dos casos, perfis I e W sem aspas e nome antigo (22/12/2026)
+
+Pedido do usuário depois da 11.43 ("Pode subir tudo pra vps e main com as correções e macros mais novas").
+
+- **Macro dos casos v20 (defeito 17):** o botão "Baixar macro de casos" entrega a v20 no lugar da v18. Os esforços vêm do
+  resultado que o cálculo grava em cada caso e só valem se fecharem com as reações; cada elemento é conferido com os
+  deslocamentos. No fim ela diz se as contas fecham e monta a pasta `<estudo>-para-conferir`, que não vai para o programa (a
+  etapa "Rodar no SolidWorks" avisa). A macro da lista de corte já era a v10.
+- **A v20 ainda não rodou dentro do SolidWorks:** passou em 26 cenas de bancada, com os resultados reais do teste01
+  (SOLIDWORKS 2026 SP3.2). Falta a rodada do usuário no estudo da mesa; o formato do resultado no 2024 não foi visto.
+- **Perfis I e W sem aspas (defeito 16):** `W 8 x 22,5` e `I 6 x 18,6` saem com a bitola certa. Massa que não é de nenhuma
+  bitola fica sem perfil. `W 8 x 15` é kg/m e `W8X15`, como o americano escreve, é lb/ft. Comparados 11.238 nomes antes e
+  depois: 3.177 mudaram, todos de I, W, HP e S; 60 trocaram de bitola e os outros eram massas que não existem.
+- **Nome antigo (defeito 15):** fadiga, degraus, cargas, elementos finitos e o autor dos arquivos sem responsável trazem
+  "GBEnger Studio". O memorial em Word não precisa mais da troca que o Studio fazia depois de gerar.
+- Testes: `tests_studio/test_correcoes_do_nucleo.py` (defeitos 15, 16 e 17) e `tests/test_malha_do_modelo.py`.
+- Validação: 7.745 testes de backend (4 pulados), 342 unitários, typecheck, build e 133 e2e.
+- Publicado na VPS: release `r1797989049192` (commit `1d259db`), serviço ativo, projetos protegidos (401), 2 projetos
+  e 10 documentos mantidos. Backup em `/var/backups/gbenger/r1797989049192/dados.tar.gz`.
+
+### 11.45. Tela de entrada, croquis novos e Cálculos (22/12/2026)
 
 - **Entrada por áreas** (ADR 0011): o programa começa nos retângulos, e cada área tem a primeira tela dela.
 - **Croquis.** Os 69 casos de Cálculo de peças são desenhados no frontend (`modules/maquinas/croquis/`), com o kit

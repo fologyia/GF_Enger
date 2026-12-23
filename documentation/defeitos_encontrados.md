@@ -99,11 +99,30 @@ original: as correções só mudam os casos descritos abaixo.
     foram vistos na simulação.
 15. **O memorial saía com o nome do programa antigo no cabeçalho.** O PDF trazia "MECÂNICA TOOLKIT |
     MEMORIAL DE CÁLCULO". **Corrigido** em 22/12/2026, com autorização (`core/project_report.py`): "GBEnger
-    Studio | MEMORIAL DE CÁLCULO". No Word, a troca é feita pelo Studio depois de gerar
-    (`app/calculo/memoriais.py`), sem mexer em `core/memorial_word.py`. O nome antigo continua no autor do PDF
-    sem responsável e nos relatórios de fadiga, de degraus, de cargas e dos estudos por elementos finitos.
+    Studio | MEMORIAL DE CÁLCULO". O Word, o autor dos arquivos sem responsável e os relatórios de fadiga, de
+    degraus, de cargas e dos estudos por elementos finitos foram trocados no mesmo dia, com nova autorização
+    (`core/memorial_word.py`, `core/fatigue_report.py`, `core/degrau_relatorio.py`,
+    `core/exportacao_cargas.py`). Sem acento ("Mecanica Toolkit") o nome fica: é a marca dos arquivos trocados
+    com as macros e com o programa antigo.
 16. **Perfis I e W sem as aspas têm o mesmo problema do 13.** `I 6 x 18,6` vira `I 6" x 22,00`,
     `W 8 x 22,5` vira `W 200 x 31,3` e `W 8 x 31,3` vira `W 200 x 46,1 (H)`: o peso sai maior e, se a barra for
-    verificada com esse perfil, a resistência também. **Aberto:** achado em 22/12/2026, espera autorização. No W
-    a massa pode ser mesmo lb/ft (`W8X31` do SolidWorks é o W 200 x 46,1), então a correção precisa separar os
-    dois casos.
+    verificada com esse perfil, a resistência também. **Corrigido** em 22/12/2026, com autorização
+    (`_w_ou_hp_pela_altura_e_massa` e `_u_ou_i_pela_altura_e_massa`). O I segue a regra do U (kg/m e, se nenhuma
+    bitola bater, lb/ft). No W e no HP em polegadas, a massa com casa decimal é kg/m; a inteira pode ser kg/m
+    (`W 8 x 59`) ou lb/ft (`W8X31`, o W 200 x 46,1), e vale a que bate com uma bitola. Seis números existem nas
+    duas tabelas (`W 8 x 15`, `W 18 x 60`…): o nome escrito como o americano (`W8X15`) é lb/ft; os outros são
+    kg/m. Massa que não é de nenhuma bitola fica sem perfil (`W10X33`, `W 200 x 500`), em vez de receber a
+    vizinha. As 114 bitolas de W, HP e I foram conferidas em todas as escritas. Ficou como era: com as aspas, o W
+    muito pesado (`W 12" x 158`) não é achado, porque a altura real passa da nominal; e o C americano sem par no
+    catálogo ainda recebe a bitola mais próxima.
+17. **A macro dos casos de carga (v18) dizia que terminou bem mesmo sem as forças das vigas.** No SOLIDWORKS 2026
+    SP3.2 a API do Simulation não separa as vigas: repete os esforços de uma viga só ou devolve o código 6. A
+    macro terminava com as reações e sem os `-forcas.csv`, e o usuário tinha de listar as forças à mão, caso a
+    caso. **Corrigido na macro** (`macros_solidworks/exportar_casos_de_carga.bas`, v20, com autorização em
+    22/12/2026): os esforços vêm do resultado que o cálculo grava em cada `Primary Load Case n` (fluxo STE do
+    `.CWR`) e só valem se fecharem com as reações que a API dá naquele caso; cada elemento é conferido com os
+    deslocamentos (LCD). Sem o arquivo, ou se ele não fechar, a macro tenta a API como antes, recusa viga
+    repetida e diz por que faltou. A pasta `<estudo>-para-conferir` traz o necessário para refazer a conta fora
+    do SolidWorks e não vai para o programa. Conferida em 26 cenas de bancada com os resultados reais do modelo
+    teste01 (1.274 elementos fecham). **Ainda não rodou dentro do SolidWorks**, e o formato do resultado no
+    SOLIDWORKS 2024 não foi visto: lá, se for outro, vale o caminho da API.

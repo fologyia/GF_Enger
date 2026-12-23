@@ -216,6 +216,64 @@ def test_defeito_13_perfil_u_sem_as_aspas(nome: str, perfil: str | None) -> None
     assert conhecido is None or conhecido.nome == perfil
 
 
+def test_defeito_16_perfis_i_e_w_sem_as_aspas() -> None:
+    """`W 8 x 22,5` saía como `W 200 x 31,3`: um perfil mais resistente que o da peça."""
+    from core import esforcos_modelo as em
+    from core import section_catalog as sc
+
+    polegadas = {"150": 6, "200": 8, "250": 10, "310": 12, "360": 14, "410": 16, "460": 18, "530": 21, "610": 24}
+    vistas = 0
+    for nome, perfil in sc.listar_perfis().items():
+        familia = nome.split()[0]
+        if familia not in ("W", "HP", "I"):
+            continue
+        vistas += 1
+        altura = nome.split()[1].rstrip('"')
+        massa = f"{perfil.massa_kg_m:g}".replace(".", ",")
+        pol = altura if familia == "I" else polegadas[altura]
+        escritas = [f"{familia} {pol} x {massa}", f"{familia}{pol}x{massa}", f"Viga-3({familia} {pol} x {massa}[2])"]
+        if familia != "I":
+            escritas += [f"{familia} {altura} x {massa}", f"{familia}{altura}X{massa}"]
+        assert {q: em.perfil_do_nome(q) for q in escritas} == dict.fromkeys(escritas, nome)
+    assert vistas == 114
+
+
+@pytest.mark.parametrize(("nome", "perfil"), [
+    # O número americano (lb/ft) continua valendo quando é de uma bitola do catálogo.
+    ("W8X31", "W 200 x 46,1 (H)"), ("W 8 x 31", "W 200 x 46,1 (H)"), ("W14X38", "W 360 x 58"), ("W6X8.5", "W 150 x 13,0"),
+    ("HP12X53", "HP 310 x 79,0 (H)"), ("S6X12.5", 'I 6" x 18,60'), ("I 5 x 10", 'I 5" x 14,88'),
+    # Os números que as duas tabelas têm: o jeito de escrever diz qual é.
+    ("W8X15", "W 200 x 22,5"), ("W 8 x 15", "W 200 x 15,0"), ("W18X60", "W 460 x 89,0"), ("W 18 x 60", "W 460 x 60,0"),
+    ("W18X97", None),
+    # O kg/m arredondado, e o que não é de nenhuma bitola: não chuta.
+    ("W 8 x 36", "W 200 x 35,9 (H)"), ("W 16 x 46", "W 410 x 46,1"), ("W14X39", "W 360 x 39,0"),
+    ("W 10 x 33", None), ("W14X90", None), ("W 200 x 500", None), ("W 250 x 60", None), ("I 100 x 50 x 5", None),
+    ("S6X17.25", None),
+])
+def test_defeito_16_a_unidade_que_nao_esta_escrita(nome: str, perfil: str | None) -> None:
+    from core import esforcos_modelo as em
+
+    assert em.perfil_do_nome(nome) == perfil
+
+
+def test_defeito_15_nenhum_relatorio_com_o_nome_antigo() -> None:
+    """Sem acento o nome fica: é a marca dos arquivos trocados com o programa antigo e com as macros."""
+    antigos = [f"{arquivo.name}:{i}" for arquivo in sorted((RAIZ / "backend/core").glob("*.py"))
+               for i, linha in enumerate(arquivo.read_text(encoding="utf-8").splitlines(), 1)
+               if "mecânica toolkit" in linha.lower()]
+    assert antigos == []
+
+
+def test_defeito_17_a_tela_baixa_as_macros_novas(cliente: TestClient) -> None:
+    """O texto sai como a bancada o conferiu: ASCII e com o fim de linha do Windows, para colar no VBA."""
+    for tipo, nome, versao in (("casos", "exportar_casos_de_carga.bas", "v20"), ("lista", "exportar_lista_de_corte.bas", "v10")):
+        resposta = cliente.get(f"/api/v1/modelo/macros/{tipo}")
+        assert resposta.status_code == 200 and nome in resposta.headers["content-disposition"]
+        texto = resposta.content.decode("ascii")
+        assert f'VERSAO_DA_MACRO As String = "{versao}"' in texto
+        assert texto.count("\n") == texto.count("\r\n") > 1000
+
+
 @pytest.mark.parametrize("arquivo", json.loads((RAIZ / "migration/correcoes.json").read_text(encoding="utf-8"))["correcoes"],
                          ids=lambda c: c["arquivo"])
 def test_cada_correcao_tem_patch_e_defeito_registrado(arquivo: dict) -> None:
