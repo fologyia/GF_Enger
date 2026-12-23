@@ -129,6 +129,32 @@ const DESENHOS = {
   juntas: () => <>
     <Disco c={[100, 55]} r={48} furo={17} e={1.9} /><Circ c={[100, 55]} r={33} cor={FINO} e={1.1} traco={EIXO} /><Circ c={[100, 55]} r={22} cor={FINO} e={1.2} />{cada(naVolta(8, [100, 55], 33, 22.5), (c) => <><Corpo d={poligono(naVolta(6, c, 7.4))} cor={COR} e={1.5} quanto={34} /><Circ c={c} r={3.6} cor={COR} e={1.1} /></>)}
   </>,
+  /** Tensão por deformação: o trecho reto, o escoamento e a ruptura. */
+  material: () => <>
+    <path d="M36,96L58,40C64,36 72,41 82,38C112,16 142,18 168,34V96Z" fill={fundo(COR, 14)} /><Traco d="M36,8V96H186" e={1.8} /><Reta de={[36, 40]} ate={[58, 40]} cor="var(--muted)" e={1.2} traco="5 4" />
+    <Traco d="M36,96L58,40C64,36 72,41 82,38C112,16 142,18 168,34" cor={COR} e={2.8} /><Circ c={[58, 40]} r={4.4} cor={PAPEL} e={2} cheio="var(--text)" /><Traco d="M163,29l10,10M173,29l-10,10" cor={CARGA} e={2.2} />
+  </>,
+  blocos: () => <>
+    <Traco d="M66,30H84V55H100" cor={COR} e={2} /><Traco d="M66,82H84V55" cor={COR} e={2} /><Traco d="M144,55H160" cor={COR} e={2} />{cada([30, 82], (y) => <Caixa x={18} y={y - 15} w={48} h={30} raio={5} e={1.7} />)}<Caixa x={98} y={36} w={46} h={38} raio={5} cor={COR} e={2} quanto={26} />
+    {cada([30, 82], (y) => <><Reta de={[27, y]} ate={[52, y]} cor={FINO} e={2.8} /><Circ c={[66, y]} r={3.6} cor={COR} e={1.6} cheio={PAPEL} /></>)}<Circ c={[98, 55]} r={3.6} cor={COR} e={1.6} cheio={PAPEL} /><Circ c={[144, 55]} r={3.6} cor={COR} e={1.6} cheio={PAPEL} /><Circ c={[171, 55]} r={11} e={1.8} /><Traco d="M166,55l4,4l7,-8" cor={COR} e={2.2} />
+  </>,
+  norma: () => <>
+    <Corpo d="M62,14H132V104H62Z" e={1.5} quanto={10} /><Corpo d="M54,6H124V96H54Z" e={1.8} />{cada([20, 28], (y, i) => <Reta de={[66, y]} ate={[[112, 96][i]!, y]} cor={COR} e={3.4} />)}{cada([44, 54, 64, 74, 84], (y, i) => <Reta de={[66, y]} ate={[[112, 106, 112, 100, 90][i]!, y]} cor={FINO} e={2.4} />)}
+    <Circ c={[138, 78]} r={17} cor={COR} e={2.2} cheio={PAPEL} /><Traco d="M130,78l6,6l11,-13" cor={COR} e={2.8} />
+  </>,
+  guia: () => <>
+    <Corpo d="M100,20C82,8 54,8 30,14V94C54,88 82,88 100,100Z" e={1.8} /><Corpo d="M100,20C118,8 146,8 170,14V94C146,88 118,88 100,100Z" e={1.8} />{cada([32, 44, 56, 68], (y) => <Traco d={`M44,${y - 4}C58,${y - 6} 74,${y - 4} 88,${y + 2}`} cor={FINO} e={2.4} />)}
+    <Traco d="M114,72L128,40L142,56L158,26" cor={COR} e={2.6} />{cada([[114, 72], [128, 40], [142, 56], [158, 26]] as Ponto[], (c) => <Circ c={c} r={3.4} cor={COR} e={1.6} cheio={PAPEL} />)}
+  </>,
+  unidades: () => <>
+    <Caixa x={18} y={18} w={164} h={28} raio={3} e={1.8} /><Caixa x={18} y={64} w={164} h={28} raio={3} cor={COR} e={1.8} quanto={22} />{cada(serie(16), (i) => <Reta de={[25 + i * 10, 46]} ate={[25 + i * 10, i % 5 ? 39 : 32]} cor={FINO} e={1.4} />)}{cada(serie(7), (i) => <Reta de={[25 + i * 25.4, 64]} ate={[25 + i * 25.4, i % 2 ? 72 : 78]} cor={COR} e={1.5} />)}
+    <Reta de={[125, 8]} ate={[125, 102]} cor={CARGA} e={1.6} traco="5 4" />
+  </>,
+  /** A chapa do lote, com a etiqueta do certificado. */
+  lote: () => <>
+    {cada([0, 9, 18], (d) => <Corpo d={`M22,${74 - d}L76,${46 - d}H168L114,${74 - d}Z`} e={1.6} quanto={14} />)}<Traco d="M128,42C140,30 142,26 146,22" e={1.6} /><Corpo d="M136,10L146,2H184V36H146L136,28Z" cor={COR} e={1.9} quanto={24} /><Circ c={[145, 19]} r={3} cor={COR} e={1.5} cheio={PAPEL} />{cada([12, 20, 28], (y) => <Reta de={[154, y]} ate={[y === 28 ? 168 : 176, y]} cor={COR} e={2} />)}
+    <Seta de={[68, 104]} ate={[68, 78]} cor={AZUL} e={2} />
+  </>,
 } satisfies Record<string, () => ReactNode>
 export type NomeDoDesenho = keyof typeof DESENHOS
 

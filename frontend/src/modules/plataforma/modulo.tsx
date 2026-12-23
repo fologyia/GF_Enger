@@ -1,7 +1,6 @@
 import { CentroDaAdministracao } from "@/modules/contas/Administracao"
 import { CentroDaConta } from "@/modules/contas/Conta"
 import { DocumentacaoDoProjeto } from "@/modules/documentacao/Documentacao"
-import { CentroDaBiblioteca } from "@/modules/library/Biblioteca"
 import { CentroDaVisaoGeral } from "@/modules/overview/VisaoGeral"
 import type { TelaDaFerramenta } from "@/modules/registro"
 import { CentroDaSecao } from "@/modules/secao/CentroDaSecao"
@@ -16,6 +15,8 @@ import { CentroDoPainel } from "./ResumoDoProjeto"
 import { CentroDosCalculosExternos } from "./CalculosExternos"
 import { CentroDaValidacao, CentroDoRoteiro, CentroDosVinculos } from "./PainelDoProjeto"
 
+import { CentroDosBlocos } from "./bibliotecas/Blocos"
+import { InicioDasBibliotecas } from "./bibliotecas/InicioDasBibliotecas"
 import { CentroDoAssistente } from "./bibliotecas/Assistente"
 import { CentroDosMateriais, CentroDosPerfis } from "./bibliotecas/Catalogos"
 import { CentroDoConversor } from "./bibliotecas/Conversor"
@@ -26,14 +27,17 @@ import { CentroDasNormas } from "./bibliotecas/Normas"
 /** A tabela é um documento, com aba e menus dela, e aparece dentro da página do projeto. */
 const VariaveisDoProjeto = () => <MolduraDoProjeto titulo="projectPage.variables" solta>{() => <CentroDasVariaveis />}</MolduraDoProjeto>
 
+/** As bibliotecas usam a largura toda, com o menu delas ao lado. */
+const PAGINA = { inteira: true, semTrilho: true } as const
+
 export const telas = {
-  catalogo_perfis: { centro: CentroDosPerfis },
-  catalogo_materiais: { centro: CentroDosMateriais },
-  materiais_tecnicos: { centro: CentroDosMateriaisDoProjeto },
-  guia_geral: { centro: CentroDoGuia },
-  assistente_projeto: { centro: CentroDoAssistente },
-  normas_tecnicas: { centro: CentroDasNormas },
-  conversor_unidades: { centro: CentroDoConversor },
+  catalogo_perfis: { centro: CentroDosPerfis, ...PAGINA },
+  catalogo_materiais: { centro: CentroDosMateriais, ...PAGINA },
+  materiais_tecnicos: { centro: CentroDosMateriaisDoProjeto, ...PAGINA },
+  guia_geral: { centro: CentroDoGuia, ...PAGINA },
+  assistente_projeto: { centro: CentroDoAssistente, ...PAGINA },
+  normas_tecnicas: { centro: CentroDasNormas, ...PAGINA },
+  conversor_unidades: { centro: CentroDoConversor, ...PAGINA },
   gestao_projetos: { centro: CentroDosDados, doProjeto: true },
   planejamento: { de: "gestao_projetos", centro: CentroDoPlanejamento, doProjeto: true },
   tarefas: { de: "gestao_projetos", centro: CentroDasTarefas, doProjeto: true },
@@ -46,7 +50,8 @@ export const telas = {
   central_validacao: { centro: CentroDaValidacao, doProjeto: true },
   calculos_manuais: { centro: CentroDosCalculosExternos, doProjeto: true },
   inicio: { vista: "overview", centro: CentroDaVisaoGeral, doProjeto: true },
-  biblioteca_de_blocos: { vista: "library", centro: CentroDaBiblioteca },
+  bibliotecas: { vista: "library", de: "biblioteca_de_blocos", centro: InicioDasBibliotecas, ...PAGINA },
+  biblioteca_de_blocos: { centro: CentroDosBlocos, ...PAGINA },
   documentacao: { vista: "documentation", centro: DocumentacaoDoProjeto, doProjeto: true },
   central_relatorios: { centro: DocumentacaoDoProjeto, doProjeto: true },
   configuracoes: { vista: "settings", centro: CentroDeConfiguracoes },

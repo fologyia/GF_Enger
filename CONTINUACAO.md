@@ -2256,3 +2256,19 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
 - **Validação:** unidade 614 e telas 152, sem falha; tipos e build limpos; o servidor não mudou. Testes novos em `tests/unit/projetos.test.ts` e `tests/e2e/pagina-do-projeto.spec.ts`.
   Conferido no navegador em 1920×1080 e 2560×1440, claro e escuro.
 - **No ar** em 23/12/2026: `main` e VPS no commit `ecacb08`, release `r1798064136445`.
+
+### 11.52. Bibliotecas refeitas (23/12/2026)
+
+- **Pedido do usuário:** Bibliotecas no mesmo estilo de Projetos e Documentação (11.51).
+- **Moldura** (`plataforma/bibliotecas/Moldura.tsx`): menu lateral com as nove bibliotecas em três grupos, em todas elas;
+  lista de um lado e ficha do outro (`ListaEFicha`). Os itens do menu são os mesmos da página do projeto (`ItemDoMenu`).
+- **Entrada** (`InicioDasBibliotecas.tsx`): cartões com desenho (seis novos em `inicio/desenhos.tsx`) e uma busca só, que acha
+  perfil, material, norma, bloco, modelo e capítulo do guia, e abre já no item.
+- **Catálogos:** tabela inteira, com ordem por coluna (sem o valor fica no fim) e a ficha com o desenho ao lado. Alongamento 0
+  no catálogo quer dizer "não informado" e aparece como traço.
+- **Blocos e modelos** (`Blocos.tsx`): substitui `modules/library/Biblioteca.tsx`; o modelo pronto abre montado no projeto.
+- **Normas, guia, conversor, materiais do projeto e assistente** na mesma moldura; as equivalências do conversor são
+  clicáveis e as normas já vinculadas ao projeto vêm marcadas na lista.
+- **Escolhas** (`stores/escolhas.ts`): busca, filtro e item aberto continuam ao trocar de biblioteca. Só na memória da aba.
+- **Validação:** unidade 614 e telas 153, sem falha; tipos e build limpos; o servidor não mudou.
+  Conferido no navegador em 1920×1080 (claro) e 2560×1440 (escuro).

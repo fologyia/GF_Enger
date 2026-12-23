@@ -31,6 +31,6 @@ it("cada parte do projeto tem endereço, sem tomar o lugar da ferramenta", () =>
 })
 
 it("os textos das telas de projeto existem nos dois idiomas", () => {
-  const dela = (d: object) => Object.keys(d).filter((k) => /^(projectPage|projectList|projectData|docs)\./.test(k)).sort()
+  const dela = (d: object) => Object.keys(d).filter((k) => /^(projectPage|projectList|projectData|docs|library|libraryPage)\./.test(k)).sort()
   expect(dela(en)).toEqual(dela(pt))
 })

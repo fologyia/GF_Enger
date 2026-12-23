@@ -10,7 +10,7 @@ async function ferramenta(page: Page, nome: string) {
 test("converte temperatura, consulta o perfil Gerdau e baixa o CSV", async ({ page }) => {
   await page.goto("/#overview")
   await ferramenta(page, "Conversor de unidades")
-  await page.getByRole("combobox", { name: "Grandeza", exact: true }).selectOption("Temperatura")
+  await page.getByRole("group", { name: "Grandeza" }).getByRole("button", { name: "Temperatura" }).click()
   await page.getByRole("combobox", { name: "Unidade de origem" }).selectOption("°F")
   await page.getByRole("combobox", { name: "Unidade de destino" }).selectOption("°C")
   await page.getByRole("spinbutton", { name: "Valor", exact: true }).fill("212")
@@ -37,7 +37,7 @@ test("vincula uma norma, registra o material do projeto e exporta a carteira", a
 
   await ferramenta(page, "Normas técnicas")
   await page.getByRole("button", { name: "Adicionar à matriz normativa" }).click()
-  await expect(page.getByRole("button", { name: "Referência vinculada" })).toBeDisabled()
+  await expect(page.getByRole("button", { name: "Referência vinculada", exact: true })).toBeDisabled()
 
   await ferramenta(page, "Materiais do projeto")
   await page.getByLabel("Nome", { exact: true }).fill("Chapa do lote A")
@@ -60,7 +60,7 @@ test("vincula uma norma, registra o material do projeto e exporta a carteira", a
 test("o guia abre o exemplo em 3D e o assistente salva o roteiro inicial", async ({ page }) => {
   await page.goto("/#overview")
   await ferramenta(page, "Guia geral")
-  await page.getByRole("combobox", { name: "Capítulo", exact: true }).selectOption("Base técnica do projeto")
+  await page.getByRole("navigation", { name: "Capítulo" }).getByRole("button", { name: "Base técnica do projeto" }).click()
   await page.getByRole("button", { name: "Abrir o exemplo 3D" }).click()
   await expect(page.locator("canvas").first()).toBeVisible()
 
@@ -76,4 +76,36 @@ test("o guia abre o exemplo em 3D e o assistente salva o roteiro inicial", async
   expect((await criacao).ok()).toBe(true)
   await ferramenta(page, "Assistente de projeto")
   await expect(page.getByText("Roteiro salvo no projeto aberto", { exact: true })).toBeVisible()
+})
+
+test("uma busca só acha em todas as bibliotecas e abre no item, e o modelo pronto abre montado", async ({ page }) => {
+  const erros: string[] = []
+  page.on("pageerror", (e) => erros.push(e.message))
+  await page.goto("/#library")
+  const busca = page.getByRole("searchbox", { name: "Buscar perfil, material, norma, bloco, modelo ou assunto" })
+  const achados = page.getByTestId("achados-nas-bibliotecas")
+  await busca.fill("w 310 32,7")
+  await achados.getByRole("button", { name: "W 310 x 32,7" }).click()
+  await expect(page.getByRole("article", { name: "Ficha do catálogo" }).getByRole("heading", { name: "W 310 x 32,7" })).toBeVisible()
+
+  // Ordena pela massa: a primeira linha é a mais pesada, e o segundo clique inverte.
+  const linhas = page.getByRole("main").getByRole("row")
+  const massa = async () => Number((await linhas.nth(1).getByRole("cell").nth(3).innerText()).replace(/\./g, "").replace(",", "."))
+  const ordenar = page.getByRole("button", { name: /^Massa linear/ })
+  await ordenar.click()
+  const maior = await massa()
+  await ordenar.click()
+  await expect.poll(massa).toBeLessThan(maior)
+
+  const menu = page.getByRole("navigation", { name: "Bibliotecas" })
+  await menu.getByRole("button", { name: "Todas as bibliotecas" }).click()
+  await busca.fill("12100")
+  await achados.getByRole("button", { name: /ISO 12100/ }).click()
+  await expect(page.getByRole("article", { name: "Referência" })).toContainText("ABNT NBR ISO 12100")
+
+  await menu.getByRole("button", { name: "Blocos e modelos" }).click()
+  await page.getByRole("searchbox").fill("tubo sob pressão")
+  await page.getByTestId("modelos-prontos").getByRole("button").first().click()
+  await expect(page.getByRole("tab", { name: "Tubo sob pressão" })).toBeVisible()
+  expect(erros).toEqual([])
 })

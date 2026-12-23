@@ -1,19 +1,22 @@
 import { useQuery } from "@tanstack/react-query"
+import { ArrowLeftRight } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Botao } from "@/components/ui"
+import { Botao, cx } from "@/components/ui"
 import { idiomaAtual } from "@/idioma"
 
-import { Caixa, ErroProjeto, Escolha, EsperaProjeto, grade, Numero, PaginaProjeto, TabelaProjeto } from "../ProjetoUI"
+import { Quadro } from "../MolduraDoProjeto"
+import { ErroProjeto, Escolha, EsperaProjeto, Numero } from "../ProjetoUI"
 import { pedido, type Projetos } from "../projeto-consultas"
 import { caminhoBiblioteca, opcoes, useUnidades } from "./consultas"
+import { MolduraDaBiblioteca, Pilulas } from "./Moldura"
 
 export function CentroDoConversor() {
   const categorias = useUnidades()
-  return <PaginaProjeto titulo="library.converter">
+  return <MolduraDaBiblioteca titulo="library.converter" ajuda="libraryPage.converterHelp">
     {categorias.data?.length ? <Conversor categorias={categorias.data} /> : <EsperaProjeto erro={categorias.error} />}
-  </PaginaProjeto>
+  </MolduraDaBiblioteca>
 }
 
 const formatar = (valor: number) => new Intl.NumberFormat(idiomaAtual(), { maximumSignificantDigits: 8 }).format(valor)
@@ -33,31 +36,30 @@ function Conversor({ categorias }: { categorias: Projetos["CategoriaDeUnidade"][
     }),
   })
   return <>
-    <Caixa nome="library.convert">
-      <div className={grade}>
-        <Escolha nome="library.quantity" valor={categoria.id} mudar={(id) => {
-          const nova = categorias.find((c) => c.id === id)!
-          setCategoria(nova); setOrigem(nova.padrao[0]); setDestino(nova.padrao[1])
-        }} opcoes={categorias.map((c) => [c.id, t(`library.unit.${c.id}`, { defaultValue: c.id })])} />
-        <Numero nome="project.value" valor={valor} mudar={setValor} />
-        <Escolha nome="library.fromUnit" valor={origem} mudar={setOrigem} opcoes={opcoes(categoria.unidades)} />
-        <Escolha nome="library.toUnit" valor={destino} mudar={setDestino} opcoes={opcoes(categoria.unidades)} />
-      </div>
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <Botao onClick={() => { setOrigem(destino); setDestino(origem) }}>{t("library.swap")}</Botao>
-        <output className="font-mono text-lg" aria-label={t("project.result")} aria-live="polite">
+    <Pilulas nome={t("library.quantity")} valor={categoria.id} opcoes={categorias.map((c) => [c.id, t(`library.unit.${c.id}`, { defaultValue: c.id })])} mudar={(id) => {
+      const nova = categorias.find((c) => c.id === id)!
+      setCategoria(nova); setOrigem(nova.padrao[0]); setDestino(nova.padrao[1])
+    }} />
+    <div className="grid max-w-[1500px] items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <Quadro titulo={t("library.convert")}>
+        <div className="grid items-end gap-3 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto_minmax(0,1fr)]">
+          <Numero nome="project.value" valor={valor} mudar={setValor} />
+          <Escolha nome="library.fromUnit" valor={origem} mudar={setOrigem} opcoes={opcoes(categoria.unidades)} />
+          <Botao aria-label={t("library.swap")} title={t("library.swap")} className="h-[31px]" onClick={() => { setOrigem(destino); setDestino(origem) }}><ArrowLeftRight size={14} aria-hidden /></Botao>
+          <Escolha nome="library.toUnit" valor={destino} mudar={setDestino} opcoes={opcoes(categoria.unidades)} />
+        </div>
+        <output className="mt-5 block text-[30px] leading-tight font-semibold tabular-nums" aria-label={t("project.result")} aria-live="polite">
           {resposta.data ? `${formatar(resposta.data.resultado)} ${destino}` : "—"}
         </output>
-      </div>
-      <ErroProjeto erro={resposta.error} />
-    </Caixa>
-    <Caixa nome="library.equivalences">
-      <TabelaProjeto colunas={["library.unit", "project.value"]}
-        linhas={(resposta.data?.equivalencias ?? []).map(([unidade, convertido]) => [unidade, formatar(convertido)])} />
-    </Caixa>
-    <Caixa nome="library.unitsInStudio">
-      <p>{t("library.unitReference")}</p>
-      <p className="mt-2 text-muted">{t("library.unitCare")}</p>
-    </Caixa>
+        <ErroProjeto erro={resposta.error} />
+        <p className="mt-5 border-t border-line pt-3 text-[12px] text-muted">{t("library.unitReference")} {t("library.unitCare")}</p>
+      </Quadro>
+      <Quadro titulo={t("library.equivalences")} ajuda={t("libraryPage.pickUnit")}>
+        <ul className="-mx-2 -my-1">{(resposta.data?.equivalencias ?? []).map(([unidade, convertido]) => <li key={unidade}>
+          <button type="button" aria-pressed={unidade === destino} onClick={() => setDestino(unidade)}
+            className={cx("flex h-9 w-full items-center justify-between gap-3 rounded-md px-2", unidade === destino ? "bg-accent-soft font-semibold text-accent" : "hover:bg-surface")}>
+            <span>{unidade}</span><span className="tabular-nums">{formatar(convertido)}</span></button></li>)}</ul>
+      </Quadro>
+    </div>
   </>
 }

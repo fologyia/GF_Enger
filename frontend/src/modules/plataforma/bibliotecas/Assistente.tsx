@@ -2,13 +2,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Botao } from "@/components/ui"
+import { Botao, cx } from "@/components/ui"
 import { useEstacao } from "@/stores/workspace"
 
-import { Caixa, ErroProjeto, Escolha, EsperaProjeto, grade, Numero, PaginaProjeto, TabelaProjeto, Texto } from "../ProjetoUI"
+import { Quadro } from "../MolduraDoProjeto"
+import { ErroProjeto, Escolha, EsperaProjeto, grade, Numero, TabelaProjeto, Texto } from "../ProjetoUI"
 import { pedido, rota, type Projetos } from "../projeto-consultas"
 import { AtalhoDeBiblioteca, useDestino } from "./AtalhoDeBiblioteca"
 import { caminhoBiblioteca, opcoes, useBiblioteca, useUnidades } from "./consultas"
+import { MolduraDaBiblioteca } from "./Moldura"
 
 type Opcoes = Projetos["OpcoesDoAssistente"]
 type Avaliacao = Projetos["RoteiroDoAssistente"]
@@ -22,13 +24,13 @@ export function CentroDoAssistente() {
     queryFn: () => pedido<Avaliacao | null>(rota(id!, "assistant-plan"), "GET"),
   })
   const { t } = useTranslation()
-  return <PaginaProjeto titulo="library.assistant">
-    {anterior.data && <details className="rounded border border-line bg-panel p-3">
+  return <MolduraDaBiblioteca titulo="library.assistant" ajuda="libraryPage.about.assistente"><div className="flex w-full max-w-6xl flex-col gap-4">
+    {anterior.data && <details className="space-y-3 rounded-[9px] border border-line bg-panel px-4 py-3">
       <summary className="cursor-pointer font-medium">{t("library.savedPlan")}</summary>
       <Resumo avaliacao={anterior.data} />
     </details>}
     {data ? <Assistente opcoesDeRoteiro={data} /> : <EsperaProjeto erro={error} />}
-  </PaginaProjeto>
+  </div></MolduraDaBiblioteca>
 }
 
 function Assistente({ opcoesDeRoteiro }: { opcoesDeRoteiro: Opcoes }) {
@@ -71,10 +73,11 @@ function Assistente({ opcoesDeRoteiro }: { opcoesDeRoteiro: Opcoes }) {
     else criar.mutate()
   }
   return <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); proximo() }}>
-    <ol className="flex flex-wrap gap-3" aria-label={t("library.assistantSteps")}>
+    <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label={t("library.assistantSteps")}>
       {["define", "choose", "inputs", "review"].map((passo, i) => <li key={passo} aria-current={etapa === i + 1 ? "step" : undefined}
-        className={etapa === i + 1 ? "font-semibold text-accent" : "text-muted"}>{i + 1}. {t(`library.assistant.${passo}`)}</li>)}
+        className={cx("border-t-[3px] pt-2", etapa === i + 1 ? "border-accent font-semibold text-accent" : i + 1 < etapa ? "border-ok" : "border-line text-muted")}>{i + 1}. {t(`library.assistant.${passo}`)}</li>)}
     </ol>
+    <div className="space-y-4 rounded-[9px] border border-line bg-panel p-5">
     {etapa === 1 && <div className={grade}>
       <Texto nome="project.name" valor={nome} mudar={setNome} necessario />
       <Escolha nome="project.componentes" valor={componente} mudar={setComponente}
@@ -111,7 +114,7 @@ function Assistente({ opcoesDeRoteiro }: { opcoesDeRoteiro: Opcoes }) {
       </fieldset>
     </>}
     {etapa === 4 && avaliacao && <Resumo avaliacao={avaliacao} />}
-    <div className="flex gap-2">
+    <div className="flex gap-2 border-t border-line pt-4">
       <Botao disabled={etapa <= 1} onClick={() => setEtapa(etapa - 1)}>{t("library.prev")}</Botao>
       <Botao type="submit" variante="primario"
         disabled={avaliar.isPending || criar.isPending || (etapa === 1 && !nome.trim())}>
@@ -119,19 +122,21 @@ function Assistente({ opcoesDeRoteiro }: { opcoesDeRoteiro: Opcoes }) {
       </Botao>
     </div>
     <ErroProjeto erro={avaliar.error ?? criar.error} />
+    </div>
   </form>
 }
 
 function Resumo({ avaliacao }: { avaliacao: Avaliacao }) {
+  const { t } = useTranslation()
   return <>
-    <Caixa nome="library.route">
+    <Quadro titulo={t("library.route")}>
       <p className="mb-2 font-medium">{avaliacao.rota.titulo}</p>
       <TabelaProjeto colunas={["project.name", "project.inputs", "project.outputs", "project.actions"]}
         linhas={avaliacao.sequencia.map((r) => [r.titulo, r.entrada, r.saida, <AtalhoDeBiblioteca pagina={r.pagina} />])} />
-    </Caixa>
-    {!!Object.keys(avaliacao.resumo).length && <Caixa nome="project.inputs">
+    </Quadro>
+    {!!Object.keys(avaliacao.resumo).length && <Quadro titulo={t("project.inputs")}>
       <TabelaProjeto colunas={["library.quantity", "project.value"]}
         linhas={Object.entries(avaliacao.resumo).map(([chave, valor]) => [chave, valor])} />
-    </Caixa>}
+    </Quadro>}
   </>
 }

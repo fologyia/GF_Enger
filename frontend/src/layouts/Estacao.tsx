@@ -197,6 +197,8 @@ export function Estacao() {
   const doProjeto = !!tela?.doProjeto && podeAbrir && !guiada
   const inteira = doProjeto || (!!tela?.inteira && podeAbrir)
   const semTrilho = doProjeto || (inteira && !!tela?.semTrilho)
+  /** As bibliotecas também: a página tem o menu dela. */
+  const daBiblioteca = !!tela?.inteira && ferramentaAtual?.area === "bibliotecas"
   const daDocumentacao = tela?.ferramenta === "documentacao" || tela?.ferramenta === "central_relatorios"
   const motivoNovaMontagem = motivoDoModulo(catalogo.data, "calculo")
   const documentoAtivo = tela && estacao.abas.find((a) => a.documentoId === estacao.abaAtiva && moduloDaAba(a.tipo) === modulo)
@@ -329,7 +331,7 @@ export function Estacao() {
       {comandosDosModulos.map(({ id, modulo: dono, Comandos }) =>
         motivoDoModulo(catalogo.data, dono) === null && <Comandos key={id} />)}
       <Cabecalho area={area} secao={doProjeto && !daDocumentacao ? "projetos" : ferramentaAtual?.area ?? undefined} modulos={modulos} abrirBusca={abrirBusca}
-        menus={!naEntrada && !area?.semMenus && (!doProjeto || deDocumento(modulo))} projeto={!naEntrada && area?.id !== "calculos"}
+        menus={!naEntrada && !area?.semMenus && ((!doProjeto && !daBiblioteca) || deDocumento(modulo))} projeto={!naEntrada && area?.id !== "calculos"}
         aoNovaMontagem={novaMontagem} motivoNovaMontagem={motivoNovaMontagem} />
       <Protecao tela={modulo}>{naEntrada ? <main className="min-h-0 flex-1 overflow-y-auto bg-bg" aria-label={t("area.home")}><Inicio abrirBusca={abrirBusca} /></main> :
       <div className="flex min-h-0 flex-1">
@@ -360,7 +362,7 @@ export function Estacao() {
         </div>}
         {casa ? <main className="min-h-0 min-w-0 flex-1 bg-bg" aria-label={t(`area.title.${casa.id}`)}><CasaDaArea key={casa.id} area={casa} /></main> :
         inteira && Centro ? <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {doProjeto && modulo !== "overview" && <AbasDeDocumentos />}
+          {((doProjeto && modulo !== "overview") || daBiblioteca) && <AbasDeDocumentos />}
           <main className="min-h-0 flex-1 bg-bg" aria-label={tituloNoIdioma(ferramentaAtual?.titulo)}><Centro /></main>
         </div> :
         <PanelGroup direction="horizontal" autoSaveId="gbenger-studio:paineis-h" className="min-w-0 flex-1">

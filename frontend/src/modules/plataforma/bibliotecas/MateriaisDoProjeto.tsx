@@ -3,11 +3,16 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Botao } from "@/components/ui"
+import { CampoDeBusca } from "@/modules/inicio/pecas"
+import { useProjeto } from "@/services/consultas"
 import { useEstacao } from "@/stores/workspace"
 
-import { Caixa, ErroProjeto, Escolha, EsperaProjeto, grade, Numero, objeto, PaginaProjeto, TabelaProjeto, Texto, texto } from "../ProjetoUI"
+import { EscolherProjeto } from "../EscolherProjeto"
+import { Quadro } from "../MolduraDoProjeto"
+import { ErroProjeto, Escolha, EsperaProjeto, grade, Numero, objeto, TabelaProjeto, Texto, texto } from "../ProjetoUI"
 import { pedido, rota, useEdicaoProjeto, type Projetos } from "../projeto-consultas"
 import { normalizarBusca, opcoes } from "./consultas"
+import { MolduraDaBiblioteca } from "./Moldura"
 
 type Dados = Projetos["MateriaisDoProjeto"]
 type Material = Projetos["MaterialDoProjeto"]
@@ -15,15 +20,21 @@ type Propriedades = NonNullable<Material["propriedades"]>
 type Formulario = Pick<Material, "nome" | "origem_tipo"> & Partial<Omit<Material, "id" | "origem_registro" | "avaliacao">>
 const inicial: Formulario = { nome: "", origem_tipo: "Valor típico / estimativa" }
 
+/** Alguns rótulos já trazem a unidade. */
+const rotuloComUnidade = (rotulo: string, unidade: string) => rotulo.endsWith(`(${unidade})`) ? rotulo : `${rotulo} (${unidade})`
+
 export function CentroDosMateriaisDoProjeto() {
   const id = useEstacao((s) => s.projetoId)
   const consulta = useQuery({
     queryKey: ["materiais-do-projeto", id], enabled: !!id,
     queryFn: () => pedido<Dados>(rota(id!, "project-materials"), "GET"),
   })
-  return <PaginaProjeto titulo="library.projectMaterials">
-    {consulta.data && id ? <Editor key={id} id={id} dados={consulta.data} /> : <EsperaProjeto id={id} erro={consulta.error} />}
-  </PaginaProjeto>
+  const nome = useProjeto(id).data?.nome
+  const { t } = useTranslation()
+  if (!id) return <EscolherProjeto titulo={t("library.projectMaterials")} />
+  return <MolduraDaBiblioteca titulo="library.projectMaterials" ajuda="libraryPage.about.doProjeto" acoes={<span className="text-muted">{nome}</span>}>
+    {consulta.data ? <Editor key={id} id={id} dados={consulta.data} /> : <EsperaProjeto erro={consulta.error} />}
+  </MolduraDaBiblioteca>
 }
 
 function Editor({ id, dados }: { id: string; dados: Dados }) {
@@ -34,7 +45,6 @@ function Editor({ id, dados }: { id: string; dados: Dados }) {
   const [comparar, setComparar] = useState<string[]>([])
   const [referenciaComparada, setReferenciaComparada] = useState("")
   const [material, setMaterial] = useState<Formulario>(inicial)
-  const [confirmar, setConfirmar] = useState(false)
   const acao = useEdicaoProjeto(id, "materiais-do-projeto")
   const versao = dados.documento?.versao ?? 0
   const controles = ["nome", "familia", "condicao", "forma_produto", "fonte", "documento", "edicao", "pagina_clausula",
@@ -51,13 +61,12 @@ function Editor({ id, dados }: { id: string; dados: Dados }) {
   const varrer = (x: Material) => {
     const { id: idMaterial, origem_registro, avaliacao, ...campos } = x
     void origem_registro; void avaliacao
-    setAlvo(idMaterial); setMaterial(campos); setConfirmar(false)
+    setAlvo(idMaterial); setMaterial(campos)
   }
-  const novo = () => { setAlvo(""); setReferencia(""); setMaterial(inicial); setConfirmar(false) }
+  const novo = () => { setAlvo(""); setReferencia(""); setMaterial(inicial) }
   const atual = alvo ? `project-materials/${alvo}` : "project-materials"
-  return <>
-    <Caixa nome="library.materialRecords">
-      <Texto nome="library.searchName" valor={busca} mudar={setBusca} />
+  return <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+    <Quadro titulo={t("library.materialRecords")} acoes={dados.materiais.length > 5 && <CampoDeBusca rotulo={t("library.searchName")} valor={busca} mudar={setBusca} className="w-60" />}>
       <TabelaProjeto colunas={["project.name", "library.materialTrust", "project.source", "project.actions"]}
         linhas={lista.map((m) => [
           m.nome, texto(m.avaliacao.nivel), m.fonte,
@@ -81,14 +90,14 @@ function Editor({ id, dados }: { id: string; dados: Dados }) {
       {!!registros.length && <TabelaProjeto colunas={["library.quantity", ...registros.map((m) => m.nome)]}
         linhas={[
           ...dados.campos.map((campo) => [
-            `${t(`library.field.${campo.id}`, { defaultValue: campo.rotulo })} (${campo.unidade})`,
+            rotuloComUnidade(t(`library.field.${campo.id}`, { defaultValue: campo.rotulo }), campo.unidade),
             ...registros.map((m) => texto(objeto(m.propriedades)[campo.id]) || "—"),
           ]),
           [t("library.materialTrust"), ...registros.map((m) => texto(m.avaliacao.nivel))],
           [t("project.source"), ...registros.map((m) => m.fonte || m.origem_tipo)],
         ]} />}
-    </Caixa>
-    <Caixa nome={alvo ? "library.editMaterial" : "library.newMaterial"}>
+    </Quadro>
+    <Quadro titulo={t(alvo ? "library.editMaterial" : "library.newMaterial")}>
       {editado && <div className="mb-2 space-y-1">
         <p className="font-medium">{texto(editado.avaliacao.nivel)}</p>
         {Object.entries(editado.avaliacao).filter(([chave, valor]) => chave !== "nivel" && Array.isArray(valor))
@@ -115,7 +124,7 @@ function Editor({ id, dados }: { id: string; dados: Dados }) {
             longo={c === "aplicabilidade" || c === "observacoes"} tipo={c === "data_verificacao" ? "date" : "text"}
             necessario={c === "nome"} valor={material[c]} mudar={(valor) => setMaterial({ ...material, [c]: valor })} />)}
           {dados.campos.map((c) => <Numero key={c.id}
-            nome={t(`library.field.${c.id}`, { defaultValue: c.rotulo }) + ` (${c.unidade})`}
+            nome={rotuloComUnidade(t(`library.field.${c.id}`, { defaultValue: c.rotulo }), c.unidade)}
             valor={material.propriedades?.[c.id as keyof Propriedades]}
             mudar={(valor) => setMaterial({ ...material, propriedades: { ...material.propriedades, [c.id]: valor } })} />)}
         </div>
@@ -132,15 +141,12 @@ function Editor({ id, dados }: { id: string; dados: Dados }) {
           <Botao type="submit" variante="primario" disabled={acao.isPending}>{t("library.saveMaterial")}</Botao>
           {alvo && <>
             <Botao onClick={novo}>{t("project.cancel")}</Botao>
-            <label className="flex items-center gap-1">
-              <input type="checkbox" checked={confirmar} onChange={(e) => setConfirmar(e.currentTarget.checked)} /> {t("library.confirmDelete")}
-            </label>
-            <Botao disabled={!confirmar || acao.isPending} onClick={() =>
+            <Botao disabled={acao.isPending} onClick={() => window.confirm(t("libraryPage.deleteAsk", { nome: material.nome })) &&
               acao.mutate({ subrota: `${atual}?versao=${versao}`, metodo: "DELETE" }, { onSuccess: novo })}>{t("project.remove")}</Botao>
           </>}
         </div>
       </form>
       <ErroProjeto erro={acao.error} />
-    </Caixa>
-  </>
+    </Quadro>
+  </div>
 }

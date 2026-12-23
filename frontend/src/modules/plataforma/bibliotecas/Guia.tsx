@@ -4,50 +4,52 @@ import { useTranslation } from "react-i18next"
 import { Tex, TextoMarcado } from "@/components/Tex"
 import { Botao } from "@/components/ui"
 
-import { Caixa, Escolha, EsperaProjeto, grade, PaginaProjeto, TabelaProjeto, Texto } from "../ProjetoUI"
+import { CampoDeBusca } from "@/modules/inicio/pecas"
+import { useEscolha } from "@/stores/escolhas"
+
+import { Quadro } from "../MolduraDoProjeto"
+import { EsperaProjeto, TabelaProjeto } from "../ProjetoUI"
 import type { Projetos } from "../projeto-consultas"
 import { AtalhoDeBiblioteca } from "./AtalhoDeBiblioteca"
-import { normalizarBusca, opcoes, useBiblioteca } from "./consultas"
+import { normalizarBusca, useBiblioteca } from "./consultas"
+import { ItemDaBiblioteca, ListaEFicha, MolduraDaBiblioteca } from "./Moldura"
 
 type Bloco =
   | { tipo: "titulo" | "subtitulo" | "texto" | "nota" | "aviso" | "latex" | "codigo"; texto: string }
   | { tipo: "figura"; dados: string }
   | { tipo: "atalho"; pagina: string; texto: string }
   | { tipo: "tabela"; colunas: string[]; linhas: string[][] }
-type Guia = { commit: string; capitulos: { titulo: string; blocos: Bloco[] }[] }
+export type Guia = { commit: string; capitulos: { titulo: string; blocos: Bloco[] }[] }
 
 const Cena3D = lazy(() => import("@/components/cena-3d/Cena3D").then(({ Cena3D }) => ({ default: Cena3D })))
 
 export function CentroDoGuia() {
   const guia = useBiblioteca<Guia>("guide")
   const { t } = useTranslation()
-  const [filtro, setFiltro] = useState("")
-  const [capitulo, setCapitulo] = useState("")
+  const [filtro, setFiltro] = useEscolha("busca:guide")
+  const [capitulo, setCapitulo] = useEscolha("guide")
   const normalizado = normalizarBusca(filtro.trim())
   const capitulos = guia.data?.capitulos.filter((c) => normalizarBusca(c.titulo).includes(normalizado)) ?? []
   const atual = capitulos.find((c) => c.titulo === capitulo) ?? capitulos[0]
 
-  return <PaginaProjeto titulo="library.guide">
-    {!guia.data ? <EsperaProjeto erro={guia.error} /> : <>
-      <div className={grade}>
-        <Texto nome="library.searchTopic" valor={filtro} mudar={setFiltro} />
-        <Escolha nome="library.topic" valor={atual?.titulo ?? ""} mudar={setCapitulo} opcoes={opcoes(capitulos.map((c) => c.titulo))} />
-      </div>
-      <article key={atual?.titulo} className="mx-auto max-w-5xl space-y-3 rounded border border-line bg-panel p-4 leading-relaxed">
+  return <MolduraDaBiblioteca fixa titulo="library.guide" ajuda="libraryPage.guideHelp"
+    acoes={<CampoDeBusca rotulo={t("library.searchTopic")} valor={filtro} mudar={setFiltro} className="w-full sm:w-80" />}>
+    {!guia.data ? <EsperaProjeto erro={guia.error} /> : <ListaEFicha estreita
+      lista={<nav aria-label={t("library.topic")} className="p-2">{capitulos.map((c) => <ItemDaBiblioteca key={c.titulo} escolhido={c === atual} escolher={() => setCapitulo(c.titulo)}>{c.titulo}</ItemDaBiblioteca>)}
+        {!atual && <p className="p-2 text-muted">{t("libraryPage.nothing", { busca: filtro })}</p>}</nav>}
+      ficha={<article key={atual?.titulo} className="max-w-5xl space-y-3 p-6 text-[13.5px] leading-relaxed">
         {atual?.blocos.map((bloco, i) => <Conteudo key={i} bloco={bloco} />)}
         {atual?.titulo === "Base técnica do projeto" && <Exemplo3D />}
-        {!atual && <p className="text-muted">{t("project.noItems")}</p>}
-      </article>
-      <p className="text-muted">{t("library.guideSource", { commit: guia.data.commit.slice(0, 7) })}</p>
-    </>}
-  </PaginaProjeto>
+        <p className="border-t border-line pt-3 text-[12px] text-muted">{t("library.guideSource", { commit: guia.data.commit.slice(0, 7) })}</p>
+      </article>} />}
+  </MolduraDaBiblioteca>
 }
 
 function Conteudo({ bloco }: { bloco: Bloco }) {
   const { t } = useTranslation()
   switch (bloco.tipo) {
-    case "titulo": return <h2 className="text-base font-semibold">{bloco.texto}</h2>
-    case "subtitulo": return <h3 className="text-sm font-semibold">{bloco.texto}</h3>
+    case "titulo": return <h2 className="text-[18px] font-semibold">{bloco.texto}</h2>
+    case "subtitulo": return <h3 className="pt-2 text-[15px] font-semibold">{bloco.texto}</h3>
     case "tabela": return <TabelaProjeto colunas={bloco.colunas} linhas={bloco.linhas} />
     case "atalho": return <AtalhoDeBiblioteca pagina={bloco.pagina} rotulo={bloco.texto} />
     case "figura": return <img src={bloco.dados} alt={t("library.guideFigure")} className="max-h-[26rem] w-auto max-w-full rounded bg-white" />
@@ -63,12 +65,12 @@ function Exemplo3D() {
   const { t } = useTranslation()
   const [aberto, setAberto] = useState(false)
   const consulta = useBiblioteca<Projetos["CenaParaVisualizar"]>("guide/scene", aberto)
-  return <Caixa nome="library.guide3d">
+  return <Quadro titulo={t("library.guide3d")}>
     {!aberto ? <Botao onClick={() => setAberto(true)}>{t("library.showExample")}</Botao>
       : consulta.data ? <div className="h-80">
         <Suspense fallback={<p role="status">{t("scene.exampleLoading")}</p>}>
           <Cena3D dados={consulta.data} />
         </Suspense>
       </div> : <EsperaProjeto erro={consulta.error} />}
-  </Caixa>
+  </Quadro>
 }

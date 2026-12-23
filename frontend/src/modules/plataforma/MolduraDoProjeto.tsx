@@ -56,6 +56,22 @@ export function Quadro({ titulo, ajuda, acoes, children, className }: { titulo: 
   </section>
 }
 
+/** Um item do menu lateral de uma página com partes. */
+export function ItemDoMenu({ nome, Icone, aberto, abrir, marca }: { nome: string; Icone: LucideIcon; aberto: boolean; abrir: () => void; marca?: ReactNode }) {
+  return <li><button type="button" aria-current={aberto ? "page" : undefined} onClick={abrir}
+    className={cx("flex h-8 w-full items-center gap-2.5 rounded-md px-2 text-left", aberto ? "bg-accent-soft font-semibold text-accent" : "hover:bg-surface")}>
+    <Icone size={15} aria-hidden className={cx("shrink-0", !aberto && "text-muted")} /><span className="truncate">{nome}</span>{marca}
+  </button></li>
+}
+
+export function TituloDaParte({ titulo, ajuda, acoes }: { titulo: string; ajuda?: string; acoes?: ReactNode }) {
+  return <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <div className="min-w-0 flex-1"><h1 className="text-[20px] leading-tight font-semibold tracking-tight">{titulo}</h1>
+      {ajuda && <p className="mt-0.5 text-muted">{ajuda}</p>}</div>
+    {acoes}
+  </header>
+}
+
 function Menu({ id }: { id: string }) {
   const { t } = useTranslation()
   const { modulo, irPara, definirPassoAPasso } = useEstacao()
@@ -86,12 +102,9 @@ function Menu({ id }: { id: string }) {
     {GRUPOS.map(({ titulo, itens }) => <div key={titulo ?? ""} className="px-2 pt-2">
       {titulo && <h2 className="px-2 pt-1.5 pb-1 text-[11.5px] font-semibold text-muted">{t(titulo)}</h2>}
       <ul>{itens.map(([secao, nome, Icone]) => {
-        const [quantos, cor] = contas[secao] ?? [0, ""], aberta = SECAO[secao] === aqui
-        return <li key={secao}><button type="button" aria-current={aberta ? "page" : undefined} onClick={() => abrir(secao)}
-          className={cx("flex h-8 w-full items-center gap-2.5 rounded-md px-2 text-left", aberta ? "bg-accent-soft font-semibold text-accent" : "hover:bg-surface")}>
-          <Icone size={15} aria-hidden className={cx("shrink-0", !aberta && "text-muted")} /><span className="truncate">{t(nome)}</span>
-          {quantos > 0 && <span aria-hidden className={cx("ml-auto rounded-full px-1.5 text-[11px] font-semibold tabular-nums", cor)}>{quantos}</span>}
-        </button></li>
+        const [quantos, cor] = contas[secao] ?? [0, ""]
+        return <ItemDoMenu key={secao} nome={t(nome)} Icone={Icone} aberto={SECAO[secao] === aqui} abrir={() => abrir(secao)}
+          marca={quantos > 0 && <span aria-hidden className={cx("ml-auto rounded-full px-1.5 text-[11px] font-semibold tabular-nums", cor)}>{quantos}</span>} />
       })}</ul>
     </div>)}
   </nav>
@@ -109,11 +122,7 @@ export function MolduraDoProjeto({ titulo, ajuda, acoes, solta = false, children
   const parte = solta ? <div className="min-h-0 min-w-0 flex-1">{children(id)}</div>
     : <div key={id} className="min-h-0 min-w-0 flex-1 overflow-y-auto">
       <div className="mx-auto flex max-w-[2400px] flex-col gap-4 px-6 py-5 text-[13px]">
-        <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div className="min-w-0 flex-1"><h1 className="text-[20px] leading-tight font-semibold tracking-tight">{t(titulo)}</h1>
-            {ajuda && <p className="mt-0.5 text-muted">{t(ajuda)}</p>}</div>
-          {acoes}
-        </header>
+        <TituloDaParte titulo={t(titulo)} ajuda={ajuda && t(ajuda)} acoes={acoes} />
         {projeto.error ? <p role="alert" className="text-err">{mensagemDoErro(projeto.error)}</p> : children(id)}
       </div>
     </div>
