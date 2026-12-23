@@ -102,6 +102,6 @@ test("registra Montador, Estruturas e Seção e emite os memoriais dos component
   // O caminho para completar o cadastro, e o que se escreveu continua na volta.
   await antes.getByRole("button", { name: "Preencher os dados do projeto" }).click()
   await expect(page.getByRole("textbox", { name: "Vida requerida" })).toBeVisible()
-  await page.getByRole("button", { name: "Documentação", exact: true }).click()
+  await irParaTela(page, "Documentação")
   await expect(page.getByRole("textbox", { name: /^Conclusão geral/ })).toHaveValue("A viga atende às cargas deste memorial.")
 })

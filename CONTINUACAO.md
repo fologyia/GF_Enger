@@ -2119,3 +2119,6 @@ Pedido do usuário depois da 11.42 ("pode fazer tudo e subir pra main e VPS").
   `calculos-tabelas` e `tela-de-entrada`, e `tests_studio/plataforma/test_cadernos*.py`.
 - Em aberto: gráfico direto de uma tabela, texto e memorial em Word do caderno, e as fórmulas salvas do módulo Fórmulas
   como funções nos Cálculos.
+- Validação (já com a `main` em `ed249af`): 1.868 testes do Studio no backend (1 pulado; a pasta `tests`, do original, não
+  foi repetida porque o núcleo não mudou), 583 unitários, typecheck, build, 146 e2e e 439 fórmulas no Excel.
+- Ainda não publicado na VPS.
