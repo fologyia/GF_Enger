@@ -26188,6 +26188,13 @@
             "type": "array",
             "title": "Avisos"
           },
+          "memoria": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Memoria"
+          },
           "vistas": {
             "items": {
               "type": "string"
@@ -47327,6 +47334,13 @@
             "type": "array",
             "title": "Avisos"
           },
+          "memoria": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Memoria"
+          },
           "vistas": {
             "items": {
               "type": "string"
@@ -55293,6 +55307,11 @@
             },
             "type": "array",
             "title": "Linhas"
+          },
+          "chave": {
+            "type": "string",
+            "title": "Chave",
+            "default": ""
           }
         },
         "type": "object",

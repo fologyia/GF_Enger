@@ -62,16 +62,15 @@ resultado que vêm do núcleo, que seguem só em pt-BR.
 
 ### Vento em estruturas abertas (CV-002), o exemplo do usuário
 
-Já está no padrão de tela (cena no centro, resposta e dados no painel, tabelas em abas), mas o
-conteúdo continua o do formulário genérico (`frontend/src/modules/cargas`). A página do programa antigo
-(`app_pages/vento_estrutura_aberta.py`) tem, e a do Studio precisa ter:
+Refeita a partir de `app_pages/vento_estrutura_aberta.py`, `vento_aberto_ui.py` e `vento_barras_ui.py` do
+original. Tem os dois métodos, o quadro "O que esta página não faz", a identificação que segue para o registro
+e o memorial, perfis do catálogo ou medidas informadas, indicadores no inspetor e resultados em abas com uma
+linha de explicação. O 3D em WebGL usa a cena do núcleo, com as forças de cada pórtico. O diagrama por nível
+inclui a cortante do andar. No modo barra a barra, as barras vêm do esqueleto do projeto, de um arquivo ou são
+digitadas.
 
-- escolha entre "Pórticos regulares (grade)" e "Viga a viga, pilar a pilar";
-- o quadro "O que esta página não faz";
-- identificação (obra, TAG, responsável, data) e estrutura, com perfis em lista;
-- métricas: vento em X e em Y, momento na base em X e em Y, q no topo;
-- abas de resultado: desenhos, forças por nível, forças nos nós, cargas nas barras, coeficientes;
-- desenho 3D da estrutura com a força de cada pórtico (no Studio, em WebGL: ADR 0008).
+Diferenças que ficam em relação ao original: a vista "O que o vento vê" (área exposta de frente) e a edição
+individual das barras vindas do esqueleto.
 
 ### Ideias dos esboços, ainda sem comportamento
 

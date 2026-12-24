@@ -46,12 +46,14 @@ class Tabela(BaseModel):
     titulo: str
     colunas: list[str]
     linhas: list[list[Any]]
+    chave: str = ""
 
 
 class Resultado(BaseModel):
     valores: dict[str, float | str] = Field(default_factory=dict)
     tabelas: list[Tabela] = Field(default_factory=list)
     avisos: list[str] = Field(default_factory=list)
+    memoria: list[str] = Field(default_factory=list)
     vistas: list[str] = Field(default_factory=list)
     cena: CenaParaVisualizar | None = None
     imagens_2d: dict[str, str] = Field(default_factory=dict)

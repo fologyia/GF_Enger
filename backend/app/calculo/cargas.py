@@ -7,6 +7,7 @@ import re
 from base64 import b64encode
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field, replace
+from datetime import date
 from html import escape
 from io import StringIO
 from itertools import pairwise
@@ -36,6 +37,8 @@ from core import piso_do_modelo as pm
 from core import plano_de_cargas as pc
 from core import portico_figuras as pf
 from core import portico_plano as pp
+from core import section_catalog as sc
+from core import steel_sections as ss
 from core import vento_aberto_desenho as vad
 from core import vento_aberto_registro as var
 from core import vento_coeficientes as coef
@@ -182,9 +185,15 @@ def catalogo(ferramenta: s.Ferramenta) -> s.Catalogo:
         dados = {"metodo": "grade", "geometria": asdict(va.GeometriaAberta()),
                  "vento": asdict(va.ParametrosVento()), "barras": (), "elementos": (),
                  "direcoes": (0, 90, 180, 270), "cota_do_terreno_m": None, "protecao": True,
-                 "modelo": None, "eixo_vertical": "Y", "incluir_guarda_modelo": False}
+                 "modelo": None, "eixo_vertical": "Y", "incluir_guarda_modelo": False,
+                 "origem_barras": "", "perfil_pilares": "", "perfil_vigas": "",
+                 "identificacao": {"obra": "", "tag": "", "responsavel": "", "data_do_calculo": ""}}
         opcoes = {"metodo": ["grade", "barras"], "categoria": ["I", "II", "III", "IV", "V"],
                   "forma": list(va.FORMAS_DE_EQUIPAMENTO), "tipo": list(vpb.TIPOS_DE_ELEMENTO),
+                  "eixo_vertical": ["Y", "Z"], "perfis_vento": [
+                      nome for nome, perfil in sc.listar_perfis().items()
+                      if ss.familia_do_perfil(perfil) in ("w", "hp", "i", "u")
+                  ],
                   "forma_plano": list(var.FORMAS), "forma_plano_barras": list(vpn.FORMAS)}
         linhas = {
             "equipamentos": asdict(va.Equipamento("Equipamento", 1)),
@@ -391,44 +400,92 @@ def _csv(tabela: s.Tabela) -> bytes:
     return saida.getvalue().encode("utf-8-sig")
 
 
+def _contexto_vento(dados: Mapping[str, Any]) -> tuple[dict[str, str], str]:
+    ident = TypeAdapter(dict[str, str]).validate_python(dados.get("identificacao") or {})
+    contexto = {chave: ident[chave].strip() for chave in ("obra", "tag", "responsavel") if ident.get(chave, "").strip()}
+    if ident.get("data_do_calculo"):
+        contexto["data_do_calculo"] = date.fromisoformat(ident["data_do_calculo"]).isoformat()
+    return contexto, contexto.get("responsavel", "")
+
+
+def _geometria_vento(dados: Mapping[str, Any]) -> va.GeometriaAberta:
+    geometria = dict(dados["geometria"])
+    for chave, medida in (("perfil_pilares", "largura_pilar_m"), ("perfil_vigas", "altura_viga_m")):
+        if nome := dados.get(chave):
+            perfil = sc.listar_perfis().get(nome)
+            if perfil is None or ss.familia_do_perfil(perfil) not in ("w", "hp", "i", "u"):
+                raise ValueError(f"Perfil indisponível para o vento em pórticos: {nome}.")
+            dimensao = max(perfil.altura_mm, perfil.largura_mm) if chave == "perfil_pilares" else perfil.altura_mm
+            geometria[medida] = dimensao / 1e3
+    return _modelo(va.GeometriaAberta, geometria)
+
+
 def _vento_aberto(dados: dict[str, Any], base: Any) -> Calculo:
     p = _modelo(va.ParametrosVento, _na_base(dados["vento"], base))
+    contexto, responsavel = _contexto_vento(dados)
+    avisos_base = bt.avisos(base) if base else None
     if dados["metodo"] == "barras":
-        return _vento_por_barras(dados, p)
-    g = _modelo(va.GeometriaAberta, dados["geometria"])
+        return _vento_por_barras(dados, p, contexto, responsavel, avisos_base)
+    g = _geometria_vento(dados)
     if g.vaos_x > 80 or g.vaos_y > 80 or len(g.cotas_m) > 60 or (
         (g.vaos_x + 1) * (g.vaos_y + 1) * len(g.cotas_m) > 10_000
     ):
         raise ValueError("A grade aberta excede o porte máximo de 80 vãos, 60 pisos ou 10.000 nós.")
     r = va.calcular_vento_aberto(g, p)
     tabelas = [_tabela_original(t) for t in var.tabelas_para_memorial(r)]
+    for tabela, chave in zip(tabelas, ("levels", "coefficients", "nodes"), strict=True):
+        tabela.chave = chave
+    nivel = tabelas[0]
+    nivel.colunas.append("Cortante do andar (kN)")
+    cortantes = {d.direcao: dict(zip((str(n.nivel) for n in d.niveis), d.cortantes_dos_andares_kN, strict=True))
+                 for d in (r.x, r.y)}
+    for linha in nivel.linhas:
+        direcao, numero = linha[:2]
+        cortante = cortantes[direcao].get(numero)
+        linha.append(None if cortante is None else round(cortante, 2))
     tabelas.append(_tabela("Cargas distribuídas", [asdict(c) for d in (r.x, r.y) for c in va.cargas_distribuidas(g, d)]))
+    tabelas[-1].chave = "members"
     tabelas.append(_tabela("Aplicação simplificada por nível", [
         {**asdict(c), "kN/m": c.q_kN_m} for d in (r.x, r.y) for c in va.cargas_simplificadas(g, d)
     ]))
+    tabelas[-1].chave = "simplified"
+    for chave in ("perfil_pilares", "perfil_vigas"):
+        if dados[chave]:
+            contexto[chave] = dados[chave]
     return Calculo(
-        {**dados, "vento": asdict(p)},
+        {**dados, "vento": asdict(p), "geometria": asdict(g)},
         s.Resultado(
             valores={"X (kN)": r.x.total_kN, "Y (kN)": r.y.total_kN, "M X (kN·m)": r.x.momento_na_base_kNm,
                      "M Y (kN·m)": r.y.momento_na_base_kNm, "q (kN/m²)": r.vento_no_topo.q_kN_m2},
-            tabelas=tabelas, avisos=[*r.avisos, *r.vento_no_topo.memoria], acoes=list(pc.CODIGOS_DE_VENTO_PERPENDICULARES),
-            edicao={"vento": asdict(p)},
+            tabelas=tabelas, avisos=[*r.avisos, *r.vento_no_topo.memoria],
+            memoria=[*r.vento_no_topo.memoria, *r.x.detalhes_equipamentos, *r.y.detalhes_equipamentos],
+            acoes=list(pc.CODIGOS_DE_VENTO_PERPENDICULARES),
+            edicao={"vento": asdict(p), "geometria": asdict(g)},
             imagens_2d={"Forças por nível": _svg_desenho(vad.desenho_das_forcas_por_nivel(vad.forcas_da_grade(r)))},
         ),
-        var.registro_vento_aberto(r, avisos_da_base=bt.avisos(base) if base else None),
+        var.registro_vento_aberto(r, contexto=contexto, responsavel=responsavel, avisos_da_base=avisos_base),
         {d: lambda d=d: vad.cena_dos_porticos(g, r.direcao(d)) for d in ("X", "Y")},
         {"vento-nos.csv": var.csv_nos_nos(r), "vento-barras.csv": var.csv_distribuidas(g, r)},
     )
 
 
+def _usa_modelo_no_vento(dados: Mapping[str, Any]) -> bool:
+    origem = dados.get("origem_barras")
+    return origem == "modelo" or (not origem and not dados["barras"] and bool(dados.get("modelo")))
+
+
 def _entrada_por_barras(dados: dict[str, Any], p: Any) -> Any:
-    barras = tuple(_modelo(vpb.BarraAoVento, b) for b in dados["barras"])
-    if not barras and dados.get("modelo"):
+    usa_modelo = _usa_modelo_no_vento(dados)
+    if usa_modelo:
+        if not dados.get("modelo"):
+            raise ValueError("Importe um esqueleto para calcular o vento pelo modelo.")
         barras = tuple(vpb.barras_do_esqueleto(_ler_modelo(dados), dados["eixo_vertical"]))
+    else:
+        barras = tuple(_modelo(vpb.BarraAoVento, b) for b in dados["barras"])
     if len(barras) > 2500:
         raise ValueError("O cálculo barra a barra aceita até 2.500 barras.")
     elementos = tuple(_modelo(vpb.ElementoAoVento, e) for e in dados["elementos"])
-    if dados.get("modelo") and dados["incluir_guarda_modelo"]:
+    if (usa_modelo or not dados.get("origem_barras") and dados.get("modelo")) and dados["incluir_guarda_modelo"]:
         eixo = dados["eixo_vertical"]
         escolha, _, marcados = _guardas(_ler_modelo(dados), eixo, {})
         existentes = {b.nome for b in barras}
@@ -442,7 +499,10 @@ def _entrada_por_barras(dados: dict[str, Any], p: Any) -> Any:
     )
 
 
-def _vento_por_barras(dados: dict[str, Any], p: Any) -> Calculo:
+def _vento_por_barras(
+    dados: dict[str, Any], p: Any, contexto: dict[str, str], responsavel: str,
+    avisos_base: list[str] | None,
+) -> Calculo:
     r = vpb.calcular(_entrada_por_barras(dados, p))
     niveis = vpn.vento_por_nivel(r)
     eixo = dados["eixo_vertical"]
@@ -465,15 +525,23 @@ def _vento_por_barras(dados: dict[str, Any], p: Any) -> Calculo:
         _tabela("Forças por nível", vpn.tabela_por_nivel(niveis, eixo)),
         _tabela("Aplicação simplificada por nível", vpn.tabela_simplificada(niveis, eixo)),
     ]
+    for tabela, chave in zip(tabelas, ("directions", "members", "elements", "coefficients", "levels", "simplified"), strict=True):
+        tabela.chave = chave
     return Calculo(
         {**dados, "vento": asdict(p)},
-        s.Resultado(valores={"Ângulo governante": r.governante.angulo, "Total (kN)": r.governante.total_kN},
+        s.Resultado(valores={"Ângulo governante": r.governante.angulo, "Total (kN)": r.governante.total_kN,
+                             "Tombamento (kN·m)": max(d.momento_tombamento_kNm for d in r.direcoes),
+                             "q (kN/m²)": r.vento_no_topo.q_kN_m2},
                     tabelas=tabelas, avisos=list(r.avisos), acoes=[d.codigo for d in r.direcoes], edicao={"vento": asdict(p)},
                     imagens_2d={"Forças por nível": _svg_desenho(
                         vad.desenho_das_forcas_por_nivel(vad.forcas_do_barra_a_barra(niveis)),
                     )}),
-        vpr.registro_vento_por_barras(r, eixo_vertical=dados["eixo_vertical"]),
-        {d.codigo: lambda d=d: vad.cena_do_vento(r, d.angulo, eixo_vertical=dados["eixo_vertical"]) for d in r.direcoes},
+        vpr.registro_vento_por_barras(
+            r, origem_das_barras="Esqueleto" if _usa_modelo_no_vento(dados) else "Digitadas",
+            contexto=contexto, responsavel=responsavel, avisos_da_base=avisos_base, eixo_vertical=eixo,
+        ),
+        {d.codigo: lambda d=d: vad.cena_do_vento(r, d.angulo, eixo_vertical=eixo)
+         for d in sorted(r.direcoes, key=lambda d: d.angulo != r.governante.angulo)},
         {"vento-por-barras.csv": vpb.csv_das_cargas(r), "vento-simplificado.csv": vpn.csv_simplificado(niveis, eixo)},
     )
 
@@ -813,7 +881,7 @@ def enviar_ao_plano(
             forma = forma or var.FORMA_NOS
             if forma not in var.FORMAS:
                 raise ValueError("Escolha uma forma de aplicação do vento.")
-            r = va.calcular_vento_aberto(_modelo(va.GeometriaAberta, dados["geometria"]), p)
+            r = va.calcular_vento_aberto(_geometria_vento(dados), p)
             acoes = var.acoes_para_o_plano(r, forma=forma)
         novo = plano
         for acao in acoes:
@@ -849,7 +917,9 @@ def com_o_esqueleto(ferramenta: s.Ferramenta, dados: dict[str, Any], geometria: 
         case "cargas_esqueleto":
             return {**dados, "metodo": "modelo", "modelo": geometria, "eixo_vertical": eixo}
         case "vento_estrutura_aberta":
-            return {**dados, "metodo": "barras", "modelo": geometria, "eixo_vertical": eixo}
+            trazido = {**dados, "metodo": "barras", "modelo": geometria, "eixo_vertical": eixo}
+            # Sem isto, as barras digitadas antes seguiriam na conta e o esqueleto aceito não valeria nada.
+            return trazido if _usa_modelo_no_vento(trazido) else {**trazido, "origem_barras": "modelo"}
         case "plano_cargas":
             return {**dados, "geometria": geometria, "eixo_vertical": eixo, "eixos": EIXOS_DO_PLANO[eixo]}
     return dados

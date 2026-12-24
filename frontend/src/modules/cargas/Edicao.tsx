@@ -41,8 +41,8 @@ function ListaNumerica({ nome, valores, mudar, ajuda }: { nome: string; valores:
   }} />
 }
 
-function Campo({ chave, valor, catalogo, set }: {
-  chave: string; valor: unknown; catalogo: Catalogo; set: (v: unknown) => void
+function Campo({ chave, valor, padrao, catalogo, set }: {
+  chave: string; valor: unknown; padrao?: unknown; catalogo: Catalogo; set: (v: unknown) => void
 }) {
   const { t } = useTranslation()
   const nome = t(`loads.field.${chave}`, { defaultValue: cap(chave.replaceAll("_", " ")) })
@@ -72,19 +72,19 @@ function Campo({ chave, valor, catalogo, set }: {
       o, t(`loads.option.${o}`, { defaultValue: o || t("loads.auto") }),
     ])} />
   }
-  if (Array.isArray(valor) || ["cpis_informados", "ponto_2", "direcao_maior"].includes(chave)) {
+  if (Array.isArray(valor) || Array.isArray(padrao) || ["cpis_informados", "ponto_2", "direcao_maior"].includes(chave)) {
     return <ListaNumerica nome={nome} ajuda={ajuda} valores={numeros(valor)} mudar={(v) => set(v.length ? v : null)} />
   }
-  if (typeof valor === "number" || numericosNulos.has(chave)) {
+  if (typeof valor === "number" || typeof padrao === "number" || numericosNulos.has(chave)) {
     return <Numero nome={nome} ajuda={ajuda} valor={typeof valor === "number" ? valor : null} mudar={set} />
   }
   return <Texto nome={nome} ajuda={ajuda} valor={String(valor ?? "")} mudar={set} />
 }
 
-function Campos({ dados, mudar, catalogo, chaves }: Editor & { chaves?: string[] }) {
+function Campos({ dados, mudar, catalogo, chaves, padrao }: Editor & { chaves?: string[]; padrao?: Entrada }) {
   return <div className={colunas}>
     {(chaves ?? Object.keys(dados)).map((chave) => <Campo key={chave} chave={chave} valor={dados[chave]}
-      catalogo={catalogo} set={(valor) => mudar({ ...dados, [chave]: valor })} />)}
+      catalogo={catalogo} padrao={padrao?.[chave]} set={(valor) => mudar({ ...dados, [chave]: valor })} />)}
   </div>
 }
 
@@ -105,7 +105,7 @@ function Lista({ nome, dados, mudar, catalogo, chaves, extras, podeRemover }: Ed
         return <details key={String(item.id ?? i)} className="rounded border border-line p-2" open>
           <summary className="cursor-pointer font-medium">{String(item.nome ?? item.codigo ?? i + 1)}</summary>
           <div className="grid gap-2 pt-2">
-            <Campos dados={item} mudar={editar} catalogo={catalogo} chaves={campos} />
+            <Campos dados={item} mudar={editar} catalogo={catalogo} chaves={campos} padrao={padrao} />
             {extras?.(item, editar)}
             <div><Botao disabled={podeRemover ? !podeRemover(item) : false}
               onClick={() => set(itens.filter((_, j) => i !== j))}>{t("loads.remove")}</Botao></div>
@@ -186,21 +186,73 @@ export function Esqueleto({ upload, ...props }: Editor & { upload: (arquivo: Fil
 }
 
 export function VentoAberto({ upload, ...props }: Editor & { upload: (arquivo: File, chave: string) => void }) {
-  const { dados } = props
+  const { t } = useTranslation()
+  const { dados, mudar, catalogo } = props
+  const grade = dados.metodo === "grade"
+  const ident = objeto(dados.identificacao)
+  const origem = String(dados.origem_barras || (dados.modelo && !linhas(dados.barras).length ? "modelo" : "digitadas"))
+  const modelo = origem === "modelo"
+  const formaPerfil: [string, string][] = [["", t("loads.openWind.manualSize")],
+    ...(catalogo.opcoes.perfis_vento ?? []).map((p): [string, string] => [p, p])]
+  const geometria = {
+    dados: objeto(dados.geometria), catalogo, padrao: objeto(catalogo.padrao.geometria),
+    mudar: (geometria: Entrada) => mudar({ ...dados, geometria }),
+  }
   return <>
-    <Bloco nome="loads.general"><Campos {...props} chaves={["metodo"]} /></Bloco>
-    <Subgrupo {...props} nome="vento" />
-    {dados.metodo === "grade" ? <Subgrupo {...props} nome="geometria">{(sub) => <>
-      <Campos {...sub} chaves={Object.keys(sub.dados).filter((k) => k !== "equipamentos")} />
-      <Lista {...sub} nome="equipamentos" />
-    </>}</Subgrupo> : <>
+    <Bloco nome="loads.general">
+      <Escolha nome="loads.openWind.method" ajuda={t("loads.openWind.h.method")} valor={String(dados.metodo)} mudar={(metodo) => mudar({ ...dados, metodo })}
+        opcoes={["grade", "barras"].map((m) => [m, t(`loads.openWind.method.${m}`)])} />
+      <details className="rounded border border-line px-2 py-1.5">
+        <summary className="cursor-pointer font-medium">{t("loads.openWind.scope")}</summary>
+        <ul className="list-disc space-y-1.5 py-2 pl-4 text-muted">
+          {[grade ? "scopeGrade" : "scopeMembers", "scopeDynamic", "scopeCover", "scopeRound", "scopeCombinations"].map((item) =>
+            <li key={item}>{t(`loads.openWind.${item}`)}</li>)}
+        </ul>
+      </details>
+    </Bloco>
+    <Grupo titulo={t("loads.openWind.identification")} fechado resumo={String(ident.tag || ident.obra || "")}>
+      {["obra", "tag", "responsavel", "data_do_calculo"].map((chave) => <Texto key={chave}
+        nome={`loads.openWind.field.${chave}`} tipo={chave === "data_do_calculo" ? "date" : "text"}
+        valor={String(ident[chave] ?? "")} mudar={(valor) => mudar({ ...dados, identificacao: { ...ident, [chave]: valor } })} />)}
+    </Grupo>
+    {grade ? <>
+      <Grupo titulo={t("loads.openWind.structure")}>
+        {["perfil_pilares", "perfil_vigas"].map((chave) => <Escolha key={chave}
+          nome={`loads.openWind.field.${chave}`} ajuda={t(`loads.openWind.h.${chave}`)} valor={String(dados[chave] ?? "")} opcoes={formaPerfil}
+          mudar={(valor) => mudar({ ...dados, [chave]: valor })} />)}
+        <Campos {...geometria}
+          chaves={["comprimento_x_m", "largura_y_m", "vaos_x", "vaos_y", "cotas_m",
+            ...(!dados.perfil_pilares ? ["largura_pilar_m"] : []), ...(!dados.perfil_vigas ? ["altura_viga_m"] : []),
+            "guarda_corpo", ...(geometria.dados.guarda_corpo ? ["altura_guarda_corpo_m", "indice_guarda_corpo"] : [])]} />
+      </Grupo>
+      <Grupo titulo={t("loads.openWind.bracing")} fechado>
+        {["x", "y"].map((eixo) => <fieldset key={eixo} className="space-y-2">
+          <legend className="font-medium">{t("loads.openWind.axis", { eixo: eixo.toUpperCase() })}</legend>
+          <Campos {...geometria}
+            chaves={["largura_diagonal", "diagonais_por_painel", "meio_painel", "paineis_contraventados", "linhas_contraventadas"]
+              .map((campo) => campo === "largura_diagonal" ? `${campo}_${eixo}_m` : `${campo}_${eixo}`)} />
+        </fieldset>)}
+      </Grupo>
+      <Lista {...geometria} nome="equipamentos" />
+    </> : <>
       <Bloco nome="loads.modelOptions">
-        <Importador arquivo={dados.modelo} carregar={(a) => upload(a, "modelo")} />
-        <Campos {...props} chaves={["eixo_vertical", "direcoes", "cota_do_terreno_m", "protecao", "incluir_guarda_modelo"]} />
+        <Escolha nome="loads.openWind.source" ajuda={t("loads.openWind.h.source")} valor={origem}
+          opcoes={["digitadas", "modelo"].map((o) => [o, t(`loads.openWind.source.${o}`)])}
+          mudar={(origem_barras) => mudar({ ...dados, origem_barras })} />
+        {modelo ? <>
+          <Importador arquivo={dados.modelo} carregar={(a) => upload(a, "modelo")} />
+          <Campos {...props} chaves={["eixo_vertical", "incluir_guarda_modelo"]} />
+        </> : <Escolha nome="loads.openWind.outputAxis" valor={String(dados.eixo_vertical ?? "Y")}
+          opcoes={["Y", "Z"].map((e) => [e, e])} mudar={(eixo_vertical) => mudar({ ...dados, eixo_vertical })} />}
       </Bloco>
-      <Lista {...props} nome="barras" />
+      {(!modelo || linhas(dados.elementos).length > 0) && <p className="px-3 py-2 text-muted">{t("loads.openWind.coordinates")}</p>}
+      {!modelo && <Lista {...props} nome="barras" />}
       <Lista {...props} nome="elementos" />
+      <Bloco nome="loads.openWind.directions">
+        <Campos {...props} chaves={["direcoes", "cota_do_terreno_m", "protecao"]} />
+      </Bloco>
     </>}
+    <Subgrupo {...props} nome="vento">{(sub) => <Campos {...sub} padrao={objeto(catalogo.padrao.vento)} />}</Subgrupo>
   </>
 }
 

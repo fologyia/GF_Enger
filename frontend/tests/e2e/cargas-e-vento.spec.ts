@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { expect, test, type Page } from "@playwright/test"
 
 async function abrir(page: Page, nome: string) {
@@ -44,11 +45,20 @@ test("alterna as zonas de pressão da edificação e consulta as reações do p�
 test("calcula vento aberto pela grade e combina um caso informado", async ({ page }) => {
   await page.goto("/#overview")
   await abrir(page, "Vento em estruturas abertas")
+  await expect(page.getByRole("combobox", { name: "Como calcular o vento" })).toHaveValue("grade")
+  await page.getByText("O que esta página não faz", { exact: true }).click()
+  await expect(page.getByText(/geometrias irregulares ou vento diagonal/i)).toBeVisible()
   await page.getByRole("button", { name: "Calcular", exact: true }).click()
   await page.getByRole("tab", { name: "Resultados", exact: true }).click()
   await expect(page.getByTestId("lugar-inferior").getByText("22,8027", { exact: true })).toBeVisible()
-  await page.getByRole("combobox", { name: "Vista", exact: true }).selectOption("Y")
+  await page.getByRole("combobox", { name: "Direção mostrada", exact: true }).selectOption("Y")
   await expect(page.getByRole("button", { name: "Calcular", exact: true })).toBeEnabled()
+  await page.getByRole("tab", { name: "Forças por nível", exact: true }).click()
+  await expect(page.getByRole("columnheader", { name: "Cortante do andar (kN)" })).toBeVisible()
+  await page.getByRole("tab", { name: "Forças nos nós", exact: true }).click()
+  await expect(page.getByRole("columnheader", { name: "Por pilar (kN)" })).toBeVisible()
+  await page.getByRole("tab", { name: "Coeficientes", exact: true }).click()
+  await expect(page.getByRole("columnheader", { name: "η", exact: true })).toBeVisible()
   await page.getByRole("tab", { name: "Aplicação simplificada por nível" }).click()
   await expect(page.getByRole("table")).toBeVisible()
 
@@ -60,4 +70,46 @@ test("calcula vento aberto pela grade e combina um caso informado", async ({ pag
   await page.getByRole("spinbutton", { name: "Fator de Peso da plataforma" }).fill("1.25")
   await page.getByRole("button", { name: "Calcular", exact: true }).click()
   await expect(page.getByRole("cell", { name: "-12,5", exact: true })).toBeVisible()
+})
+
+test("vento viga a viga usa o esqueleto do projeto, e a grade guarda o perfil escolhido", async ({ page, request }) => {
+  const nome = `Vento com esqueleto ${Date.now()}`
+  const { id } = await (await request.post("/api/v1/projects", { data: { nome } })).json()
+  const arquivo = JSON.parse(readFileSync(new URL("../../../fixtures/referencias/modelo_estrutural.json", import.meta.url), "utf8"))
+    .solidworks.arquivos["portico_esqueleto.csv"] as string
+  const importado = await request.post(`/api/v1/modelo/projects/${id}/import/solidworks`, {
+    multipart: { versao: "0", arquivos: { name: "portico_esqueleto.csv", mimeType: "text/csv", buffer: Buffer.from(arquivo) } },
+  })
+  expect(importado.ok(), await importado.text()).toBe(true)
+  await page.goto("/#overview")
+  await page.getByRole("button", { name: new RegExp(nome) }).first().click()
+  await abrir(page, "Vento em estruturas abertas")
+  const inspetor = page.getByTestId("lugar-do-inspetor")
+  const metodo = inspetor.getByRole("combobox", { name: "Como calcular o vento" })
+  const origem = inspetor.getByRole("combobox", { name: "Origem das barras" })
+  const calcular = inspetor.getByRole("button", { name: "Calcular", exact: true })
+
+  // Com o esqueleto no projeto a tela já abre calculada, na direção que mais carrega.
+  await expect(metodo).toHaveValue("barras")
+  await expect(origem).toHaveValue("modelo")
+  await expect(page.locator("canvas").first()).toBeVisible()
+  await expect(inspetor.getByText("Direção governante (°)")).toBeVisible()
+  await page.getByRole("tab", { name: "Cargas nas barras", exact: true }).click()
+  await expect(page.getByRole("cell").first()).toBeVisible()
+
+  await origem.selectOption("digitadas")
+  await inspetor.getByRole("button", { name: "Adicionar barra", exact: true }).click()
+  await calcular.click()
+  await expect(page.getByRole("cell", { name: "Barra", exact: true }).first()).toBeVisible()
+
+  await metodo.selectOption({ label: "Pórticos regulares (grade)" })
+  const perfil = inspetor.getByRole("combobox", { name: "Perfil das vigas" })
+  await perfil.selectOption("W 310 x 32,7")
+  await expect(inspetor.getByRole("spinbutton", { name: /Altura das vigas/ })).toHaveCount(0)
+  await calcular.click()
+  await page.getByRole("tab", { name: "Forças por nível", exact: true }).click()
+  await expect(page.getByRole("img", { name: "Diagrama das forças por nível" })).toBeVisible()
+  await metodo.selectOption({ label: "Viga a viga, pilar a pilar" })
+  await metodo.selectOption({ label: "Pórticos regulares (grade)" })
+  await expect(perfil).toHaveValue("W 310 x 32,7")
 })

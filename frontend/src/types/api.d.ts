@@ -7634,6 +7634,8 @@ export interface components {
             tabelas?: components["schemas"]["app__schemas__cargas__Tabela"][];
             /** Avisos */
             avisos?: string[];
+            /** Memoria */
+            memoria?: string[];
             /** Vistas */
             vistas?: string[];
             cena?: components["schemas"]["CenaParaVisualizar"] | null;
@@ -17026,6 +17028,8 @@ export interface components {
             tabelas?: components["schemas"]["app__schemas__cargas__Tabela"][];
             /** Avisos */
             avisos?: string[];
+            /** Memoria */
+            memoria?: string[];
             /** Vistas */
             vistas?: string[];
             cena?: components["schemas"]["CenaParaVisualizar"] | null;
@@ -20178,6 +20182,11 @@ export interface components {
             colunas: string[];
             /** Linhas */
             linhas: unknown[][];
+            /**
+             * Chave
+             * @default
+             */
+            chave: string;
         };
         /** CasoDeCarga */
         app__schemas__conjuntos__CasoDeCarga: {

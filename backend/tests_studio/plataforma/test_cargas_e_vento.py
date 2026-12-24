@@ -9,6 +9,7 @@ from zipfile import ZipFile
 import pytest
 from fastapi.testclient import TestClient
 
+from app.calculo import cargas as motor
 from tests.dados_solidworks import csv_esqueleto
 
 PREFIXO = "/api/v1/loads"
@@ -48,10 +49,55 @@ def test_vento_aberto_ambos_os_metodos(cliente: TestClient) -> None:
     assert r["valores"]["X (kN)"] == pytest.approx(original["forcas"]["X"])
     assert r["valores"]["Y (kN)"] == pytest.approx(original["forcas"]["Y"])
     assert r["cena"]["cena"]["setas"]
+    tabelas = {tabela["chave"]: tabela for tabela in r["tabelas"]}
+    assert {"levels", "nodes", "members", "coefficients", "simplified"} == set(tabelas)
+    assert tabelas["levels"]["colunas"][-1] == "Cortante do andar (kN)"
+    assert tabelas["levels"]["linhas"][0][-1] > 0
     barras = ORACULO["por_barras"]
     r = _calcular(cliente, "vento_estrutura_aberta", {"metodo": "barras", "barras": barras["barras"]}, "W90")
     assert r["valores"]["Total (kN)"] == pytest.approx(barras["total"])
     assert r["cena"]["cena"]["barras"][0][0] == "B1"
+
+
+def test_vento_aberto_perfis_identificacao_e_envio_do_calculo_gravado(cliente: TestClient) -> None:
+    original = ORACULO["aberto"]
+    dados = {
+        "geometria": original["geometria"], "vento": original["vento"], "perfil_vigas": "W 310 x 32,7",
+        "identificacao": {"obra": "Mezanino de teste", "tag": "VT-012", "responsavel": "Equipe A",
+                          "data_do_calculo": "2026-12-14"},
+    }
+    projeto, cargas = _projeto(cliente)
+    rota = f"{cargas}/vento_estrutura_aberta"
+    gravado = _ok(cliente.put(rota, json={"versao": 0, "dados": dados}))
+    geometria = gravado["dados"]["geometria"]
+    assert geometria["altura_viga_m"] != dados["geometria"]["altura_viga_m"]
+    assert gravado["dados"]["identificacao"] == dados["identificacao"]
+    sem_catalogo = _calcular(cliente, "vento_estrutura_aberta", {"geometria": geometria, "vento": dados["vento"]})
+    assert gravado["resultado"]["valores"] == sem_catalogo["valores"]
+    id_ = gravado["documento"]["id"]
+    registros = _ok(cliente.post(f"/api/v1/documents/{id_}/records", json={"versao_documento": 1}))
+    relatorio = cliente.get(f"{projeto}/records/{registros[0]['id']}/report/docx")
+    assert relatorio.is_success, relatorio.text
+    with ZipFile(BytesIO(relatorio.content)) as pacote:
+        xml = pacote.read("word/document.xml").decode("utf-8")
+        for texto in ("VT-012", "Mezanino de teste", "Equipe A"):
+            assert texto in xml
+    plano = _ok(cliente.post(f"{rota}/plan", json={"versao": 1, "versao_plano": 0}))
+    assert {a["codigo"] for a in plano["dados"]["plano"]["acoes"]} >= {"W0", "W90", "W180", "W270"}
+
+
+def test_esqueleto_do_projeto_vale_mesmo_com_barras_digitadas_antes() -> None:
+    modelo = ORACULO["piso"]["modelo"]
+    digitadas = {"metodo": "grade", "barras": ORACULO["por_barras"]["barras"], "origem_barras": "digitadas",
+                 "cota_do_terreno_m": -1.0}
+    trazido = motor.com_o_esqueleto("vento_estrutura_aberta", digitadas, modelo, "Y")
+    pelo_modelo = motor.calcular("vento_estrutura_aberta", {
+        "metodo": "barras", "modelo": modelo, "eixo_vertical": "Y", "cota_do_terreno_m": -1.0})
+    assert motor.calcular("vento_estrutura_aberta", trazido).resultado.valores == pelo_modelo.resultado.valores
+    # Um cálculo antigo, sem a origem gravada, continua usando as barras digitadas.
+    antigo = {**digitadas, "metodo": "barras", "origem_barras": "", "modelo": modelo, "cota_do_terreno_m": None}
+    assert motor.calcular("vento_estrutura_aberta", antigo).resultado.valores["Total (kN)"] == pytest.approx(
+        ORACULO["por_barras"]["total"])
 
 
 def test_modelo_de_piso_e_importacao_da_macro(cliente: TestClient) -> None:

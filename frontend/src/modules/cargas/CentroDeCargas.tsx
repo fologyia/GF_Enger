@@ -18,10 +18,12 @@ const Cena3D = lazy(() => import("@/components/cena-3d/Cena3D").then(({ Cena3D }
 type Cena = Parameters<typeof Cena3D>[0]["dados"]
 type Ferramenta = "cargas_esqueleto" | "vento_estrutura_aberta" | "vento_nbr6123" | "plano_cargas" | "casos_carga"
 
+type Tabela = { titulo: string; colunas: string[]; linhas: unknown[][]; chave?: string }
 type Resultado = {
   valores: Record<string, string | number>
-  tabelas: { titulo: string; colunas: string[]; linhas: unknown[][] }[]
+  tabelas: Tabela[]
   avisos: string[]
+  memoria?: string[]
   vistas: string[]
   cena: Cena | null
   imagens_2d: Record<string, string>
@@ -83,6 +85,8 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
   const [registro, setRegistro] = useState("")
   const [mensagem, setMensagem] = useState("")
   const [entradaCalculada, setEntradaCalculada] = useState<Entrada>(inicial?.dados ?? catalogo.padrao)
+  const ventoAberto = ferramenta === "vento_estrutura_aberta"
+  const metodoMudou = ventoAberto && dados.metodo !== entradaCalculada.metodo
   const versao = documento?.documento?.versao ?? 0
   // Nestas duas as listas são o conteúdo da tela e ficam no centro; nas outras o centro é a cena.
   const noCentro = ferramenta === "plano_cargas" || ferramenta === "casos_carga"
@@ -194,9 +198,14 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
   const formato = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 4, useGrouping: false })
   const celula = (v: unknown) => typeof v === "number" ? formato.format(v)
     : typeof v === "boolean" ? t(v ? "loads.yes" : "loads.no")
-    : Array.isArray(v) ? v.join(", ") : v == null ? "—" : String(v)
+    : Array.isArray(v) ? v.map((x: unknown) => typeof x === "number" ? formato.format(x) : String(x)).join(v.some((x) => typeof x === "number") ? "; " : ", ") : v == null ? "—" : String(v)
   // Sem nenhum caso de carga não há o que combinar: a conta e os arquivos sairiam vazios.
   const semCasos = ferramenta === "casos_carga" && !(Array.isArray(dados.casos_carga) && dados.casos_carga.length)
+  const rotuloResultado = (chave: string) => t(
+    ventoAberto ? `loads.openWind.result.${chave}` : `loads.result.${chave}`, { defaultValue: chave },
+  )
+  const avisosVento = resultado?.avisos.filter((aviso) => !resultado.memoria?.includes(aviso)) ?? []
+  const totalAvisos = ventoAberto ? avisosVento.length : resultado?.avisos.length ?? 0
   const calcular = (e: React.FormEvent) => {
     e.preventDefault()
     if (!semCasos) previo.mutate("")
@@ -212,7 +221,7 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
   }
   const doProjeto = (documento ?? inicial)?.esqueleto
   const outroEsqueleto = doProjeto && Object.entries(doProjeto).some(([k, v]) => dados[k] !== v) ? doProjeto : null
-  const noDesenho = dadosDoDesenho(ferramenta, dados, (proximos) => {
+  const noDesenho = metodoMudou ? [] : dadosDoDesenho(ferramenta, dados, (proximos) => {
     muda(proximos)
     setToques((n) => n + 1)
   }, (chave) => t(`loads.field.${chave}`, { defaultValue: chave }), i18n.language)
@@ -229,7 +238,7 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
     <fieldset disabled={pendente}>
       {usarDadosDeBase}
       {ferramenta === "cargas_esqueleto" && <Esqueleto {...props} />}
-      {ferramenta === "vento_estrutura_aberta" && <VentoAberto {...props} />}
+      {ventoAberto && <VentoAberto {...props} />}
       {ferramenta === "vento_nbr6123" && <Edificacao {...props} />}
       {ferramenta === "plano_cargas" && <PlanoOpcoes {...props} />}
       {ferramenta === "casos_carga" && <CasosOpcoes {...props} />}
@@ -258,9 +267,9 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
 
   const resposta = <>
     {resultado && <Resposta rotulo={t("screen.results")} tom="neutro" veredito={t("loads.calculated")} desatualizada={sujo || pendente}
-      governa={resultado.avisos.length ? t("loads.notesCount", { total: resultado.avisos.length }) : undefined}
+      governa={totalAvisos ? t("loads.notesCount", { total: totalAvisos }) : undefined}
       metricas={Object.entries(resultado.valores).slice(0, 6).map(([k, v]) =>
-        ({ rotulo: t(`loads.result.${k}`, { defaultValue: k }), valor: celula(v) }))} />}
+        ({ rotulo: rotuloResultado(k), valor: celula(v) }))} />}
     <div className="p-2">
       <Botao type="submit" form={formulario} variante="primario" className="w-full justify-center"
         disabled={pendente || semCasos}>{t("loads.calculate")}</Botao>
@@ -268,7 +277,9 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
     </div>
   </>
 
-  const abas: AbaDaTela[] = !resultado
+  const abas: AbaDaTela[] = ventoAberto && resultado?.tabelas.some((tab) => tab.chave)
+    ? abasVentoAberto(resultado, avisosVento, t, celula, rotuloResultado)
+    : !resultado
     ? [{ id: "valores", titulo: t("loads.results"), conteudo: <p className="text-muted">{t("loads.notCalculated")}</p> }]
     : [
       ...resultado.tabelas.map((tabela): AbaDaTela => ({ id: "tabela:" + tabela.titulo, titulo: curto(tabela.titulo), conteudo: <>
@@ -310,7 +321,8 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
       {mensagem && <p role="status">{mensagem}</p>}
       <ErroProjeto erro={previo.error ?? guardar.error ?? file.error ?? salvarRegistro.error ?? enviar.error ?? baixar.error ?? baixarWord.error} />
       {resultado && !!resultado.vistas.length && <Vistas resultado={resultado} vista={vista} dados={noDesenho}
-        mudarVista={(v) => previo.mutate(v)} pendente={pendente} />}
+        mudarVista={(v) => previo.mutate(v)} pendente={pendente || metodoMudou} imagensNoCentro={!ventoAberto}
+        nomeVista={ventoAberto ? t("loads.openWind.view") : undefined} />}
       {!resultado && !noCentro && <p className="text-muted">{t("loads.notCalculated")}</p>}
       {noCentro && <form onSubmit={calcular}>
         <fieldset disabled={pendente} className="rounded border border-line bg-panel">
@@ -335,8 +347,12 @@ function dadosDoDesenho(ferramenta: Ferramenta, dados: Entrada, mudar: (d: Entra
   return (NO_DESENHO[ferramenta] ?? []).flatMap(({ grupo, chaves }) => {
     // Com o modelo importado a geometria vem do arquivo, não dos campos.
     if (dados.metodo === "modelo" && grupo !== "vento" && ferramenta !== "vento_nbr6123") return []
+    if (ferramenta === "vento_estrutura_aberta" && grupo === "geometria" && dados.metodo !== "grade") return []
     const fonte = (grupo ? dados[grupo] ?? {} : dados) as Entrada
     return (chaves ?? Object.keys(fonte)).flatMap((chave) => {
+      if ((chave === "largura_pilar_m" && dados.perfil_pilares) ||
+          (chave === "altura_viga_m" && dados.perfil_vigas) ||
+          (chave === "altura_guarda_corpo_m" && !objeto(dados.geometria).guarda_corpo)) return []
       const valor = fonte[chave]
       if (typeof valor !== "number") return []
       return [dadoDoCampo(`${grupo ?? ""}.${chave}`, rotulo(chave), valor,
@@ -345,16 +361,17 @@ function dadosDoDesenho(ferramenta: Ferramenta, dados: Entrada, mudar: (d: Entra
   })
 }
 
-function Vistas({ resultado, vista, mudarVista, pendente, dados }: {
+function Vistas({ resultado, vista, mudarVista, pendente, dados, imagensNoCentro, nomeVista }: {
   dados: DadoNoDesenho[]
   resultado: Resultado; vista: string; mudarVista: (v: string) => void; pendente: boolean
+  imagensNoCentro: boolean; nomeVista?: string
 }) {
   const { t } = useTranslation()
   return <section aria-label={t("loads.scene")} className="space-y-2">
     <fieldset disabled={pendente} className="flex flex-wrap items-center gap-2">
       <label className="flex items-center gap-2">
-        <span className="text-muted">{t("loads.view")}</span>
-        <select className={campo + " !w-56"} value={vista || resultado.vistas[0]} onChange={(e) => mudarVista(e.currentTarget.value)}>
+        <span className="text-muted">{nomeVista ?? t("loads.view")}</span>
+        <select className={campo + " !w-36"} value={vista || resultado.vistas[0]} onChange={(e) => mudarVista(e.currentTarget.value)}>
           {resultado.vistas.map((v) => <option key={v} value={v}>{v}</option>)}
         </select>
       </label>
@@ -368,8 +385,68 @@ function Vistas({ resultado, vista, mudarVista, pendente, dados }: {
         <Cena3D dados={resultado.cena} />
       </Suspense>
     </div>}
-    {Object.entries(resultado.imagens_2d).map(([titulo, fonte]) => <details key={titulo}>
+    {imagensNoCentro && Object.entries(resultado.imagens_2d).map(([titulo, fonte]) => <details key={titulo}>
       <summary>{titulo}</summary><img alt={titulo} src={fonte} className="max-h-96 w-auto" />
     </details>)}
   </section>
+}
+
+function abasVentoAberto(
+  resultado: Resultado, avisos: string[], t: (chave: string) => string, celula: (v: unknown) => string,
+  rotulo: (chave: string) => string,
+): AbaDaTela[] {
+  const grupos = ["directions", "levels", "nodes", "members", "elements", "coefficients", "simplified"]
+  const planta = resultado.imagens_2d["Planta"]
+  const nivel = resultado.imagens_2d["Forças por nível"]
+  const imagem = (fonte: string, chave: string) => <img src={fonte} alt={t(chave)}
+    className="max-h-96 max-w-full rounded border border-line object-contain" />
+  return [
+    { id: "valores", titulo: t("loads.results"), conteudo: <div className="space-y-3">
+      <dl className="flex flex-wrap gap-3">
+        {Object.entries(resultado.valores).map(([chave, valor]) => <div key={chave} className="rounded border border-line px-3 py-2">
+          <dt className="text-muted">{rotulo(chave)}</dt><dd className="font-semibold tabular-nums">{celula(valor)}</dd>
+        </div>)}
+      </dl>
+      {!!avisos.length && <ul className="list-disc space-y-1 pl-4 text-warn">
+        {avisos.map((aviso, i) => <li key={i}>{aviso}</li>)}
+      </ul>}
+    </div> },
+    ...(planta ? [{ id: "desenhos", titulo: t("loads.openWind.drawings"), conteudo: imagem(planta, "loads.openWind.planView") }] : []),
+    ...grupos.flatMap((chave): AbaDaTela[] => {
+      const tabela = resultado.tabelas.find((tab) => tab.chave === chave)
+      if (!tabela) return []
+      return [{ id: chave, titulo: t(`loads.openWind.tab.${chave}`), conteudo: <div className="space-y-3">
+        <p className="max-w-[110ch] text-muted">{t(`loads.openWind.about.${chave}`)}</p>
+        <div className="flex flex-wrap items-start gap-3">
+          <div className="min-w-[min(44rem,100%)] flex-1"><TabelaVento key={chave} tabela={tabela} celula={celula} /></div>
+          {chave === "levels" && nivel && imagem(nivel, "loads.openWind.levelDiagram")}
+        </div>
+        {chave === "coefficients" && !!resultado.memoria?.length && <ul className="list-disc space-y-1 pl-4 text-muted">
+          {resultado.memoria.map((linha, i) => <li key={i}>{linha}</li>)}
+        </ul>}
+      </div> }]
+    }),
+  ]
+}
+
+function TabelaVento({ tabela, celula }: { tabela: Tabela; celula: (v: unknown) => string }) {
+  const { t } = useTranslation()
+  const [pagina, setPagina] = useState(0)
+  const tamanho = 250
+  const nPaginas = Math.ceil(tabela.linhas.length / tamanho)
+  const ativa = Math.max(0, Math.min(pagina, nPaginas - 1))
+  const parcelas = tabela.colunas.indexOf("parcelas")
+  return <>
+    <TabelaProjeto colunas={tabela.colunas.map((c) => t(`loads.openWind.column.${c}`, { defaultValue: c }))}
+      linhas={tabela.linhas.slice(ativa * tamanho, (ativa + 1) * tamanho).map((linha) => linha.map((valor, i) =>
+        i === parcelas && Array.isArray(valor) ? valor.map((item: unknown) => {
+          const p = objeto(item)
+          return `${p.rotulo} · Fx ${celula(p.fx)} · Fy ${celula(p.fy)} ${p.unidade}`
+        }).join("; ") || "—" : celula(valor)))} />
+    {nPaginas > 1 && <nav className="flex items-center gap-2" aria-label={t("loads.openWind.pagination")}>
+      <Botao disabled={ativa === 0} onClick={() => setPagina(ativa - 1)}>{t("loads.openWind.previous")}</Botao>
+      <span>{t("loads.openWind.page", { atual: ativa + 1, total: nPaginas })}</span>
+      <Botao disabled={ativa === nPaginas - 1} onClick={() => setPagina(ativa + 1)}>{t("loads.openWind.next")}</Botao>
+    </nav>}
+  </>
 }

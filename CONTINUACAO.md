@@ -2273,3 +2273,17 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
 - **Validação:** unidade 614 e telas 153, sem falha; tipos e build limpos; o servidor não mudou.
   Conferido no navegador em 1920×1080 (claro) e 2560×1440 (escuro).
 - **No ar** em 23/12/2026: `main` e VPS no commit `1a611b5`, release `r1798068219925`.
+
+### 11.53. Vento em estruturas abertas refeita (24/12/2026)
+
+- **Origem:** rascunho de 14/12 que nunca foi gravado, refeito sobre a versão atual com o ok do usuário.
+- **Tela** (`modules/cargas/Edicao.tsx` e `CentroDeCargas.tsx`): dados na ordem do original, perfis W, HP, I e U do
+  catálogo para pilares e vigas, identificação, "O que esta página não faz" e abas por assunto (`Tabela.chave`).
+- **Perfil escolhido** (`_geometria_vento`): o vento usa a maior medida no pilar e a altura na viga. A medida resultante
+  fica gravada na geometria.
+- **Origem das barras** (`origem_barras`): "modelo" ou "digitadas". Vazio, de cálculo antigo, segue a regra de antes: barras
+  digitadas valem sobre o arquivo. Aceitar o esqueleto do projeto troca a origem para "modelo".
+- **Memorial:** leva obra, TAG, responsável e data. As contas do núcleo não mudaram.
+- **Validação:** servidor e núcleo 7.845 e unidade 614, sem falha; telas 153 de 154 na rodada completa. O teste da monovia
+  (`barras-e-vigas.spec.ts`) falhou uma vez, com o clique em "Registrar no projeto" sem efeito logo depois de salvar, e
+  passou em 4 repetições; causa não provada. Conferido em 1920×1080 e 2560×1440.
