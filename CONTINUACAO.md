@@ -2300,3 +2300,5 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
 - As coordenadas não se editam aqui: vêm do modelo. O núcleo não mudou.
 - **Validação:** servidor e núcleo 7.850, unidade 614 e telas 154, sem falha. Conferido em 1920×1080 e 2560×1440 com o
   esqueleto da mesa.
+- **No ar** em 24/12/2026: `main` e VPS no commit `4feb6ff`, release `r1798151816598`. Conta do pórtico de teste, com e sem uma
+  barra, repetida no servidor: mesmos valores e mesmo desenho.
