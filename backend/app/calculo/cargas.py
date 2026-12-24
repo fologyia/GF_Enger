@@ -16,7 +16,7 @@ from typing import Any, cast
 
 from pydantic import TypeAdapter
 
-from app.calculo import cenas
+from app.calculo import cenas, vento_barras
 from app.calculo.quadros import VAZIO, numero, quadro
 from app.calculo.registros import criar_registro_tecnico
 from app.schemas import cargas as s
@@ -63,6 +63,8 @@ class Calculo:
     registro: dict[str, Any]
     cenas: dict[str, Any] = field(default_factory=dict)
     arquivos: dict[str, bytes] = field(default_factory=dict)
+    #: Desenhos que acompanham a vista mostrada: {título: função da vista}.
+    por_vista: dict[str, Any] = field(default_factory=dict)
 
 
 def _registro(
@@ -98,8 +100,10 @@ def _svg_desenho(desenho: Any) -> str:
         if isinstance(item, c3.Linha2D | c3.Seta2D):
             ax, ay = item.a
             bx, by = item.b
+            tracos = getattr(item, "tracejado", "")
+            tracejado = f' stroke-dasharray="{escape(tracos, quote=True)}"' if tracos else ""
             linhas.append(f'<path d="M {ax:.2f} {ay:.2f} L {bx:.2f} {by:.2f}" '
-                          f'fill="none" stroke="{cor}" stroke-width="{item.largura:.2f}"/>')
+                          f'fill="none" stroke="{cor}" stroke-width="{item.largura:.2f}"{tracejado}/>')
             if isinstance(item, c3.Seta2D):
                 angulo = atan2(by - ay, bx - ax)
                 pontos = [(bx - item.cabeca * cos(angulo + delta), by - item.cabeca * sin(angulo + delta))
@@ -153,6 +157,8 @@ def _finalizar(calculo: Calculo, opcao: str) -> Calculo:
         if len(cena.barras) + len(cena.paineis) <= 1000:
             planta = c3.projetar(cena, azimute=-90, elevacao=90, perfil_real=False, chao=False)
             calculo.resultado.imagens_2d = {"Planta": _svg_desenho(planta), **calculo.resultado.imagens_2d}
+        for titulo, desenhar in calculo.por_vista.items():
+            calculo.resultado.imagens_2d[titulo] = _svg_desenho(desenhar(escolha))
     return calculo
 
 
@@ -186,11 +192,12 @@ def catalogo(ferramenta: s.Ferramenta) -> s.Catalogo:
                  "vento": asdict(va.ParametrosVento()), "barras": (), "elementos": (),
                  "direcoes": (0, 90, 180, 270), "cota_do_terreno_m": None, "protecao": True,
                  "modelo": None, "eixo_vertical": "Y", "incluir_guarda_modelo": False,
-                 "origem_barras": "", "perfil_pilares": "", "perfil_vigas": "",
+                 "origem_barras": "", "ajustes_barras": {}, "perfil_pilares": "", "perfil_vigas": "",
                  "identificacao": {"obra": "", "tag": "", "responsavel": "", "data_do_calculo": ""}}
         opcoes = {"metodo": ["grade", "barras"], "categoria": ["I", "II", "III", "IV", "V"],
                   "forma": list(va.FORMAS_DE_EQUIPAMENTO), "tipo": list(vpb.TIPOS_DE_ELEMENTO),
-                  "eixo_vertical": ["Y", "Z"], "perfis_vento": [
+                  "eixo_vertical": ["Y", "Z"], "perfis_barras": vento_barras.perfis_das_barras(),
+                  "alma": list(vento_barras.ALMAS), "perfis_vento": [
                       nome for nome, perfil in sc.listar_perfis().items()
                       if ss.familia_do_perfil(perfil) in ("w", "hp", "i", "u")
                   ],
@@ -474,12 +481,17 @@ def _usa_modelo_no_vento(dados: Mapping[str, Any]) -> bool:
     return origem == "modelo" or (not origem and not dados["barras"] and bool(dados.get("modelo")))
 
 
+def _barras_do_modelo(dados: Mapping[str, Any]) -> list[Any]:
+    if not dados.get("modelo"):
+        raise ValueError("Importe um esqueleto para calcular o vento pelo modelo.")
+    return list(vpb.barras_do_esqueleto(_ler_modelo(dados), dados["eixo_vertical"]))
+
+
 def _entrada_por_barras(dados: dict[str, Any], p: Any) -> Any:
     usa_modelo = _usa_modelo_no_vento(dados)
     if usa_modelo:
-        if not dados.get("modelo"):
-            raise ValueError("Importe um esqueleto para calcular o vento pelo modelo.")
-        barras = tuple(vpb.barras_do_esqueleto(_ler_modelo(dados), dados["eixo_vertical"]))
+        eixo = dados["eixo_vertical"]
+        barras = vento_barras.aplicar(_barras_do_modelo(dados), dados.get("ajustes_barras"), eixo)
     else:
         barras = tuple(_modelo(vpb.BarraAoVento, b) for b in dados["barras"])
     if len(barras) > 2500:
@@ -506,6 +518,14 @@ def _vento_por_barras(
     r = vpb.calcular(_entrada_por_barras(dados, p))
     niveis = vpn.vento_por_nivel(r)
     eixo = dados["eixo_vertical"]
+    edicao: dict[str, Any] = {"vento": asdict(p)}
+    origem, avisos = "Digitadas", list(r.avisos)
+    if _usa_modelo_no_vento(dados):
+        do_modelo, ajustes = _barras_do_modelo(dados), dados.get("ajustes_barras")
+        edicao["barras_modelo"] = vento_barras.para_a_tela(do_modelo, ajustes, eixo)
+        mudancas, perdidas = vento_barras.resumo(do_modelo, ajustes)
+        origem = f"Esqueleto, com mudanças do usuário — {mudancas}" if mudancas else "Esqueleto"
+        avisos += [perdidas] if perdidas else []
     tabelas = [
         _tabela("Resultantes por direção", [
             {"Ângulo": d.angulo, "Classe": d.classe, "Estrutura (kN)": d.estrutura_kN,
@@ -532,17 +552,18 @@ def _vento_por_barras(
         s.Resultado(valores={"Ângulo governante": r.governante.angulo, "Total (kN)": r.governante.total_kN,
                              "Tombamento (kN·m)": max(d.momento_tombamento_kNm for d in r.direcoes),
                              "q (kN/m²)": r.vento_no_topo.q_kN_m2},
-                    tabelas=tabelas, avisos=list(r.avisos), acoes=[d.codigo for d in r.direcoes], edicao={"vento": asdict(p)},
+                    tabelas=tabelas, avisos=avisos, acoes=[d.codigo for d in r.direcoes], edicao=edicao,
                     imagens_2d={"Forças por nível": _svg_desenho(
                         vad.desenho_das_forcas_por_nivel(vad.forcas_do_barra_a_barra(niveis)),
                     )}),
         vpr.registro_vento_por_barras(
-            r, origem_das_barras="Esqueleto" if _usa_modelo_no_vento(dados) else "Digitadas",
+            r, origem_das_barras=origem,
             contexto=contexto, responsavel=responsavel, avisos_da_base=avisos_base, eixo_vertical=eixo,
         ),
         {d.codigo: lambda d=d: vad.cena_do_vento(r, d.angulo, eixo_vertical=eixo)
          for d in sorted(r.direcoes, key=lambda d: d.angulo != r.governante.angulo)},
         {"vento-por-barras.csv": vpb.csv_das_cargas(r), "vento-simplificado.csv": vpn.csv_simplificado(niveis, eixo)},
+        {"O que o vento vê": lambda vista: vento_barras.desenho_da_frente(r, int(vista.removeprefix("W")))},
     )
 
 

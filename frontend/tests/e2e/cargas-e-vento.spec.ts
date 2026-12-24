@@ -97,6 +97,33 @@ test("vento viga a viga usa o esqueleto do projeto, e a grade guarda o perfil es
   await page.getByRole("tab", { name: "Cargas nas barras", exact: true }).click()
   await expect(page.getByRole("cell").first()).toBeVisible()
 
+  // O desenho da frente acompanha a direção escolhida.
+  await page.getByRole("button", { name: "O que o vento vê", exact: true }).click()
+  const frente = page.getByRole("img", { name: "O que o vento vê", exact: true })
+  await expect(frente).toBeVisible()
+  const antes = await frente.getAttribute("src")
+  await page.getByRole("combobox", { name: "Direção mostrada", exact: true }).selectOption("W0")
+  await expect(frente).not.toHaveAttribute("src", antes!)
+
+  await page.getByRole("button", { name: "Estrutura em 3D", exact: true }).click()
+  await expect(page.locator("canvas").first()).toBeVisible()
+
+  // Tira uma barra do vento e troca o perfil de outra; as mudanças valem na conta e ficam gravadas.
+  await page.getByRole("tab", { name: "Barras do modelo", exact: true }).click()
+  await page.getByRole("checkbox", { name: "Recebe vento: Pilar[1]", exact: true }).uncheck()
+  const perfilDaBarra = page.getByRole("combobox", { name: "Perfil: Pilar[2]", exact: true })
+  await perfilDaBarra.fill("W 310 x 32,7")
+  await perfilDaBarra.press("Enter")
+  await expect(page.getByText(/^2 de \d+ barras com mudança$/)).toBeVisible()
+  await page.getByRole("button", { name: "Recalcular com as mudanças" }).click()
+  await expect(page.getByRole("spinbutton", { name: "Medida maior (mm): Pilar[2]", exact: true })).toHaveValue("313")
+  await page.getByRole("button", { name: "Calcular e salvar", exact: true }).click()
+  await expect(page.getByText("Versão 1 salva no projeto.")).toBeVisible()
+  await expect(page.getByRole("checkbox", { name: "Recebe vento: Pilar[1]", exact: true })).not.toBeChecked()
+  await page.getByRole("tab", { name: "Cargas nas barras", exact: true }).click()
+  await expect(page.getByRole("cell", { name: "Pilar[1]", exact: true })).toHaveCount(0)
+  await expect(page.getByRole("cell", { name: "Pilar[2]", exact: true }).first()).toBeVisible()
+
   await origem.selectOption("digitadas")
   await inspetor.getByRole("button", { name: "Adicionar barra", exact: true }).click()
   await calcular.click()

@@ -69,8 +69,11 @@ linha de explicação. O 3D em WebGL usa a cena do núcleo, com as forças de ca
 inclui a cortante do andar. No modo barra a barra, as barras vêm do esqueleto do projeto, de um arquivo ou são
 digitadas.
 
-Diferenças que ficam em relação ao original: a vista "O que o vento vê" (área exposta de frente) e a edição
-individual das barras vindas do esqueleto.
+A vista "O que o vento vê" (área de sombra de frente, por direção) alterna com o 3D no centro. A aba "Barras do
+modelo" muda uma barra do esqueleto só na conta do vento: tirar, trocar perfil, medida ou direção da alma.
+
+Diferença que fica em relação ao original: as coordenadas de uma barra do esqueleto não se editam aqui (vêm do
+modelo; para barras fora dele, use "Digitar barras").
 
 ### Ideias dos esboços, ainda sem comportamento
 

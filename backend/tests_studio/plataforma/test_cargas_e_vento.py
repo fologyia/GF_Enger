@@ -1,6 +1,7 @@
 """Paridade com o núcleo original e fluxo de ações até o memorial."""
 
 import json
+from base64 import b64decode
 from io import BytesIO
 from pathlib import Path
 from typing import Any
@@ -98,6 +99,69 @@ def test_esqueleto_do_projeto_vale_mesmo_com_barras_digitadas_antes() -> None:
     antigo = {**digitadas, "metodo": "barras", "origem_barras": "", "modelo": modelo, "cota_do_terreno_m": None}
     assert motor.calcular("vento_estrutura_aberta", antigo).resultado.valores["Total (kN)"] == pytest.approx(
         ORACULO["por_barras"]["total"])
+
+
+def test_barras_do_esqueleto_mudadas_uma_a_uma(cliente: TestClient) -> None:
+    arquivo = json.loads((Path(__file__).resolve().parents[3] / "fixtures/referencias/modelo_estrutural.json").read_text(
+        encoding="utf-8"))["solidworks"]["arquivos"]["portico_esqueleto.csv"]
+    modelo = motor.geometria_importada(arquivo.encode("utf-8"), "portico_esqueleto.csv")
+    dados: dict[str, Any] = {"metodo": "barras", "modelo": modelo, "origem_barras": "modelo"}
+    antes = _calcular(cliente, "vento_estrutura_aberta", dados, "W0")
+    barras = antes["edicao"]["barras_modelo"]
+    carga = _cargas_por_barra(antes, 0)
+    fora, trocada = sorted(carga, key=lambda nome: -carga[nome])[:2]
+    ajustes = {fora: {"usar": False}, trocada: {"maior_m": 0.6, "menor_m": 0.6, "alma": "livre"}, "sumiu": {"usar": False}}
+    projeto, cargas = _projeto(cliente)
+    rota = f"{cargas}/vento_estrutura_aberta"
+    gravado = _ok(cliente.put(rota, json={"versao": 0, "dados": {**dados, "ajustes_barras": ajustes}}))
+    depois = gravado["resultado"]
+    nova = _cargas_por_barra(depois, 0)
+    assert fora not in nova
+    assert nova[trocada] > carga[trocada]
+    # A barra tirada continua na lista, para poder voltar, e as medidas do modelo não se perdem.
+    linhas = {b["nome"]: b for b in depois["edicao"]["barras_modelo"]}
+    assert list(linhas) == [b["nome"] for b in barras]
+    assert linhas[trocada]["maior_m"] == 0.6
+    assert linhas[trocada]["maior_m_do_modelo"] == next(b["maior_m"] for b in barras if b["nome"] == trocada)
+    assert any("sumiu" in aviso for aviso in depois["avisos"])
+    # O memorial diz o que mudou e o plano recebe a mesma conta.
+    registros = _ok(cliente.post(f"/api/v1/documents/{gravado['documento']['id']}/records", json={"versao_documento": 1}))
+    relatorio = cliente.get(f"{projeto}/records/{registros[0]['id']}/report/docx")
+    with ZipFile(BytesIO(relatorio.content)) as pacote:
+        assert "fora do vento" in pacote.read("word/document.xml").decode("utf-8")
+    plano = _ok(cliente.post(f"{rota}/plan", json={"versao": 1, "versao_plano": 0}))
+    w0 = next(a for a in plano["dados"]["plano"]["acoes"] if a["codigo"] == "W0")
+    assert fora not in json.dumps(w0["cargas"], ensure_ascii=False)
+    assert trocada in json.dumps(w0["cargas"], ensure_ascii=False)
+
+
+def _cargas_por_barra(resultado: Any, angulo: int) -> dict[str, float]:
+    tabela = next(t for t in resultado["tabelas"] if t["chave"] == "members")
+    linhas = [dict(zip(tabela["colunas"], linha, strict=True)) for linha in tabela["linhas"]]
+    return {linha["barra"]: linha["forca_kN"] for linha in linhas if linha["Ângulo"] == angulo}
+
+
+def test_perfil_trocado_na_barra_sai_do_catalogo_e_entrada_ruim_e_recusada() -> None:
+    modelo = ORACULO["piso"]["modelo"]
+    dados = {"metodo": "barras", "modelo": modelo, "cota_do_terreno_m": -1.0}
+    nome = motor.calcular("vento_estrutura_aberta", dados).resultado.edicao["barras_modelo"][0]["nome"]
+    linha = motor.calcular(
+        "vento_estrutura_aberta", {**dados, "ajustes_barras": {nome: {"perfil": "W 310 x 32,7"}}},
+    ).resultado.edicao["barras_modelo"][0]
+    assert (linha["perfil"], linha["maior_m"], linha["menor_m"]) == ("W 310 x 32,7", 0.313, 0.102)
+    for ruim in ({"perfil": "W 1 x 1"}, {"maior_m": -0.2}, {"alma": "diagonal"}, {"cor": "azul"}):
+        with pytest.raises(ValueError):
+            motor.calcular("vento_estrutura_aberta", {**dados, "ajustes_barras": {nome: ruim}})
+
+
+@pytest.mark.parametrize("vista", ["W0", "W45", "W90"])
+def test_o_que_o_vento_ve_acompanha_a_direcao(vista: str) -> None:
+    dados = {"metodo": "barras", "barras": ORACULO["por_barras"]["barras"], "direcoes": [0, 45, 90]}
+    imagem = motor.calcular("vento_estrutura_aberta", dados, vista).resultado.imagens_2d["O que o vento vê"]
+    svg = b64decode(imagem.split(",")[1]).decode("utf-8")
+    assert f"vento a {vista[1:]}°" in svg
+    assert ("Vento diagonal" in svg) is (vista == "W45")
+    assert "O que o vento vê" not in motor.calcular("vento_estrutura_aberta", {}).resultado.imagens_2d
 
 
 def test_modelo_de_piso_e_importacao_da_macro(cliente: TestClient) -> None:

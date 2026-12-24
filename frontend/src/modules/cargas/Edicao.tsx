@@ -242,6 +242,7 @@ export function VentoAberto({ upload, ...props }: Editor & { upload: (arquivo: F
         {modelo ? <>
           <Importador arquivo={dados.modelo} carregar={(a) => upload(a, "modelo")} />
           <Campos {...props} chaves={["eixo_vertical", "incluir_guarda_modelo"]} />
+          {Boolean(dados.modelo) && <p className="text-muted">{t("loads.openWind.bars.where")}</p>}
         </> : <Escolha nome="loads.openWind.outputAxis" valor={String(dados.eixo_vertical ?? "Y")}
           opcoes={["Y", "Z"].map((e) => [e, e])} mudar={(eixo_vertical) => mudar({ ...dados, eixo_vertical })} />}
       </Bloco>

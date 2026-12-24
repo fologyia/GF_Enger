@@ -11,6 +11,7 @@ import { pedido } from "@/modules/plataforma/projeto-consultas"
 import { baixarEmissao, baixarTrecho, registrarDocumento, type ResumoDeDocumento } from "@/services/api"
 import { useEstacao } from "@/stores/workspace"
 
+import { BarrasDoModelo } from "./BarrasDoModelo"
 import { Casos, CasosOpcoes, Edificacao, Esqueleto, PlanoAcoes, PlanoOpcoes, VentoAberto, type Catalogo, type Entrada } from "./Edicao"
 import { PreencherGerenciador, registrarPlano } from "./Gerenciador"
 
@@ -277,8 +278,15 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
     </div>
   </>
 
+  // As barras são do modelo que foi calculado: com outro arquivo, só depois da próxima conta.
+  const barrasDoModelo = ventoAberto && !metodoMudou && dados.origem_barras !== "digitadas" && dados.modelo === entradaCalculada.modelo
+    ? linhas(resultado?.edicao?.barras_modelo) : []
+  const abaDasBarras: AbaDaTela[] = barrasDoModelo.length ? [{ id: "modelo", titulo: t("loads.openWind.tab.model"), conteudo:
+    <BarrasDoModelo barras={barrasDoModelo} ajustes={objeto(dados.ajustes_barras)} catalogo={catalogo} formulario={formulario}
+      sujo={sujo} pendente={pendente} mudar={(ajustes_barras) => muda({ ...dados, ajustes_barras })} /> }] : []
+
   const abas: AbaDaTela[] = ventoAberto && resultado?.tabelas.some((tab) => tab.chave)
-    ? abasVentoAberto(resultado, avisosVento, t, celula, rotuloResultado)
+    ? abasVentoAberto(resultado, avisosVento, t, celula, rotuloResultado, abaDasBarras)
     : !resultado
     ? [{ id: "valores", titulo: t("loads.results"), conteudo: <p className="text-muted">{t("loads.notCalculated")}</p> }]
     : [
@@ -367,6 +375,9 @@ function Vistas({ resultado, vista, mudarVista, pendente, dados, imagensNoCentro
   imagensNoCentro: boolean; nomeVista?: string
 }) {
   const { t } = useTranslation()
+  const [deFrente, setDeFrente] = useState(false)
+  const frente = resultado.imagens_2d["O que o vento vê"]
+  const mostraFrente = deFrente && Boolean(frente)
   return <section aria-label={t("loads.scene")} className="space-y-2">
     <fieldset disabled={pendente} className="flex flex-wrap items-center gap-2">
       <label className="flex items-center gap-2">
@@ -378,9 +389,14 @@ function Vistas({ resultado, vista, mudarVista, pendente, dados, imagensNoCentro
       {!resultado.cena && <Botao onClick={() => mudarVista(vista || resultado.vistas[0] || "")}>
         {t("loads.showScene")}
       </Botao>}
+      {frente && [false, true].map((modo) => <Botao key={String(modo)} aria-pressed={mostraFrente === modo}
+        variante={mostraFrente === modo ? "primario" : "normal"} onClick={() => setDeFrente(modo)}>
+        {t(modo ? "loads.openWind.front" : "loads.openWind.scene3d")}</Botao>)}
     </fieldset>
     <DadosNoDesenho dados={dados} />
-    {resultado.cena && <div className="h-[max(18rem,calc(66vh-260px))]">
+    {mostraFrente && <img src={frente} alt={t("loads.openWind.front")}
+      className="mx-auto h-[max(18rem,calc(66vh-260px))] max-w-full rounded border border-line bg-white object-contain" />}
+    {resultado.cena && !mostraFrente && <div className="h-[max(18rem,calc(66vh-260px))]">
       <Suspense fallback={<p role="status">{t("scene.exampleLoading")}</p>}>
         <Cena3D dados={resultado.cena} />
       </Suspense>
@@ -393,7 +409,7 @@ function Vistas({ resultado, vista, mudarVista, pendente, dados, imagensNoCentro
 
 function abasVentoAberto(
   resultado: Resultado, avisos: string[], t: (chave: string) => string, celula: (v: unknown) => string,
-  rotulo: (chave: string) => string,
+  rotulo: (chave: string) => string, doModelo: AbaDaTela[],
 ): AbaDaTela[] {
   const grupos = ["directions", "levels", "nodes", "members", "elements", "coefficients", "simplified"]
   const planta = resultado.imagens_2d["Planta"]
@@ -411,6 +427,7 @@ function abasVentoAberto(
         {avisos.map((aviso, i) => <li key={i}>{aviso}</li>)}
       </ul>}
     </div> },
+    ...doModelo,
     ...(planta ? [{ id: "desenhos", titulo: t("loads.openWind.drawings"), conteudo: imagem(planta, "loads.openWind.planView") }] : []),
     ...grupos.flatMap((chave): AbaDaTela[] => {
       const tabela = resultado.tabelas.find((tab) => tab.chave === chave)

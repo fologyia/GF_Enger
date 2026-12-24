@@ -2288,3 +2288,15 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
   (`barras-e-vigas.spec.ts`) falhou uma vez, com o clique em "Registrar no projeto" sem efeito logo depois de salvar, e
   passou em 4 repetições; causa não provada. Conferido em 1920×1080 e 2560×1440.
 - **No ar** em 24/12/2026: `main` e VPS no commit `9f66461`, release `r1798146072891`. Conta da grade repetida no servidor: mesmos valores.
+
+### 11.54. Vento em estruturas abertas: o que o vento vê e as barras do modelo (24/12/2026)
+
+- **O que o vento vê** (`app/calculo/vento_barras.py`, `desenho_da_frente`): a vista de frente do original, com a área de
+  sombra de cada barra, os reticulados e a proteção. Alterna com o 3D no centro e segue a "Direção mostrada".
+- **Aba "Barras do modelo"** (`modules/cargas/BarrasDoModelo.tsx`): tira uma barra do vento ou troca perfil, medida ou
+  direção da alma. Fica em `ajustes_barras`, pelo nome da barra; o esqueleto do projeto não muda. Mudança de barra que não
+  existe mais no esqueleto não entra na conta e vira aviso.
+- **Plano, CSV e memorial** usam as barras já mudadas; o memorial descreve as mudanças no campo "Barras".
+- As coordenadas não se editam aqui: vêm do modelo. O núcleo não mudou.
+- **Validação:** servidor e núcleo 7.850, unidade 614 e telas 154, sem falha. Conferido em 1920×1080 e 2560×1440 com o
+  esqueleto da mesa.
