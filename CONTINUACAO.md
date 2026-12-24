@@ -2287,3 +2287,4 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
 - **Validação:** servidor e núcleo 7.845 e unidade 614, sem falha; telas 153 de 154 na rodada completa. O teste da monovia
   (`barras-e-vigas.spec.ts`) falhou uma vez, com o clique em "Registrar no projeto" sem efeito logo depois de salvar, e
   passou em 4 repetições; causa não provada. Conferido em 1920×1080 e 2560×1440.
+- **No ar** em 24/12/2026: `main` e VPS no commit `9f66461`, release `r1798146072891`. Conta da grade repetida no servidor: mesmos valores.
