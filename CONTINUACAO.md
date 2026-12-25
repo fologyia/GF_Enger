@@ -2325,3 +2325,5 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
 - **Validação:** servidor e núcleo 7.884, unidade 618, sem falha; telas 158 de 159 na rodada completa. O que falhou era teste novo,
   com expectativa errada (barra com esbeltez 203); corrigido, passou com os outros três do arquivo. Conferido em 1920×1080 e
   2560×1440, nos temas claro e escuro e em inglês.
+- **No ar** em 24/12/2026: `main` e VPS no commit `f65833a`, release `r1798167160890`. Conta da barra isolada em três casos,
+  repetida no servidor: mesmos valores.
