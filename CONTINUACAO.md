@@ -2350,3 +2350,4 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
 - **Validação:** servidor e núcleo 7.884, unidade 621 e telas 164, sem falha. Na rodada anterior, a primeira conta da contenção
   lateral ficou sem resposta ("Failed to fetch", causa não provada); foi o que levou à regra acima, com teste que derruba o
   primeiro pedido. Conferido em 1920×1080 e 2560×1440, nos temas claro e escuro e em inglês.
+- **No ar** em 25/12/2026: `main` e VPS no commit `18c6c64`, release `r1798201569014`. Textos novos conferidos nos arquivos servidos.
