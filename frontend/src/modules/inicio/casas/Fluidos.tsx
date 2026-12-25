@@ -2,6 +2,7 @@ import { Droplet, SquareFunction, Thermometer, type LucideIcon } from "lucide-re
 import { useTranslation } from "react-i18next"
 
 import { iconeDoModulo } from "@/layouts/NavegacaoDeModulos"
+import { ASSUNTOS, PROPRIA } from "@/modules/formula-studio/modelosPorAssunto"
 import { useCatalogo } from "@/services/consultas"
 import { motivoDeBloqueio } from "@/services/liberacao"
 
@@ -16,15 +17,6 @@ export const DESENHOS: Record<string, NomeDoDesenho> = {
   rede_de_tubos: "rede", montador_fluidos: "tubo", tanques_e_linhas: "tanque", montador_termico: "trocador", circuito_fechado: "circuito",
   calor_no_tempo: "tempo", montador_processos: "processo",
 }
-/** Os modelos de fluidos por assunto. Um modelo novo do motor que não esteja aqui aparece em "Outros". */
-const ASSUNTOS: Record<string, readonly string[]> = {
-  pipes: ["Vazão num tubo por gravidade", "Diâmetro mínimo do tubo", "Velocidade no tubo", "Peças pelo Crane: vazão por gravidade",
-    "Gás natural: diâmetro do tubo", "Lâmina num canal", "Golpe de aríete"],
-  pumps: ["Ponto de operação da bomba", "Potência da bomba", "Altura da bomba", "Altura máxima de sucção"],
-  meters: ["Medidor de orifício", "Placa de orifício pela ISO 5167", "Válvula de controle: K_v pedido"],
-  forces: ["Pressão numa profundidade", "Força numa comporta", "Empuxo", "Arrasto numa peça"],
-}
-const PROPRIA = "Fórmula própria"
 
 export const Fluidos: Casa = ({ modulos, filtro }) => {
   const { t } = useTranslation()

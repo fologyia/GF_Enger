@@ -5,10 +5,12 @@ from collections.abc import Callable, Mapping, Sequence
 from csv import writer
 from dataclasses import asdict, dataclass, field, fields, is_dataclass
 from functools import partial
-from io import StringIO
+from io import BytesIO, StringIO
 from math import cos, isfinite, radians, sin
 from typing import Any, cast
 
+import numpy as np
+from PIL import Image
 from pydantic import TypeAdapter
 
 from app.calculo import cargas, cenas
@@ -26,8 +28,10 @@ from core import (
 from core import (
     bolted_connection,
     cena_3d,
+    column_buckling,
     desenho_4es,
     desenho_ligacao_contraventamento,
+    desenho_parafusos,
     desenho_placa_base,
     desenho_placa_base_contas,
     emendas_do_modelo,
@@ -78,6 +82,7 @@ from core import (
 from core import (
     emenda_pilar as ep,
 )
+from core.desenho_da_secao import figura_da_secao
 
 
 def serializar(valor: Any) -> Any:
@@ -251,7 +256,9 @@ def _parafusos(entrada: JuntaMecanica) -> Calculo:
 
 def _parafusos_estruturais(entrada: Any) -> Calculo:
     r = bj.verificar_ligacao(entrada)
-    return Calculo(bj.registro_ligacao(entrada, r, bj.menor_parafuso_que_atende(entrada)), r.verificacoes)
+    figura = desenho_parafusos.figura_parafusos(r)
+    return Calculo(bj.registro_ligacao(entrada, r, bj.menor_parafuso_que_atende(entrada)), r.verificacoes,
+                   imagens=[imagem(figura)] if figura else [])
 
 
 #: A tabela da emenda padronizada: cada emenda do modelo com a tala da página.
@@ -682,7 +689,20 @@ def _verificar_barras(ferramenta: str, entrada: Any) -> Calculo:
 
 def _barra_isolada(entrada: estruturas_aco.Barra) -> Calculo:
     registro, linhas = estruturas_aco.verificar_barra(entrada)
-    return Calculo(registro, linhas)
+    secao = figura_da_secao(column_buckling.secao_de_perfil(section_catalog.obter_perfil(entrada.perfil)))
+    return Calculo(registro, linhas, imagens=[(entrada.perfil, _sem_a_linha_do_titulo(secao))])
+
+
+def _sem_a_linha_do_titulo(figura: Any) -> str:
+    """A seção sem a primeira linha, "Seção da coluna — …": aqui a barra pode ser uma viga ou uma diagonal."""
+    with Image.open(BytesIO(figura.png)) as inteira:
+        pontos = np.asarray(inteira.convert("L"))
+        com_tinta = (pontos != pontos[0, 0]).any(axis=1)
+        inicio = int(com_tinta.argmax())  # onde a linha do título começa
+        fim = inicio + int((~com_tinta[inicio:]).argmax())  # e onde volta o fundo
+        saida = BytesIO()
+        inteira.crop((0, fim, inteira.width, inteira.height)).save(saida, "PNG")
+    return "data:image/png;base64," + b64encode(saida.getvalue()).decode("ascii")
 
 
 def _estrutura_plana(entrada: estruturas_aco.Trelica | estruturas_aco.Portico) -> Calculo:

@@ -2302,3 +2302,26 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
   esqueleto da mesa.
 - **No ar** em 24/12/2026: `main` e VPS no commit `4feb6ff`, release `r1798151816598`. Conta do pórtico de teste, com e sem uma
   barra, repetida no servidor: mesmos valores e mesmo desenho.
+
+### 11.55. Telas que abrem calculadas, contenção lateral no padrão e entrada dos Montadores (24/12/2026)
+
+- **Abrem calculadas** as 18 verificações da Estrutura metálica (`CentroDaVerificacao.tsx`), as 4 análises avançadas
+  (`CentroDeAnalise.tsx`), o vento em edificações e a grade do vento aberto (`CentroDeCargas.tsx`). A conta refaz sozinha a
+  cada mudança (500 ms), com o resultado anterior à vista. Salvar, Word e CSV só valem com o resultado em dia. A nota
+  "Valores iniciais de exemplo" some quando algo muda.
+- **Espera antes da primeira conta:** o modelo do projeto e os valores que outra tela mandou (`preenchimento.ts`), para não
+  calcular com os iniciais e trocar em seguida.
+- **Desenhos que faltavam:** a barra isolada mostra a seção e a ligação estrutural mostra os parafusos (figuras que o núcleo
+  já tinha); a junta mecânica é desenhada na tela (`JuntaMecanica.tsx`).
+- **Contenção lateral** (`CentroDaContencaoLateral.tsx`, `ContencaoDesenhada.tsx`): no padrão das outras, com desenho próprio
+  para os quatro casos. O molde antigo `PaginaPadrao.tsx` saiu; as abas ficaram em `ResultadoPadrao.tsx` e servem também a
+  forças localizadas, monovia, viga mista, aberturas na alma e terças.
+- **Entrada dos Montadores** de fluidos, térmico e de processos (`PortaDoMontador.tsx`): cartões com desenho, os de fluidos
+  por assunto; um clique abre o modelo, mesmo sem projeto. Desenhos em `desenhosDosModelos.tsx`: modelo novo do motor sem
+  desenho cai num genérico.
+- **Barra isolada:** com os esforços zerados a tela diz "Sem carga", e não mais "Atende 0 %"; reprovada pela esbeltez, diz
+  "Esbeltez KL/r > 200" no lugar de "Critério governante ∞" (o nome da linha muda também no memorial).
+- O núcleo e as contas não mudaram.
+- **Validação:** servidor e núcleo 7.884, unidade 618, sem falha; telas 158 de 159 na rodada completa. O que falhou era teste novo,
+  com expectativa errada (barra com esbeltez 203); corrigido, passou com os outros três do arquivo. Conferido em 1920×1080 e
+  2560×1440, nos temas claro e escuro e em inglês.

@@ -1,6 +1,7 @@
 """Adaptadores da verificação de barras e da análise plana do programa original."""
 
 from dataclasses import asdict, dataclass, field
+from math import isfinite
 from typing import Any, Literal, cast
 
 from core import cena_3d as cena
@@ -65,7 +66,9 @@ def verificar_barra(e: Barra) -> tuple[dict[str, Any], list[Verificacao]]:
     if r.flexao_y is not None:
         linhas.append(Verificacao("Flexão em y", e.My_kNm, r.flexao_y.resistencia_Nmm / 1e6,
                                   "kN·m", "NBR 8800, Anexo G"))
-    linhas.append(Verificacao("Critério governante", r.utilizacao_governante, 1.0, "—",
+    # Sem número para o aproveitamento (esbeltez acima do limite), o nome da linha diz o motivo da reprovação.
+    linhas.append(Verificacao("Critério governante" if isfinite(r.utilizacao_governante) else r.modo_governante,
+                              r.utilizacao_governante, 1.0, "—",
                               "NBR 8800", formula=r.modo_governante))
     registro = registro_padrao(
         modulo_id="estruturas_aco", modulo_titulo="Barras, treliças e pórticos", titulo=f"Barra {e.perfil}",

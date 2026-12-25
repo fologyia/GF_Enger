@@ -30,6 +30,23 @@ for (const [ferramenta, modelo] of [
   })
 }
 
+test("um modelo pronto abre com um clique, mesmo sem projeto aberto", async ({ page }) => {
+  await page.goto("/#ferramenta:fluidos/montador_fluidos")
+  const porta = page.getByRole("main", { name: "Montador de fluidos" })
+  // Os modelos vêm por assunto, cada um com o seu desenho.
+  const bombas = porta.getByRole("region", { name: "Bombas" })
+  await expect(bombas.getByRole("button")).toHaveCount(4)
+  await expect(porta.getByRole("region", { name: "Outros modelos" }).getByRole("button")).toHaveCount(1) // só o em branco
+  await bombas.getByRole("button", { name: /^Altura máxima de sucção/ }).click()
+  await expect(page.getByTestId("parte-da-montagem")).toHaveText("Fluidos")
+  await expect(page.getByTestId("modelo")).toHaveValue("Altura máxima de sucção")
+
+  await page.goto("/#ferramenta:termica/montador_processos")
+  const processos = page.getByRole("main", { name: "Montador de processos" })
+  await processos.getByRole("region", { name: "Modelos prontos" }).getByRole("button", { name: /^Da bomba à caldeira/ }).click()
+  await expect(page.getByTestId("modelo")).toHaveValue("Da bomba à caldeira: pressão que a bomba precisa")
+})
+
 test("Nova montagem pergunta o tipo e abre com a biblioteca da parte", async ({ page, request }) => {
   const nome = `Tipos ${Date.now()}`
   expect((await request.post("/api/v1/projects", { data: { nome } })).ok()).toBe(true)

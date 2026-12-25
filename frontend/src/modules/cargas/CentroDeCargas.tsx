@@ -118,9 +118,12 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
     const espera = window.setTimeout(() => previo.mutate(vista), 600)
     return () => window.clearTimeout(espera)
   }, [toques])
-  // Com o esqueleto do projeto não falta dado nenhum: a tela já abre calculada, com a cena e as bordas do piso.
+  // A tela já abre calculada quando não falta dado: com o esqueleto do projeto (a cena e as bordas do piso) ou com os
+  // valores iniciais da edificação e da grade. O que foi salvo aparece como estava.
   useEffect(() => {
-    if (id && !noCentro && inicial?.dados.modelo && inicial.dados.metodo !== "grade") previo.mutate("")
+    const comEsqueleto = !!id && !!inicial?.dados.modelo && inicial.dados.metodo !== "grade"
+    const comExemplo = !inicial?.resultado && (ferramenta === "vento_nbr6123" || (ventoAberto && dados.metodo === "grade"))
+    if (!noCentro && (comEsqueleto || comExemplo)) previo.mutate("")
   }, [])
   const guardar = useMutation({
     mutationFn: () => pedido<Documento>(rota, "PUT", corpo("")),
@@ -194,6 +197,7 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
   })
   const props = { dados, mudar: muda, catalogo,
     upload: (arquivo: File, chave: string) => file.mutate({ arquivo, chave }) }
+  const deExemplo = versao === 0 && !sujo && !dados.modelo
   const pendente = previo.isPending || guardar.isPending || file.isPending || enviar.isPending
   const utilizavel = versao > 0 && !sujo && !documento?.base_desatualizada && !inicial?.base_desatualizada
   const formato = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 4, useGrouping: false })
@@ -270,7 +274,9 @@ function Editor({ ferramenta, catalogo, id, inicial, rota }: {
     {resultado && <Resposta rotulo={t("screen.results")} tom="neutro" veredito={t("loads.calculated")} desatualizada={sujo || pendente}
       governa={totalAvisos ? t("loads.notesCount", { total: totalAvisos }) : undefined}
       metricas={Object.entries(resultado.valores).slice(0, 6).map(([k, v]) =>
-        ({ rotulo: rotuloResultado(k), valor: celula(v) }))} />}
+        ({ rotulo: rotuloResultado(k), valor: celula(v) }))}>
+      {deExemplo && <p className="text-muted">{t("screen.exampleValues")}</p>}
+    </Resposta>}
     <div className="p-2">
       <Botao type="submit" form={formulario} variante="primario" className="w-full justify-center"
         disabled={pendente || semCasos}>{t("loads.calculate")}</Botao>

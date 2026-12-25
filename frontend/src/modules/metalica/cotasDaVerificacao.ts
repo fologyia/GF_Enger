@@ -60,6 +60,11 @@ export function medidasDaImagem(ferramenta: string, entrada: Entrada): string[] 
     return ["n_chumbadores", "a1_mm", "a2_mm", "t_placa_mm", "d_b_mm", "h_ef_mm", "bloco_x_mm", "bloco_y_mm",
       "bloco_z_mm"].filter((k) => Number(entrada[k]) > 0) // zero é o que o programa decide
   }
+  if (ferramenta === "projeto_parafusos") {
+    const digitadas = ["coordenadas_mm", "coordenadas"].some((k) => Array.isArray(entrada[k]) && entrada[k].length)
+    return [...digitadas ? [] : ["numero_parafusos", "diametro_circulo_mm", "n_lin", "n_col", "s", "g"], "espessura_chapa_mm", "diametro_furo_mm",
+      "distancia_centro_borda_mm", "t", "e", "e_v"].filter((k) => typeof entrada[k] === "number")
+  }
   if (ferramenta !== "ligacoes_estruturais") return []
   // Nas ligações, o que tem medida (_mm) ou é contagem (n_), sem os esforços.
   return Object.keys(entrada).filter((k) => typeof entrada[k] === "number" && (k.endsWith("_mm") || k.startsWith("n_"))

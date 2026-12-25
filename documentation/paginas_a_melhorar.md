@@ -23,7 +23,9 @@ Pensado para telas FHD (1920×1080) e QHD (2560×1440), usando os três lugares 
 - **painel de baixo**: todas as informações, em abas (verificações ou resultados primeiro, depois
   tabelas, comparações, hipóteses e avisos);
 - na tabela de verificações, a mais crítica vem primeiro e a fórmula aparece ao abrir a linha;
-- no desenho, os valores que são dados de entrada são clicáveis e se editam ali mesmo.
+- no desenho, os valores que são dados de entrada são clicáveis e se editam ali mesmo;
+- a tela abre calculada com os valores iniciais, avisando que são de exemplo, e refaz a conta a cada
+  mudança, com o resultado anterior apagado de leve até chegar o novo.
 
 Componentes: `frontend/src/modules/plataforma/TelaDeCalculo.tsx` (`TelaDeCalculo`, `Resposta`,
 `Grupo`, `ListaDeValores`), `frontend/src/components/DesenhoEditavel.tsx` (valores no desenho) e
@@ -48,7 +50,8 @@ resultado que vêm do núcleo, que seguem só em pt-BR.
 | Fluidos: Tanques e linhas no tempo | feito | feito (etiquetas sobre a animação) |
 | Térmica: Circuito fechado | feito | feito (caixa ao lado do ponto ou do tubo clicado) |
 | Térmica: Calor no tempo | feito | feito (etiquetas sobre a animação) |
-| Contenção lateral e demais do molde `PaginaPadrao` (branch `codex/completar-estrutura-metalica`, ainda fora do `main`) | falta | falta |
+| Contenção lateral | feito | feito (etiquetas sobre o desenho) |
+| Montadores de fluidos, térmico e de processos (entrada) | cartões com desenho, por assunto; um clique abre o modelo | não se aplica |
 | Elementos de máquinas: Cálculo de peças | feito | feito (cotas do croqui) |
 | Elementos de máquinas: Ajustes e tolerâncias | feito | sem dados no desenho |
 | Análises avançadas (4 ferramentas) | feito | feito no círculo de Mohr e na análise estática (tensões e θ); fadiga e sensibilidade só têm gráficos de resultado |

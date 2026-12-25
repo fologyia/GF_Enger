@@ -130,22 +130,28 @@ export interface Cartao {
   abrir: () => void
 }
 
+/** Um cartão que abre alguma coisa: o desenho em cima, o nome e uma linha dizendo o que é. */
+export function CartaoComDesenho({ nome, resumo, figura, motivo, abrir }: {
+  nome: ReactNode; resumo?: string; figura: ReactNode; motivo?: string | null; abrir: () => void
+}) {
+  return <li>
+    <button type="button" disabled={!!motivo} title={motivo ?? undefined} onClick={abrir}
+      className="flex h-full w-full flex-col rounded-[7px] border border-line bg-panel px-3.5 pt-3.5 pb-3 text-left hover:border-(--cor) focus-visible:border-(--cor) disabled:cursor-not-allowed disabled:opacity-55">
+      <span className="mb-2 block w-full px-3">{figura}</span>
+      <span className="text-[13px] leading-snug font-semibold">{nome}</span>
+      {resumo && <span className="mt-0.5 text-[12px] leading-snug text-muted">{resumo}</span>}
+    </button>
+  </li>
+}
+
 export function Cartoes({ titulo, cartoes, estreitos = false }: { titulo: string; cartoes: readonly Cartao[]; estreitos?: boolean }) {
   if (!cartoes.length) return null
   return <section aria-label={titulo}>
     <Titulo Icone={Star}>{titulo}</Titulo>
     <ul className={cx("grid gap-3", estreitos ? "grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))]" : "grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]")}>
-      {cartoes.map((c) => <li key={c.chave}>
-        <button type="button" disabled={!!c.motivo} title={c.motivo ?? undefined} onClick={c.abrir}
-          className="flex h-full w-full flex-col rounded-[7px] border border-line bg-panel px-3.5 pt-3.5 pb-3 text-left hover:border-(--cor) focus-visible:border-(--cor) disabled:cursor-not-allowed disabled:opacity-55">
-          <span className="mb-2 block w-full px-3">
-            {c.desenho ? <Desenho nome={c.desenho} className="mx-auto max-h-[150px] w-full" />
-              : <span className="grid aspect-[200/110] max-h-[150px] w-full place-items-center text-(--cor)">{c.Icone && <c.Icone size={38} strokeWidth={1.4} aria-hidden />}</span>}
-          </span>
-          <span className="text-[13px] leading-snug font-semibold">{c.nome}</span>
-          {c.resumo && <span className="mt-0.5 text-[12px] leading-snug text-muted">{c.resumo}</span>}
-        </button>
-      </li>)}
+      {cartoes.map((c) => <CartaoComDesenho key={c.chave} nome={c.nome} resumo={c.resumo} motivo={c.motivo} abrir={c.abrir} figura={
+        c.desenho ? <Desenho nome={c.desenho} className="mx-auto max-h-[150px] w-full" />
+          : <span className="grid aspect-[200/110] max-h-[150px] w-full place-items-center text-(--cor)">{c.Icone && <c.Icone size={38} strokeWidth={1.4} aria-hidden />}</span>} />)}
     </ul>
   </section>
 }

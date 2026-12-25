@@ -32,7 +32,9 @@ export function CentroDeAnalise({ ferramenta }: { ferramenta: FerramentaAnalise 
   const projeto = useEstacao((s) => s.projetoId)
   const [entrada, editar] = useState<Entrada>(padroes[ferramenta])
   const [origem, setOrigem] = useState<string>()
-  const [enviado, enviar] = useState<Valor | null>(null)
+  // A tela abre calculada com os valores iniciais, menos quando outra já mandou os dela.
+  const [enviado, enviar] = useState<Valor | null>(() =>
+    useRepasseAnalise.getState().atual?.ferramenta === ferramenta ? null : { entrada: padroes[ferramenta] })
   const [documento, setDocumento] = useState<Documento>()
   const [nome, nomear] = useState("")
   const [cenarios, comparar] = useState<{ nome: string; resultado: Resultado }[]>([])
@@ -44,6 +46,8 @@ export function CentroDeAnalise({ ferramenta }: { ferramenta: FerramentaAnalise 
   const baseDoc = caminho + "/projects/" + projeto
   const chaveDoc = ["documentos-analise", ferramenta, projeto]
   const dados: Valor = { entrada, origem }
+  /** Um campo apagado, ainda sem o valor novo: a conta espera. */
+  const incompleta = Object.values(entrada).includes(null)
   const pronto = enviado !== null && JSON.stringify(dados) === JSON.stringify(enviado)
 
   useEffect(() => {
@@ -57,16 +61,15 @@ export function CentroDeAnalise({ ferramenta }: { ferramenta: FerramentaAnalise 
     useRepasseAnalise.setState({ atual: null })
   }, [atual, ferramenta])
 
-  // Mudar um dado sobre o desenho refaz a conta sozinha, sem tirar o desenho anterior da tela.
-  const [doDesenho, marcarDoDesenho] = useState(0)
+  // Mudar um dado refaz a conta sozinha, sem tirar o desenho anterior da tela.
   useEffect(() => {
-    if (!doDesenho) return
-    const espera = window.setTimeout(() => enviar({ origem, entrada }), 500)
+    if (pronto || incompleta || atual?.ferramenta === ferramenta) return
+    const espera = window.setTimeout(() => enviar({ entrada, origem }), 500)
     return () => window.clearTimeout(espera)
-  }, [doDesenho])
+  }, [entrada, origem, pronto, incompleta])
   const previa = useQuery({
     queryKey: ["previa-analise", ferramenta, enviado],
-    placeholderData: doDesenho ? keepPreviousData : undefined,
+    placeholderData: keepPreviousData,
     queryFn: () => pedido<Resultado>(caminho + "/preview", "POST", enviado),
     enabled: !!enviado, retry: false,
   })
@@ -110,7 +113,7 @@ export function CentroDeAnalise({ ferramenta }: { ferramenta: FerramentaAnalise 
   })
   const mudar = (chave: string, valor: unknown) => {
     editar((e) => ({ ...e, [chave]: valor }))
-    if (mohr && chave === "theta" && valor !== null && pronto) enviar({ origem, entrada: { ...entrada, theta: valor } })
+    if (mohr && chave === "theta" && valor !== null && pronto) enviar({ entrada: { ...entrada, theta: valor }, origem })
   }
   const noDesenho = sens || fadiga ? [] : ([["sigma_x_MPa", "σx", "MPa"], ["sigma_y_MPa", "σy", "MPa"], ["tau_xy_MPa", "τxy", "MPa"],
     ...(entrada.estado === "espacial"
@@ -122,10 +125,7 @@ export function CentroDeAnalise({ ferramenta }: { ferramenta: FerramentaAnalise 
     return [{
       titulo, texto: `${nome} = ${valor}${unidade === "°" ? "°" : " " + unidade}`, casa: () => false,
       campos: [{ rotulo: titulo, valor, ...(unidade === "°" ? { minimo: -180, maximo: 180 } : {}),
-        mudar: (v: number) => {
-          editar((e) => ({ ...e, [chave]: v }))
-          marcarDoDesenho((n) => n + 1)
-        } }],
+        mudar: (v: number) => editar((e) => ({ ...e, [chave]: v })) }],
     }]
   })
   function trocarModelo(id: string) {
@@ -197,7 +197,9 @@ export function CentroDeAnalise({ ferramenta }: { ferramenta: FerramentaAnalise 
   const modelo = sens ? modelos.data?.find((m) => m.id === entrada.modelo_id) : undefined
 
   const resposta = <>
-    {completo && <CartaoDoResultado r={completo} desatualizado={!pronto} />}
+    {completo && <CartaoDoResultado r={completo} desatualizado={!pronto || previa.isPlaceholderData} />}
+    {completo && !documento && !origem && JSON.stringify(entrada) === JSON.stringify(padroes[ferramenta]) &&
+      <p className="px-3 pb-1 text-muted">{t("screen.exampleValues")}</p>}
     <div className="p-2">
       <Botao variante="primario" className="w-full justify-center" disabled={previa.isFetching || sens && !modelos.data}
         onClick={() => { if (pronto) void previa.refetch(); else enviar(dados) }}>
@@ -231,11 +233,10 @@ export function CentroDeAnalise({ ferramenta }: { ferramenta: FerramentaAnalise 
   return <TelaDeCalculo titulo={<h1>{t(titulos[ferramenta])}</h1>} barra={barra} resposta={resposta}
     dados={dadosDaTela} abas={abas}>
     <div className="space-y-3">
-      {previa.isFetching && <p role="status" className="text-muted">{t("analysis.calculating")}</p>}
+      {!completo && !previa.error && <p role="status" className="text-muted">{t("analysis.calculating")}</p>}
       <ErroProjeto erro={previa.error} />
-      {!completo && !previa.isFetching && !previa.error && <p className="text-muted">{t("screen.notCalculated")}</p>}
       {completo && <>
-        {!pronto && <p role="status" className="text-muted">{t("analysis.previousResult")}</p>}
+        {!pronto && incompleta && <p role="status" className="text-muted">{t("analysis.previousResult")}</p>}
         {completo.alertas.map((a, i) => <p key={i} className="rounded border border-warn/50 p-2 text-warn">{a}</p>)}
         <Circulos circulos={completo.circulos} marcadores={completo.marcadores} dados={noDesenho} />
         <DesenhoDoResultado r={completo} />

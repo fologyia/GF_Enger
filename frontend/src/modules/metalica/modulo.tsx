@@ -21,7 +21,7 @@ export const telas = {
   viga_mista: tela("viga_mista"),
   aberturas_alma: tela("aberturas_alma"),
   tercas: tela("tercas"),
-  contencao_lateral: { centro: CentroDaContencaoLateral },
+  contencao_lateral: { centro: CentroDaContencaoLateral, inspetor: LugarDoInspetor, inferior: LugarInferior },
   viga_de_piso: { centro: CentroDaVigaDePiso, inspetor: LugarDoInspetor, inferior: LugarInferior },
   flambagem_colunas: { centro: CentroDaFlambagemDeColunas, inspetor: LugarDoInspetor, inferior: LugarInferior },
   ligacoes_estruturais: tela("ligacoes_estruturais"),

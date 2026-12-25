@@ -6,10 +6,7 @@ type Campo = { nome: string; texto: string; outro?: string; minimo?: number }
 
 type Dados = Record<string, unknown>
 
-type FerramentaComCotas = FerramentaAco | "contencao_lateral"
-
-const COTAS: Partial<Record<FerramentaComCotas, Campo[]>> = {
-  contencao_lateral: [{ nome: "L_b", texto: "Distância entre contenções L_b =", minimo: 1 }],
+const COTAS: Partial<Record<FerramentaAco, Campo[]>> = {
   contraventamento_estrutura: [{ nome: "comprimento_x_m", texto: "L_x =" }, { nome: "largura_y_m", texto: "L_y =" }],
   escada_marinheiro: [{ nome: "altura_m", texto: "H =" }, { nome: "diametro_gaiola_mm", texto: "Ø " }],
   monovia: [{ nome: "n_roda", texto: "n =" }],
@@ -37,7 +34,7 @@ const LISTAS = {
 export function edicoesDaFigura({
   ferramenta, indice, entrada, rotular, mudar,
 }: {
-  ferramenta: FerramentaComCotas; indice: number; entrada: Dados
+  ferramenta: FerramentaAco; indice: number; entrada: Dados
   rotular: (chave: string) => string
   mudar: (chave: string, valor: unknown) => void
 }): EdicaoNoDesenho[] {

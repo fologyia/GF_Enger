@@ -19,8 +19,10 @@ import { linhaQueGoverna, TabelaDeVerificacoes, useVeredito, type LinhaDeVerific
 import { comValor, edicoesDoDesenho, medidasDaImagem } from "./cotasDaVerificacao"
 import { edicoesDaFigura } from "./cotasEditaveis"
 import { GRUPOS_DAS_LIGACOES } from "./gruposDasLigacoes"
-import { ResultadoDaPagina, usePreenchimento } from "./PaginaPadrao"
+import { usePreenchimento } from "./preenchimento"
+import { abasDoResultadoPadrao } from "./ResultadoPadrao"
 import { TalasSugeridas, tituloDoRepasse } from "./EmendaPadronizada"
+import { JuntaMecanica } from "./JuntaMecanica"
 import { BuscaDaBaseMaisLeve, DispensasDaBase, lerDispensas, OrigemDaBase, padronizadaInicial, QuadroDosPes } from "./PlacaDeBase"
 
 const Cena3D = lazy(() => import("@/components/cena-3d/Cena3D").then(({ Cena3D }) => ({ default: Cena3D })))
@@ -249,20 +251,28 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
   const usaBase = ferramenta === "contraventamento_estrutura" && ["base", "base-esqueleto"].includes(repasse)
   const usaVento = ferramenta === "contraventamento_estrutura" && ["esqueleto", "base-esqueleto"].includes(repasse)
   const usaRobot = ferramenta === "aberturas_alma" && !!componente
-  // Mudar uma cota no desenho refaz a conta sozinha, com o resultado anterior na tela até chegar o novo.
-  const [toques, tocar] = useState(0)
   const [ultimo, guardarUltimo] = useState<Resultado>()
   const calcular = useMutation({
     mutationFn: (dados: Pedido) => pedido<Resultado>(
       dados.repasse ? rotaProjeto + "/source-preview" : rota + "/preview", "POST", dados,
     ),
-    onSuccess: guardarUltimo,
   })
   useEffect(() => {
-    if (!toques) return
-    const espera = window.setTimeout(() => calcular.mutate(parametros), 500)
+    if (calcular.data) guardarUltimo(calcular.data)
+  }, [calcular.data])
+  // A tela abre calculada e refaz a conta a cada mudança, com o resultado anterior à vista até chegar o novo.
+  // Espera o que ainda vai mudar os dados: o modelo do projeto e os valores que outra tela mandou.
+  const chave = JSON.stringify(parametros)
+  const calculada = calcular.isIdle ? "" : JSON.stringify(calcular.variables)
+  const emDia = calcular.data !== undefined && calculada === chave
+  const faltaConfirmar = (!!repasse && !componente) || (usaRobot && entrada.confirmar_viga_robot !== true)
+  const chegando = preenchimento.ferramenta === ferramenta || (!!id && fontes.isPending)
+  const calculavel = !faltaConfirmar && !chegando
+  useEffect(() => {
+    if (!calculavel || calculada === chave) return
+    const espera = window.setTimeout(() => calcular.mutate(parametros), calculada ? 500 : 80)
     return () => window.clearTimeout(espera)
-  }, [toques])
+  }, [chave, calculada, calculavel])
   const salvar = useMutation({
     mutationFn: () => pedido<Documento>(registro ? rotaProjeto + "/" + registro.documento.id : rotaProjeto,
       registro ? "PUT" : "POST", {
@@ -293,27 +303,21 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
   function alterar() {
     marcarAlterado(true)
     revisar((r) => r + 1)
-    tocar(0)
+  }
+  /** Outro cálculo na tela: o resultado do anterior não serve nem de lembrança. */
+  function limparResultado() {
     calcular.reset()
+    guardarUltimo(undefined)
   }
   function adotar(campos: Record<string, unknown>) {
     const nova = { ...entrada, ...campos }
     editar(nova)
-    marcarAlterado(true)
-    revisar((r) => r + 1)
-    tocar(0)
+    alterar()
     calcular.mutate({ ...parametros, entrada: { ...nova, ...componente?.campos } })
   }
   function mudarNoDesenho(caminho: string, valor: number) {
     editar((anterior) => comValor(anterior, caminho, valor))
-    marcarAlterado(true)
-    tocar((n) => n + 1)
-  }
-  /** Uma medida mudada no desenho de uma página da F1 (a chave é o campo da entrada). */
-  function mudarPeloDesenho(chave: string, valor: unknown) {
-    editar((anterior) => ({ ...anterior, [chave]: valor }))
-    marcarAlterado(true)
-    tocar((n) => n + 1)
+    alterar()
   }
   function mudarEntrada(chave: string, valor: unknown) {
     editar((anterior) => ({ ...anterior, [chave]: valor }))
@@ -327,8 +331,7 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
     selecionarRepasse(salvo?.repasse ?? "")
     guardarCandidatas([])
     marcarAlterado(false)
-    tocar(0)
-    calcular.reset()
+    limparResultado()
   }
   // A placa de base abre com a placa padronizada dos pés do modelo, quando houver (a origem
   // escolhida depois, à mão ou por um documento gravado, fica).
@@ -354,7 +357,8 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
     marcarAlterado(true)
     preenchimento.preencher(null)
   }, [ferramenta, preenchimento, primeiro])
-  const resultado = calcular.data ?? (toques ? ultimo : undefined)
+  const resultado = calcular.data ?? ultimo
+  const deExemplo = !registro && !repasse && JSON.stringify(entrada) === JSON.stringify(config.entrada)
   const campos = raiz.properties ?? {}
   const grupos = gruposDaEntrada(ferramenta, modo, parametros.entrada, campos)
   const escolhas = config.opcoes
@@ -378,15 +382,15 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
       </select>
       <input aria-label={t("steel.documentName")} placeholder={t("steel.documentName")} className={cx(campo, "!w-44")}
         value={nome} onChange={(e) => { nomear(e.currentTarget.value); marcarAlterado(true) }} />
-      <Botao disabled={!calcular.data || !nome.trim() || salvar.isPending} onClick={() => salvar.mutate()}>{t("steel.save")}</Botao>
+      <Botao disabled={!emDia || !nome.trim() || salvar.isPending} onClick={() => salvar.mutate()}>{t("steel.save")}</Botao>
       {registro && <RegistrarNoProjeto projetoId={id} documentoId={registro.documento.id}
         versao={registro.documento.versao} motivo={alterado || !registro.atual ? t("steel.refresh") : undefined} />}
     </>}
     {resultado && <div className="ml-auto flex flex-wrap gap-2">
       {!resultado.arquivos?.includes("escada_marinheiro_verificacoes.csv") &&
-        <Botao disabled={baixar.isPending} onClick={() => baixar.mutate("csv")}><Download size={14} />{t("steel.csv")}</Botao>}
-      <Botao disabled={baixar.isPending} onClick={() => baixar.mutate("word")}><Download size={14} />{t("steel.word")}</Botao>
-      {resultado.arquivos?.map((arquivo) => <Botao key={arquivo} disabled={baixar.isPending} onClick={() => baixar.mutate(arquivo)}>
+        <Botao disabled={!emDia || baixar.isPending} onClick={() => baixar.mutate("csv")}><Download size={14} />{t("steel.csv")}</Botao>}
+      <Botao disabled={!emDia || baixar.isPending} onClick={() => baixar.mutate("word")}><Download size={14} />{t("steel.word")}</Botao>
+      {resultado.arquivos?.map((arquivo) => <Botao key={arquivo} disabled={!emDia || baixar.isPending} onClick={() => baixar.mutate(arquivo)}>
         <Download size={14} />{arquivo.startsWith("memorial_") && arquivo.endsWith(".pdf")
           ? t("steel.reportPdf") : t("steel.file." + arquivo.replace(".", "_"), { defaultValue: arquivo })}
       </Botao>)}
@@ -395,15 +399,16 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
   </div>
 
   const calcularAgora = <Botao variante="primario" type="submit" form={formulario} className="w-full justify-center"
-    disabled={calcular.isPending || (!!repasse && !componente) || (usaRobot && entrada.confirmar_viga_robot !== true)}>
+    disabled={calcular.isPending || faltaConfirmar}>
     {t(calcular.isPending ? "steel.calculating" : "steel.calculate")}
   </Botao>
   const resposta = <>
-    {resultado && <Resposta rotulo={t("steel.results")} {...veredito(resultado.status)} desatualizada={!calcular.data}
+    {resultado && <Resposta rotulo={t("steel.results")} {...(uso === 0 ? { tom: "neutro" as const, veredito: t("screen.noLoad") } : veredito(resultado.status))} desatualizada={!emDia}
       aproveitamento={uso} percentual={uso == null ? undefined
         : `${(100 * uso).toLocaleString(idiomaAtual(), { maximumFractionDigits: 0 })} %`}
-      governa={governa && t("screen.governsText", { nome: governa.nome })}>
-      {resultado.resumo && <p role="status">{resultado.resumo}</p>}
+      governa={governa && uso !== 0 && t("screen.governsText", { nome: governa.nome })}>
+      {uso === 0 ? <p role="status">{t("screen.noLoadHelp")}</p> : resultado.resumo && <p role="status">{resultado.resumo}</p>}
+      {deExemplo && <p className="text-muted">{t("screen.exampleValues")}</p>}
     </Resposta>}
     {!!resultado?.indicadores?.length && <div className="grid gap-1.5 px-2 py-1.5">
       {resultado.indicadores.map(([chave, valor]) => <div key={chave} className="flex justify-between gap-2">
@@ -423,6 +428,7 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
             editar(modos.find((m) => m.modo === v)?.entrada ?? {})
             selecionarRepasse("")
             alterar()
+            limparResultado()
           }} />}
         {base && <OrigemDaBase repasses={fontes.data?.repasses ?? []} repasse={repasse}
           selecionar={(v) => { origemEscolhida.current = true; selecionarRepasse(v); alterar() }} />}
@@ -475,6 +481,8 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
       mudar={(dispensas) => mudarEntrada("dispensas", dispensas)} />}
   </form>
 
+  const juntaMecanica = ferramenta === "projeto_parafusos" && modo === "mecanico"
+  const semResultado = t(faltaConfirmar || calcular.isError ? "screen.notCalculated" : "steel.calculating")
   const tituloDaTabela = (titulo: string) => t(titulo.startsWith("steel.") ? titulo : "steel.tab." + titulo, { defaultValue: titulo })
   const tabela = (tb: NonNullable<Resultado["tabelas"]>[number], i: number) => {
     const resumo = tb.titulo === "steel.resumo"
@@ -489,10 +497,9 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
   }
   const outras = (resultado?.tabelas ?? []).filter((tb) => tb.linhas.length && tb.titulo !== "steel.verificacoes")
   const abas: AbaDaTela[] = !resultado
-    ? [{ id: "vazio", titulo: t("steel.results"), conteudo: <p className="text-muted">{t("screen.notCalculated")}</p> }]
+    ? [{ id: "vazio", titulo: t("steel.results"), conteudo: <p className="text-muted">{semResultado}</p> }]
     : [
-      ...(resultado.resultado_padrao ? [{ id: "padrao", titulo: t("steel.results"),
-        conteudo: <ResultadoDaPagina r={resultado.resultado_padrao} carregando={false} /> }] : []),
+      ...(resultado.resultado_padrao ? abasDoResultadoPadrao(resultado.resultado_padrao, t) : []),
       ...(verificacoes.length && !resultado.resultado_padrao ? [{ id: "verificacoes", titulo: t("steel.verificacoes"), contagem: verificacoes.length,
         conteudo: <TabelaDeVerificacoes linhas={verificacoes} maximo={uso} /> }] : []),
       ...(outras.length ? [{ id: "tabelas", titulo: t("screen.tables"), contagem: outras.length,
@@ -510,8 +517,8 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
       <ErroProjeto erro={calcular.error || salvar.error || baixar.error || documentos.error || fontes.error} />
       {base && <QuadroDosPes repasses={fontes.data?.repasses ?? []} repasse={repasse} />}
       {componente && <TalasSugeridas repasse={componente} entrada={entrada} adotar={adotar} />}
-      {!resultado && <p className="m-auto max-w-md text-center text-muted">{t("screen.notCalculated")}</p>}
-      {resultado && !calcular.data && <p role="status" className="text-warn">{t("steel.drawingStale")}</p>}
+      {!resultado && !calcular.error && <p role="status" className="m-auto max-w-md text-center text-muted">{semResultado}</p>}
+      {resultado && !emDia && (calcular.isError || faltaConfirmar) && <p role="status" className="text-warn">{t("steel.drawingStale")}</p>}
       {!!resultado?.vistas?.length && <div
         className="grid shrink-0 gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(28rem,100%),1fr))]">
         {resultado.vistas.map(({ titulo, desenho }, i) => <figure key={titulo + i}
@@ -531,7 +538,7 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
           <Cena3D dados={resultado.cena} />
         </Suspense>
       </div>}
-      {!!resultado?.imagens?.length && <DadosNoDesenho dados={medidasDaImagem(ferramenta, parametros.entrada)
+      {(!!resultado?.imagens?.length || (resultado && juntaMecanica)) && <DadosNoDesenho dados={medidasDaImagem(ferramenta, parametros.entrada)
         .filter((k) => !(k in (componente?.campos ?? {})))
         .map((k) => dadoDoCampo(k, tituloDoCampo(k), parametros.entrada[k] as number,
           (v) => mudarNoDesenho(k, v), i18n.language))} />}
@@ -541,7 +548,7 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
         {resultado.imagens.map(([nome, url], i) => {
           const figura = resultado.desenhos?.[i]
           const edicoes = figura ? edicoesDaFigura({ ferramenta, indice: i, entrada: parametros.entrada, rotular: tituloDoCampo,
-            mudar: mudarPeloDesenho }) : []
+            mudar: mudarEntrada }) : []
           return <figure key={nome + i} className="flex min-h-0 flex-col rounded-lg border border-line bg-panel p-2">
             <figcaption className="mb-1 font-medium">{t(nome)}</figcaption>
             {figura && edicoes.length ? <div className="min-h-0 flex-1"><DesenhoEditavel caber dados={figura} edicoes={edicoes} /></div>
@@ -550,8 +557,9 @@ function Bancada({ rota, id, modos, primeiro, ferramenta }: {
           </figure>
         })}
       </div>}
+      {resultado && juntaMecanica && <JuntaMecanica entrada={parametros.entrada} />}
       {resultado?.forcas_para_chapa && <ForcasParaLigacao forcas={resultado.forcas_para_chapa} />}
-      {base && calcular.data && <BuscaDaBaseMaisLeve key={revisao} adotar={adotar}
+      {base && emDia && <BuscaDaBaseMaisLeve key={revisao} adotar={adotar}
         buscar={() => pedido(repasse ? rotaProjeto + "/source-lightest" : rota + "/lightest", "POST", parametros)} />}
       {resultado && usaVento && !!resultado.cotas_do_esqueleto?.length &&
         JSON.stringify(resultado.cotas_do_esqueleto) !== JSON.stringify(entrada.cotas_m) &&
