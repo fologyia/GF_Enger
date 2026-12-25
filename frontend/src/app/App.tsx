@@ -11,11 +11,11 @@ import { abrirPeloEndereco } from "@/layouts/endereco"
 import { Estacao } from "@/layouts/Estacao"
 import { CHAVE_DA_SESSAO, ContextoDaConta } from "@/modules/contas/contexto"
 import { Entrar } from "@/modules/contas/Entrar"
-import { ErroDaApi, mensagemDoErro, obterSessao, type SessaoPublica } from "@/services/api"
+import { ErroDaApi, mensagemDoErro, obterSessao, tentarDeNovo, type SessaoPublica } from "@/services/api"
 import { carregarEstacao } from "@/stores/workspace"
 
 const cliente = new QueryClient({
-  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
+  defaultOptions: { queries: { retry: tentarDeNovo, refetchOnWindowFocus: false } },
 })
 
 function semSessao(erro: unknown) {

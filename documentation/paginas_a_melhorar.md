@@ -52,6 +52,9 @@ resultado que vêm do núcleo, que seguem só em pt-BR.
 | Térmica: Calor no tempo | feito | feito (etiquetas sobre a animação) |
 | Contenção lateral | feito | feito (etiquetas sobre o desenho) |
 | Montadores de fluidos, térmico e de processos (entrada) | cartões com desenho, por assunto; um clique abre o modelo | não se aplica |
+| Materiais do projeto e Cálculos externos | lista e ficha, cadastro em partes que fecham | não se aplica |
+| Configurações | feito; favoritos na tela inicial e nome nos cadastros | não se aplica |
+| Fórmulas recebidas (em cada área) | cartões com a fórmula escrita | não se aplica |
 | Elementos de máquinas: Cálculo de peças | feito | feito (cotas do croqui) |
 | Elementos de máquinas: Ajustes e tolerâncias | feito | sem dados no desenho |
 | Análises avançadas (4 ferramentas) | feito | feito no círculo de Mohr e na análise estática (tensões e θ); fadiga e sensibilidade só têm gráficos de resultado |

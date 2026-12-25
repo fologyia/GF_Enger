@@ -121,7 +121,7 @@ function Tela({ projetoId, catalogo, lista }: { projetoId: string | null; catalo
     return () => window.clearTimeout(espera)
   }, [e])
   const conta = useQuery({
-    queryKey: [FERRAMENTA, "conta", calculada], placeholderData: keepPreviousData, retry: false, staleTime: Infinity,
+    queryKey: [FERRAMENTA, "conta", calculada], placeholderData: keepPreviousData, staleTime: Infinity,
     queryFn: () => dados(api.POST("/api/v1/steel/lateral-restraint/calculate", { body: calculada as Completa }), "project.readError"),
   })
 

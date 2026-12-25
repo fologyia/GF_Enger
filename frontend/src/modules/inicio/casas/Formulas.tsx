@@ -51,7 +51,7 @@ function ComecarPelaFormula() {
   const parado = useParado(texto)
   const leitura = useQuery({
     queryKey: ["ler-formulas", parado], queryFn: ({ signal }) => lerFormulas(parado, signal),
-    enabled: !!parado.trim(), staleTime: Infinity, retry: false, placeholderData: (antes) => antes,
+    enabled: !!parado.trim(), staleTime: Infinity, placeholderData: (antes) => antes,
   })
   const lidas = texto.trim() ? leitura.data?.formulas ?? [] : []
   const boas = lidas.filter((f) => !f.erro)

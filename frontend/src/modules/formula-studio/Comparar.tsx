@@ -40,7 +40,6 @@ export function Comparar({ documentoId }: { documentoId: string }) {
     },
     enabled: !!a && !!atual,
     staleTime: 60_000,
-    retry: false,
   })
   if (!atual) return <Vazio titulo="Montagem não disponível" />
 

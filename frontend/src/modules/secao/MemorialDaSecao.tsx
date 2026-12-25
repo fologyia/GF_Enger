@@ -28,7 +28,6 @@ export function MemorialDaSecao({ esboco, projetoId, documentoId, versao, altera
     queryKey: ["memorial-da-secao", esboco],
     queryFn: () => baixarMemorialDaSecao(esboco!, "png"),
     enabled: !!esboco,
-    retry: false,
   })
   const [url, definirUrl] = useState<string | null>(null)
   useEffect(() => {

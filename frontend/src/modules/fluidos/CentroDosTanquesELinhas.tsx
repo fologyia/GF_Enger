@@ -112,7 +112,7 @@ function Tela({ projetoId, catalogo, calculos }: { projetoId: string | null; cat
     return () => window.clearTimeout(espera)
   }, [e])
   const conta = useQuery({
-    queryKey: ["tanques-e-linhas", "conta", calculada], placeholderData: keepPreviousData, retry: false, staleTime: Infinity,
+    queryKey: ["tanques-e-linhas", "conta", calculada], placeholderData: keepPreviousData, staleTime: Infinity,
     queryFn: () => dados(api.POST("/api/v1/fluids/tanks-and-lines/calculate", { body: calculada }), "project.readError"),
   })
   const r = conta.data

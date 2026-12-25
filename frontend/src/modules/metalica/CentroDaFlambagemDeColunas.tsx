@@ -194,7 +194,7 @@ function Tela({ projetoId, catalogo, colunas }: { projetoId: string | null; cata
   const consulta: Consulta = projetoId ? { projeto: projetoId } : {}
   const sufixo = projetoId ? `?projeto=${encodeURIComponent(projetoId)}` : ""
   const conta = useQuery({
-    queryKey: ["flambagem-de-colunas", "conta", projetoId, calculada], placeholderData: keepPreviousData, retry: false,
+    queryKey: ["flambagem-de-colunas", "conta", projetoId, calculada], placeholderData: keepPreviousData,
     staleTime: Infinity,
     queryFn: () => dados(api.POST("/api/v1/steel/column-buckling/calculate", {
       body: calculada, params: { query: consulta },
@@ -1102,7 +1102,7 @@ function Desenhos({ e, mudar, catalogo, calculada, consulta, curvas, vista, setV
   const id = useId()
   const desenhos = useQuery({
     queryKey: ["flambagem-de-colunas", "desenhos", consulta.projeto ?? null, calculada], 
-    placeholderData: keepPreviousData, retry: false, staleTime: Infinity,
+    placeholderData: keepPreviousData, staleTime: Infinity,
     queryFn: () => dados(api.POST("/api/v1/steel/column-buckling/drawings", {
       body: calculada, params: { query: consulta },
     }), "project.readError"),
@@ -1248,7 +1248,7 @@ function CompararNormas({ e, consulta }: { e: Entrada; consulta: Consulta }) {
   const setVer = useSessao((s) => s.verComparacao)
   const comparacao = useQuery({
     queryKey: ["flambagem-de-colunas", "normas", consulta.projeto ?? null, e], enabled: ver,
-    placeholderData: keepPreviousData, retry: false, staleTime: Infinity,
+    placeholderData: keepPreviousData, staleTime: Infinity,
     queryFn: () => dados(api.POST("/api/v1/steel/column-buckling/compare", { body: e, params: { query: consulta } }),
       "project.readError"),
   })

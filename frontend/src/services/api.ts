@@ -36,8 +36,17 @@ export class ErroDaApi extends Error {
   }
 }
 
+/** O pedido não teve resposta: a rede caiu ou o servidor está reiniciando. Cada navegador diz de um jeito. */
+const semResposta = (erro: unknown) =>
+  erro instanceof TypeError && /failed to fetch|networkerror|load failed/i.test(erro.message)
+
+/** Consultas e contas não gravam nada: sem resposta, vale pedir de novo. O que o servidor recusou não muda na segunda vez. */
+export const tentarDeNovo = (vezes: number, erro: unknown) =>
+  semResposta(erro) ? vezes < 2 : erro instanceof ErroDaApi && erro.status >= 500 && vezes < 1
+
 export function mensagemDoErro(erro: unknown): string {
   if (erro instanceof ErroDaApi) return erro.noIdioma()
+  if (semResposta(erro)) return traduzir("api.noAnswer")
   return erro instanceof Error ? erro.message : String(erro)
 }
 

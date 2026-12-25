@@ -38,7 +38,6 @@ export function usePrevia(ferramenta: Ferramenta, dados: Pedido | null) {
     queryFn: () => pedido<Resultado>(rota + "/" + ferramenta + "/preview", "POST", JSON.parse(estavel)),
     enabled: dados !== null && estavel === chave,
     placeholderData: keepPreviousData,
-    retry: false,
   })
   const pendente = dados !== null && (estavel !== chave || consulta.isFetching)
   return { resultado: dados ? consulta.data : undefined, erro: pendente ? null : consulta.error, pendente }

@@ -27,7 +27,6 @@ export function Explorar({ documento, estado, assinatura }: {
     queryKey: chave,
     queryFn: ({ signal }) => explorarResposta(estado, null, signal, parteDe(documento)),
     staleTime: Infinity,
-    retry: false,
   })
   const info = consulta.data
   const escolhida = info?.letras?.some((i) => i.chave === letra) ? letra : ""
@@ -36,7 +35,6 @@ export function Explorar({ documento, estado, assinatura }: {
     queryFn: ({ signal }) => explorarResposta(estado, escolhida, signal, parteDe(documento)),
     enabled: !!escolhida,
     staleTime: Infinity,
-    retry: false,
   })
 
   if (consulta.isPending) return <p role="status" className="p-3 text-muted">Calculando a sensibilidade e as curvas…</p>

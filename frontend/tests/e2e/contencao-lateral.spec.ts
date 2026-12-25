@@ -119,3 +119,13 @@ test.describe("em inglês", () => {
     await expect(tela.getByRole("button", { name: "Download the report (Word)" })).toBeVisible()
   })
 })
+
+test("se a rede falha na primeira conta, a tela pede de novo sozinha", async ({ page }) => {
+  let pedidos = 0
+  await page.route("**/lateral-restraint/calculate", (rota) => ++pedidos === 1 ? rota.abort() : rota.continue())
+  await page.goto("/#overview")
+  await abrir(page, "Contenção lateral")
+  await expect(page.getByTestId("lugar-do-inspetor").getByRole("region", { name: "Resultado" }).getByText("28 %", { exact: true })).toBeVisible()
+  expect(pedidos).toBeGreaterThan(1)
+  await expect(page.getByRole("alert")).toHaveCount(0)
+})

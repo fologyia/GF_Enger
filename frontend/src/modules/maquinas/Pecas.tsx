@@ -141,7 +141,7 @@ function Croqui({ id, entrada, modelo, mudar }: {
   const busca = useQuery({
     queryKey: ["croqui-maquina", id, entrada],
     queryFn: () => pedido<Projetos["CroquiMaquina"]>(rota + "/sketch", "POST", { modo: id, entrada }),
-    placeholderData: (ultimo) => ultimo, retry: false,
+    placeholderData: (ultimo) => ultimo,
   })
   const estudo = useMutation({
     mutationFn: ({ medida, dados }: { medida: Projetos["CotaMaquina"]; dados: Entrada }) =>

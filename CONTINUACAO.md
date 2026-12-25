@@ -2327,3 +2327,26 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
   2560×1440, nos temas claro e escuro e em inglês.
 - **No ar** em 24/12/2026: `main` e VPS no commit `f65833a`, release `r1798167160890`. Conta da barra isolada em três casos,
   repetida no servidor: mesmos valores.
+
+### 11.56. Materiais do projeto, Cálculos externos, Configurações e Fórmulas recebidas refeitas (25/12/2026)
+
+- **Materiais do projeto** (`plataforma/bibliotecas/MateriaisDoProjeto.tsx`): lista de um lado e ficha do outro, com as
+  propriedades, a origem, o índice de rastreabilidade e o que falta para subir a confiança. O cadastro abre no lugar da ficha,
+  em partes que fecham, e pode partir de uma referência do catálogo. Comparação de até 3 lado a lado, embaixo da lista.
+- **Cálculos externos** (`plataforma/CalculosExternos.tsx`): mesma forma. O modelo só preenche as linhas enquanto nada foi
+  digitado. A tela agora remove (a rota já existia); se o cálculo está no memorial, a pergunta avisa que ele sai de lá.
+- **Peças comuns** em `plataforma/FichaDoCadastro.tsx`: grupos que fecham, pé de gravar sempre à vista e a pergunta antes de
+  perder o que não foi gravado.
+- **Configurações** (`settings/`): cópia dos projetos em palavras simples, dados técnicos fechados. A cópia do banco SQLite só
+  aparece onde o servidor a oferece; o 403 da VPS não vira mais aviso vermelho.
+- **Favoritos e "Seu nome"** não tinham efeito nenhum. Agora os favoritos aparecem na tela inicial (`inicio/pecas.tsx`,
+  `Favoritas`) e o nome entra como responsável nos novos materiais e cálculos externos.
+- **Fórmulas recebidas** (`formulas/formulas-de-artigos/Recebidas.tsx`): cartões com a fórmula escrita, por assunto, que abrem
+  mesmo sem projeto. Sem nenhuma, a tela mostra em três passos como elas chegam.
+- **Pedido sem resposta** (`services/api.ts`, `tentarDeNovo`): consulta ou conta que não teve resposta do servidor é pedida de
+  novo até duas vezes, em todas as telas; o que o servidor recusou não. Gravações não se repetem. A mensagem do navegador
+  ("Failed to fetch") virou texto claro, nos dois idiomas. Não use mais `retry: false` nas consultas: a regra é a do `App.tsx`.
+- Servidor, núcleo e contas não mudaram.
+- **Validação:** servidor e núcleo 7.884, unidade 621 e telas 164, sem falha. Na rodada anterior, a primeira conta da contenção
+  lateral ficou sem resposta ("Failed to fetch", causa não provada); foi o que levou à regra acima, com teste que derruba o
+  primeiro pedido. Conferido em 1920×1080 e 2560×1440, nos temas claro e escuro e em inglês.

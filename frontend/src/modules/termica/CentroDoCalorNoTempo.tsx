@@ -112,7 +112,7 @@ function Tela({ projetoId, catalogo, calores }: { projetoId: string | null; cata
     return () => window.clearTimeout(espera)
   }, [e])
   const conta = useQuery({
-    queryKey: ["calor-no-tempo", "conta", calculada], placeholderData: keepPreviousData, retry: false, staleTime: Infinity,
+    queryKey: ["calor-no-tempo", "conta", calculada], placeholderData: keepPreviousData, staleTime: Infinity,
     queryFn: () => dados(api.POST("/api/v1/thermal/transient-heat/calculate", { body: calculada }), "project.readError"),
   })
   const r = conta.data

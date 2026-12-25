@@ -36,7 +36,7 @@ export function EntradaDeFormulas() {
   const leitura = useQuery({
     queryKey: ["ler-formulas", parado],
     queryFn: ({ signal }) => lerFormulas(parado, signal),
-    enabled: !!parado.trim(), staleTime: Infinity, retry: false,
+    enabled: !!parado.trim(), staleTime: Infinity,
     placeholderData: (antes) => antes,
   })
   if (!folha) return null

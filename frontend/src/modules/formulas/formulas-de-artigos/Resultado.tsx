@@ -148,7 +148,7 @@ function Curva({ folha }: { folha: Folha }) {
       ...await calcularCasos(doc.parte, estado,
         valores.map((v) => ({ [letra!.nome]: { valor: v, unidade: letra!.unidade } })), signal),
     }),
-    enabled: !!letra && !!painel.resposta?.valor && valores.length > 0, retry: false, staleTime: 60_000,
+    enabled: !!letra && !!painel.resposta?.valor && valores.length > 0, staleTime: 60_000,
   })
   if (!painel.resposta?.valor || !letra) return <Vazio titulo={t("sheet.chartEmpty")}>{t("sheet.chartEmptyHelp")}</Vazio>
   const dados = consulta.data
@@ -218,7 +218,7 @@ function Casos({ folha }: { folha: Folha }) {
   const consulta = useQuery({
     queryKey: ["casos-da-folha", id, doc.avaliacao?.resultado.assinatura, estado.unidades, pedidos],
     queryFn: ({ signal }) => calcularCasos(doc.parte, estado, pedidos, signal),
-    enabled: casos.length > 0, retry: false, staleTime: 60_000, placeholderData: (antes) => antes,
+    enabled: casos.length > 0, staleTime: 60_000, placeholderData: (antes) => antes,
   })
   const colunas = consulta.data?.colunas ?? []
   const trocar = (i: number, caso: CasoDaFolha) => guardar(casos.map((c, j) => j === i ? caso : c))

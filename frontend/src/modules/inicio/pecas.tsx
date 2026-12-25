@@ -7,6 +7,7 @@ import { cx } from "@/components/ui"
 import { tituloNoIdioma } from "@/idioma"
 import { quando } from "@/lib/quando"
 import { vistaDaFerramenta } from "@/layouts/NavegacaoDeModulos"
+import { usePreferenciasDaBiblioteca } from "@/modules/plataforma/bibliotecas/preferencias"
 import { abrirDocumentoDoProjeto } from "@/modules/plataforma/projeto-consultas"
 import type { AreaDeTrabalho, FerramentaDoModulo, ModuloDoCatalogo } from "@/services/api"
 import { useModulos, useRecentes } from "@/services/consultas"
@@ -89,6 +90,25 @@ export function Continuar({ area, projetoId, quantos = 4 }: { area?: AreaDeTraba
         </li>
       })}
     </ul>
+  </section>
+}
+
+/** As ferramentas que a pessoa marcou em Configurações. Sem nenhuma, não ocupa lugar. */
+export function Favoritas() {
+  const { t } = useTranslation()
+  const { data } = useModulos()
+  const { favoritos } = usePreferenciasDaBiblioteca()
+  const linha = useFerramentas()
+  const itens = favoritos.flatMap((id) => {
+    const modulo = data?.find((m) => m.id === id.split("/")[0])
+    const ferramenta = modulo?.ferramentas.find((f) => f.id === id.split("/")[1])
+    return modulo && ferramenta ? [linha(modulo, ferramenta)] : []
+  })
+  if (!itens.length) return null
+  return <section aria-label={t("project.favorites")} className="flex flex-wrap items-center gap-2">
+    <h2 className="mr-1 flex items-center gap-2 text-[13px] font-semibold"><Star size={15} aria-hidden className="text-muted" />{t("project.favorites")}</h2>
+    {itens.map((i) => <button key={i.chave} type="button" disabled={!!i.motivo} title={i.motivo ?? undefined} onClick={i.abrir}
+      className="h-8 rounded-full border border-line bg-panel px-3.5 text-[13px] hover:border-accent disabled:cursor-not-allowed disabled:opacity-55">{i.nome}</button>)}
   </section>
 }
 

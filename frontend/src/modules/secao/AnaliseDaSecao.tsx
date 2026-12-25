@@ -69,7 +69,6 @@ export function AnaliseDaSecao({ esboco }: { esboco: Record<string, unknown> | n
     queryFn: ({ signal }) => tensoesDaSecao(esboco!, esforcos, signal),
     enabled: !!esboco,
     placeholderData: (anterior) => anterior,
-    retry: false,
   })
   if (!esboco) return <Vazio titulo="Sem seção">Desenhe ou abra uma seção no modo Geometria.</Vazio>
   const r = conta.data

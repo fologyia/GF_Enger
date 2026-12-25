@@ -53,7 +53,7 @@ test("vincula uma norma, registra o material do projeto e exporta a carteira", a
 
   await ferramenta(page, "Configurações")
   const download = page.waitForEvent("download")
-  await page.getByRole("button", { name: "Exportar carteira", exact: true }).click()
+  await page.getByRole("button", { name: "Baixar cópia dos projetos", exact: true }).click()
   expect((await download).suggestedFilename()).toMatch(/^carteira-.+\.gbenger\.json$/)
 })
 

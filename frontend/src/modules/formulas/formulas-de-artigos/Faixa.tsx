@@ -49,7 +49,7 @@ export function TestarFaixa({ folha }: { folha: Folha }) {
   const consulta = useQuery({
     queryKey: ["faixa-da-folha", id, doc.avaliacao?.resultado.assinatura, estado.unidades, corpo],
     queryFn: ({ signal }) => testarFaixa({ parte: doc.parte, estado, ...corpo! }, signal),
-    enabled: !!corpo && marcadas.length > 0, retry: false, staleTime: 60_000, placeholderData: keepPreviousData,
+    enabled: !!corpo && marcadas.length > 0, staleTime: 60_000, placeholderData: keepPreviousData,
   })
   const dados = corpo && marcadas.length && !consulta.isError ? consulta.data : undefined
   const testadas = new Map(dados?.incognitas.map((x) => [x.nome, x]))

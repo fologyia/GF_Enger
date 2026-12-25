@@ -70,7 +70,7 @@ export function usePreviaDaJunta(junta: Junta) {
   const consulta = useQuery({
     queryKey: ["previa-juntas", estavel],
     queryFn: () => pedido<Resultado>(rota + "/preview", "POST", JSON.parse(estavel)),
-    enabled: estavel === chave, placeholderData: keepPreviousData, retry: false,
+    enabled: estavel === chave, placeholderData: keepPreviousData,
   })
   const pendente = estavel !== chave || consulta.isFetching
   return { resultado: consulta.data, erro: pendente ? null : consulta.error, pendente }

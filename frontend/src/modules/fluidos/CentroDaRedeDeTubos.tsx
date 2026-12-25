@@ -126,13 +126,13 @@ function Tela({ projetoId, catalogo, redes }: { projetoId: string | null; catalo
     return () => window.clearTimeout(espera)
   }, [atual.entrada])
   const conta = useQuery({
-    queryKey: ["rede-de-tubos", "conta", calculada], placeholderData: keepPreviousData, retry: false, staleTime: Infinity,
+    queryKey: ["rede-de-tubos", "conta", calculada], placeholderData: keepPreviousData, staleTime: Infinity,
     queryFn: () => dados(api.POST("/api/v1/fluids/pipe-network/calculate", { body: calculada }), "project.readError"),
   })
   const r = conta.data
   const dia = useQuery({
     queryKey: ["rede-de-tubos", "dia", calculada], enabled: r?.status != null, placeholderData: keepPreviousData,
-    retry: false, staleTime: Infinity,
+    staleTime: Infinity,
     queryFn: () => dados(api.POST("/api/v1/fluids/pipe-network/day", { body: calculada }), "project.readError"),
   })
 

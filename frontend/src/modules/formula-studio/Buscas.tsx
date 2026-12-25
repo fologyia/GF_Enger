@@ -136,7 +136,6 @@ export function Buscas({ documento, assinatura, estado, visivel, ocupado, erroDo
     queryKey: ["opcoes-de-busca", documento, assinatura, estado.unidades, selecao],
     queryFn: ({ signal }) => obterOpcoesDeBusca(estado, selecao ?? [], signal, parteDe(documento)),
     enabled: visivel && modo !== null,
-    retry: false,
     staleTime: 60_000,
   })
   const dados = opcoes.data
@@ -151,7 +150,6 @@ export function Buscas({ documento, assinatura, estado, visivel, ocupado, erroDo
     enabled: trabalho !== null,
     initialData: trabalho?.inicio,
     refetchInterval: (q) => emCurso(q.state.data) ? 350 : false,
-    retry: false,
   })
   const atual = consulta.data
   const travado = ocupado || iniciando || emCurso(atual)

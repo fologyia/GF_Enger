@@ -113,7 +113,7 @@ export function usePrevia(estudo: Estudo) {
   const consulta = useQuery({
     queryKey: ["previa-fea", estavel],
     queryFn: () => pedido<Projetos["PreviaFea"]>(rota + "/preview", "POST", JSON.parse(estavel)),
-    enabled: !vazio && estavel === chave, placeholderData: keepPreviousData, retry: false,
+    enabled: !vazio && estavel === chave, placeholderData: keepPreviousData,
   })
   const pendente = !vazio && (estavel !== chave || consulta.isFetching)
   return { previa: vazio ? undefined : consulta.data, erro: pendente || vazio ? null : consulta.error, pendente }
@@ -157,7 +157,7 @@ export function useCampo(estudo: Estudo, chave: string, grandeza: Grandeza, etap
   const consulta = useQuery({
     queryKey: ["campo-fea", estavel],
     queryFn: () => pedirCampo(JSON.parse(estavel)),
-    enabled: !!rodada?.arquivos.length && (JSON.parse(estavel) as { rodada: string }).rodada === chave, placeholderData: keepPreviousData, retry: false, staleTime: Infinity, gcTime: 60_000,
+    enabled: !!rodada?.arquivos.length && (JSON.parse(estavel) as { rodada: string }).rodada === chave, placeholderData: keepPreviousData, staleTime: Infinity, gcTime: 60_000,
   })
   const campo = useMemo(() => consulta.data && abrirCampo(consulta.data), [consulta.data])
   return { campo, erro: consulta.error, pendente: consulta.isFetching }

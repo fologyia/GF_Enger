@@ -278,6 +278,6 @@ test("conta de custo na parte Geral vai para Fluidos e Contabilidade e abre de l
   // A área escrita à mão fica no próprio módulo Fórmulas.
   await abrirModulo(page, "formulas")
   await page.getByRole("button", { name: /Fórmulas recebidas/ }).first().click()
-  await page.getByRole("combobox", { name: "Área", exact: true }).selectOption("Contabilidade")
+  await page.getByRole("group", { name: "Área", exact: true }).getByRole("button", { name: "Contabilidade", exact: true }).click()
   await expect(page.getByTestId("formulas-recebidas").getByRole("region", { name: assunto })).toContainText("Lucro")
 })

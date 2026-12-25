@@ -100,7 +100,7 @@ function Tela({ projetoId, catalogo, vigas }: { projetoId: string | null; catalo
     return () => window.clearTimeout(espera)
   }, [atual.entrada])
   const conta = useQuery({
-    queryKey: ["viga-de-piso", "conta", calculada], placeholderData: keepPreviousData, retry: false, staleTime: Infinity,
+    queryKey: ["viga-de-piso", "conta", calculada], placeholderData: keepPreviousData, staleTime: Infinity,
     queryFn: () => dados(api.POST("/api/v1/steel/floor-beams/calculate", { body: calculada }), "project.readError"),
   })
 

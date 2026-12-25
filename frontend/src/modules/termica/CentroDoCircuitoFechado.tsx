@@ -122,7 +122,7 @@ function Tela({ projetoId, catalogo, circuitos }: { projetoId: string | null; ca
     return () => window.clearTimeout(espera)
   }, [atual.entrada])
   const conta = useQuery({
-    queryKey: ["circuito-fechado", "conta", calculada], placeholderData: keepPreviousData, retry: false, staleTime: Infinity,
+    queryKey: ["circuito-fechado", "conta", calculada], placeholderData: keepPreviousData, staleTime: Infinity,
     queryFn: () => dados(api.POST("/api/v1/thermal/closed-circuit/calculate", { body: calculada }), "project.readError"),
   })
   const r = conta.data

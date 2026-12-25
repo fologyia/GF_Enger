@@ -30,7 +30,6 @@ export function SugestaoDeSecao({ portico, peca, nome, esquerda, topo, aoTrocar,
     queryKey: ["sugestao-de-secao", peca, portico],
     queryFn: ({ signal }) => sugerirSecao({ portico: portico as components["schemas"]["Portico"], peca }, signal),
     staleTime: Infinity,
-    retry: false,
   })
   const d = q.data
   return (

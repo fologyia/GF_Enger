@@ -71,7 +71,7 @@ export function CentroDeAnalise({ ferramenta }: { ferramenta: FerramentaAnalise 
     queryKey: ["previa-analise", ferramenta, enviado],
     placeholderData: keepPreviousData,
     queryFn: () => pedido<Resultado>(caminho + "/preview", "POST", enviado),
-    enabled: !!enviado, retry: false,
+    enabled: !!enviado,
   })
   const registros = useQuery({
     queryKey: ["registros", projeto], enabled: !!projeto && mohr && !!documento,

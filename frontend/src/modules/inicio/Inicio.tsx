@@ -14,7 +14,7 @@ import { useEstacao, type Modulo } from "@/stores/workspace"
 
 import { AREAS, ehRecebidas, modulosDaArea, vistaDaArea, type AreaDoPrograma } from "./areas"
 import { DesenhoGrande } from "./desenhos"
-import { Continuar, corDaArea, Selo } from "./pecas"
+import { Continuar, corDaArea, Favoritas, Selo } from "./pecas"
 
 function etiquetas(area: AreaDoPrograma, modulos: readonly ModuloDoCatalogo[]): string[] {
   return area.etiquetas.flatMap((citada) => {
@@ -90,6 +90,7 @@ export function Inicio({ abrirBusca }: { abrirBusca: () => void }) {
       </button>
     </header>
     <Continuar />
+    <Favoritas />
     {catalogo.isError ? <p role="alert" className="text-err">{mensagemDoErro(catalogo.error)}</p>
       : <div className="grid flex-1 auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-3" aria-busy={catalogo.isPending}>
         {areas.map((area) => <Retangulo key={area.id} area={area} modulos={modulos} />)}
