@@ -2373,3 +2373,60 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
 - **Validação:** servidor e núcleo 7.917, unidade 627 e telas 165. Um teste do espelho no GitHub caiu na bateria
   por coincidência de porta local e passou sozinho três vezes. A conta bate com o Anexo G do núcleo (W, HP e U)
   e com o retângulo de Timoshenko. Conferido em 1920×1080 e 2560×1440, em português e inglês.
+
+### 11.58. Motor de estabilidade a partir do esqueleto, ainda sem tela (26/12/2026)
+
+- **Onde parou:** o usuário pediu para fechar o que estava feito e continuar depois. O motor dos itens 3, 6 e 9 do pedido de
+  26/12 está pronto e testado, mas **nenhuma tela, rota ou etapa do passo a passo o usa ainda**. Nada mudou no programa em uso.
+- **Pórtico espacial** (`app/calculo/barras3d.py`): rigidez direta com 6 graus por nó, ponta articulada, braço rígido, barras que
+  se cruzam encostadas, carga no meio da barra e modos de vibração. Se algo se move sem resistência, a mensagem diz perto de
+  que barras.
+- **Esqueleto como pórtico** (`app/calculo/estabilidade/esqueleto.py`): acha quem encosta em quem, os apoios e as pontas
+  articuladas. Seção do catálogo; sem perfil reconhecido, estimada pela área e pela caixa, com aviso.
+- **Segunda ordem** (`andares.py`): B₂ por andar e direção (NBR 8800, 4.9.4 e D.2.3), com a classe de deslocabilidade e 80 % da
+  rigidez na média. Mão-francesa não vale como contraventamento: a diagonal tem de vencer 40 % da altura do andar.
+- **Forças nocionais** (`nocionais.py`): FN0, FN90, FN180 e FN270 como casos do plano, 0,3 % da carga de cálculo de cada nível,
+  nunca somadas ao vento.
+- **Deslocamentos em serviço** (`servico.py`): lateral de cada andar (total e entre pisos) e flecha das vigas. O apoio é achado
+  pelas forças: pilar que passa embaixo, diagonal que empurra para cima ou viga em que ela descarrega. No balanço, mede-se a ponta
+  em relação ao apoio e o vão do limite é o dobro dele.
+- **Vibração** (`vibracao.py`): frequências, tipo de cada modo, forma e comparação com a rotação do equipamento (Anglo, 5.7).
+- **Conferido com o SolidWorks:** no pórtico de referência, os momentos batem em até 4 % nas vigas e praticamente iguais nos
+  pilares. `servico.deslocamentos` devolve essa diferença (`conferencia`) em qualquer projeto com forças importadas.
+- **Nos quatro esqueletos de teste** (peso próprio e 5 kN/m em toda viga, base engastada): B₂ de 1,058 (es_v2), 1,120 (esquemático,
+  média deslocabilidade: em X só há mão-francesa), 1,015 (estrutura bruta) e 1,025 (simulador).
+- **Decisão:** a flecha sai deste pórtico, e não da integração dos momentos do SolidWorks; um motor só, com a comparação à vista.
+- **Limites:** sem a deformação do cortante; a variação de temperatura não entra nos deslocamentos; a base é engastada ou
+  articulada, sem meio-termo.
+- **Validação:** 66 testes novos, com contas fechadas (pórtico de livro, pilares em balanço, viga biapoiada, contínua e em
+  balanço, massa sobre dois pilares) e os quatro esqueletos. A flecha fica a menos de 1 % da tabela e quase não muda ao dividir
+  mais as barras. Servidor e núcleo 7.979, sem falha; depois dessa rodada só o motor mudou, e os testes dele passaram de novo.
+  Unidade e telas não rodaram: nada da interface mudou.
+
+**O que falta do pedido de 26/12, na ordem** (cada um com testes, matriz, documentação, commit e push):
+
+1. **Telas do motor (itens 3, 6 e 9).** Três ferramentas no módulo `modelo`: `estabilidade_do_modelo`, `deslocamentos_do_modelo` e
+   `vibracao_do_modelo`. As rotas de consulta são genéricas, não precisa de rota nova. Pontos de entrada: `schemas/modelo.py`
+   (`Consulta`, `TIPOS_RESULTADO`, `NOMES`, `Opcoes`), `calculo/modelo.py` (`consultar`), `calculo/capacidades.py`,
+   `modules/modelo/{modulo,sequencia}.py`; na tela, `modelo/{CentroDoModelo,modulo}.tsx`, `plataforma/projeto-consultas.ts` e
+   `inicio/casas/Estruturas.tsx`.
+   - Passo a passo: estabilidade entre o plano e o ensaio, e deslocamentos depois das barras, as duas obrigatórias e só no fluxo do
+     SolidWorks; vibração opcional.
+   - Forças nocionais: marca gravada no plano de cargas, com botão na tela dele. Sem esqueleto, aviso. Tirar os códigos FN da etapa
+     do piso (`situacao_do_plano`).
+   - B₂: botão que leva o maior valor aos parâmetros das barras, desligado acima de 1,40; aviso quando o B₂ gravado num tipo for
+     menor que o calculado.
+   - Forma deslocada animada em WebGL, uma peça só para as três telas, sobre `cena-3d/palco.ts`.
+   - Frequência natural também em Estruturas 2D (`calculo/conjuntos/portico.py`).
+2. **Tração sem seção líquida (item 5).** Lista das barras tracionadas com a A_e necessária (N·γ_a2/f_u) e a razão com A_g; a etapa
+   das ligações deixa de ser opcional enquanto houver barra tracionada sem conferir.
+3. **Ligações com os esforços do modelo (item 4).** Hoje só placa de base e emenda recebem (`calculo/ligacoes_metalicas.py`,
+   `repasses`). Falta viga–pilar e diagonais, agrupando as ligações iguais.
+4. **Chapa de nó pela NBR 8800 (item 7).** Versão nova em `app/calculo`; o núcleo só tem a do AISC 360-16.
+5. **Efeito de alavanca nas Juntas aparafusadas** (`calculo/juntas/`; hoje é limitação declarada em
+   `documentation/juntas_aparafusadas.md`).
+6. **Engrenagens por AGMA ou ISO 6336**, conferidas com exemplos publicados; hoje há só o pré-dimensionamento.
+7. **Encaixe de engrenagens animado:** uma engrenagem gira e o usuário encaixa outras nela, tudo girando junto, em duas vistas ao
+   mesmo tempo (superior e frontal). Cada par pode abrir a verificação do item 6.
+
+Fora do pedido: sismo (NBR 15421) e as melhorias da 1.0.
