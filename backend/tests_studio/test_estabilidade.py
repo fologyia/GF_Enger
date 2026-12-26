@@ -381,8 +381,8 @@ def test_outras_combinacoes_e_limites() -> None:
         servico.deslocamentos(g, plano(), "Z", estado=comb.ELU_NORMAL)
 
 
-def test_os_momentos_batem_com_os_do_solidworks() -> None:
-    """Pórtico de referência com as forças exportadas por elemento: os mesmos momentos nas vigas."""
+def test_os_momentos_batem_com_os_de_outro_solver() -> None:
+    """O teste01 resolvido pelo solver dos testes do original e gravado no formato do SolidWorks."""
     ref = json.loads((RAIZ / "fixtures" / "referencias" / "modelo_estrutural.json").read_text(encoding="utf-8"))["solidworks"]
     g = ld.ler_esqueleto(ref["arquivos"]["portico_esqueleto.csv"].encode(), "portico_esqueleto.csv")
     dados = em.EsforcosDoModelo()

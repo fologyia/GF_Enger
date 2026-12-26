@@ -2391,8 +2391,10 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
   pelas forças: pilar que passa embaixo, diagonal que empurra para cima ou viga em que ela descarrega. No balanço, mede-se a ponta
   em relação ao apoio e o vão do limite é o dobro dele.
 - **Vibração** (`vibracao.py`): frequências, tipo de cada modo, forma e comparação com a rotação do equipamento (Anglo, 5.7).
-- **Conferido com o SolidWorks:** no pórtico de referência, os momentos batem em até 4 % nas vigas e praticamente iguais nos
-  pilares. `servico.deslocamentos` devolve essa diferença (`conferencia`) em qualquer projeto com forças importadas.
+- **Comparado com outro solver, ainda não com o SolidWorks:** o teste01, resolvido pelo solver dos testes do original e gravado
+  no formato do SolidWorks, dá os mesmos momentos: até 4 % de diferença nas vigas e praticamente nenhuma nos pilares. Falta
+  comparar com um estudo rodado de verdade; `servico.deslocamentos` devolve essa diferença (`conferencia`) em qualquer projeto
+  com forças importadas.
 - **Nos quatro esqueletos de teste** (peso próprio e 5 kN/m em toda viga, base engastada): B₂ de 1,058 (es_v2), 1,120 (esquemático,
   média deslocabilidade: em X só há mão-francesa), 1,015 (estrutura bruta) e 1,025 (simulador).
 - **Decisão:** a flecha sai deste pórtico, e não da integração dos momentos do SolidWorks; um motor só, com a comparação à vista.
