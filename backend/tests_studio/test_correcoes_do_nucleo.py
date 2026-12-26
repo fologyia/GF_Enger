@@ -1,4 +1,4 @@
-"""As correções autorizadas dos defeitos do original (1 a 9 em 06/12/2026, 11 e 12 em 15/12/2026).
+"""As correções autorizadas dos defeitos do original (1 a 9 em 06/12/2026, 11 e 12 em 15/12/2026, 13 a 21 até 26/12/2026).
 
 Cada teste mostra o defeito corrigido (``documentation/defeitos_encontrados.md``). Os arquivos
 corrigidos de ``backend/core`` estão em ``migration/correcoes.json``, com o patch contra o original.
@@ -324,3 +324,18 @@ def test_defeito_20_o_w_com_aspas_e_achado_pela_altura_nominal() -> None:
     assert {q: em.perfil_do_nome(q) for q in escritas} == escritas
     # O W 310 x 202 tem 341 mm de altura e era confundido com um W de 14".
     assert em.perfil_do_nome('W 14" x 202') is None
+
+
+def test_defeito_21_o_memorial_diz_que_a_torcao_e_verificada() -> None:
+    """A tabela da barra verificava a torção e as premissas do memorial diziam "torção não verificada"."""
+    from core import load_combinations as comb
+    from core import verificacao_barras as vb
+    from tests.test_verificacao_barras import plano_do_portico, portico_configurado
+
+    dados = portico_configurado()
+    resultados, _ = vb.verificar_barras(dados, plano_do_portico())
+    assert all(any(v.nome.startswith("Torção") for v in r.linhas) for r in resultados)
+    registro = vb.registro_das_barras(resultados, dados, [comb.ELU_NORMAL])
+    texto = json.dumps(registro, ensure_ascii=False)
+    assert "torção não verificada" not in texto
+    assert "Torção pela NBR 8800:2008, 5.5.2" in texto

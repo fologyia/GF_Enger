@@ -1,0 +1,18 @@
+--- a/core/verificacao_barras.py
++++ b/core/verificacao_barras.py
+@@ -862,10 +862,13 @@
+             else "Esforços de primeira ordem do SolidWorks multiplicados pelo B₂ do tipo de barra, "
+             "em todos os esforços (a favor da segurança).",
+             "B₁ com C_m = 1 (a favor da segurança); comprimentos de flambagem K·L informados.",
+-            "Ruptura da seção líquida e ligações verificadas à parte; torção não verificada.",
++            "Torção pela NBR 8800:2008, 5.5.2: momento resistente e interação nos tubos; nos outros "
++            "perfis, tensões elásticas com empenamento livre. Até 20 % da resistência, só informa.",
++            "Ruptura da seção líquida e ligações verificadas à parte.",
+         ],
+         referencias=[
+-            "ABNT NBR 8800 (edições de 2025 e 2008): 5.2, 5.3, 5.4, 5.5.1.2 e Anexo D.",
++            "ABNT NBR 8800 (edições de 2025 e 2008): 5.2, 5.3, 5.4, 5.5.1.2 e Anexo D; torção pela "
++            "edição de 2008, 5.5.2.",
+         ],
+         conclusao=destaque,
+         responsavel=responsavel,

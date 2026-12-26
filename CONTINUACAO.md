@@ -172,9 +172,9 @@ VIRTUAL_ENV=../legacy-venv uv pip install -r ../engenering/requirements.txt -r .
 - Gravar só posições não muda a assinatura (`rg.assinatura` ignora x e y). Então não refaça conta
   depois de salvar.
 
-## 7. Defeitos achados no original (corrigidos com autorização: 1 a 9 em 06/12/2026, 10 em 10/12/2026, 11 e 12 em 15/12/2026, 13 a 17 em 22/12/2026, 18 e 19 em 23/12/2026)
+## 7. Defeitos achados no original (corrigidos com autorização: 1 a 9 em 06/12/2026, 10 em 10/12/2026, 11 e 12 em 15/12/2026, 13 a 17 em 22/12/2026, 18 a 20 em 23/12/2026, 21 em 26/12/2026)
 
-Os 19 defeitos e onde cada correção está ficam em `documentation/defeitos_encontrados.md`. Os
+Os 21 defeitos e onde cada correção está ficam em `documentation/defeitos_encontrados.md`. Os
 testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`. Resumo:
 
 1. "O que mais pesa" ignorava os casos de carga: o Studio recalcula sem o cache da tela.
@@ -206,6 +206,8 @@ testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`. Resumo:
     gravado pelo cálculo e confere cada elemento. Ainda não rodou dentro do SolidWorks.
 18. Canal americano fora do catálogo (`C4X4.5`, `C10X30`) recebia a bitola mais próxima: agora fica sem perfil.
 19. `U 10" x 30,80` e `U 12" x 29,76` tinham a altura trocada no catálogo: agora `U 10" x 29,76` e `U 12" x 30,80`.
+20. W pesado escrito com aspas (`W 12" x 143`) saía sem perfil ou como a bitola de baixo: vale a altura nominal.
+21. O memorial das barras dizia "torção não verificada", mas ela é verificada pela NBR 8800:2008, 5.5.2: só o texto mudou.
 
 Defeitos novos voltam à regra 3: registrar e esperar autorização.
 

@@ -1,8 +1,8 @@
 # Defeitos encontrados no original
 
 Defeitos achados durante a migração, no programa original (fologyia/engenering@7d2e5b2). O usuário
-autorizou corrigir os defeitos 1 a 9 em **06/12/2026**, o 10 em **10/12/2026** e o 11 e o 12 em
-**15/12/2026**. Os arquivos de `backend/core` que mudaram estão em `migration/correcoes.json`, com o patch contra o original em `migration/correcoes/`
+autorizou corrigir os defeitos 1 a 9 em **06/12/2026**, o 10 em **10/12/2026**, o 11 e o 12 em
+**15/12/2026**, o 13 a 17 em **22/12/2026**, o 18 a 20 em **23/12/2026** e o 21 em **26/12/2026**. Os arquivos de `backend/core` que mudaram estão em `migration/correcoes.json`, com o patch contra o original em `migration/correcoes/`
 (`migration/registrar_correcoes.py` gera os dois; `migration/verificar_nucleo.py` só aceita esses
 arquivos com o sha corrigido). Os testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`.
 
@@ -140,3 +140,7 @@ original: as correções só mudam os casos descritos abaixo.
     leve) e `W 14" x 202` virava `W 310 x 202,0`. **Corrigido** em 23/12/2026, com autorização
     (`core/esforcos_modelo.py`): vale a altura nominal, como já era sem as aspas. Todas as bitolas de W do catálogo
     conferidas; U, I e HP não mudaram.
+21. **O memorial das barras dizia "torção não verificada", e ela é verificada.** A tabela da barra traz a torção pela
+    NBR 8800:2008, 5.5.2 (`core/torcao_barras.py`): momento resistente e interação nos tubos, tensões elásticas nos
+    outros perfis, só informativa até 20 % da resistência. **Corrigido** em 26/12/2026, com autorização
+    (`core/verificacao_barras.py`): só o texto das premissas e das referências mudou; nenhuma conta mudou.

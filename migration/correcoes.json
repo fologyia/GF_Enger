@@ -138,6 +138,16 @@
       "patch": "migration/correcoes/core__project_report.py.patch"
     },
     {
+      "arquivo": "core/verificacao_barras.py",
+      "defeitos": [
+        21
+      ],
+      "autorizado_em": "2026-12-26",
+      "sha256_original": "04e2be72c844f4082a73de95d045b23fed08c4f8ddb7d3462ad12f13c1c471aa",
+      "sha256_corrigido": "8f6f53260cab7430e49d2bdee7c8cc3810a17a00db5cb5d02c74345dc49a2225",
+      "patch": "migration/correcoes/core__verificacao_barras.py.patch"
+    },
+    {
       "arquivo": "data/perfis_ref_gerdau_u.json",
       "defeitos": [
         19
