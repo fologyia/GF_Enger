@@ -5,6 +5,7 @@
  */
 import { ChevronDown, ChevronRight, FlipHorizontal2, FlipVertical2, Copy, Repeat2, Trash2, X } from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 
 import { cx } from "@/components/ui"
 
@@ -14,7 +15,7 @@ import { lerDefinicao } from "@/lib/variaveis"
 
 import { contaComVariavel, lerPadrao, NOME_DA_DIRECAO, SETA_DA_DIRECAO, type Direcao } from "./lib/parametrico"
 import { NOME_DO_APOIO, type Apoio } from "./lib/portico"
-import { COR_DA_FAIXA, NOME_DA_FAIXA, faixaDaUtilizacao, textoDoUso, type Faixa } from "./lib/utilizacao"
+import { COR_DA_FAIXA, faixaDaUtilizacao, nomeDaFaixa, textoDoUso, type Faixa } from "./lib/utilizacao"
 
 const BOTAO = "h-6 rounded border px-2 text-[12px] whitespace-nowrap"
 
@@ -434,10 +435,12 @@ export interface DadosDaLeitura {
   cursor: { peca: string; s: number; linhas: [string, string][] } | null
   /** Resumo da utilização pintada no desenho (null quando desligada). */
   utilizacao?: {
-    pior: { nome: string; u: number; governa: string; caso: string } | null
+    /** `incompleta`: a peça ainda tem verificação faltando, e o U dela é só um piso. */
+    pior: { nome: string; u: number; governa: string; caso: string; incompleta: boolean } | null
     piorLigacao: { nome: string; u: number; tipo: string; caso: string } | null
     semVerificacao: number
     falham: number
+    incompletas: number
   } | null
 }
 
@@ -500,29 +503,37 @@ export function CartaoDeLeitura({ dados, fmtS }: { dados: DadosDaLeitura; fmtS: 
 }
 
 function ResumoDaUtilizacao({ u, envoltoria }: { u: NonNullable<DadosDaLeitura["utilizacao"]>; envoltoria: boolean }) {
+  const { t } = useTranslation()
   const Marca = ({ faixa }: { faixa: Faixa }) => (
-    <span className="flex items-center gap-1"><span className="inline-block h-1.5 w-5 rounded-full" style={{ background: COR_DA_FAIXA[faixa] }} />{NOME_DA_FAIXA[faixa]}</span>
+    <span className="flex items-center gap-1"><span className="inline-block h-1.5 w-5 rounded-full" style={{ background: COR_DA_FAIXA[faixa] }} />{nomeDaFaixa(faixa)}</span>
   )
-  const Valor = ({ v }: { v: number }) => <b className="font-mono" style={{ color: COR_DA_FAIXA[faixaDaUtilizacao(v)] }}>{textoDoUso(v)}</b>
+  const Valor = ({ v, incompleta = false }: { v: number; incompleta?: boolean }) => {
+    const faixa = faixaDaUtilizacao(v, incompleta)
+    return <b className="font-mono" style={{ color: COR_DA_FAIXA[faixa] }}>{faixa === "parcial" ? "≥ " : ""}{textoDoUso(v)}</b>
+  }
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[12.5px]" data-testid="resumo-da-utilizacao">
-      <span className="font-semibold">Utilização U = S/R</span>
+      <span className="font-semibold">{t("structure.use.title")}</span>
       {u.pior ? (
         <span data-testid="pior-utilizacao">
-          <span className="text-muted">Pior peça </span><Valor v={u.pior.u} />{" "}
+          <span className="text-muted">{t("structure.use.worstMember")} </span><Valor v={u.pior.u} incompleta={u.pior.incompleta} />{" "}
           <span className="text-muted">{u.pior.nome} · {u.pior.governa}{envoltoria ? ` · ${u.pior.caso}` : ""}</span>
         </span>
-      ) : <span className="text-muted">Dê seção e material às peças para verificar tensão e flecha.</span>}
+      ) : <span className="text-muted">{t("structure.use.giveSection")}</span>}
       {u.piorLigacao && (
         <span data-testid="pior-ligacao">
-          <span className="text-muted">Pior {u.piorLigacao.tipo} </span><Valor v={u.piorLigacao.u} />{" "}
+          <span className="text-muted">{t(`structure.use.worst.${u.piorLigacao.tipo}`)} </span><Valor v={u.piorLigacao.u} />{" "}
           <span className="text-muted">{u.piorLigacao.nome}{envoltoria ? ` · ${u.piorLigacao.caso}` : ""}</span>
         </span>
       )}
-      {u.falham > 0 && <span className="font-semibold text-err" data-testid="pecas-que-falham">{u.falham === 1 ? "1 peça não passa" : `${u.falham} peças não passam`}</span>}
+      {u.falham > 0 && <span className="font-semibold text-err" data-testid="pecas-que-falham">{t("structure.use.fail", { count: u.falham })}</span>}
+      {u.incompletas > 0 && (
+        <span className="font-semibold" style={{ color: COR_DA_FAIXA.parcial }} data-testid="pecas-incompletas">{t("structure.use.partial", { count: u.incompletas })}</span>
+      )}
       <span className="flex flex-wrap items-center gap-x-3 text-[11.5px] text-muted" data-testid="legenda-da-utilizacao">
         <Marca faixa="ok" /><Marca faixa="atencao" /><Marca faixa="falha" />
-        {u.semVerificacao > 0 && <span>{u.semVerificacao === 1 ? "1 peça" : `${u.semVerificacao} peças`} sem verificação (em cinza)</span>}
+        {u.incompletas > 0 && <Marca faixa="parcial" />}
+        {u.semVerificacao > 0 && <span>{t("structure.use.noCheck", { count: u.semVerificacao })}</span>}
       </span>
     </div>
   )

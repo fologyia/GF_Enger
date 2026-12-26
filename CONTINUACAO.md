@@ -2351,3 +2351,23 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
   lateral ficou sem resposta ("Failed to fetch", causa não provada); foi o que levou à regra acima, com teste que derruba o
   primeiro pedido. Conferido em 1920×1080 e 2560×1440, nos temas claro e escuro e em inglês.
 - **No ar** em 25/12/2026: `main` e VPS no commit `18c6c64`, release `r1798201569014`. Textos novos conferidos nos arquivos servidos.
+
+### 11.57. Estruturas: flambagem lateral e o que ficou sem conferir (26/12/2026)
+
+- **Pedido do usuário:** os sete itens de engenharia da lista de 26/12, os cálculos novos e as engrenagens. Este é o primeiro.
+- **O erro:** com a seção desenhada ou digitada a tela só conhecia A, I e W, e aprovava peça que flamba. A chapa de 20 × 100 mm com
+  1,5 m e 60 kN de compressão dava U = 0,13; com a flambagem fora do plano dá 1,03.
+- **Seção completa** (`app/calculo/conjuntos/complemento.py`, `ComplementoDaSecao`): inércia do outro eixo, área de cisalhamento,
+  J, C_w, Z e a assimetria. Vem sozinha do catálogo e do desenho; na seção digitada, os campos ficam no inspetor
+  ("Outro eixo, cortante e torção").
+- **Flambagem lateral** (`lateral.py`): Anexo G da NBR 8800, sem coeficiente e com teto em S_y·W (regra da página). C_b sai do
+  diagrama de momentos de cada trecho. Peças seguidas e alinhadas valem como uma barra só fora do plano; ponta solta é balanço.
+- **"Travamento fora do plano"**, por peça: só as pontas (padrão), a peça inteira ou a cada N mm. No desenho aparece um ×.
+- **O que não deu para conferir aparece**: "U ≥ 0,33" em roxo no desenho, a lista do que falta no inspetor e "Atende, em parte"
+  no memorial. A sugestão de seção usa as mesmas contas.
+- **Defeito do Studio corrigido:** seção gravada de novo com o mesmo nome mantinha as propriedades antigas até reiniciar o servidor.
+  O carimbo dos catálogos do usuário entrou na chave da memória (`nucleo.marca_dos_catalogos`).
+- **Limites:** a carga entra no centro de cisalhamento; não há flambagem local; cantoneira e Z não têm flambagem lateral.
+- **Validação:** servidor e núcleo 7.917, unidade 627 e telas 165. Um teste do espelho no GitHub caiu na bateria
+  por coincidência de porta local e passou sozinho três vezes. A conta bate com o Anexo G do núcleo (W, HP e U)
+  e com o retângulo de Timoshenko. Conferido em 1920×1080 e 2560×1440, em português e inglês.

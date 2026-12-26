@@ -44,12 +44,39 @@ class No(BaseModel):
     capacidade: Resistencia | None = None
 
 
+#: O que a seção é para a flambagem lateral; "outra" vai pela fórmula geral, com o que o desenho dá.
+TipoParaFlambagemLateral = Literal["I", "U", "retangular", "caixao", "circular", "outra"]
+
+
+class ComplementoDaSecao(BaseModel):
+    """O que as verificações pedem da seção além de A, I e W (mm). Vem do perfil do catálogo, da forma ou do
+    desenho; na seção digitada, de quem digita. O que falta fica vazio, e a página diz o que não conferiu."""
+
+    #: Inércia do outro eixo (a menor principal, se os eixos são girados): a flambagem fora do plano.
+    inercia_fora_mm4: float | None = Field(default=None, gt=0)
+    #: Momento estático e largura na linha do centro de gravidade: τ = V·Q/(I·t).
+    momento_estatico_mm3: float | None = Field(default=None, gt=0)
+    espessura_mm: float | None = Field(default=None, gt=0)
+    #: Sem Q e t, a área que leva o cortante: τ = V/Av.
+    area_cisalhamento_mm2: float | None = Field(default=None, gt=0)
+    #: Torção, empenamento e módulo plástico: a flambagem lateral com torção.
+    constante_torcao_mm4: float | None = Field(default=None, gt=0)
+    empenamento_mm6: float | None = Field(default=None, ge=0)
+    modulo_plastico_mm3: float | None = Field(default=None, gt=0)
+    #: Assimetria em relação ao eixo da flexão (T, I de mesas diferentes): (1/I)·∫y·(x²+y²)dA − 2·y_s, com y para cima.
+    assimetria_mm: float = 0.0
+    tipo: TipoParaFlambagemLateral = "outra"
+    #: Os eixos principais não são os da flexão (cantoneira, Z): a flambagem lateral não sai por estas fórmulas.
+    eixos_girados: bool = False
+
+
 class SecaoDaPeca(BaseModel):
     nome: str = ""
     origem: Literal["catalogo", "secao", "manual", "forma", ""] = ""
     area_mm2: float = Field(gt=0)
     inercia_mm4: float = Field(gt=0)
     modulo_resistente_mm3: float | None = Field(default=None, gt=0)
+    complemento: ComplementoDaSecao | None = None
     #: Vínculo com o documento de seção do projeto (origem "secao"): a versão usada nas contas.
     documento: str | None = None
     versao: int | None = Field(default=None, ge=1)
@@ -70,6 +97,9 @@ class Peca(BaseModel):
     #: com a forma, A, I e W saem dela (e o E e a densidade, do material) e valem mais que ``secao``.
     forma: SecaoDaViga | None = None
     material: MaterialDaViga | None = None
+    #: O que segura a peça fora do plano (e a mesa comprimida): vazio = só as pontas; 0 = travada no comprimento
+    #: todo; outro valor = travada a cada tantos mm, a partir do início.
+    travada_a_cada_mm: float | None = Field(default=None, ge=0)
 
 
 class Apoio(BaseModel):
@@ -230,15 +260,17 @@ class ForcaNaPeca(BaseModel):
     mz: float
 
 
-TipoDeVerificacao = Literal["cisalhamento", "flambagem", "normal_e_momento"]
+TipoDeVerificacao = Literal["cisalhamento", "flambagem", "flambagem_lateral", "normal_e_momento"]
 
 
 class VerificacaoDaPeca(BaseModel):
     """Uma verificação da peça além da tensão e da flecha: U = S/R, 1 é o limite.
 
     cisalhamento: τ e Sy/√3 (MPa). flambagem: a compressão e a carga crítica (N), com o plano que governa,
-    o comprimento efetivo e o fator de flambagem do conjunto. normal_e_momento: U = N/N_R + B·M/M_R, com as
-    duas parcelas e B (a amplificação do momento pela compressão)."""
+    o comprimento efetivo e o fator de flambagem do conjunto. flambagem_lateral: o momento e o momento
+    resistente com a FLT (N·mm), o trecho destravado L_b (no comprimento efetivo), o C_b, o momento crítico
+    elástico e o regime; só aparece onde a FLT reduz a resistência. normal_e_momento: U = N/N_R + B·M/M_R, com
+    as duas parcelas e B (a amplificação do momento pela compressão)."""
 
     tipo: TipoDeVerificacao
     u: float
@@ -253,6 +285,21 @@ class VerificacaoDaPeca(BaseModel):
     parcela_normal: float | None = None
     parcela_momento: float | None = None
     amplificacao: float | None = None
+    cb: float | None = None
+    momento_critico_Nmm: float | None = None
+    regime: Literal["inelastico", "elastico"] | None = None
+
+
+DadoQueFalta = Literal["sy", "w", "area_cisalhamento", "inercia_fora", "torcao", "eixo_de_simetria"]
+
+
+class NaoConferida(BaseModel):
+    """Uma verificação que vale para a peça e ficou de fora, com os dados que faltam para fazê-la. Enquanto
+    houver uma, U ≤ 1 não quer dizer que a peça passa. ``eixo_de_simetria``: a cantoneira e o Z fletem fora dos
+    eixos principais, e a conta da flambagem lateral não vale para eles."""
+
+    tipo: Literal["resistencia", "cisalhamento", "flambagem_fora_do_plano", "flambagem_lateral"]
+    faltam: list[DadoQueFalta]
 
 
 class ResultadoDaPeca(BaseModel):
@@ -270,6 +317,7 @@ class ResultadoDaPeca(BaseModel):
     secao_padrao: bool = False
     #: Cisalhamento, flambagem e normal com momento (a tensão e a flecha a tela tira dos pontos).
     verificacoes: list[VerificacaoDaPeca] = []
+    nao_conferidas: list[NaoConferida] = []
 
 
 class ReacaoDoApoio(BaseModel):
@@ -465,7 +513,7 @@ class PedidoDeVerificacao(BaseModel):
 
 # --- sugestão de seção -----------------------------------------------------------
 
-Governante = Literal["tensao", "flecha", "cisalhamento", "flambagem", "normal_e_momento"]
+Governante = Literal["tensao", "flecha", "cisalhamento", "flambagem", "flambagem_lateral", "normal_e_momento"]
 
 
 class PedidoDeSugestao(BaseModel):

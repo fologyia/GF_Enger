@@ -11,7 +11,7 @@ import { sugerirSecao } from "@/services/api"
 import type { components } from "@/types/api"
 
 import type { Portico } from "./lib/portico"
-import { COR_DA_FAIXA, NOME_DO_GOVERNANTE, faixaDaUtilizacao, textoDoUso } from "./lib/utilizacao"
+import { COR_DA_FAIXA, faixaDaUtilizacao, nomeDoGovernante, textoDoUso } from "./lib/utilizacao"
 
 type Forma = components["schemas"]["SecaoDaViga"]
 
@@ -48,7 +48,7 @@ export function SugestaoDeSecao({ portico, peca, nome, esquerda, topo, aoTrocar,
         <>
           {d.u != null && d.governa && (
             <div className="text-muted">
-              Hoje: U <b className="font-mono" style={{ color: COR_DA_FAIXA[faixaDaUtilizacao(d.u)] }}>{textoDoUso(d.u)}</b>, governa {NOME_DO_GOVERNANTE[d.governa]}
+              Hoje: U <b className="font-mono" style={{ color: COR_DA_FAIXA[faixaDaUtilizacao(d.u)] }}>{textoDoUso(d.u)}</b>, governa {nomeDoGovernante(d.governa)}
             </div>
           )}
           {d.opcoes.length > 0 ? (

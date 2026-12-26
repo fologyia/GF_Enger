@@ -7,6 +7,7 @@ import math
 import pytest
 
 from app.calculo import estrutura
+from app.calculo.conjuntos import lateral as lt
 from app.calculo.conjuntos import portico as fr
 from app.calculo.conjuntos import verificacoes as vf
 from app.schemas import barras as b
@@ -168,7 +169,7 @@ def test_secao_da_peca_com_base_bate_com_os_diagramas() -> None:
 def test_pontas_e_pendencias() -> None:
     base = p.ApoioDistribuido(id="D1", peca="P1", a=0.0, b=100.0)
     po = _barra(300.0, apoios_distribuidos=[base], cargas=[p.Forca(id="F1", no="N2", fy=-1.0)])
-    assert vf.pontas_soltas(po, po.pecas[0]) == (False, True)
+    assert lt.pontas_soltas(po, po.pecas[0]) == (False, True)
 
     def pendencia(**mudou: object) -> str:
         outro = po.model_copy(update={"apoios_distribuidos": [base.model_copy(update=mudou)]})

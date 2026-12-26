@@ -1,9 +1,9 @@
 """O conteúdo do memorial da estrutura desenhada, em blocos: o Word da página e o registro do projeto saem daqui.
 
-As contas são refeitas pelos mesmos solucionadores da tela, com uma diferença: a peça que na tela tem só A, I e W
-(a seção desenhada) ganha no memorial o que o desenho traz a mais (Q, t, J e a inércia do outro eixo). Os
-esforços, as tensões normais e as flechas são os da tela; o cisalhamento e a flambagem fora do plano, que ela não
-mostra nessas peças, entram aqui pelos mesmos critérios. O memorial diz a diferença.
+As contas são refeitas pelos mesmos solucionadores da tela. A peça guarda A, I e W; o resto da seção (Q, t, J, C_w e
+a inércia do outro eixo) vem do catálogo ou do desenho, na tela e aqui. Quando a tela não acha a fonte da seção e o
+memorial acha, no documento do projeto, a verificação que só ele fez sai com essa diferença escrita. O que nem ele
+pôde conferir entra no parecer: a peça não fica como "Atende" sem ressalva.
 
 A tensão combinada (von Mises ao longo da altura) é uma conferência a mais: não é critério da tela, então o que
 passa do limite sai como atenção, e não como reprovação.
@@ -22,6 +22,7 @@ import numpy as np
 
 from app.calculo import estrutura, secoes, vigas
 from app.calculo.conjuntos import desenho, sugestao
+from app.calculo.conjuntos import lateral as lt
 from app.calculo.conjuntos import verificacoes as vf
 from app.calculo.conjuntos.desenho import n
 from app.calculo.conjuntos.secoes_usadas import FonteDeSecao, SecaoUsada, levantar, propriedades
@@ -53,8 +54,12 @@ NOME_DA_LIGACAO = {"rigida": "rígida", "pino": "pino (articulada)", "parafuso":
 DIRECAO = {"local": "perpendicular à peça", "global": "vertical", "axial": "ao longo da peça"}
 TENSAO, FLECHA, CISALHAMENTO, FLAMBAGEM = "Tensão normal", "Flecha", "Cisalhamento", "Flambagem"
 NORMAL_E_MOMENTO, COMBINADA, COM_TORQUE = "Normal com momento", "Tensão combinada", "Tensão combinada, com o torque"
-CAPACIDADE = "Capacidade informada"
-ORDEM = (TENSAO, FLECHA, CISALHAMENTO, FLAMBAGEM, NORMAL_E_MOMENTO, CAPACIDADE, COMBINADA, COM_TORQUE)
+CAPACIDADE, LATERAL = "Capacidade informada", "Flambagem lateral"
+ORDEM = (TENSAO, FLECHA, CISALHAMENTO, FLAMBAGEM, LATERAL, NORMAL_E_MOMENTO, CAPACIDADE, COMBINADA, COM_TORQUE)
+NOME_DA_NAO_CONFERIDA = {
+    "resistencia": "resistência", "cisalhamento": "cisalhamento", "flambagem_fora_do_plano": "flambagem fora do plano",
+    "flambagem_lateral": "flambagem lateral",
+}
 
 
 # --------------------------------------------------------------------------- blocos
@@ -141,6 +146,8 @@ class Calculo:
     sem_secao: list[str]
     #: A barra pelo núcleo de vigas, no resultado que governa.
     barra: tuple[str, v.ModeloDaViga, v.ResultadoDaViga] | None = None
+    #: O que vale para a peça e não deu para conferir: "flambagem lateral de V1 (falta ...)".
+    nao_conferidas: list[str] = field(default_factory=list)
 
     @property
     def resolvido(self) -> bool:
@@ -179,11 +186,13 @@ class Calculo:
         faltam = [*self.sem_secao, *self.sem_sy]
         if faltam:
             leitura += f" Sem verificação de resistência: {', '.join(faltam)}."
+        if self.nao_conferidas:
+            leitura += f" Ficou sem conferir: {_lista(self.nao_conferidas, 4)}."
         if falham:
             return "Não atende", "erro", leitura
         if atencao:
             return "Atende, com atenção", "atencao", leitura
-        return ("Atende, em parte", "atencao", leitura) if faltam else ("Atende", "ok", leitura)
+        return ("Atende, em parte", "atencao", leitura) if faltam or self.nao_conferidas else ("Atende", "ok", leitura)
 
 
 def uso(u: float) -> str:
@@ -291,7 +300,7 @@ def _flambagem(x: p.VerificacaoDaPeca, r: p.ResultadoDaPeca, sec: vf.SecaoVerifi
         conta = (f"N_R = A·(S_y − (S_y·λ/(2·π))²/E) = {n(sec.area)}·({n(sy)} − ({n(sy)}·{n(esbeltez)}/(2·π))²/{n(sec.e)}) "
                  f"= {n(resistente / 1e3)}·10^3 N")
         modo = "coluna intermediária, Johnson"
-    origem = ("entre as pontas da peça" if fora else "da flambagem elástica do conjunto, com as normais deste resultado")
+    origem = ("entre os pontos que seguram a peça de lado" if fora else "da flambagem elástica do conjunto, com as normais deste resultado")
     return Conta(
         FLAMBAGEM, r.peca, _onde(*onde, x.s), comprime / 1e3, resistente / 1e3, "kN", x.u, onde[1], x.s,
         [f"λ = K·L/r = {n(kl)}/{n(raio)} = {n(esbeltez)}", conta,
@@ -301,14 +310,53 @@ def _flambagem(x: p.VerificacaoDaPeca, r: p.ResultadoDaPeca, sec: vf.SecaoVerifi
     )
 
 
-def _normal_e_momento(x: p.VerificacaoDaPeca, r: p.ResultadoDaPeca, onde: tuple[str, str], na_tela: bool) -> Conta:
+def _flambagem_lateral(
+    x: p.VerificacaoDaPeca, r: p.ResultadoDaPeca, sec: vf.SecaoVerificada, onde: tuple[str, str], na_tela: bool,
+    pior: tuple[lt.Trecho, lt.Resistencia] | None,
+) -> Conta | None:
+    if pior is None or not sec.sy or not sec.w:
+        return None
+    t, q = pior
+    raio = math.sqrt(sec.inercia_fora / sec.area)
+    ny = math.pi**2 * sec.e * sec.inercia_fora / t.lb**2
+    solida = sec.tipo == "retangular"
+    equacoes = [
+        f"r_y = √(I_y/A) = √({n(sec.inercia_fora)}/{n(sec.area)}) = {n(raio)} mm",
+        (f"L_p = 0,13·r_y·E·√(J·A)/M_pl = 0,13·{n(raio)}·{n(sec.e)}·√({n(sec.j)}·{n(sec.area)})/({_pot(q.m_pl)}) = {n(q.lp)} mm"
+         if sec.tipo in ("retangular", "caixao") else f"L_p = 1,76·r_y·√(E/S_y) = 1,76·{n(raio)}·√({n(sec.e)}/{n(sec.sy)}) = {n(q.lp)} mm"),
+        f"M_r = {'' if solida else '0,7·'}S_y·W = {'' if solida else '0,7·'}{n(sec.sy)}·{n(sec.w)} = {n(q.m_elastico / 1e6)} kN·m; L_r = {n(q.lr)} mm",
+    ]
+    if q.regime == "elastico":
+        assimetria = f"{n(q.beta / 2)} + " if q.beta else ""
+        dentro = f"({n(q.beta / 2)})² + " if q.beta else ""
+        equacoes += [
+            f"P = π²·E·I_y/L_b² = π²·{n(sec.e)}·{n(sec.inercia_fora)}/{n(t.lb)}² = {n(ny / 1e3)} kN",
+            (f"M_R = M_cr = C_b·P·[{'β/2 + ' if q.beta else ''}√({'(β/2)² + ' if q.beta else ''}C_w/I_y + G·J/P)] = {n(q.cb, 3)}·{n(ny / 1e3)}·10^3·"
+             f"[{assimetria}√({dentro}{n(sec.cw / sec.inercia_fora)} + {n(sec.g * sec.j / ny)})] = {n(q.m_r / 1e6)} kN·m"),
+        ]
+    else:
+        equacoes.append(
+            f"M_R = C_b·[M_pl − (M_pl − M_r)·(L_b − L_p)/(L_r − L_p)] = {n(q.cb, 3)}·[{n(q.m_pl / 1e6)} − ({n(q.m_pl / 1e6)} − "
+            f"{n(q.m_elastico / 1e6)})·({n(t.lb)} − {n(q.lp)})/({n(q.lr)} − {n(q.lp)})] = {n(q.m_r / 1e6)} kN·m")
+    equacoes.append(_da_equacao(x.u, "M_R", t.m / 1e6, q.m_r / 1e6, "M"))
+    return Conta(
+        LATERAL, r.peca, _onde(*onde, x.s), t.m / 1e6, q.m_r / 1e6, "kN·m", x.u, onde[1], x.s, equacoes,
+        f"O trecho sem travamento lateral tem L_b = {n(t.lb)} mm, e a flambagem é {'elástica' if q.regime == 'elastico' else 'inelástica'}. "
+        f"C_b = {n(q.cb, 3)}" + (", pelo diagrama de momentos do trecho." if q.cb != 1 else "."),
+        "NBR 8800:2008, 5.4.2 e Anexo G, sem coeficiente", na_tela=na_tela,
+    )
+
+
+def _normal_e_momento(x: p.VerificacaoDaPeca, r: p.ResultadoDaPeca, sec: vf.SecaoVerificada, onde: tuple[str, str], na_tela: bool) -> Conta:
     normal, momento = x.parcela_normal or 0.0, x.parcela_momento or 0.0
+    reduzido = (x.resistente or 0.0) < (sec.w or 0.0) * (sec.sy or 0.0) * (1 - 1e-9)
     return Conta(
         NORMAL_E_MOMENTO, r.peca, _onde(*onde, x.s), x.u, 1.0, "", x.u, onde[1], x.s,
-        [f"U_M = M/(W·S_y) = {_pot(x.solicitante or 0)}/({_pot(x.resistente or 1)}) = {n(momento)}",
+        [f"U_M = M/{'M_R' if reduzido else '(W·S_y)'} = {_pot(x.solicitante or 0)}/({_pot(x.resistente or 1)}) = {n(momento)}",
          f"U = N/N_R + U_M = {n(normal)} + {n(momento)} = {uso(x.u)}"],
-        "M é o momento de segunda ordem" + (f", {n(x.amplificacao)} vezes o de primeira ordem." if x.amplificacao else "."),
-        "Interação linear, peça travada lateralmente", na_tela=na_tela,
+        "M é o momento de segunda ordem" + (f", {n(x.amplificacao)} vezes o de primeira ordem." if x.amplificacao else ".")
+        + (" M_R é o da flambagem lateral." if reduzido else ""),
+        "Interação linear", na_tela=na_tela,
     )
 
 
@@ -363,21 +411,27 @@ def _combinada(
 
 
 def _contas_da_peca(
-    pares: Sequence[tuple[p.ResultadoDoCaso, p.ResultadoDaPeca]], sec: vf.SecaoVerificada, nome: str, limite: float,
-    soltas: tuple[bool, bool], na_tela: bool, analise: sd.Analise | None,
+    portico: p.Portico, peca: p.Peca, pares: Sequence[tuple[p.ResultadoDoCaso, p.ResultadoDaPeca]], sec: vf.SecaoVerificada,
+    limite: float, da_tela: set[str], analise: sd.Analise | None,
 ) -> list[Conta]:
-    """O pior de cada verificação entre os resultados."""
+    """O pior de cada verificação entre os resultados. ``da_tela``: as verificações que a página já faz nesta peça."""
+    nome = peca.nome or peca.id
+    soltas, fora = lt.pontas_soltas(portico, peca), lt.fora_do_plano(portico, peca)
     todas: list[Conta | None] = []
     for caso, r in pares:
         onde = (nome, caso.caso)
         todas += [_tensao_normal(r, sec, onde), _flecha(r, limite, soltas, onde)]
         for x in r.verificacoes:
+            na_tela = x.tipo in da_tela
             if x.tipo == "cisalhamento":
                 todas.append(_cisalhamento(x, r, sec, onde, na_tela))
             elif x.tipo == "flambagem":
                 todas.append(_flambagem(x, r, sec, onde, na_tela))
+            elif x.tipo == "flambagem_lateral":
+                trechos = lt.trechos(portico, peca, fora, {q.peca: q for q in caso.pecas})
+                todas.append(_flambagem_lateral(x, r, sec, onde, na_tela, vf.pior_lateral(sec, vf.resistencias_laterais(sec, trechos))))
             else:
-                todas.append(_normal_e_momento(x, r, onde, na_tela))
+                todas.append(_normal_e_momento(x, r, sec, onde, na_tela))
     if analise is not None:
         todas.append(_combinada(pares, sec, analise, nome))
     piores: dict[str, Conta] = {}
@@ -409,20 +463,43 @@ def _capacidades(resultados: Sequence[p.ResultadoDoCaso]) -> list[Conta]:
     return list(piores.values())
 
 
-def _u_da_tela(portico: p.Portico) -> tuple[float, str, str, str] | None:
+def _feitas_na_tela(resultado: p.ResultadoDoPortico) -> dict[str, set[str]]:
+    """As verificações que a página faz em cada peça. A flambagem só conta inteira, com os dois planos."""
+    saida: dict[str, set[str]] = {}
+    for caso in resultado.combinacoes or resultado.casos:
+        for r in caso.pecas:
+            feitas = saida.setdefault(r.peca, set())
+            feitas |= {x.tipo for x in r.verificacoes}
+            if any(x.tipo == "flambagem_fora_do_plano" for x in r.nao_conferidas):
+                feitas -= {"flambagem", "normal_e_momento"}
+    return saida
+
+
+def _sem_conferir(calculo: Calculo) -> list[str]:
+    """O que vale para as peças e não deu para conferir: "flambagem lateral de V1 (falta ...)"."""
+    achadas: dict[tuple[str, str], str] = {}
+    for caso in calculo.resultados:
+        for r in caso.pecas:
+            for x in r.nao_conferidas:
+                if x.tipo != "resistencia":  # a peça sem Sy já tem a frase dela
+                    achadas.setdefault((x.tipo, calculo.nomes.get(r.peca, r.peca)), vf.o_que_falta(x))
+    return [f"{NOME_DA_NAO_CONFERIDA[tipo]} de {nome} (falta {falta})" for (tipo, nome), falta in achadas.items()]
+
+
+def _u_da_tela(portico: p.Portico, resultado: p.ResultadoDoPortico) -> tuple[float, str, str, str] | None:
     """O maior U da página: valor, verificação, peça (ou apoio) e caso."""
-    resultado = estrutura.resolver(portico)
     if not resultado.casos:
         return None
     preparado, _ = estrutura.preparar(portico)
     secs = estrutura.secoes_verificadas(preparado)
-    nomes = {"tensao": TENSAO, "flecha": FLECHA, "cisalhamento": CISALHAMENTO, "flambagem": FLAMBAGEM, "normal_e_momento": NORMAL_E_MOMENTO}
+    nomes = {"tensao": TENSAO, "flecha": FLECHA, "cisalhamento": CISALHAMENTO, "flambagem": FLAMBAGEM, "flambagem_lateral": LATERAL,
+             "normal_e_momento": NORMAL_E_MOMENTO}
     melhor: tuple[float, str, str, str] | None = None
     pecas = {pc.id: pc for pc in portico.pecas}
     for caso in resultado.combinacoes or resultado.casos:
         candidatos = [
             (u, nomes[g], pecas[r.peca].nome or r.peca) for r in caso.pecas if r.peca in secs and not r.secao_padrao
-            for u, g in sugestao._partes(r, secs[r.peca], portico.limite_flecha, vf.pontas_soltas(portico, pecas[r.peca]), r.verificacoes)
+            for u, g in sugestao._partes(r, secs[r.peca], portico.limite_flecha, lt.pontas_soltas(portico, pecas[r.peca]), r.verificacoes)
         ] + [(x.uso, CAPACIDADE, x.alvo) for x in caso.usos]
         for u, governa, onde in candidatos:
             if melhor is None or u > melhor[0]:
@@ -473,9 +550,11 @@ def calcular(portico: p.Portico, fontes: Mapping[str, FonteDeSecao] | None = Non
     )
     if not resultado.casos:
         return calculo
-    calculo.na_tela = _u_da_tela(portico)
+    tela = estrutura.resolver(portico)
+    calculo.na_tela = _u_da_tela(portico, tela)
+    calculo.nao_conferidas = _sem_conferir(calculo)
     secs = estrutura.secoes_verificadas(preparado)
-    completadas = {a.id for a, q in zip(portico.pecas, completo.pecas, strict=True) if a.forma is None and q.forma is not None}
+    da_tela = _feitas_na_tela(tela)
     da_peca = {pid: x for x in usadas for pid in x.pecas}
     for pc in preparado.pecas:
         if pc.id not in secs:
@@ -485,8 +564,8 @@ def calcular(portico: p.Portico, fontes: Mapping[str, FonteDeSecao] | None = Non
         pares = [(caso, r) for caso in calculo.resultados for r in caso.pecas if r.peca == pc.id and not r.secao_padrao]
         if pares:
             calculo.contas += _contas_da_peca(
-                pares, secs[pc.id], pc.nome or pc.id, portico.limite_flecha, vf.pontas_soltas(preparado, pc),
-                pc.id not in completadas, da_peca[pc.id].analise if pc.id in da_peca else None,
+                preparado, pc, pares, secs[pc.id], portico.limite_flecha, da_tela.get(pc.id, set()),
+                da_peca[pc.id].analise if pc.id in da_peca else None,
             )
     calculo.contas += _capacidades(calculo.resultados)
     if resultado.reta:
@@ -558,8 +637,11 @@ def _criterios(calculo: Calculo) -> list[Bloco]:
         itens.append("Cisalhamento: τ na linha do centro de gravidade contra Sy/√3.")
     if FLAMBAGEM in nomes:
         itens.append("Flambagem: a compressão contra a carga crítica de Euler (coluna longa) ou de Johnson (intermediária).")
+    if LATERAL in nomes:
+        itens.append("Flambagem lateral com torção: o momento contra o que o trecho sem travamento resiste (NBR 8800, Anexo G, sem coeficiente e "
+                     "até o escoamento da fibra de fora). Só aparece nas peças em que ela reduz a resistência.")
     if NORMAL_E_MOMENTO in nomes:
-        itens.append("Normal com momento: N/N_R + M/(W·Sy), com o momento de segunda ordem.")
+        itens.append("Normal com momento: N/N_R + M/M_R, com o momento de segunda ordem. M_R é W·Sy ou o da flambagem lateral, o menor.")
     if CAPACIDADE in nomes:
         itens.append("Apoios e ligações: a força ou o momento contra o que se informou que eles resistem.")
     if nomes & {COMBINADA, COM_TORQUE}:
@@ -1063,6 +1145,29 @@ def mapa_da_secao(calculo: Calculo, usada: SecaoUsada) -> list[Bloco]:
     return blocos
 
 
+def _travamentos(calculo: Calculo) -> list[str]:
+    """O que segura as peças fora do plano: é o que manda na flambagem fora do plano e na lateral."""
+    if not calculo.contas:
+        return []
+    saida = ["Fora do plano, cada peça é segura nas pontas em que chega um apoio ou outra peça de outra direção."]
+    inteiras, partidas = [], []
+    for pc in calculo.original.pecas:
+        if pc.travada_a_cada_mm is None:
+            continue
+        nome = pc.nome or pc.id
+        if pc.travada_a_cada_mm > 0:
+            partidas.append(f"{nome} a cada {n(pc.travada_a_cada_mm)} mm")
+        else:
+            inteiras.append(nome)
+    if partidas:
+        saida.append(f"Travamentos laterais informados: {_lista(partidas)}. O travamento segura a mesa comprimida e impede a seção de girar.")
+    if inteiras:
+        saida.append(f"Com travamento lateral no comprimento todo: {_lista(inteiras)}.")
+    if any(c.nome == LATERAL for c in calculo.contas):
+        saida.append("Na flambagem lateral, as cargas entram no centro de cisalhamento. Carga apoiada numa mesa solta, acima dele, pede uma conta à parte.")
+    return saida
+
+
 def hipoteses(calculo: Calculo) -> tuple[list[str], list[str]]:
     """As hipóteses do cálculo e as limitações do resultado."""
     postas = [
@@ -1072,8 +1177,7 @@ def hipoteses(calculo: Calculo) -> tuple[list[str], list[str]]:
     ]
     if any(no.ligacao in ("parafuso", "solda") for no in calculo.original.nos):
         postas.append("Ligação parafusada ou soldada entra como rígida.")
-    if any(c.nome == NORMAL_E_MOMENTO for c in calculo.contas):
-        postas.append("Na normal com momento, a peça está travada contra a flambagem lateral.")
+    postas += _travamentos(calculo)
     if calculo.original.apoios_distribuidos:
         postas.append("Apoio distribuído: base elástica linear (Winkler), que reage perpendicular à peça e ao longo dela, nos dois "
                       "sentidos. O atrito e o descolamento da peça que só encosta não entram.")
@@ -1083,7 +1187,8 @@ def hipoteses(calculo: Calculo) -> tuple[list[str], list[str]]:
         limites.append("Peça sem seção: as reações do isostático valem, mas flecha e tensão são só indicativas.")
     if not calculo.resolvido:
         limites.append("O conjunto desenhado não tem solução de equilíbrio: os resultados dele não entram.")
-    limites.append("Não entram aqui: as soldas e os parafusos, a flambagem local e a lateral com torção, a fadiga e a concentração de tensão.")
+    limites += [f"Ficou sem conferir: {x}." for x in calculo.nao_conferidas]
+    limites.append("Não entram aqui: as soldas e os parafusos, a flambagem local, a fadiga e a concentração de tensão.")
     if calculo.na_tela and any(isinstance(c, p.Torque) for c in calculo.original.cargas):
         limites.append("O torque só entra na tensão combinada, pelo núcleo de vigas.")
     return postas, limites

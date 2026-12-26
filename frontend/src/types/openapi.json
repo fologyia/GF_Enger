@@ -25648,6 +25648,120 @@
         ],
         "title": "Comparacao"
       },
+      "ComplementoDaSecao": {
+        "properties": {
+          "inercia_fora_mm4": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inercia Fora Mm4"
+          },
+          "momento_estatico_mm3": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Momento Estatico Mm3"
+          },
+          "espessura_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Espessura Mm"
+          },
+          "area_cisalhamento_mm2": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Cisalhamento Mm2"
+          },
+          "constante_torcao_mm4": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Constante Torcao Mm4"
+          },
+          "empenamento_mm6": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Empenamento Mm6"
+          },
+          "modulo_plastico_mm3": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modulo Plastico Mm3"
+          },
+          "assimetria_mm": {
+            "type": "number",
+            "title": "Assimetria Mm",
+            "default": 0.0
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "I",
+              "U",
+              "retangular",
+              "caixao",
+              "circular",
+              "outra"
+            ],
+            "title": "Tipo",
+            "default": "outra"
+          },
+          "eixos_girados": {
+            "type": "boolean",
+            "title": "Eixos Girados",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "ComplementoDaSecao",
+        "description": "O que as verificações pedem da seção além de A, I e W (mm). Vem do perfil do catálogo, da forma ou do\ndesenho; na seção digitada, de quem digita. O que falta fica vazio, e a página diz o que não conferiu."
+      },
       "ComponenteDeMaterial": {
         "properties": {
           "id": {
@@ -40375,6 +40489,42 @@
         ],
         "title": "NaoChegaNoTubo"
       },
+      "NaoConferida": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "resistencia",
+              "cisalhamento",
+              "flambagem_fora_do_plano",
+              "flambagem_lateral"
+            ],
+            "title": "Tipo"
+          },
+          "faltam": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "sy",
+                "w",
+                "area_cisalhamento",
+                "inercia_fora",
+                "torcao",
+                "eixo_de_simetria"
+              ]
+            },
+            "type": "array",
+            "title": "Faltam"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "faltam"
+        ],
+        "title": "NaoConferida",
+        "description": "Uma verificação que vale para a peça e ficou de fora, com os dados que faltam para fazê-la. Enquanto\nhouver uma, U ≤ 1 não quer dizer que a peça passa. ``eixo_de_simetria``: a cantoneira e o Z fletem fora dos\neixos principais, e a conta da flambagem lateral não vale para eles."
+      },
       "NivelDaFaixa": {
         "properties": {
           "resultado": {
@@ -40770,6 +40920,7 @@
               "flecha",
               "cisalhamento",
               "flambagem",
+              "flambagem_lateral",
               "normal_e_momento"
             ],
             "title": "Governa"
@@ -42421,6 +42572,18 @@
                 "type": "null"
               }
             ]
+          },
+          "travada_a_cada_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Travada A Cada Mm"
           }
         },
         "type": "object",
@@ -48244,6 +48407,14 @@
             "type": "array",
             "title": "Verificacoes",
             "default": []
+          },
+          "nao_conferidas": {
+            "items": {
+              "$ref": "#/components/schemas/NaoConferida"
+            },
+            "type": "array",
+            "title": "Nao Conferidas",
+            "default": []
           }
         },
         "type": "object",
@@ -52262,6 +52433,16 @@
             ],
             "title": "Modulo Resistente Mm3"
           },
+          "complemento": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ComplementoDaSecao"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "documento": {
             "anyOf": [
               {
@@ -52727,6 +52908,7 @@
                   "flecha",
                   "cisalhamento",
                   "flambagem",
+                  "flambagem_lateral",
                   "normal_e_momento"
                 ]
               },
@@ -54229,6 +54411,7 @@
             "enum": [
               "cisalhamento",
               "flambagem",
+              "flambagem_lateral",
               "normal_e_momento"
             ],
             "title": "Tipo"
@@ -54332,6 +54515,43 @@
               }
             ],
             "title": "Amplificacao"
+          },
+          "cb": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cb"
+          },
+          "momento_critico_Nmm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Momento Critico Nmm"
+          },
+          "regime": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "inelastico",
+                  "elastico"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regime"
           }
         },
         "type": "object",
@@ -54341,7 +54561,7 @@
           "s"
         ],
         "title": "VerificacaoDaPeca",
-        "description": "Uma verificação da peça além da tensão e da flecha: U = S/R, 1 é o limite.\n\ncisalhamento: τ e Sy/√3 (MPa). flambagem: a compressão e a carga crítica (N), com o plano que governa,\no comprimento efetivo e o fator de flambagem do conjunto. normal_e_momento: U = N/N_R + B·M/M_R, com as\nduas parcelas e B (a amplificação do momento pela compressão)."
+        "description": "Uma verificação da peça além da tensão e da flecha: U = S/R, 1 é o limite.\n\ncisalhamento: τ e Sy/√3 (MPa). flambagem: a compressão e a carga crítica (N), com o plano que governa,\no comprimento efetivo e o fator de flambagem do conjunto. flambagem_lateral: o momento e o momento\nresistente com a FLT (N·mm), o trecho destravado L_b (no comprimento efetivo), o C_b, o momento crítico\nelástico e o regime; só aparece onde a FLT reduz a resistência. normal_e_momento: U = N/N_R + B·M/M_R, com\nas duas parcelas e B (a amplificação do momento pela compressão)."
       },
       "VerificacaoDoPrograma": {
         "properties": {

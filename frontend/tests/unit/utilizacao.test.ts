@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
+import { escolherIdioma } from "@/idioma"
 import type { Portico, ResultadoDoCaso } from "@/modules/conjuntos/lib/portico"
 import {
-  dicaDoUso, faixaDaUtilizacao, flechaVerificada, textoDaVerificacao, utilizacaoDasPecas, utilizacaoDosNos,
+  dicaDoUso, faixaDaPeca, faixaDaUtilizacao, flechaVerificada, nomeDaFaixa, textoDaVerificacao, textoDoUsoDaPeca, utilizacaoDasPecas, utilizacaoDosNos,
 } from "@/modules/conjuntos/lib/utilizacao"
 
 const secao = { nome: "R", area_mm2: 20000, inercia_mm4: 6.67e7 } as unknown as NonNullable<Portico["pecas"][number]["secao"]>
@@ -27,6 +28,9 @@ function caso(nome: string, sigma: number | null, flecha: (s: number) => number,
 }
 
 const props = [{ peca: "P1", secao: null, material: { nome: "aço", E_GPa: 200, G_GPa: 80, Sy_MPa: 250, densidade_kg_m3: 7850, fonte: "" } }]
+
+beforeEach(() => escolherIdioma("pt-BR"))
+afterEach(() => escolherIdioma("pt-BR"))
 
 describe("utilização", () => {
   it("faixas: até 0,8 ok, até 1 atenção, acima falha", () => {
@@ -99,12 +103,44 @@ describe("utilização", () => {
     expect(dica).toContain("Normal com momento: N/N_R 0,62 + M/M_R 0,50 = 1,12 (M de 2ª ordem, ×1,23)")
   })
 
-  it("a flambagem fora do plano diz que a peça vai travada nas pontas", () => {
+  it("a flambagem fora do plano traz o comprimento sem travamento", () => {
     expect(textoDaVerificacao({ tipo: "flambagem", u: 0.22, s: 0, solicitante: 50_000, resistente: 228_463, plano: "fora_do_plano", comprimento_efetivo_mm: 3000, fator_do_conjunto: 18.3 }))
-      .toBe("Flambagem (fora do plano, travada nas pontas, KL = 3,00 m): N 50 / N_R 228,5 kN = 0,22")
+      .toBe("Flambagem (fora do plano, KL = 3,00 m): N 50 / N_R 228,5 kN = 0,22")
     // sem amplificação que se veja, o "2ª ordem" não aparece
     expect(textoDaVerificacao({ tipo: "normal_e_momento", u: 0.5, s: 0, parcela_normal: 0.1, parcela_momento: 0.4, amplificacao: 1.001 }))
       .toBe("Normal com momento: N/N_R 0,10 + M/M_R 0,40 = 0,50")
+  })
+
+  it("a flambagem lateral pode governar e diz o trecho e o C_b", () => {
+    const c1 = caso("C1", 100, (s) => -4 * Math.sin((Math.PI * s) / 4000))
+    c1.pecas[0]!.verificacoes = [
+      { tipo: "flambagem_lateral", u: 1.2, s: 2000, solicitante: 80e6, resistente: 66.4e6, comprimento_efetivo_mm: 8000, cb: 1.136, regime: "elastico" },
+    ]
+    const u = utilizacaoDasPecas(viga(), [c1], props).P1!
+    expect(u.governa).toBe("flambagem_lateral")
+    expect(dicaDoUso(u)).toContain("Flambagem lateral (L_b = 8,00 m, C_b = 1,14): M 80 / M_R 66,4 kN·m = 1,20")
+  })
+
+  it("o que ficou sem conferir vale por todos os casos: o U vira um piso e a peça não fica verde", () => {
+    const c1 = caso("C1", 200, (s) => -8 * Math.sin((Math.PI * s) / 4000)), c2 = caso("C2", 50, () => 0)
+    c2.pecas[0]!.nao_conferidas = [{ tipo: "flambagem_fora_do_plano", faltam: ["inercia_fora"] }]
+    const so = utilizacaoDasPecas(viga(), [c1], props).P1!
+    expect(faixaDaPeca(so)).toBe("ok")
+    expect(textoDoUsoDaPeca(so)).toBe("0,80")
+    const u = utilizacaoDasPecas(viga(), [c1, c2], props).P1!  // governa C1; o que falta é do C2
+    expect(u.caso).toBe("C1")
+    expect(faixaDaPeca(u)).toBe("parcial")
+    expect(textoDoUsoDaPeca(u)).toBe("≥ 0,80")
+    expect(dicaDoUso(u).split("\n").slice(0, 2)).toEqual([
+      "U ≥ 0,80, governa tensão (caso C1)", "Sem conferir: flambagem fora do plano (falta a inércia do outro eixo)",
+    ])
+    // quem já não passa continua em vermelho, com o U dele
+    const falha = { ...u, u: 1.3 }
+    expect(faixaDaPeca(falha)).toBe("falha")
+    expect(textoDoUsoDaPeca(falha)).toBe("1,30")
+    escolherIdioma("en")
+    expect(dicaDoUso(u)).toContain("Not checked: out-of-plane buckling (missing: the inertia about the other axis)")
+    expect(nomeDaFaixa("parcial")).toBe("check missing")
   })
 
   it("nós: o maior uso de apoio ou ligação entre os casos", () => {

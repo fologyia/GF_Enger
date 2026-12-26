@@ -314,6 +314,60 @@ test("peça que não passa: a lâmpada abre a sugestão de seção, e usar a sug
   await expect(page.getByTestId("sugerir-P1")).toHaveCount(0)
 })
 
+test("o que segura a peça de lado: a flambagem lateral reprova, o travamento resolve e a seção digitada diz o que falta", async ({ page, request }) => {
+  const projeto = await novoProjeto(page, "Travamento")
+  const aco = { tipo: "pronto", nome: "aco", linha: "" }
+  const portico = {
+    formato: "gbenger-studio/conjunto/v2",
+    nos: [{ id: "N1", x: 0, y: 0 }, { id: "N2", x: 8000, y: 0 }, { id: "N3", x: 0, y: -3000 }, { id: "N4", x: 1500, y: -3000 }],
+    pecas: [
+      { id: "P1", nome: "Viga", no_i: "N1", no_j: "N2", forma: { tipo: "perfil", perfil: "W 310 x 38,7" }, material: aco },
+      { id: "P2", nome: "Chapa", no_i: "N3", no_j: "N4", material: aco,
+        secao: { nome: "manual", origem: "manual", area_mm2: 2000, inercia_mm4: 1.6667e6, modulo_resistente_mm3: 33333 } },
+    ],
+    apoios: [{ id: "A1", no: "N1", tipo: "pino" }, { id: "A2", no: "N2", tipo: "rolete" }, { id: "A3", no: "N3", tipo: "pino" }, { id: "A4", no: "N4", tipo: "rolete" }],
+    cargas: [
+      { id: "q1", tipo: "distribuida", peca: "P1", a: 0, b: null, wi: -10, wf: null, caso: "C1" },
+      { id: "F1", tipo: "forca", no: "N4", fx: -60000, fy: 0, caso: "C1" },
+    ],
+    casos: ["C1"], combinacoes: [], limite_flecha: 150,
+  }
+  const criado = await request.post(`/api/v1/projects/${projeto}/documents`, { data: { tipo: "assembly", nome: "Travada", conteudo: { portico } } })
+  expect(criado.ok()).toBeTruthy()
+  await page.reload()
+  await page.getByTestId("pagina-do-projeto").getByRole("row", { name: /^Travada / }).getByRole("button", { name: "Travada", exact: true }).click()
+  await page.getByTestId("modo-Forças").click()
+
+  // A viga de 8 m solta flamba de lado; a chapa digitada só com A, I e W não pode sair como aprovada.
+  await expect(page.getByTestId("peca-P1")).toHaveAttribute("data-faixa", "falha")
+  await expect(page.getByTestId("uso-P1").locator("title")).toContainText("governa flambagem lateral")
+  await expect(page.getByTestId("uso-P1").locator("title")).toContainText("L_b = 8,00 m, C_b = 1,14")
+  await expect(page.getByTestId("peca-P2")).toHaveAttribute("data-faixa", "parcial")
+  await expect(page.getByTestId("uso-P2")).toContainText("U ≥ 0,13")
+  await expect(page.getByTestId("pecas-incompletas")).toHaveText("1 peça com verificação faltando")
+  await expect(page.getByTestId("legenda-da-utilizacao")).toContainText("falta conferir")
+
+  // Travada a cada 2 m, a viga passa, e os travamentos aparecem no desenho.
+  await page.getByTestId("modo-Montar").click()
+  await page.getByTestId("ferramenta-selecionar").click()
+  await page.getByTestId("peca-P1").locator("line").first().click({ force: true })
+  await page.getByTestId("travamento-modo").selectOption("every")
+  await page.getByTestId("travamento-distancia").fill("2000")
+  await page.getByTestId("travamento-distancia").press("Enter")
+  await expect(page.getByTestId("travamentos-P1")).toHaveAttribute("data-quantos", "3")
+
+  // Na chapa, a inércia do outro eixo mostra o que o A, I, W escondia: ela flamba de lado.
+  await page.getByTestId("peca-P2").locator("line").first().click({ force: true })
+  await expect(page.getByTestId("falta-conferir")).toContainText("flambagem fora do plano (falta a inércia do outro eixo)")
+  await page.getByTestId("inercia-do-outro-eixo").fill("6,6667")
+  await page.getByTestId("inercia-do-outro-eixo").press("Enter")
+  await expect(page.getByTestId("falta-conferir")).toHaveCount(0)
+  await page.getByTestId("modo-Forças").click()
+  await expect(page.getByTestId("peca-P1")).toHaveAttribute("data-faixa", /^(ok|atencao)$/)
+  await expect(page.getByTestId("peca-P2")).toHaveAttribute("data-faixa", "falha")
+  await expect(page.getByTestId("uso-P2")).toContainText("U 1,03")
+})
+
 test("clicar no módulo aberto esconde o painel da esquerda; o painel de dados alarga arrastando", async ({ page }) => {
   await novoProjeto(page, "Espaço")
   await abrirModulo(page, "estruturas")

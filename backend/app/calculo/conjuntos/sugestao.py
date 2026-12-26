@@ -3,12 +3,12 @@
 As opções são da mesma família da seção de hoje: os perfis do catálogo da mesma família (W, U, tubo…) ou, na
 forma por medidas, a mesma forma maior, na mesma proporção. Primeiro, uma estimativa com os esforços de hoje
 (exata no isostático): a tensão e o cisalhamento com a seção nova, a flecha na razão das inércias, a flambagem
-com o mesmo comprimento efetivo e o momento de segunda ordem de hoje. As que passam na estimativa, da mais
+com o mesmo comprimento efetivo, a flambagem lateral com os mesmos trechos e o momento de segunda ordem de hoje. As que passam na estimativa, da mais
 leve para a mais pesada, são conferidas resolvendo o pórtico de novo com elas: no hiperestático os esforços
 mudam com a rigidez, e o peso próprio muda com a área.
 
-O U é o mesmo da tela: o maior entre tensão, flecha, cisalhamento, flambagem e normal com momento, no pior
-caso (ou na pior combinação, quando há combinações).
+O U é o mesmo da tela: o maior entre tensão, flecha, cisalhamento, flambagem, flambagem lateral e normal com
+momento, no pior caso (ou na pior combinação, quando há combinações).
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from itertools import product
 
 from app.calculo import estrutura, nucleo
+from app.calculo.conjuntos import lateral as lt
 from app.calculo.conjuntos import verificacoes as vf
 from app.schemas import barras as b
 from app.schemas import portico as p
@@ -159,7 +160,8 @@ def _candidatas(forma: b.SecaoDaViga, material: b.MaterialDaViga | None) -> tupl
             continue
         if massa is None:
             massa = secao.area_mm2 * 1e-6 * mat.densidade_kg_m3
-        saida.append(_Candidata(nova, nome, massa, vf.do_nucleo(secao, mat)))
+        extra = estrutura.propriedades(nova, material)[0].complemento
+        saida.append(_Candidata(nova, nome, massa, vf.do_nucleo(secao, mat, extra)))
     saida.sort(key=lambda c: (c.massa_kg_m or 0.0, c.secao.area))
     return saida, origem, aviso
 
@@ -175,6 +177,8 @@ class _Estado:
     governa: str
     resultados: list[p.ResultadoDaPeca]
     secao: vf.SecaoVerificada
+    #: Os trechos destravados da peça em cada resultado, na mesma ordem.
+    trechos: list[list[lt.Trecho]]
 
 
 def _com_forma(portico: p.Portico, peca: str, forma: b.SecaoDaViga) -> p.Portico:
@@ -190,28 +194,32 @@ def _estado(portico: p.Portico, peca: p.Peca, soltas: tuple[bool, bool]) -> _Est
     if peca.forma is None:
         return "A peça não tem forma: escolha um perfil ou as medidas dela para ver sugestões."
     try:
-        secao = vf.do_nucleo(*estrutura.do_nucleo(peca.forma, peca.material))
+        secao = vf.do_nucleo(*estrutura.do_nucleo(peca.forma, peca.material), estrutura.propriedades(peca.forma, peca.material)[0].complemento)
     except estrutura.ErroDaPeca as erro:
         return str(erro)
     if not secao.sy:
         return "O material da peça não tem Sy: sem a resistência, não há o que sugerir."
-    proprios = [r for caso in _resultados(resultado) for r in caso.pecas if r.peca == peca.id and not r.secao_padrao]
+    casos = _resultados(resultado)
+    proprios = [r for caso in casos for r in caso.pecas if r.peca == peca.id and not r.secao_padrao]
     pior = _pior(_partes(r, secao, portico.limite_flecha, soltas, r.verificacoes) for r in proprios)
     if pior is None:
         return "A peça ainda não tem verificação."
-    return _Estado(pior[0], pior[1], proprios, secao)
+    fora = lt.fora_do_plano(portico, peca)
+    trechos = [lt.trechos(portico, peca, fora, {r.peca: r for r in caso.pecas}) for caso in casos
+               if any(r.peca == peca.id and not r.secao_padrao for r in caso.pecas)]
+    return _Estado(pior[0], pior[1], proprios, secao, trechos)
 
 
-def _estimar(atual: _Estado, nova: vf.SecaoVerificada, k_fora: float, limite: float, soltas: tuple[bool, bool]) -> float:
+def _estimar(atual: _Estado, nova: vf.SecaoVerificada, fora: lt.ForaDoPlano, limite: float, soltas: tuple[bool, bool]) -> float:
     """O U com a seção nova e os esforços de hoje."""
     grupos = []
-    for r in atual.resultados:
+    for r, trechos in zip(atual.resultados, atual.trechos, strict=True):
         n, _ = vf.compressao(r)
         flamb = next((v for v in r.verificacoes if v.tipo == "flambagem"), None)
         nm = next((v for v in r.verificacoes if v.tipo == "normal_e_momento"), None)
-        kl = vf.comprimento_no_plano(atual.secao, flamb.fator_do_conjunto if flamb else None, n, r.comprimento, k_fora)
+        kl = vf.comprimento_no_plano(atual.secao, flamb.fator_do_conjunto if flamb else None, n, r.comprimento, fora.k)
         segunda = (nm.solicitante, nm.s) if nm and nm.solicitante is not None else None
-        outras = vf.verificar(r, nova, k_fora, segunda_ordem=segunda, kl_plano=kl)
+        outras = vf.verificar(r, nova, fora, segunda_ordem=segunda, kl_plano=kl, trechos=trechos)
         # a tensão de hoje vem dos pontos com a seção nova; a flecha cai na razão das inércias
         grupos.append(_partes(r, nova, limite, soltas, outras, escala_da_flecha=atual.secao.inercia / nova.inercia))
     pior = _pior(iter(grupos))
@@ -223,8 +231,7 @@ def sugerir(pedido: p.PedidoDeSugestao) -> p.SugestaoDeSecao:
     peca = next((pc for pc in portico.pecas if pc.id == pedido.peca), None)
     if peca is None:
         return p.SugestaoDeSecao(peca=pedido.peca, aviso="A peça não está no desenho.")
-    soltas = vf.pontas_soltas(portico, peca)
-    k_fora = vf.k_fora_do_plano(portico, peca)
+    soltas = lt.pontas_soltas(portico, peca)
     atual = _estado(portico, peca, soltas)
     if isinstance(atual, str):
         return p.SugestaoDeSecao(peca=peca.id, aviso=atual)
@@ -233,8 +240,8 @@ def sugerir(pedido: p.PedidoDeSugestao) -> p.SugestaoDeSecao:
     resposta = p.SugestaoDeSecao(peca=peca.id, u=atual.u, governa=atual.governa, origem=origem, aviso=aviso)  # type: ignore[arg-type]
     if not candidatas:
         return resposta
-    limite = portico.limite_flecha
-    estimadas = [(c, _estimar(atual, c.secao, k_fora, limite, soltas)) for c in candidatas if c.forma != peca.forma]
+    limite, fora = portico.limite_flecha, lt.fora_do_plano(portico, peca)
+    estimadas = [(c, _estimar(atual, c.secao, fora, limite, soltas)) for c in candidatas if c.forma != peca.forma]
     passam = [c for c, u in estimadas if u <= 1.0]
     conferidas = 0
     for c in passam:
@@ -265,7 +272,7 @@ def _avaliar_portico(portico: p.Portico, perfis: dict[str, str]) -> p.Alternativ
     if not resultado.casos or any(item.grave for item in resultado.pendencias):
         raise ValueError(next((item.mensagem for item in resultado.pendencias), "O pórtico não tem solução."))
 
-    secoes = estrutura.secoes_verificadas(portico)
+    secoes = estrutura.secoes_verificadas(estrutura.preparar(portico)[0])
     pecas = {peca.id: peca for peca in portico.pecas}
     propriedades = {prop.peca: prop for prop in resultado.propriedades}
     primeira = resultado.casos[0]
@@ -279,7 +286,7 @@ def _avaliar_portico(portico: p.Portico, perfis: dict[str, str]) -> p.Alternativ
                 or not prop or not prop.material or prop.material.densidade_kg_m3 <= 0):
             raise ValueError(f"Defina seção, resistência e densidade para {peca.nome or peca.id}.")
         massa += secao.area * barra.comprimento * prop.material.densidade_kg_m3 * 1e-9
-        pontas[peca.id] = vf.pontas_soltas(portico, peca)
+        pontas[peca.id] = lt.pontas_soltas(portico, peca)
 
     governantes: list[tuple[float, str, str, str]] = []
     deslocamento = 0.0

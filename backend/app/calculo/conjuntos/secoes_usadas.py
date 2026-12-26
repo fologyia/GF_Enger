@@ -14,6 +14,7 @@ from dataclasses import dataclass, field, replace
 from typing import Any
 
 from app.calculo import estrutura, nucleo, secoes
+from app.calculo.conjuntos import complemento
 from app.calculo.conjuntos.desenho import n
 from app.schemas import barras as b
 from app.schemas import portico as p
@@ -184,7 +185,7 @@ def _forma_do_memorial(usada: SecaoUsada) -> b.SecaoDaViga | None:
     ajuste = usada.inercia / usada.w / max(topo, base) if usada.w else 1.0
     campos = {
         "A": usada.area, "I": usada.inercia, "c_sup": topo * ajuste, "c_inf": base * ajuste, "J": pr.j, "Wt": pr.w_torcao,
-        "Iy": pr.iy, "e_cc": abs(pr.x_s) if pr.pedacos == 1 and abs(pr.x_s) > 1e-2 * pr.largura else 0.0,
+        "Iy": pr.i2 if pr.eixos_girados else pr.iy, "e_cc": abs(pr.x_s) if pr.pedacos == 1 and abs(pr.x_s) > 1e-2 * pr.largura else 0.0,
     }
     if pr.bx > 0 and pr.qx > 0:
         campos |= {"Q": pr.qx, "t": pr.bx}
@@ -248,7 +249,10 @@ def levantar(
         usada.pecas.append(pc.id)
         if pc.forma is None and usada.forma is not None:
             material = pc.material or b.MaterialDaViga(tipo="proprio", nome="", E_GPa=pc.modulo_elasticidade_MPa / 1000.0)
-            pc = pc.model_copy(update={"forma": usada.forma, "material": material})
+            secao = pronta.secao
+            if secao.complemento is None and usada.analise is not None:
+                secao = secao.model_copy(update={"complemento": complemento.da_analise(usada.analise)})
+            pc = pc.model_copy(update={"forma": usada.forma, "material": material, "secao": secao})
         if usada.lida is None and pc.forma is not None:
             try:
                 usada.lida = estrutura.do_nucleo(pc.forma, pc.material)[0]

@@ -55,6 +55,23 @@ def executar[**P, T](funcao: Callable[P, T], *args: P.args, **kwargs: P.kwargs) 
             return funcao(*args, **kwargs)
 
 
+def marca_dos_catalogos() -> tuple[tuple[int, int], ...]:
+    """Muda quando alguém salva um perfil, uma seção ou um material: entra na chave dos caches que leem o
+    catálogo pelo nome. Sem ela, a seção salva de novo com o mesmo nome continuava valendo a antiga."""
+    from core import material_catalog, section_catalog
+
+    def marca(caminho: Path) -> tuple[int, int]:
+        try:
+            lido = Path(caminho).stat()
+        except OSError:
+            return (0, 0)
+        return (lido.st_mtime_ns, lido.st_size)
+
+    with TRAVA:
+        preparar()
+        return (marca(section_catalog.ARQUIVO_USUARIO), marca(material_catalog.ARQUIVO_USUARIO))
+
+
 _preparado = False
 
 

@@ -10,7 +10,10 @@ import { vinculoDoCampo, type VinculoDeVariavel } from "@/lib/variaveis"
 
 import { esticarPeca } from "./esticar"
 import { ancoraDoS, unidadeDaAncora } from "./parametrico"
-import { comprimento, comRigidez, noPorId, trocar, type Apoio, type ApoioDistribuido, type Carga, type No, type Peca, type Portico, type SecaoDaPeca } from "./portico"
+import {
+  areaDeCisalhamento, comComplemento, comprimento, comRigidez, noPorId, secaoDigitada, trocar,
+  type Apoio, type ApoioDistribuido, type Carga, type ComplementoDaSecao, type No, type Peca, type Portico,
+} from "./portico"
 
 interface CampoComVariavel {
   /** A unidade da tela; a da distância depende de onde se mede (mm, ou % do comprimento). */
@@ -96,11 +99,22 @@ function daSecao(chave: "area_mm2" | "inercia_mm4" | "modulo_resistente_mm3", un
     gravar: (p, id, v) => {
       const pc = peca(p, id)
       if (!pc || !(v > 0)) return p
-      const secao: SecaoDaPeca = { nome: "manual", area_mm2: 1000, inercia_mm4: 1e6, modulo_resistente_mm3: null, ...pc.secao, [chave]: v * fator,
-        origem: "manual", documento: null, versao: null }
-      return trocar<Peca>(p, "pecas", id, { secao })
+      return trocar<Peca>(p, "pecas", id, { secao: secaoDigitada(pc.secao, { [chave]: v * fator }) })
     },
   }
+}
+
+/** O que a seção diz além de A, I e W: o outro eixo, o cortante e a torção. Zero apaga. */
+function doComplemento(chave: "inercia_fora_mm4" | "constante_torcao_mm4" | "empenamento_mm6", unidade: string, fator: number): CampoComVariavel {
+  return {
+    unidade,
+    ler: (p, id) => { const v = peca(p, id)?.secao?.complemento?.[chave]; return v ? v / fator : null },
+    gravar: (p, id, v) => comDado(p, id, { [chave]: v > 0 ? v * fator : null }),
+  }
+}
+const comDado = (p: Portico, id: string, parcial: Partial<ComplementoDaSecao>) => {
+  const pc = peca(p, id)
+  return pc ? trocar<Peca>(p, "pecas", id, { secao: comComplemento(pc.secao, parcial) }) : p
 }
 
 /** Distância de uma carga (ou de um nó preso) a partir de onde ela é medida; sem âncora, do início. */
@@ -175,6 +189,20 @@ export const CAMPOS_COM_VARIAVEL: Record<string, CampoComVariavel> = {
   area: daSecao("area_mm2", "mm²", 1),
   inercia: daSecao("inercia_mm4", "cm⁴", 1e4),
   modulo_w: daSecao("modulo_resistente_mm3", "cm³", 1e3),
+  inercia_fora: doComplemento("inercia_fora_mm4", "cm⁴", 1e4),
+  torcao: doComplemento("constante_torcao_mm4", "cm⁴", 1e4),
+  empenamento: doComplemento("empenamento_mm6", "cm⁶", 1e6),
+  area_cisalhamento: {
+    unidade: "mm²",
+    ler: (p, id) => areaDeCisalhamento(peca(p, id)?.secao),
+    gravar: (p, id, v) => comDado(p, id, { area_cisalhamento_mm2: v > 0 ? v : null, momento_estatico_mm3: null, espessura_mm: null }),
+  },
+  // De quanto em quanto a peça é travada fora do plano (zero = no comprimento todo).
+  travamento: {
+    unidade: "mm",
+    ler: (p, id) => peca(p, id)?.travada_a_cada_mm ?? null,
+    gravar: (p, id, v) => trocar<Peca>(p, "pecas", id, { travada_a_cada_mm: Math.max(0, v) }),
+  },
   modulo_e: {
     unidade: "GPa",
     ler: (p, id) => { const pc = peca(p, id); return pc ? (pc.modulo_elasticidade_MPa ?? 200000) / 1000 : null },

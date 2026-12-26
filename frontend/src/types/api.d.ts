@@ -7425,6 +7425,43 @@ export interface components {
             /** Linhas */
             linhas: components["schemas"]["LinhaDaComparacao"][];
         };
+        /**
+         * ComplementoDaSecao
+         * @description O que as verificações pedem da seção além de A, I e W (mm). Vem do perfil do catálogo, da forma ou do
+         *     desenho; na seção digitada, de quem digita. O que falta fica vazio, e a página diz o que não conferiu.
+         */
+        ComplementoDaSecao: {
+            /** Inercia Fora Mm4 */
+            inercia_fora_mm4?: number | null;
+            /** Momento Estatico Mm3 */
+            momento_estatico_mm3?: number | null;
+            /** Espessura Mm */
+            espessura_mm?: number | null;
+            /** Area Cisalhamento Mm2 */
+            area_cisalhamento_mm2?: number | null;
+            /** Constante Torcao Mm4 */
+            constante_torcao_mm4?: number | null;
+            /** Empenamento Mm6 */
+            empenamento_mm6?: number | null;
+            /** Modulo Plastico Mm3 */
+            modulo_plastico_mm3?: number | null;
+            /**
+             * Assimetria Mm
+             * @default 0
+             */
+            assimetria_mm: number;
+            /**
+             * Tipo
+             * @default outra
+             * @enum {string}
+             */
+            tipo: "I" | "U" | "retangular" | "caixao" | "circular" | "outra";
+            /**
+             * Eixos Girados
+             * @default false
+             */
+            eixos_girados: boolean;
+        };
         /** ComponenteDeMaterial */
         ComponenteDeMaterial: {
             /** Id */
@@ -14164,6 +14201,21 @@ export interface components {
             /** Permanente */
             permanente: number;
         };
+        /**
+         * NaoConferida
+         * @description Uma verificação que vale para a peça e ficou de fora, com os dados que faltam para fazê-la. Enquanto
+         *     houver uma, U ≤ 1 não quer dizer que a peça passa. ``eixo_de_simetria``: a cantoneira e o Z fletem fora dos
+         *     eixos principais, e a conta da flambagem lateral não vale para eles.
+         */
+        NaoConferida: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "resistencia" | "cisalhamento" | "flambagem_fora_do_plano" | "flambagem_lateral";
+            /** Faltam */
+            faltam: ("sy" | "w" | "area_cisalhamento" | "inercia_fora" | "torcao" | "eixo_de_simetria")[];
+        };
         /** NivelDaFaixa */
         NivelDaFaixa: {
             /** Resultado */
@@ -14303,7 +14355,7 @@ export interface components {
              * Governa
              * @enum {string}
              */
-            governa: "tensao" | "flecha" | "cisalhamento" | "flambagem" | "normal_e_momento";
+            governa: "tensao" | "flecha" | "cisalhamento" | "flambagem" | "flambagem_lateral" | "normal_e_momento";
             /** Massa Kg M */
             massa_kg_m?: number | null;
             /** Area Mm2 */
@@ -15064,6 +15116,8 @@ export interface components {
             articulada_j: boolean;
             forma?: components["schemas"]["SecaoDaViga"] | null;
             material?: components["schemas"]["MaterialDaViga"] | null;
+            /** Travada A Cada Mm */
+            travada_a_cada_mm?: number | null;
         };
         /**
          * PecaDaRodada
@@ -17380,6 +17434,11 @@ export interface components {
              * @default []
              */
             verificacoes: components["schemas"]["VerificacaoDaPeca"][];
+            /**
+             * Nao Conferidas
+             * @default []
+             */
+            nao_conferidas: components["schemas"]["NaoConferida"][];
         };
         /** ResultadoDaRede */
         ResultadoDaRede: {
@@ -18889,6 +18948,7 @@ export interface components {
             inercia_mm4: number;
             /** Modulo Resistente Mm3 */
             modulo_resistente_mm3?: number | null;
+            complemento?: components["schemas"]["ComplementoDaSecao"] | null;
             /** Documento */
             documento?: string | null;
             /** Versao */
@@ -19060,7 +19120,7 @@ export interface components {
             /** U */
             u?: number | null;
             /** Governa */
-            governa?: ("tensao" | "flecha" | "cisalhamento" | "flambagem" | "normal_e_momento") | null;
+            governa?: ("tensao" | "flecha" | "cisalhamento" | "flambagem" | "flambagem_lateral" | "normal_e_momento") | null;
             /**
              * Opcoes
              * @default []
@@ -19701,15 +19761,17 @@ export interface components {
          * @description Uma verificação da peça além da tensão e da flecha: U = S/R, 1 é o limite.
          *
          *     cisalhamento: τ e Sy/√3 (MPa). flambagem: a compressão e a carga crítica (N), com o plano que governa,
-         *     o comprimento efetivo e o fator de flambagem do conjunto. normal_e_momento: U = N/N_R + B·M/M_R, com as
-         *     duas parcelas e B (a amplificação do momento pela compressão).
+         *     o comprimento efetivo e o fator de flambagem do conjunto. flambagem_lateral: o momento e o momento
+         *     resistente com a FLT (N·mm), o trecho destravado L_b (no comprimento efetivo), o C_b, o momento crítico
+         *     elástico e o regime; só aparece onde a FLT reduz a resistência. normal_e_momento: U = N/N_R + B·M/M_R, com
+         *     as duas parcelas e B (a amplificação do momento pela compressão).
          */
         VerificacaoDaPeca: {
             /**
              * Tipo
              * @enum {string}
              */
-            tipo: "cisalhamento" | "flambagem" | "normal_e_momento";
+            tipo: "cisalhamento" | "flambagem" | "flambagem_lateral" | "normal_e_momento";
             /** U */
             u: number;
             /** S */
@@ -19730,6 +19792,12 @@ export interface components {
             parcela_momento?: number | null;
             /** Amplificacao */
             amplificacao?: number | null;
+            /** Cb */
+            cb?: number | null;
+            /** Momento Critico Nmm */
+            momento_critico_Nmm?: number | null;
+            /** Regime */
+            regime?: ("inelastico" | "elastico") | null;
         };
         /**
          * VerificacaoDoPrograma

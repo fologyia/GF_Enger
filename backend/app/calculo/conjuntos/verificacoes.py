@@ -9,24 +9,30 @@ sem coeficiente (os coeficientes vêm das combinações).
   a conta da coluna na Análise sobre desenho). No plano, o comprimento efetivo sai da flambagem elástica do
   pórtico inteiro com as normais do caso (K + λ·K_g singular): isso já conta o pórtico que balança e o
   engaste parcial das peças vizinhas, que o K de tabela não vê. Cada peça fica com o primeiro modo em que
-  ela trabalha. Fora do plano o desenho não diz o que trava a peça: ela vai travada nas pontas (K = 1) ou,
-  com uma ponta solta, em balanço (K = 2).
-* **Normal com momento**: N/N_R + M/M_R, com N_R a menor carga crítica dos dois planos, M_R = W·Sy (peça
-  travada lateralmente) e M o momento de segunda ordem: o pórtico resolvido de novo com a rigidez geométrica
+  ela trabalha. Fora do plano, o que segura a peça está em ``lateral``: as pontas em que chega um apoio ou outra
+  peça (K = 1), o balanço com uma ponta solta (K = 2) ou os travamentos que a pessoa informa.
+* **Flambagem lateral com torção**: o momento contra o momento resistente do trecho destravado (``lateral``).
+  Só vira verificação onde ela reduz a resistência; onde não reduz, a tensão normal já diz tudo.
+* **Normal com momento**: N/N_R + M/M_R, com N_R a menor carga crítica dos dois planos, M_R = W·Sy ou o da
+  flambagem lateral, o menor, e M o momento de segunda ordem: o pórtico resolvido de novo com a rigidez geométrica
   das normais do caso, que soma o P-Δ (o conjunto que balança) e o P-δ (a peça que enverga).
+
+O que a seção não informa (o outro eixo, o cortante, a torção) não some: a peça traz a lista do que ficou sem
+conferir e o dado que falta. U ≤ 1 com alguma coisa nessa lista não quer dizer que a peça passa.
 """
 
 from __future__ import annotations
 
 import math
-from collections import Counter
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 from scipy import linalg, sparse
 from scipy.sparse.linalg import splu
 
+from app.calculo.conjuntos import lateral as lt
 from app.calculo.conjuntos import portico as fr
 from app.schemas import portico as p
 from core.beam_sections import MaterialViga, SecaoViga
@@ -40,8 +46,6 @@ PARTE_MINIMA = 0.1
 COMPRESSAO_MINIMA = 1e-6
 #: Cortante ou momento menor que isto da resistência não vira linha (é resto de conta).
 DESPREZIVEL = 1e-6
-#: O apoio distribuído chega à ponta da peça quando para a menos disto dela (mm).
-TOL_DA_PONTA = 0.5
 
 
 def divisoes_da_flambagem(pecas: int) -> int:
@@ -65,6 +69,15 @@ class SecaoVerificada:
     q: float = 0.0
     t: float = 0.0
     av: float = 0.0
+    #: Torção e empenamento, para a flambagem lateral; J = 0 = não se sabe. Sem C_w, vale zero (a favor da segurança).
+    g: float = 0.0
+    j: float = 0.0
+    cw: float = 0.0
+    z: float = 0.0
+    assimetria: float = 0.0
+    tipo: str = "outra"
+    #: Os eixos principais não são os da flexão (cantoneira, Z).
+    girada: bool = False
 
     @property
     def tau_por_v(self) -> float:
@@ -74,67 +87,34 @@ class SecaoVerificada:
         return 1.0 / self.av if self.av > 0 else 0.0
 
 
-def do_nucleo(secao: SecaoViga, material: MaterialViga) -> SecaoVerificada:
+def do_nucleo(secao: SecaoViga, material: MaterialViga, complemento: p.ComplementoDaSecao | None = None) -> SecaoVerificada:
+    """A seção pela forma, como o núcleo a leu, com a torção e o empenamento que vêm no complemento."""
     c = max(secao.c_superior_mm, secao.c_inferior_mm)
+    extra = complemento or p.ComplementoDaSecao()
     return SecaoVerificada(
         area=secao.area_mm2, inercia=secao.inercia_mm4, w=secao.inercia_mm4 / c if c > 0 else None,
         e=material.modulo_elasticidade_MPa, sy=material.escoamento_MPa or None,
-        inercia_fora=secao.inercia_transversal_mm4, q=secao.momento_estatico_mm3,
-        t=secao.espessura_cisalhamento_mm, av=secao.area_cisalhamento_mm2,
+        inercia_fora=extra.inercia_fora_mm4 or secao.inercia_transversal_mm4, q=secao.momento_estatico_mm3,
+        t=secao.espessura_cisalhamento_mm, av=secao.area_cisalhamento_mm2, g=material.modulo_cisalhamento_MPa,
+        **_da_torcao(extra, secao.constante_torcao_mm4),
     )
 
 
-def simples(secao: p.SecaoDaPeca, e: float, sy: float | None) -> SecaoVerificada:
-    """Seção dada só por A, I e W (sem a forma): sem cisalhamento e sem o outro eixo."""
-    return SecaoVerificada(area=secao.area_mm2, inercia=secao.inercia_mm4, w=secao.modulo_resistente_mm3, e=e, sy=sy)
+def da_peca(secao: p.SecaoDaPeca, e: float, sy: float | None, g: float) -> SecaoVerificada:
+    """Seção dada por A, I e W: o resto é o que o complemento dela traz."""
+    extra = secao.complemento or p.ComplementoDaSecao()
+    return SecaoVerificada(
+        area=secao.area_mm2, inercia=secao.inercia_mm4, w=secao.modulo_resistente_mm3, e=e, sy=sy,
+        inercia_fora=extra.inercia_fora_mm4 or 0.0, q=extra.momento_estatico_mm3 or 0.0, t=extra.espessura_mm or 0.0,
+        av=extra.area_cisalhamento_mm2 or 0.0, g=g, **_da_torcao(extra, 0.0),
+    )
 
 
-# ----------------------------------------------------------------------------- pontas
-
-
-def _em_t(portico: p.Portico, no: str, alem: str) -> bool:
-    """O nó cai no meio de outra peça (ligação em T)."""
-    nos = {n.id: n for n in portico.nos}
-    n = nos.get(no)
-    if n is None:
-        return False
-    for pc in portico.pecas:
-        if pc.id == alem or no in (pc.no_i, pc.no_j):
-            continue
-        a, b = nos.get(pc.no_i), nos.get(pc.no_j)
-        if a is None or b is None:
-            continue
-        comp = math.hypot(b.x - a.x, b.y - a.y)
-        if comp < 1e-9:
-            continue
-        t = ((n.x - a.x) * (b.x - a.x) + (n.y - a.y) * (b.y - a.y)) / comp**2
-        d = abs((n.x - a.x) * (b.y - a.y) - (n.y - a.y) * (b.x - a.x)) / comp
-        if 1e-6 < t < 1 - 1e-6 and d < 0.5:
-            return True
-    return False
-
-
-def pontas_soltas(portico: p.Portico, peca: p.Peca) -> tuple[bool, bool]:
-    """As pontas que não chegam a nada (sem apoio, sem outra peça): o balanço. A mesma regra da tela.
-    A ponta em cima de um apoio distribuído não está solta."""
-    presos = {a.no for a in portico.apoios}
-    bases = [ad for ad in portico.apoios_distribuidos if ad.peca == peca.id and ad.k_N_mm2 > 0]
-    if bases:
-        comp = fr._distancia(portico, peca)
-        for ad in bases:
-            a, b = fr._trecho(ad, comp)
-            presos |= ({peca.no_i} if a <= TOL_DA_PONTA else set()) | ({peca.no_j} if b >= comp - TOL_DA_PONTA else set())
-    usos = Counter(n for pc in portico.pecas for n in (pc.no_i, pc.no_j))
-
-    def solta(no: str) -> bool:
-        return no not in presos and usos[no] <= 1 and not _em_t(portico, no, peca.id)
-
-    return solta(peca.no_i), solta(peca.no_j)
-
-
-def k_fora_do_plano(portico: p.Portico, peca: p.Peca) -> float:
-    i, j = pontas_soltas(portico, peca)
-    return 2.0 if i != j else 1.0
+def _da_torcao(extra: p.ComplementoDaSecao, j: float) -> dict[str, Any]:
+    return {
+        "j": extra.constante_torcao_mm4 or j, "cw": extra.empenamento_mm6 or 0.0, "z": extra.modulo_plastico_mm3 or 0.0,
+        "assimetria": extra.assimetria_mm, "tipo": extra.tipo, "girada": extra.eixos_girados,
+    }
 
 
 # ----------------------------------------------------------------------------- os trechos em lote
@@ -386,15 +366,71 @@ def comprimento_no_plano(sec: SecaoVerificada, fator: float | None, n: float, co
     return k_fora * comprimento
 
 
+def tem_flt(sec: SecaoVerificada) -> bool:
+    """A flexão é em torno do eixo de maior inércia de uma seção que torce: sem isso não há flambagem lateral."""
+    return sec.tipo != "circular" and (sec.inercia_fora <= 0 or sec.inercia_fora < sec.inercia * (1 - 1e-6))
+
+
+def resistencias_laterais(sec: SecaoVerificada, trechos: Sequence[lt.Trecho]) -> list[tuple[lt.Trecho, lt.Resistencia]]:
+    """O momento resistente de cada trecho; vazio se a seção não tem FLT ou não diz o que ela pede."""
+    if not sec.sy or not sec.w or sec.inercia_fora <= 0 or sec.j <= 0 or sec.girada or not tem_flt(sec):
+        return []
+    q = lt.Propriedades(sec.area, sec.inercia_fora, sec.w, sec.e, sec.g, sec.sy, sec.j, sec.cw, sec.z, sec.assimetria, sec.tipo)
+    return [(t, lt.resistir(q, t)) for t in trechos if t.lb > 0]
+
+
+def pior_lateral(sec: SecaoVerificada, laterais: Sequence[tuple[lt.Trecho, lt.Resistencia]]) -> tuple[lt.Trecho, lt.Resistencia] | None:
+    """O trecho em que a FLT mais pesa, entre os que ela reduz."""
+    minimo = DESPREZIVEL * (sec.w or 0.0) * (sec.sy or 0.0)
+    return max(((t, q) for t, q in laterais if q.reduz and t.m > minimo), key=lambda x: x[0].m / x[1].m_r, default=None)
+
+
+NOME_DO_DADO: dict[p.DadoQueFalta, str] = {
+    "sy": "o escoamento Sy do material", "w": "o módulo resistente W da seção", "area_cisalhamento": "a área de cisalhamento da seção",
+    "inercia_fora": "a inércia do outro eixo", "torcao": "a constante de torção J",
+    "eixo_de_simetria": "uma seção com um eixo de simetria (a cantoneira e o Z fletem fora dos eixos principais)",
+}
+
+
+def o_que_falta(x: p.NaoConferida) -> str:
+    return " e ".join(NOME_DO_DADO[d] for d in x.faltam)
+
+
+def nao_conferidas(r: p.ResultadoDaPeca, sec: SecaoVerificada, fora: lt.ForaDoPlano, trechos: Sequence[lt.Trecho]) -> list[p.NaoConferida]:
+    """O que vale para a peça neste caso e não deu para conferir, com o dado que falta."""
+    if not r.pontos:
+        return []
+    if not sec.sy:
+        return [p.NaoConferida(tipo="resistencia", faltam=["sy"])]
+    saida: list[p.NaoConferida] = []
+    if not sec.w and any(abs(x.M) > 0 for x in r.pontos):
+        saida.append(p.NaoConferida(tipo="resistencia", faltam=["w"]))
+    if sec.tau_por_v <= 0 and max(abs(x.V) for x in r.pontos) > DESPREZIVEL * sec.area * sec.sy:
+        saida.append(p.NaoConferida(tipo="cisalhamento", faltam=["area_cisalhamento"]))
+    if sec.inercia_fora <= 0 and fora.kl > 0 and compressao(r)[0] > COMPRESSAO_MINIMA * sec.area * sec.sy:
+        saida.append(p.NaoConferida(tipo="flambagem_fora_do_plano", faltam=["inercia_fora"]))
+    if trechos and sec.w and tem_flt(sec) and max(t.m for t in trechos) > DESPREZIVEL * sec.w * sec.sy:
+        faltam: list[p.DadoQueFalta] = []
+        if sec.inercia_fora <= 0:
+            faltam.append("inercia_fora")
+        if sec.j <= 0:
+            faltam.append("torcao")
+        if sec.girada and not faltam:
+            faltam.append("eixo_de_simetria")
+        if faltam:
+            saida.append(p.NaoConferida(tipo="flambagem_lateral", faltam=faltam))
+    return saida
+
+
 def verificar(
-    r: p.ResultadoDaPeca, sec: SecaoVerificada, k_fora: float, fator: float | None = None,
-    segunda_ordem: tuple[float, float] | None = None, kl_plano: float | None = None,
+    r: p.ResultadoDaPeca, sec: SecaoVerificada, fora: lt.ForaDoPlano, fator: float | None = None,
+    segunda_ordem: tuple[float, float] | None = None, kl_plano: float | None = None, trechos: Sequence[lt.Trecho] = (),
 ) -> list[p.VerificacaoDaPeca]:
-    """Cisalhamento, flambagem e normal com momento de uma peça num caso.
+    """Cisalhamento, flambagem, flambagem lateral e normal com momento de uma peça num caso.
 
     ``segunda_ordem``: o maior |M| em segunda ordem e onde; sem ele, não há normal com momento (o conjunto
     já passou da flambagem). ``kl_plano`` fixa o comprimento efetivo no plano (a estimativa da sugestão);
-    sem ele, sai do ``fator`` do conjunto."""
+    sem ele, sai do ``fator`` do conjunto. ``trechos``: os destravados da flambagem lateral."""
     if not sec.sy or not r.pontos:
         return []
     sy = sec.sy
@@ -404,32 +440,38 @@ def verificar(
         tau, tau_r = abs(ponto.V) * sec.tau_por_v, sy / math.sqrt(3.0)
         if tau > DESPREZIVEL * tau_r:
             saida.append(p.VerificacaoDaPeca(tipo="cisalhamento", u=tau / tau_r, s=ponto.s, solicitante=tau, resistente=tau_r))
+    laterais = resistencias_laterais(sec, trechos)
+    if pior := pior_lateral(sec, laterais):
+        t, q = pior
+        saida.append(p.VerificacaoDaPeca(
+            tipo="flambagem_lateral", u=t.m / q.m_r, s=t.s, solicitante=t.m, resistente=q.m_r, comprimento_efetivo_mm=t.lb,
+            cb=q.cb, momento_critico_Nmm=q.m_cr, regime="elastico" if q.regime == "elastico" else "inelastico",
+        ))
     n, s_n = compressao(r)
     if n <= COMPRESSAO_MINIMA * sec.area * sy:
         return saida
     if kl_plano is None:
-        kl_plano = comprimento_no_plano(sec, fator, n, r.comprimento, k_fora)
+        kl_plano = comprimento_no_plano(sec, fator, n, r.comprimento, fora.k)
     no_plano = carga_critica(sec.area, math.sqrt(sec.inercia / sec.area), kl_plano, sy, sec.e)
-    kl_fora = k_fora * r.comprimento
-    fora = (
-        carga_critica(sec.area, math.sqrt(sec.inercia_fora / sec.area), kl_fora, sy, sec.e)
-        if sec.inercia_fora > 0 else None
+    de_lado = (
+        carga_critica(sec.area, math.sqrt(sec.inercia_fora / sec.area), fora.kl, sy, sec.e)
+        if sec.inercia_fora > 0 and fora.kl > 0 else None
     )
-    governa_fora = fora is not None and fora < no_plano
-    resistente = fora if governa_fora and fora is not None else no_plano
+    governa_fora = de_lado is not None and de_lado < no_plano
+    resistente = de_lado if governa_fora and de_lado is not None else no_plano
     saida.append(p.VerificacaoDaPeca(
         tipo="flambagem", u=n / resistente, s=s_n, solicitante=n, resistente=resistente,
         plano="fora_do_plano" if governa_fora else "no_plano",
-        comprimento_efetivo_mm=kl_fora if governa_fora else kl_plano, fator_do_conjunto=fator,
+        comprimento_efetivo_mm=fora.kl if governa_fora else kl_plano, fator_do_conjunto=fator,
     ))
     if sec.w and segunda_ordem is not None and segunda_ordem[0] > DESPREZIVEL * sec.w * sy:
         momento, s_m = segunda_ordem
         primeira = max(abs(x.M) for x in r.pontos)
         normal = n / resistente
-        parcela = momento / (sec.w * sy)
+        m_r = min([sec.w * sy, *(q.m_r for _, q in laterais)])
         saida.append(p.VerificacaoDaPeca(
-            tipo="normal_e_momento", u=normal + parcela, s=s_m, solicitante=momento, resistente=sec.w * sy,
-            parcela_normal=normal, parcela_momento=parcela,
+            tipo="normal_e_momento", u=normal + momento / m_r, s=s_m, solicitante=momento, resistente=m_r,
+            parcela_normal=normal, parcela_momento=momento / m_r,
             amplificacao=momento / primeira if primeira > 0 else None,
         ))
     return saida
@@ -441,20 +483,21 @@ def aplicar(
 ) -> None:
     """Põe as verificações em cada peça de cada caso e de cada combinação (no próprio resultado).
     ``fatores_das_combinacoes``: o fator de cada caso em cada combinação, na ordem de ``resultado.combinacoes``."""
-    alvos = {pid: s for pid, s in secoes.items() if s.sy}
-    if not alvos:
+    if not secoes:
         return
     pecas = {pc.id: pc for pc in portico.pecas}
-    k_fora = {pid: k_fora_do_plano(portico, pecas[pid]) for pid in alvos if pid in pecas}
+    todas = lt.linhas(portico)
+    fora = {pid: lt.fora_do_plano(portico, pecas[pid], todas) for pid in secoes if pid in todas}
     pares: list[tuple[p.ResultadoDoCaso, Mapping[str, float]]] = [(c, {c.caso: 1.0}) for c in resultado.casos]
     pares += list(zip(resultado.combinacoes, fatores_das_combinacoes, strict=False))
     flambagem: Flambagem | None = None
     segunda: SegundaOrdem | None = None
     for caso, fatores in pares:
+        resultados = {r.peca: r for r in caso.pecas}
         comprimidas = [
             r.peca for r in caso.pecas
-            if r.peca in k_fora and not r.secao_padrao and r.pontos
-            and compressao(r)[0] > COMPRESSAO_MINIMA * alvos[r.peca].area * (alvos[r.peca].sy or 0.0)
+            if r.peca in fora and not r.secao_padrao and r.pontos and secoes[r.peca].sy
+            and compressao(r)[0] > COMPRESSAO_MINIMA * secoes[r.peca].area * (secoes[r.peca].sy or 0.0)
         ]
         lambdas: dict[str, float] = {}
         momentos: dict[str, tuple[float, float]] | None = None
@@ -468,9 +511,11 @@ def aplicar(
             except (ValueError, np.linalg.LinAlgError):
                 pass
         for r in caso.pecas:
-            sec = alvos.get(r.peca)
-            if sec is None or r.secao_padrao or r.peca not in k_fora:
+            sec = secoes.get(r.peca)
+            if sec is None or r.secao_padrao or r.peca not in fora:
                 continue
+            trechos = lt.trechos(portico, pecas[r.peca], fora[r.peca], resultados) if tem_flt(sec) else []
             r.verificacoes = verificar(
-                r, sec, k_fora[r.peca], lambdas.get(r.peca), momentos.get(r.peca) if momentos else None,
+                r, sec, fora[r.peca], lambdas.get(r.peca), momentos.get(r.peca) if momentos else None, trechos=trechos,
             )
+            r.nao_conferidas = nao_conferidas(r, sec, fora[r.peca], trechos)

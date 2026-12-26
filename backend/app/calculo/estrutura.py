@@ -20,6 +20,7 @@ from collections.abc import Iterable
 from functools import lru_cache
 
 from app.calculo import nucleo, vigas
+from app.calculo.conjuntos import complemento
 from app.calculo.conjuntos import portico as fr
 from app.calculo.conjuntos import verificacoes as vf
 from app.schemas import barras as b
@@ -40,8 +41,14 @@ class ErroDaPeca(ValueError):
 # ----------------------------------------------------------------------------- seção pela forma
 
 
+def _marca(forma: b.SecaoDaViga, material: b.MaterialDaViga) -> tuple[tuple[int, int], ...]:
+    """A versão dos catálogos, para o que é lido deles pelo nome; a forma por medidas não depende deles."""
+    pelo_nome = forma.tipo in ("perfil", "texto") or material.tipo in ("catalogo", "texto")
+    return nucleo.marca_dos_catalogos() if pelo_nome else ()
+
+
 @lru_cache(maxsize=512)
-def _do_nucleo(forma_json: str, material_json: str) -> tuple[SecaoViga, MaterialViga]:
+def _do_nucleo(forma_json: str, material_json: str, marca: tuple[tuple[int, int], ...]) -> tuple[SecaoViga, MaterialViga]:
     forma = b.SecaoDaViga.model_validate_json(forma_json)
     material = b.MaterialDaViga.model_validate_json(material_json)
     texto = f"viga 1\n{vigas.linha_da_secao(forma)}\n{vigas.linha_do_material(material)}\napoio 0 engaste\n"
@@ -56,16 +63,20 @@ def _do_nucleo(forma_json: str, material_json: str) -> tuple[SecaoViga, Material
 
 def do_nucleo(forma: b.SecaoDaViga, material: b.MaterialDaViga | None) -> tuple[SecaoViga, MaterialViga]:
     """A seção e o material como o interpretador do original os lê (com Q, t, Av e a inércia do outro eixo)."""
-    return _do_nucleo(forma.model_dump_json(), (material or b.MaterialDaViga()).model_dump_json())
+    material = material or b.MaterialDaViga()
+    return _do_nucleo(forma.model_dump_json(), material.model_dump_json(), _marca(forma, material))
 
 
 @lru_cache(maxsize=256)
-def _propriedades(forma_json: str, material_json: str) -> tuple[p.SecaoDaPeca, float, float, b.PropriedadesDaSecaoDaViga, b.MaterialUsado]:
-    s, m = _do_nucleo(forma_json, material_json)
+def _propriedades(
+    forma_json: str, material_json: str, marca: tuple[tuple[int, int], ...],
+) -> tuple[p.SecaoDaPeca, float, float, b.PropriedadesDaSecaoDaViga, b.MaterialUsado]:
+    s, m = _do_nucleo(forma_json, material_json, marca)
     c = max(s.c_superior_mm, s.c_inferior_mm)
     secao = p.SecaoDaPeca(
         nome=s.nome, origem="forma", area_mm2=s.area_mm2, inercia_mm4=s.inercia_mm4,
         modulo_resistente_mm3=s.inercia_mm4 / c if c > 0 else None,
+        complemento=complemento.da_forma(b.SecaoDaViga.model_validate_json(forma_json), s),
     )
     usada = b.PropriedadesDaSecaoDaViga(
         nome=s.nome, descricao=s.descricao, area_mm2=s.area_mm2, inercia_mm4=s.inercia_mm4,
@@ -83,7 +94,8 @@ def propriedades(
     forma: b.SecaoDaViga, material: b.MaterialDaViga | None
 ) -> tuple[p.SecaoDaPeca, float, float, b.PropriedadesDaSecaoDaViga, b.MaterialUsado]:
     """A seção (A, I, W), o E (MPa), a densidade (kg/m³) e o que o núcleo leu da forma e do material."""
-    return _propriedades(forma.model_dump_json(), (material or b.MaterialDaViga()).model_dump_json())
+    material = material or b.MaterialDaViga()
+    return _propriedades(forma.model_dump_json(), material.model_dump_json(), _marca(forma, material))
 
 
 def _caso_do_peso(portico: p.Portico) -> str:
@@ -101,6 +113,8 @@ def preparar(portico: p.Portico, usadas: list[p.PropriedadesDaPeca] | None = Non
     for pc in portico.pecas:
         densidades[pc.id] = 7850.0
         if pc.forma is None:
+            if pc.secao is not None:
+                pc = pc.model_copy(update={"secao": complemento.completar(pc.secao)})
             if pc.material is not None:
                 try:
                     _, e, rho, _, mat = propriedades(b.SecaoDaViga(), pc.material)
@@ -121,6 +135,9 @@ def preparar(portico: p.Portico, usadas: list[p.PropriedadesDaPeca] | None = Non
         densidades[pc.id] = rho
         if usadas is not None:
             usadas.append(p.PropriedadesDaPeca(peca=pc.id, secao=sec, material=mat))
+        if pc.forma.tipo == "texto" and pc.secao is not None and pc.secao.complemento is not None:
+            # a seção desenhada, que o memorial escreve por extenso: a torção continua a do desenho
+            secao = secao.model_copy(update={"complemento": pc.secao.complemento})
         pecas.append(pc.model_copy(update={"secao": secao, "modulo_elasticidade_MPa": e}))
     cargas = list(portico.cargas)
     if portico.peso_proprio:
@@ -714,15 +731,18 @@ def _avisos_de_sentido(portico: p.Portico, resultados: list[p.ResultadoDoCaso]) 
 
 
 def secoes_verificadas(preparado: p.Portico) -> dict[str, vf.SecaoVerificada]:
-    """O que o cisalhamento, a flambagem e a normal com momento pedem de cada peça com seção."""
+    """O que as verificações pedem de cada peça com seção."""
     saida: dict[str, vf.SecaoVerificada] = {}
     for pc in preparado.pecas:
         try:
             if pc.forma is not None:
-                saida[pc.id] = vf.do_nucleo(*do_nucleo(pc.forma, pc.material))
+                saida[pc.id] = vf.do_nucleo(*do_nucleo(pc.forma, pc.material), pc.secao.complemento if pc.secao else None)
             elif pc.secao is not None:
-                sy = do_nucleo(b.SecaoDaViga(), pc.material)[1].escoamento_MPa if pc.material else None
-                saida[pc.id] = vf.simples(pc.secao, pc.modulo_elasticidade_MPa, sy)
+                material = do_nucleo(b.SecaoDaViga(), pc.material)[1] if pc.material else None
+                saida[pc.id] = vf.da_peca(
+                    pc.secao, pc.modulo_elasticidade_MPa, material.escoamento_MPa if material else None,
+                    material.modulo_cisalhamento_MPa if material else pc.modulo_elasticidade_MPa / 2.6,
+                )
         except ErroDaPeca:
             continue
     return saida
@@ -840,4 +860,5 @@ def secao_do_catalogo(nome: str) -> p.SecaoDaPeca:
         area_mm2=perfil.area_mm2,
         inercia_mm4=perfil.ix_mm4,
         modulo_resistente_mm3=perfil.ix_mm4 / fibra if fibra > 0 else None,
+        complemento=complemento.do_catalogo(nome),
     )

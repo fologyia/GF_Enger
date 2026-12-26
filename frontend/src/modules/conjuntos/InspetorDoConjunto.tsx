@@ -6,6 +6,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { PenTool, Trash2 } from "lucide-react"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { Botao, cx, Secao } from "@/components/ui"
 import { lerValorDigitado } from "@/lib/numero"
@@ -19,9 +20,10 @@ import { useEstacao } from "@/stores/workspace"
 import { EditorDaSecao, EditorDasCombinacoes, EditorDoMaterial } from "./EditoresDaBarra"
 
 import {
-  casosDo, comprimento, comRigidez, fmt, MODELOS_PRONTOS, NOME_DA_LIGACAO, NOME_DO_APOIO, pecasDoNo, remover, trocar, type Apoio, type ApoioDistribuido, type Carga,
-  type No, type Peca, type Portico, type ResultadoDoPortico, type SecaoDaPeca,
+  areaDeCisalhamento, casosDo, comComplemento, comprimento, comRigidez, fmt, MODELOS_PRONTOS, NOME_DA_LIGACAO, NOME_DO_APOIO, pecasDoNo, remover, secaoDigitada, trocar,
+  type Apoio, type ApoioDistribuido, type Carga, type ComplementoDaSecao, type No, type Peca, type Portico, type ResultadoDoPortico, type SecaoDaPeca,
 } from "./lib/portico"
+import { textoDaNaoConferida, type NaoConferida } from "./lib/utilizacao"
 import type { components } from "@/types/api"
 import { ancoraDoS, NOME_DE_ONDE, sDaAncora, unidadeDaAncora } from "./lib/parametrico"
 import type { Ancora, DeOnde } from "./lib/portico"
@@ -125,7 +127,7 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
     const usadas = resultado?.propriedades?.find((x) => x.peca === peca.id)
     const pendencia = resultado?.pendencias?.find((x) => x.alvo === peca.id)?.mensagem ?? ""
     return <InspetorDaPeca portico={portico} peca={peca} aoMudar={aoMudar} apagar={apagar} aoDesenharSecao={aoDesenharSecao}
-      usadas={usadas} erro={pendencia} />
+      usadas={usadas} erro={pendencia} faltam={faltasDaPeca(resultado, peca.id)} />
   }
   if (no) {
     return (
@@ -414,10 +416,19 @@ function DesenhoDaSecao({ peca, aoDesenharSecao }: { peca: Peca; aoDesenharSecao
   )
 }
 
-function InspetorDaPeca({ portico, peca, aoMudar, apagar, aoDesenharSecao, usadas, erro }: {
+/** O que ficou sem conferir na peça em algum caso ou combinação, uma vez cada. */
+function faltasDaPeca(resultado: ResultadoDoPortico | undefined, peca: string): NaoConferida[] {
+  const achadas = new Map<string, NaoConferida>()
+  for (const caso of [...(resultado?.casos ?? []), ...(resultado?.combinacoes ?? [])])
+    for (const r of caso.pecas) if (r.peca === peca) for (const x of r.nao_conferidas ?? []) achadas.set(x.tipo, x)
+  return [...achadas.values()]
+}
+
+function InspetorDaPeca({ portico, peca, aoMudar, apagar, aoDesenharSecao, usadas, erro, faltam }: {
   portico: Portico; peca: Peca; aoMudar: (p: Portico) => void; apagar: React.ReactNode; aoDesenharSecao: DesenharSecao
-  usadas?: NonNullable<ResultadoDoPortico["propriedades"]>[number]; erro: string
+  usadas?: NonNullable<ResultadoDoPortico["propriedades"]>[number]; erro: string; faltam: NaoConferida[]
 }) {
+  const { t } = useTranslation()
   const avisar = useMensagens((s) => s.avisar)
   const fontes = useQuery({ queryKey: ["fontes-da-secao"], queryFn: fontesDaSecao, staleTime: Infinity })
   const [buscando, definirBuscando] = useState(false)
@@ -434,10 +445,17 @@ function InspetorDaPeca({ portico, peca, aoMudar, apagar, aoDesenharSecao, usada
       definirBuscando(false)
     }
   }
-  const manual = (parcial: Partial<SecaoDaPeca>) =>
-    // Valor digitado deixa a seção manual: o vínculo com o documento de seção não vale mais.
-    mudar({ secao: { nome: "manual", area_mm2: 1000, inercia_mm4: 1e6, modulo_resistente_mm3: null, ...s, ...parcial,
-      origem: "manual", documento: null, versao: null } })
+  // Valor digitado deixa a seção manual: o vínculo com o documento de seção não vale mais.
+  const manual = (parcial: Partial<SecaoDaPeca>) => mudar({ secao: secaoDigitada(s, parcial) })
+  const dado = (parcial: Partial<ComplementoDaSecao>) => mudar({ secao: comComplemento(s, parcial) })
+  const nomeDaPeca = `Peça ${peca.nome || peca.id}`
+  const extra = s?.complemento
+  const avisoDoQueFalta = faltam.length > 0 && (
+    <div className="mt-2 rounded border border-warn/40 bg-warn/10 p-1.5 text-[11.5px]" data-testid="falta-conferir">
+      <p className="font-semibold">{t("structure.section.missing")}</p>
+      <ul className="ml-3.5 list-disc">{faltam.map((x) => <li key={x.tipo}>{textoDaNaoConferida(x)}</li>)}</ul>
+    </div>
+  )
   const nomes = [...(fontes.data?.salvas ?? []).map((n) => `★ ${n}`), ...(fontes.data?.perfis ?? [])]
   return (
     <Secao titulo={`Peça ${peca.id}`}>
@@ -485,6 +503,8 @@ function InspetorDaPeca({ portico, peca, aoMudar, apagar, aoDesenharSecao, usada
           <EditorDaSecao titulo="Forma" secao={peca.forma} usada={usadas?.secao} erro={erro} aoMudar={(forma) => mudar({ forma })} />
           <EditorDoMaterial material={peca.material ?? { tipo: "pronto", nome: "aco", linha: "" }} usado={usadas?.material} erro=""
             aoMudar={(material) => mudar({ material })} />
+          <TravamentoDaPeca peca={peca} mudar={mudar} />
+          {avisoDoQueFalta}
           {apagar}
         </>
       ) : <>
@@ -504,10 +524,54 @@ function InspetorDaPeca({ portico, peca, aoMudar, apagar, aoDesenharSecao, usada
         <Numero rotulo="E" valor={(peca.modulo_elasticidade_MPa ?? 200000) / 1000} unidade="GPa" aoMudar={(v) => v && v > 0 && mudar({ modulo_elasticidade_MPa: v * 1000 })}
           chave={chaveDoCampo(peca.id, "modulo_e")} nomeNoVinculo={`Peça ${peca.nome || peca.id}: E`} />
       </div>
+      {s && (
+        <div className="mt-2 rounded border border-line p-1.5" data-testid="complemento-da-secao">
+          <div className="mb-1 text-[12px] font-semibold" title={t("structure.section.otherHelp")}>{t("structure.section.other")}</div>
+          <Numero rotulo={t("structure.section.iOther")} valor={extra?.inercia_fora_mm4 ? extra.inercia_fora_mm4 / 1e4 : null} unidade="cm⁴" vazio
+            placeholder={t("structure.section.notInformed")} testId="inercia-do-outro-eixo" chave={chaveDoCampo(peca.id, "inercia_fora")}
+            nomeNoVinculo={`${nomeDaPeca}: I do outro eixo`} aoMudar={(v) => dado({ inercia_fora_mm4: v && v > 0 ? v * 1e4 : null })} />
+          <Numero rotulo={t("structure.section.shearArea")} valor={areaDeCisalhamento(s)} unidade="mm²" vazio
+            placeholder={t("structure.section.notInformed")} testId="area-de-cisalhamento" chave={chaveDoCampo(peca.id, "area_cisalhamento")}
+            nomeNoVinculo={`${nomeDaPeca}: área de cisalhamento`}
+            aoMudar={(v) => dado({ area_cisalhamento_mm2: v && v > 0 ? v : null, momento_estatico_mm3: null, espessura_mm: null })} />
+          <Numero rotulo={t("structure.section.torsion")} valor={extra?.constante_torcao_mm4 ? extra.constante_torcao_mm4 / 1e4 : null} unidade="cm⁴" vazio
+            placeholder={t("structure.section.notInformed")} testId="constante-de-torcao" chave={chaveDoCampo(peca.id, "torcao")}
+            nomeNoVinculo={`${nomeDaPeca}: J`} aoMudar={(v) => dado({ constante_torcao_mm4: v && v > 0 ? v * 1e4 : null })} />
+          <Numero rotulo={t("structure.section.warping")} valor={extra?.empenamento_mm6 ? extra.empenamento_mm6 / 1e6 : null} unidade="cm⁶" vazio
+            placeholder={t("structure.section.notInformed")} testId="empenamento" chave={chaveDoCampo(peca.id, "empenamento")}
+            nomeNoVinculo={`${nomeDaPeca}: C_w`} aoMudar={(v) => dado({ empenamento_mm6: v && v > 0 ? v * 1e6 : null })} />
+          <p className="text-[11px] text-muted">{t("structure.section.otherHelp")}</p>
+        </div>
+      )}
+      <TravamentoDaPeca peca={peca} mudar={mudar} />
+      {avisoDoQueFalta}
       {!s && <p className="text-[11px] text-warn">Sem seção: as reações saem certas no isostático, mas flecha e tensão não.</p>}
       {apagar}
       </>}
     </Secao>
+  )
+}
+
+/** O que segura a peça fora do plano: só as pontas, a cada certa distância ou no comprimento todo. */
+function TravamentoDaPeca({ peca, mudar }: { peca: Peca; mudar: (parcial: Partial<Peca>) => void }) {
+  const { t } = useTranslation()
+  const cada = peca.travada_a_cada_mm
+  const modo = cada == null ? "ends" : cada > 0 ? "every" : "full"
+  return (
+    <div className="mt-2 rounded border border-line p-1.5" data-testid="travamento-da-peca">
+      <div className="mb-1 text-[12px] font-semibold">{t("structure.bracing.title")}</div>
+      <select className={CAMPO} value={modo} aria-label={t("structure.bracing.title")} data-testid="travamento-modo"
+        onChange={(e) => mudar({ travada_a_cada_mm: e.target.value === "ends" ? null : e.target.value === "full" ? 0 : 1000 })}>
+        {(["ends", "every", "full"] as const).map((k) => <option key={k} value={k}>{t(`structure.bracing.${k}`)}</option>)}
+      </select>
+      {modo === "every" && (
+        <div className="mt-1.5">
+          <Numero rotulo={t("structure.bracing.spacing")} valor={cada!} unidade="mm" testId="travamento-distancia" chave={chaveDoCampo(peca.id, "travamento")}
+            nomeNoVinculo={`Peça ${peca.nome || peca.id}: travamento a cada`} aoMudar={(v) => v != null && v > 0 && mudar({ travada_a_cada_mm: v })} />
+        </div>
+      )}
+      <p className="mt-1 text-[11px] text-muted">{t("structure.bracing.help")}</p>
+    </div>
   )
 }
 

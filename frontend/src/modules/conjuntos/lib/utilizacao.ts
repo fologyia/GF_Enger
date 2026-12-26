@@ -2,20 +2,25 @@
  * Utilização U = S/R de cada peça e de cada ligação ou apoio, para colorir o desenho no modo Forças.
  *
  * Peça: o maior entre a tensão (σ máx. / Sy do material), a flecha (δ / admissível) e as verificações que
- * o servidor faz (cisalhamento, flambagem do conjunto e normal com momento de segunda ordem). A flecha é a
- * relativa à corda entre as pontas (o deslocamento de corpo rígido não conta), com vão L e
- * admissível L / limite; no balanço (uma ponta solta) vale o deslocamento em relação à ponta presa,
- * com vão 2L, como de costume. Sem seção, nada: a peça fica "sem verificação".
+ * o servidor faz (cisalhamento, flambagem do conjunto, flambagem lateral com torção e normal com momento de
+ * segunda ordem). A flecha é a relativa à corda entre as pontas (o deslocamento de corpo rígido não conta),
+ * com vão L e admissível L / limite; no balanço (uma ponta solta) vale o deslocamento em relação à ponta
+ * presa, com vão 2L, como de costume. Sem seção, nada: a peça fica "sem verificação".
+ *
+ * O que vale para a peça e não deu para conferir (a seção digitada não diz o outro eixo, por exemplo) vem do
+ * servidor. Enquanto houver algo na lista, o U é só um piso: a tela escreve "U ≥" e não pinta de verde.
  * Ligação e apoio: o uso que o servidor já dá contra a capacidade informada.
  *
  * Com vários resultados (a envoltória), fica o pior entre eles, com o caso que governa.
  */
+import { traduzir as t } from "@/idioma"
 import type { components } from "@/types/api"
 
 import { comprimento, fmt, trechoDoApoio, type Portico, type ResultadoDoCaso } from "./portico"
 
 type Propriedades = components["schemas"]["PropriedadesDaPeca"]
 export type Verificacao = components["schemas"]["VerificacaoDaPeca"]
+export type NaoConferida = components["schemas"]["NaoConferida"]
 export type Governante = "tensao" | "flecha" | Verificacao["tipo"]
 
 export interface ParcelaDoUso { s: number; r: number; u: number }
@@ -25,23 +30,24 @@ export interface UsoDaPeca {
   caso: string
   tensao: ParcelaDoUso | null
   flecha: ParcelaDoUso | null
-  /** Cisalhamento, flambagem e normal com momento, do servidor, no mesmo caso. */
+  /** Cisalhamento, flambagem, flambagem lateral e normal com momento, do servidor, no mesmo caso. */
   outras: Verificacao[]
+  /** O que ficou sem conferir em algum dos casos mostrados. */
+  naoConferidas: NaoConferida[]
 }
 export interface UsoDoNo { u: number; alvo: string; tipo: string; caso: string }
 
 export const LIMITE_DE_ATENCAO = 0.8
-export type Faixa = "ok" | "atencao" | "falha" | "sem"
-export const faixaDaUtilizacao = (u: number | null | undefined): Faixa =>
-  u == null || !Number.isFinite(u) ? "sem" : u <= LIMITE_DE_ATENCAO ? "ok" : u <= 1 + 1e-9 ? "atencao" : "falha"
-export const COR_DA_FAIXA: Record<Faixa, string> = { ok: "#30a46c", atencao: "#f5a524", falha: "#e5484d", sem: "var(--color-muted)" }
-export const NOME_DA_FAIXA: Record<Faixa, string> = {
-  ok: `U ≤ ${LIMITE_DE_ATENCAO.toLocaleString("pt-BR")}`, atencao: `${LIMITE_DE_ATENCAO.toLocaleString("pt-BR")} < U ≤ 1`,
-  falha: "U > 1 (não passa)", sem: "sem verificação",
+/** `parcial`: passa no que foi conferido, mas falta conferir alguma coisa. */
+export type Faixa = "ok" | "atencao" | "falha" | "parcial" | "sem"
+export const faixaDaUtilizacao = (u: number | null | undefined, incompleta = false): Faixa =>
+  u == null || !Number.isFinite(u) ? "sem" : u > 1 + 1e-9 ? "falha" : incompleta ? "parcial" : u <= LIMITE_DE_ATENCAO ? "ok" : "atencao"
+export const faixaDaPeca = (uso: UsoDaPeca | undefined): Faixa => faixaDaUtilizacao(uso?.u, !!uso?.naoConferidas.length)
+export const COR_DA_FAIXA: Record<Faixa, string> = {
+  ok: "#30a46c", atencao: "#f5a524", falha: "#e5484d", parcial: "#9b6ddb", sem: "var(--color-muted)",
 }
-export const NOME_DO_GOVERNANTE: Record<Governante, string> = {
-  tensao: "tensão", flecha: "flecha", cisalhamento: "cisalhamento", flambagem: "flambagem", normal_e_momento: "normal com momento",
-}
+export const nomeDaFaixa = (faixa: Faixa) => t(`structure.use.band.${faixa}`, { limite: LIMITE_DE_ATENCAO.toLocaleString("pt-BR") })
+export const nomeDoGovernante = (g: Governante) => t(`structure.use.check.${g}`)
 
 /** Pontas da peça que não chegam a nada (sem apoio e sem outra peça): o balanço. */
 function pontasSoltas(portico: Portico, pecaId: string): { i: boolean; j: boolean } {
@@ -90,6 +96,7 @@ export function utilizacaoDasPecas(portico: Portico, resultados: ResultadoDoCaso
   const limite = portico.limite_flecha ?? 350
   const sy = new Map(propriedades.map((p) => [p.peca, p.material?.Sy_MPa ?? null]))
   const saida: Record<string, UsoDaPeca> = {}
+  const faltas = new Map<string, Map<string, NaoConferida>>()
   for (const caso of resultados) {
     for (const r of caso.pecas) {
       const peca = portico.pecas.find((p) => p.id === r.peca)
@@ -106,11 +113,15 @@ export function utilizacaoDasPecas(portico: Portico, resultados: ResultadoDoCaso
         ...outras.map((v) => [v.tipo, v.u] as [Governante, number]),
       ]
       if (!partes.length) continue
+      const daPeca = faltas.get(r.peca) ?? new Map<string, NaoConferida>()
+      for (const x of r.nao_conferidas ?? []) daPeca.set(x.tipo, x)
+      faltas.set(r.peca, daPeca)
       const [governa, maior] = partes.reduce((a, b) => (b[1] > a[1] ? b : a))
       const antes = saida[r.peca]
-      if (!antes || maior > antes.u) saida[r.peca] = { u: maior, governa, caso: caso.caso, tensao, flecha, outras }
+      if (!antes || maior > antes.u) saida[r.peca] = { u: maior, governa, caso: caso.caso, tensao, flecha, outras, naoConferidas: [] }
     }
   }
+  for (const [id, uso] of Object.entries(saida)) uso.naoConferidas = [...(faltas.get(id)?.values() ?? [])]
   return saida
 }
 
@@ -132,24 +143,39 @@ const metros = (mm: number) => (mm / 1000).toLocaleString("pt-BR", { minimumFrac
 
 /** Uma verificação do servidor numa linha: o que solicita, o que resiste e o U. */
 export function textoDaVerificacao(v: Verificacao): string {
-  if (v.tipo === "cisalhamento")
-    return `Cisalhamento: τ ${fmt(v.solicitante ?? 0)} / Sy/√3 ${fmt(v.resistente ?? 0)} MPa = ${textoDoUso(v.u)}`
+  const u = textoDoUso(v.u)
+  if (v.tipo === "cisalhamento") return t("structure.use.shear", { s: fmt(v.solicitante ?? 0), r: fmt(v.resistente ?? 0), u })
   if (v.tipo === "flambagem") {
-    const plano = v.plano === "fora_do_plano" ? "fora do plano, travada nas pontas" : "no plano"
+    const fora = v.plano === "fora_do_plano"
+    const plano = t(fora ? "structure.use.outOfPlane" : "structure.use.inPlane")
     const kl = v.comprimento_efetivo_mm != null ? `, KL = ${metros(v.comprimento_efetivo_mm)} m` : ""
-    const conjunto = v.plano !== "fora_do_plano" && v.fator_do_conjunto != null
-      ? `; o conjunto flamba com ${fmt(v.fator_do_conjunto)} × as normais` : ""
-    return `Flambagem (${plano}${kl}): N ${fmt((v.solicitante ?? 0) / 1000)} / N_R ${fmt((v.resistente ?? 0) / 1000)} kN = ${textoDoUso(v.u)}${conjunto}`
+    const conjunto = !fora && v.fator_do_conjunto != null ? t("structure.use.frameFactor", { x: fmt(v.fator_do_conjunto) }) : ""
+    return t("structure.use.buckling", { onde: plano + kl, s: fmt((v.solicitante ?? 0) / 1000), r: fmt((v.resistente ?? 0) / 1000), u, conjunto })
   }
-  const vezes = v.amplificacao != null && Math.abs(v.amplificacao - 1) >= 0.005 ? ` (M de 2ª ordem, ×${textoDoUso(v.amplificacao)})` : ""
-  return `Normal com momento: N/N_R ${textoDoUso(v.parcela_normal ?? 0)} + M/M_R ${textoDoUso(v.parcela_momento ?? 0)} = ${textoDoUso(v.u)}${vezes}`
+  if (v.tipo === "flambagem_lateral")
+    return t("structure.use.lateral", {
+      lb: metros(v.comprimento_efetivo_mm ?? 0), cb: textoDoUso(v.cb ?? 1), s: fmt((v.solicitante ?? 0) / 1e6), r: fmt((v.resistente ?? 0) / 1e6), u,
+    })
+  const vezes = v.amplificacao != null && Math.abs(v.amplificacao - 1) >= 0.005 ? t("structure.use.secondOrder", { x: textoDoUso(v.amplificacao) }) : ""
+  return t("structure.use.axialMoment", { n: textoDoUso(v.parcela_normal ?? 0), m: textoDoUso(v.parcela_momento ?? 0), u, vezes })
 }
+
+/** "flambagem lateral (falta a inércia do outro eixo e a constante de torção J)". */
+export const textoDaNaoConferida = (x: NaoConferida) => t("structure.use.uncheckedItem", {
+  nome: t(`structure.use.unchecked.${x.tipo}`), dados: x.faltam.map((d) => t(`structure.use.missing.${d}`)).join(t("structure.use.and")),
+})
+
+/** "0,62", ou "≥ 0,62" quando falta conferir alguma coisa: o U de verdade pode ser maior. */
+export const textoDoUsoDaPeca = (uso: UsoDaPeca) => (faixaDaPeca(uso) === "parcial" ? `≥ ${textoDoUso(uso.u)}` : textoDoUso(uso.u))
 
 /** A dica do U de uma peça: o que governa e cada verificação, uma por linha. */
 export function dicaDoUso(uso: UsoDaPeca): string {
-  const linhas = [`U = ${textoDoUso(uso.u)}, governa ${NOME_DO_GOVERNANTE[uso.governa]} (caso ${uso.caso})`]
-  linhas.push(uso.tensao ? `Tensão: σ ${fmt(uso.tensao.s)} / Sy ${fmt(uso.tensao.r)} MPa = ${textoDoUso(uso.tensao.u)}` : "Tensão: sem Sy do material")
-  if (uso.flecha) linhas.push(`Flecha: δ ${fmt(uso.flecha.s)} / adm. ${fmt(uso.flecha.r)} mm = ${textoDoUso(uso.flecha.u)}`)
+  const sinal = uso.naoConferidas.length ? "≥" : "="
+  const linhas = [t("structure.use.summary", { sinal, u: textoDoUso(uso.u), governa: nomeDoGovernante(uso.governa), caso: uso.caso })]
+  for (const x of uso.naoConferidas) linhas.push(t("structure.use.notChecked", { item: textoDaNaoConferida(x) }))
+  linhas.push(uso.tensao
+    ? t("structure.use.stress", { s: fmt(uso.tensao.s), r: fmt(uso.tensao.r), u: textoDoUso(uso.tensao.u) }) : t("structure.use.noSy"))
+  if (uso.flecha) linhas.push(t("structure.use.deflection", { s: fmt(uso.flecha.s), r: fmt(uso.flecha.r), u: textoDoUso(uso.flecha.u) }))
   for (const v of uso.outras) linhas.push(textoDaVerificacao(v))
   return linhas.join("\n")
 }

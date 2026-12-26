@@ -13,7 +13,9 @@
  */
 import { Lightbulb } from "lucide-react"
 import { useEffect, useMemo, useRef, useState, type PointerEvent as PE, type WheelEvent } from "react"
+import { useTranslation } from "react-i18next"
 
+import { traduzir } from "@/idioma"
 import { lerValorDigitado } from "@/lib/numero"
 import { lerComVariaveis, lerDefinicao, textoDaGrandeza, vinculoDoCampo, type VinculoDeVariavel } from "@/lib/variaveis"
 import { useCriarVariavel, useLeitorComVariaveis } from "@/modules/variaveis/contexto"
@@ -24,7 +26,9 @@ import {
   fmt, pecaPerto, pontoDaCarga, pontoNaPeca, projetar, remover, trocar, type Apoio, type ApoioDistribuido, type Carga, type No, type Distribuida, type Peca,
   type Portico, type ReacaoDistribuida, type ResultadoDoCaso, type ResultadoDoPortico,
 } from "./lib/portico"
-import { COR_DA_FAIXA, NOME_DO_GOVERNANTE, dicaDoUso, faixaDaUtilizacao, textoDoUso, utilizacaoDasPecas, utilizacaoDosNos } from "./lib/utilizacao"
+import {
+  COR_DA_FAIXA, dicaDoUso, faixaDaPeca, faixaDaUtilizacao, nomeDoGovernante, textoDoUso, textoDoUsoDaPeca, utilizacaoDasPecas, utilizacaoDosNos,
+} from "./lib/utilizacao"
 import { SugestaoDeSecao } from "./SugestaoDeSecao"
 import { NOME, extremos, leitura as lerNaPeca, texto, valorEm as interpola, type Grandeza } from "./lib/diagramas"
 import { cotasDasPecas, cotasDosEixos, type Cota } from "./lib/cotas"
@@ -80,7 +84,7 @@ interface Props {
 const NOME_CURTO: Record<string, string> = {
   x: "x", y: "y", comprimento: "L", inclinacao: "θ", distancia: "d", distancia_a: "a", distancia_b: "b", intensidade: "F", mz: "M",
   wi: "w", wf: "w₂", fx: "F∥", fy: "F⊥", t: "T", resiste_forca: "R", resiste_momento: "Rm", angulo: "θ", kx: "kx", ky: "ky", kr: "kθ",
-  area: "A", inercia: "I", modulo_w: "W", modulo_e: "E", angulo_forca: "θ", excentricidade: "e", limite_flecha: "L/",
+  area: "A", inercia: "I", modulo_w: "W", inercia_fora: "Iy", area_cisalhamento: "Av", torcao: "J", empenamento: "Cw", travamento: "Lb", modulo_e: "E", angulo_forca: "θ", excentricidade: "e", limite_flecha: "L/",
   base_a: "a", base_b: "b", base_k: "k", base_kt: "kt", base_largura: "larg.",
 }
 const lerMm = (texto: string) => lerValorDigitado(texto, 0, "mm")
@@ -120,6 +124,7 @@ type Arraste =
 
 export function Prancheta(props: Props) {
   const { ferramenta, selecao, caso, diagrama, deformada, modoLivre, travado, destaque, envoltoria } = props
+  useTranslation()  // as dicas do desenho saem por `traduzir`: trocar o idioma redesenha
   const escala = props.escala ?? 1
   const [lendo, definirLendo] = useState<{ peca: string; s: number; sx: number; sy: number } | null>(null)
   const casoAtivo = props.casoAtivo ?? "C1"
@@ -839,10 +844,13 @@ export function Prancheta(props: Props) {
     const pior = itens.reduce<(typeof itens)[number] | null>((a, b) => (!a || b[1].u > a[1].u ? b : a), null)
     const piorNo = Object.values(usoDosNos).reduce<(typeof usoDosNos)[string] | null>((a, b) => (!a || b.u > a.u ? b : a), null)
     return {
-      pior: pior && { nome: nomeDaPeca(pior[0]), u: pior[1].u, governa: NOME_DO_GOVERNANTE[pior[1].governa], caso: pior[1].caso },
-      piorLigacao: piorNo && { nome: piorNo.alvo, u: piorNo.u, tipo: piorNo.tipo === "apoio" ? "apoio" : "ligação", caso: piorNo.caso },
+      pior: pior && {
+        nome: nomeDaPeca(pior[0]), u: pior[1].u, governa: nomeDoGovernante(pior[1].governa), caso: pior[1].caso, incompleta: pior[1].naoConferidas.length > 0,
+      },
+      piorLigacao: piorNo && { nome: piorNo.alvo, u: piorNo.u, tipo: piorNo.tipo === "apoio" ? "apoio" : "ligacao", caso: piorNo.caso },
       semVerificacao: pecas.filter((p) => !usoDasPecas[p.id]).length,
       falham: itens.filter(([, x]) => x.u > 1 + 1e-9).length,
+      incompletas: itens.filter(([, x]) => x.naoConferidas.length > 0).length,
     }
   })() : null
   const dadosDaLeitura: DadosDaLeitura | null = travado && (caso || envoltoria) ? (() => {
@@ -860,7 +868,7 @@ export function Prancheta(props: Props) {
         for (const g of ["N", "V", "M", "flecha"] as const) linhas.push([NOME[g], texto(g, lido[g])])
       }
       const uso = verUso ? usoDasPecas[lendo.peca] : undefined
-      if (uso) linhas.push(["U", `${textoDoUso(uso.u)} (${NOME_DO_GOVERNANTE[uso.governa]})`])
+      if (uso) linhas.push(["U", `${textoDoUsoDaPeca(uso)} (${nomeDoGovernante(uso.governa)})`])
       if (peca && linhas.length) cursorLido = { peca: peca.nome || peca.id, s: lendo.s, linhas }
     }
     return {
@@ -975,7 +983,7 @@ export function Prancheta(props: Props) {
           const marcada = sel(peca.id)
           const meio = { x: (ta.x + tb.x) / 2, y: (ta.y + tb.y) / 2 }
           const uso = verUso ? usoDasPecas[peca.id] : undefined
-          const faixa = verUso ? faixaDaUtilizacao(uso?.u) : null
+          const faixa = verUso ? faixaDaPeca(uso) : null
           const corDaPeca = marcada ? COR.sel : faixa && faixa !== "sem" ? COR_DA_FAIXA[faixa] : COR.peca
           // Nome e U do lado de dentro do desenho; a cota da peça vai para fora (ver lib/cotas).
           const comp = Math.hypot(b.x - a.x, b.y - a.y) || 1
@@ -1016,7 +1024,7 @@ export function Prancheta(props: Props) {
                 <text x={rUso.x} y={rUso.y} fontSize={12 * tx} fontWeight={700} textAnchor={rUso.anchor}
                   fill={COR_DA_FAIXA[faixa!]} stroke="var(--color-bg)" strokeWidth={3} paintOrder="stroke"
                   data-testid={`uso-${peca.id}`}>
-                  U {textoDoUso(uso.u)}
+                  U {textoDoUsoDaPeca(uso)}
                   <title>{dicaDoUso(uso)}</title>
                 </text>
               )}
@@ -1039,6 +1047,9 @@ export function Prancheta(props: Props) {
                 stroke="var(--color-bg)" strokeWidth={3} paintOrder="stroke">
                 {peca.nome}{peca.secao ? ` · ${peca.secao.nome}` : ""}
               </text>
+              {peca.travada_a_cada_mm != null && (
+                <Travamentos de={ta} ate={tb} comprimento={comp} cada={peca.travada_a_cada_mm} cor={marcada ? COR.sel : COR.peca} id={peca.id} />
+              )}
               {/* ponta articulada: um anel na própria peça, logo antes do nó */}
               {([[peca.articulada_i, ta, tb], [peca.articulada_j, tb, ta]] as const).map(([solta, de, para], k) => {
                 if (!solta) return null
@@ -1429,6 +1440,31 @@ function componentesGlobais(p: Portico, c: Extract<Carga, { tipo: "forca" }>): [
 }
 
 /** Onde fica um item do desenho, para marcá-lo: a peça inteira ou um ponto. */
+/** O que segura a peça fora do plano: um × em cada travamento; miúdos e seguidos quando é no comprimento todo. */
+function Travamentos({ de, ate, comprimento: l, cada, cor, id }: {
+  de: { x: number; y: number }; ate: { x: number; y: number }; comprimento: number; cada: number; cor: string; id: string
+}) {
+  const px = Math.hypot(ate.x - de.x, ate.y - de.y)
+  if (l <= 0 || px < 12) return null
+  // muito juntos para se ver um a um, eles saem como os do comprimento todo
+  const continuo = cada <= 0 || (cada / l) * px < 9
+  const passo = continuo ? Math.max(l * (14 / px), 1e-6) : cada
+  const lugares: number[] = []
+  for (let s = passo; s < l - 0.5 && lugares.length < 400; s += passo) lugares.push(s / l)
+  const r = continuo ? 2.6 : 5
+  const d = lugares.map((q) => {
+    const x = de.x + (ate.x - de.x) * q, y = de.y + (ate.y - de.y) * q
+    return `M${x - r} ${y - r}L${x + r} ${y + r}M${x - r} ${y + r}L${x + r} ${y - r}`
+  }).join("")
+  return (
+    <g data-testid={`travamentos-${id}`} data-quantos={continuo ? "todos" : lugares.length}>
+      <path d={d} fill="none" stroke="var(--color-bg)" strokeWidth={4.5} strokeLinecap="round" pointerEvents="none" />
+      <path d={d} fill="none" stroke={cor} strokeWidth={1.7} strokeLinecap="round" pointerEvents="none" />
+      <title>{cada > 0 ? traduzir("structure.bracing.markEvery", { d: fmt(cada) }) : traduzir("structure.bracing.markFull")}</title>
+    </g>
+  )
+}
+
 function posicaoDoItem(p: Portico, id: string): { tipo: "peca"; a: { x: number; y: number }; b: { x: number; y: number } } | { tipo: "ponto"; x: number; y: number } | null {
   const peca = (p.pecas ?? []).find((x) => x.id === id)
   if (peca) {

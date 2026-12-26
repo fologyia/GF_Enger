@@ -35,6 +35,31 @@ export type ResultadoDoPortico = components["schemas"]["ResultadoDoPortico"]
 export type ResultadoDaPeca = components["schemas"]["ResultadoDaPeca"]
 export type ResultadoDoCaso = components["schemas"]["ResultadoDoCaso"]
 
+export type ComplementoDaSecao = components["schemas"]["ComplementoDaSecao"]
+
+/**
+ * A seção digitada: mexer em A, I ou W solta a peça do catálogo e do documento de seção, e o que veio de lá (o
+ * outro eixo, o cortante, a torção) deixa de valer. Na que já era digitada, o resto continua.
+ */
+export function secaoDigitada(s: SecaoDaPeca | null | undefined, parcial: Partial<SecaoDaPeca>): SecaoDaPeca {
+  return {
+    nome: "manual", area_mm2: 1000, inercia_mm4: 1e6, modulo_resistente_mm3: null, ...s,
+    complemento: s?.origem === "manual" ? s.complemento : null, ...parcial, origem: "manual", documento: null, versao: null,
+  }
+}
+
+/** Um dado a mais da seção digitado: o resto do que ela já traz fica. */
+export const comComplemento = (s: SecaoDaPeca | null | undefined, parcial: Partial<ComplementoDaSecao>): SecaoDaPeca =>
+  secaoDigitada(s, { complemento: { assimetria_mm: 0, tipo: "outra", eixos_girados: false, ...s?.complemento, ...parcial } })
+
+/** A área de cisalhamento da seção: a informada ou a do desenho, A_v = I·t/Q. */
+export function areaDeCisalhamento(s: SecaoDaPeca | null | undefined): number | null {
+  const x = s?.complemento
+  if (!s || !x) return null
+  if (x.momento_estatico_mm3 && x.espessura_mm) return (s.inercia_mm4 * x.espessura_mm) / x.momento_estatico_mm3
+  return x.area_cisalhamento_mm2 ?? null
+}
+
 export const FORMATO_V2 = "gbenger-studio/conjunto/v2"
 export const GRADE_MM = 50
 
