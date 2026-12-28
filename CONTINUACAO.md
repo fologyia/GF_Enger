@@ -174,7 +174,7 @@ VIRTUAL_ENV=../legacy-venv uv pip install -r ../engenering/requirements.txt -r .
 
 ## 7. Defeitos achados no original (corrigidos com autorização: 1 a 9 em 06/12/2026, 10 em 10/12/2026, 11 e 12 em 15/12/2026, 13 a 17 em 22/12/2026, 18 a 20 em 23/12/2026, 21 em 26/12/2026)
 
-Os 21 defeitos e onde cada correção está ficam em `documentation/defeitos_encontrados.md`. Os
+Os 22 defeitos e onde cada correção está ficam em `documentation/defeitos_encontrados.md`. Os
 testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`. Resumo:
 
 1. "O que mais pesa" ignorava os casos de carga: o Studio recalcula sem o cache da tela.
@@ -208,6 +208,8 @@ testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`. Resumo:
 19. `U 10" x 30,80` e `U 12" x 29,76` tinham a altura trocada no catálogo: agora `U 10" x 29,76` e `U 12" x 30,80`.
 20. W pesado escrito com aspas (`W 12" x 143`) saía sem perfil ou como a bitola de baixo: vale a altura nominal.
 21. O memorial das barras dizia "torção não verificada", mas ela é verificada pela NBR 8800:2008, 5.5.2: só o texto mudou.
+22. **Esperando autorização:** Estruturas acusa mecanismo falso quando um nó cai em cima, ou a cerca de 1 mm, de uma das 20
+    divisões da peça (`app/calculo/conjuntos/portico.py`, motor do Studio).
 
 Defeitos novos voltam à regra 3: registrar e esperar autorização.
 
@@ -2432,3 +2434,31 @@ Pedido do usuário: o memorial da página Estruturas não trazia os dados da se�
    mesmo tempo (superior e frontal). Cada par pode abrir a verificação do item 6.
 
 Fora do pedido: sismo (NBR 15421) e as melhorias da 1.0.
+
+### 11.59. Estruturas: leitura com o mouse e gravação (28/12/2026)
+
+- **Pedido:** o usuário não conseguia ler os esforços ao passar o mouse nos gráficos da peça e desconfiava da gravação em
+  Estruturas. As duas queixas foram reproduzidas e medidas antes de corrigir.
+- **Leitura com o mouse:** a caixa de valores aparecia em cima dos gráficos e empurrava o gráfico 96 px para fora do cursor, sem
+  parar. Agora há uma linha fixa no alto do painel (`leitura-nos-graficos`), com os valores no ponto do cursor ou na seção
+  fixada com o clique, e o valor do próprio gráfico sai ao lado do cursor. Vale também para a envoltória.
+- **Gráfico constante** não marca mais máximo e mínimo em pontos quaisquer. No **corpo livre**, os valores e os momentos das
+  pontas cabem no quadro e a seta sai da peça na ponta tracionada.
+- **Gravação** (`conjuntos/lib/rascunho.ts`): Ctrl+S, o disquete do topo e Projeto → Salvar não faziam nada em Estruturas, e
+  recarregar a página perdia a mudança sem aviso. Agora os três gravam, e a estrutura grava sozinha 2,5 s depois da última
+  mudança, ao trocar de aba do navegador e ao sair da tela. Uma gravação de cada vez por documento; sem resposta do servidor,
+  avisa e tenta de novo.
+- **Duas janelas no mesmo documento:** a gravação ficava presa. Agora uma faixa pergunta: abrir a versão da outra janela ou ficar
+  com esta.
+- **Seção desenhada:** voltava sem chegar à peça se a página fosse recarregada antes de "Salvar e voltar". Corrigido.
+- **Decisão:** a posição das cotas arrastadas fica guardada no navegador (`workspace.ts`), e não no documento, para que mover uma
+  cota não crie versão nova nem deixe desatualizado um registro já feito.
+- **Não mexido:** Desenhar seção e Análise sobre desenho também não ligam o Ctrl+S nem gravam sozinhas (visto no código, não
+  testado). O mecanismo falso é o defeito 22, à espera de autorização.
+- **Para quem testa:** servidor do Vite aberto há muito tempo, com arquivos trocados por baixo, pode servir duas cópias do mesmo
+  módulo (`contexto.tsx` e `contexto.tsx?t=…`), e o vínculo com variáveis parece quebrado. Reinicie o servidor antes de
+  procurar o defeito.
+- **Validação:** 171 testes de tela (6 novos, que falham no código anterior) e 627 de unidade passam; tipos conferidos; fotos em
+  1920×1080 (claro, português) e 2560×1440 (escuro, inglês). Numa rodada anterior o teste da volta da seção falhou uma vez: a seção foi
+  gravada no projeto, mas não entrou no catálogo, e a causa não foi achada. Não se repetiu nas 79 execuções seguintes, nem em
+  1.154 gravações seguidas no catálogo. Os testes do servidor não rodaram: nada dele mudou. **A VPS ainda não tem esta versão.**

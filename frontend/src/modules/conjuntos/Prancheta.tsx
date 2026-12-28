@@ -78,6 +78,9 @@ interface Props {
   /** Os campos ligados a variáveis do projeto ("<id>:<campo>"), para mostrar no desenho e levar nas cópias. */
   vinculos?: Readonly<Record<string, VinculoDeVariavel>>
   vincular?: (chave: string, vinculo: VinculoDeVariavel | null) => void
+  /** Onde as cotas arrastadas ficaram, e o aviso de que uma mudou de lugar (ao soltar). */
+  cotasMovidas?: Record<string, AjusteDaCota>
+  guardarCotas?: (cotas: Record<string, AjusteDaCota>) => void
 }
 
 /** O nome curto de cada campo na etiqueta do desenho ("L = vao"). */
@@ -144,7 +147,7 @@ export function Prancheta(props: Props) {
   })
   const [multi, definirMulti] = useState<string[]>(() => (props.selecao ? [props.selecao] : []))
   const [janela, definirJanela] = useState<{ a: { x: number; y: number }; b: { x: number; y: number } } | null>(null)
-  const [ajustesDasCotas, definirAjustesDasCotas] = useState<Record<string, AjusteDaCota>>({})
+  const [ajustesDasCotas, definirAjustesDasCotas] = useState<Record<string, AjusteDaCota>>(props.cotasMovidas ?? {})
   /** A cota clicada, com o campo da medida aberto perto do texto (px na tela). */
   const [editandoCota, definirEditandoCota] = useState<{ cota: Cota; sx: number; sy: number } | null>(null)
   /** Espaço apertado com o mouse no desenho: arrastar move a vista. */
@@ -659,7 +662,8 @@ export function Prancheta(props: Props) {
     definirDeslizando(false)
     if (!a) return
     if (a.tipo === "cota") {
-      if (!a.moveu && !travado) abrirCota(a.cota, a.eixos.meio)
+      if (a.moveu) props.guardarCotas?.(ajustesDasCotas)
+      else if (!travado) abrirCota(a.cota, a.eixos.meio)
       return
     }
     if (a.tipo === "janela") {

@@ -7,6 +7,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { ExternalLink } from "lucide-react"
 import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 
 import { Botao, cx, Linha, Secao } from "@/components/ui"
 import { consultaNaPeca } from "@/services/api"
@@ -14,6 +15,7 @@ import type { components } from "@/types/api"
 
 import { VerificarNoMontador, useLevarAoMontador } from "./VerificarNoMontador"
 
+import { leitura, valorEm } from "./lib/diagramas"
 import {
   fmt, kN, kNm, NOME_DO_APOIO, pontoNaPeca, type Peca, type Portico, type ResultadoDaPeca, type ResultadoDoCaso,
 } from "./lib/portico"
@@ -132,7 +134,6 @@ export function ResultadosDaPeca({ portico, peca, resultado, caso, documento }: 
   // A seção consultada (s em mm), fixada com um clique num diagrama, digitada ou escolhida.
   const [fixado, definirFixado] = useState<number | null>(null)
   useEffect(() => definirFixado(null), [peca.id])
-  const ponto = cursor == null ? null : resultado.pontos.reduce((a, b) => (Math.abs(b.s - cursor) < Math.abs(a.s - cursor) ? b : a))
   return (
     <>
       <Secao titulo={`Corpo livre — ${peca.nome || peca.id}`}>
@@ -150,16 +151,7 @@ export function ResultadosDaPeca({ portico, peca, resultado, caso, documento }: 
         </table>
       </Secao>
       <Secao titulo="Diagramas ao longo da peça">
-        {ponto && (
-          <div className="mb-1 grid grid-cols-2 gap-x-3 rounded bg-surface px-2 py-1 text-[11.5px]">
-            <Linha rotulo="s" valor={`${fmt(ponto.s)} mm`} />
-            <Linha rotulo="N" valor={`${kN(ponto.N)} kN`} />
-            <Linha rotulo="V" valor={`${kN(ponto.V)} kN`} />
-            <Linha rotulo="M" valor={`${kNm(ponto.M)} kN·m`} />
-            <Linha rotulo="δ" valor={`${fmt(ponto.flecha)} mm`} />
-            {ponto.sigma_max_MPa != null && <Linha rotulo="σ" valor={`${fmt(ponto.sigma_max_MPa)} MPa`} />}
-          </div>
-        )}
+        <LeituraNoPonto resultado={resultado} cursor={cursor} fixado={fixado} />
         {(["N", "V", "M", "flecha"] as const).map((g) => (
           <Grafico key={g} titulo={{ N: "Normal N (kN)", V: "Cortante V (kN)", M: "Momento M (kN·m)", flecha: "Flecha δ (mm)" }[g]}
             pontos={resultado.pontos.map((p) => [p.s, g === "M" ? p.M / 1e6 : g === "flecha" ? p.flecha : p[g] / 1000])}
@@ -172,6 +164,34 @@ export function ResultadosDaPeca({ portico, peca, resultado, caso, documento }: 
         fixado={fixado} aoFixar={definirFixado} />
       <VerificarNoMontador portico={portico} caso={caso} peca={peca.id} documento={documento} nome={peca.nome || peca.id} />
     </>
+  )
+}
+
+/**
+ * Os esforços no ponto sob o mouse ou, sem ele, na seção fixada. A caixa está sempre ali, do mesmo tamanho: se ela
+ * aparecesse só com o mouse no gráfico, empurraria o gráfico para fora do cursor e sumiria em seguida.
+ */
+function LeituraNoPonto({ resultado, cursor, fixado }: { resultado: ResultadoDaPeca; cursor: number | null; fixado: number | null }) {
+  const { t } = useTranslation()
+  const s = cursor ?? fixado
+  const lido = s == null ? null : leitura(resultado.pontos, s)
+  const comTensao = resultado.pontos.some((p) => p.sigma_max_MPa != null)
+  const sigma = s != null && comTensao ? valorEm(resultado.pontos, resultado.pontos.map((p) => p.sigma_max_MPa ?? 0), s) : null
+  const valor = (texto: string | null | undefined, unidade: string) => (texto == null ? "—" : `${texto} ${unidade}`)
+  return (
+    <div className="sticky top-0 z-10 mb-1.5 rounded border border-line bg-surface px-2 py-1" data-testid="leitura-nos-graficos">
+      <p className="truncate text-[11px] text-muted">
+        {t(cursor != null ? "structure.reading.cursor" : fixado != null ? "structure.reading.pinned" : "structure.reading.hint")}
+      </p>
+      <div className="grid grid-cols-2 gap-x-3">
+        <Linha rotulo="s" valor={valor(s == null ? null : fmt(s), "mm")} />
+        <Linha rotulo="N" valor={valor(lido && kN(lido.N), "kN")} />
+        <Linha rotulo="V" valor={valor(lido && kN(lido.V), "kN")} />
+        <Linha rotulo="M" valor={valor(lido && kNm(lido.M), "kN·m")} />
+        <Linha rotulo="δ" valor={valor(lido && fmt(lido.flecha), "mm")} />
+        {comTensao && <Linha rotulo="σ" valor={valor(sigma == null ? null : fmt(sigma), "MPa")} />}
+      </div>
+    </div>
   )
 }
 
@@ -219,6 +239,13 @@ function Grafico({ titulo, pontos, pontos2, comprimento, cursor, aoCursor, fixad
   const sy = (v: number) => H / 2 - (invertido ? -1 : 1) * (v / maior) * (H / 2 - 8)
   const area = (pts: [number, number][]) => `M ${sx(0)} ${H / 2} ` + pts.map(([s, v]) => `L ${sx(s)} ${sy(v)}`).join(" ") + ` L ${sx(comprimento)} ${H / 2} Z`
   const ponto = (v: number) => [...pontos, ...(pontos2 ?? [])].find((p) => p[1] === v)
+  // Esforço constante: o maior e o menor diferem só no resto da conta, e a marca cairia num ponto qualquer.
+  const constante = max - min <= 1e-6 * maior
+  // O valor de cada curva sob o cursor, escrito ali mesmo, do lado do eixo em que a curva não está.
+  const noCursor = cursor == null ? [] : [pontos, ...(pontos2 ? [pontos2] : [])].map((curva, i) => {
+    const v = valorEm(curva.map(([s]) => ({ s })), curva.map((p) => p[1]), cursor)
+    return { v, cor: i ? "#e5484d" : "#3e63dd", y: pontos2 ? (i ? H - 3 : 9) : sy(v) <= H / 2 ? H / 2 + 12 : H / 2 - 5 }
+  })
   const sDoEvento = (e: { clientX: number; currentTarget: Element }) => {
     const r = e.currentTarget.getBoundingClientRect()
     return Math.min(Math.max(((e.clientX - r.left) / r.width * W - M) / (W - 2 * M), 0), 1) * comprimento
@@ -237,12 +264,22 @@ function Grafico({ titulo, pontos, pontos2, comprimento, cursor, aoCursor, fixad
         <line x1={M} y1={H / 2} x2={W - M} y2={H / 2} stroke="var(--color-line)" />
         <path d={area(pontos)} fill="#3e63dd" fillOpacity={0.18} stroke="#3e63dd" strokeWidth={1.3} />
         {pontos2 && <path d={area(pontos2)} fill="#e5484d" fillOpacity={0.12} stroke="#e5484d" strokeWidth={1.2} />}
-        {[max, min].filter((v) => Math.abs(v) > piso).map((v) => {
+        {!constante && [...(max > piso ? [max] : []), ...(min < -piso ? [min] : [])].map((v) => {
           const q = ponto(v)
-          return q ? <circle key={v} cx={sx(q[0])} cy={sy(v)} r={2.5} fill="#e5484d" /> : null
+          return q ? <circle key={v} cx={sx(q[0])} cy={sy(v)} r={2.5} fill="#e5484d" data-testid={`${testId}-marca`} /> : null
         })}
         {cursor != null && <line x1={sx(cursor)} y1={0} x2={sx(cursor)} y2={H} stroke="var(--color-muted)" strokeDasharray="2 2" />}
         {fixado != null && <line x1={sx(fixado)} y1={0} x2={sx(fixado)} y2={H} stroke="var(--color-accent)" strokeWidth={1.3} />}
+        {cursor != null && noCursor.map(({ v, cor, y }, i) => {
+          const naDireita = sx(cursor) > W / 2
+          return (
+            <g key={i} pointerEvents="none">
+              <circle cx={sx(cursor)} cy={sy(v)} r={2.5} fill="var(--color-panel)" stroke={cor} strokeWidth={1.3} />
+              <text x={sx(cursor) + (naDireita ? -5 : 5)} y={y} fontSize={10} fontWeight={600} textAnchor={naDireita ? "end" : "start"} fill={cor}
+                stroke="var(--color-panel)" strokeWidth={3} paintOrder="stroke" data-testid={`${testId}-no-cursor${i ? "-menor" : ""}`}>{fmt(v)}</text>
+            </g>
+          )
+        })}
       </svg>
     </div>
   )
@@ -347,12 +384,16 @@ function ConsultaNaPeca({ portico, peca, resultado, caso, documento, fixado, aoF
 
 /** Na envoltória: o maior (azul) e o menor (vermelho) de cada esforço ao longo da peça. */
 export function EnvoltoriaDaPeca({ peca, envoltoria }: { peca: Peca; envoltoria: EnvoltoriaDaPecaApi }) {
+  const { t } = useTranslation()
   const [cursor, definirCursor] = useState<number | null>(null)
   const s = envoltoria.s
   const L = s[s.length - 1] ?? 0
   const curva = (vs: number[], k: number) => s.map((x, i) => [x, (vs[i] ?? 0) / k] as [number, number])
   return (
     <Secao titulo={`Envoltória — ${peca.nome || peca.id}`}>
+      <p className="sticky top-0 z-10 mb-1.5 truncate rounded border border-line bg-surface px-2 py-1 text-[11.5px] text-muted" data-testid="leitura-da-envoltoria">
+        {cursor == null ? t("structure.reading.envelopeHint") : `s = ${fmt(cursor)} mm`}
+      </p>
       {([["N", "Normal N (kN)", 1000], ["V", "Cortante V (kN)", 1000], ["M", "Momento M (kN·m)", 1e6], ["flecha", "Flecha δ (mm)", 1]] as const).map(([g, titulo, k]) => (
         <Grafico key={g} titulo={titulo} pontos={curva(envoltoria[`${g}_max`], k)} pontos2={curva(envoltoria[`${g}_min`], k)}
           comprimento={L} cursor={cursor} aoCursor={definirCursor} invertido={g === "M"} testId={`envoltoria-${g}`} />
@@ -362,9 +403,13 @@ export function EnvoltoriaDaPeca({ peca, envoltoria }: { peca: Peca; envoltoria:
   )
 }
 
+/** O texto do desenho continua legível por cima de uma seta. */
+const CONTORNO = { stroke: "var(--color-panel)", strokeWidth: 3, paintOrder: "stroke" } as const
+
 /** A peça isolada e na horizontal, com as forças das ligações (verde) e as cargas próprias (vermelho). */
 function CorpoLivre({ portico, peca, resultado, caso }: { portico: Portico; peca: Peca; resultado: ResultadoDaPeca; caso: string }) {
-  const W = 300, H = 140, M = 30, y = H / 2
+  // A margem cabe a maior seta (50) deitada na ponta da peça, com o valor escrito.
+  const W = 300, H = 140, M = 56, y = H / 2
   const l = resultado.comprimento || 1
   const { c, sn } = pontoNaPeca(portico, peca, 0)
   const sx = (s: number) => M + (s / l) * (W - 2 * M)
@@ -374,17 +419,30 @@ function CorpoLivre({ portico, peca, resultado, caso }: { portico: Portico; peca
   const todas = [...resultado.forcas_nas_ligacoes.map((f) => Math.hypot(f.fx, f.fy)),
     ...cargas.map((k) => (k.tipo === "forca" ? Math.hypot(k.fx ?? 0, k.fy ?? 0) : 0))]
   const maior = Math.max(1e-9, ...todas)
-  const seta = (s: number, fx: number, fy: number, cor: string, texto: string, chave: string) => {
+  /** Por onde a seta passa na tela: da cauda (qx, qy) à ponta (px, py), e a extremidade longe da peça (fora, alto). */
+  const caminho = (s: number, fx: number, fy: number) => {
     const f = Math.hypot(fx, fy)
     if (f < maior * 1e-6) return null
     const [dx, dy] = paraTela(fx / f, fy / f)
     const comp = 16 + 34 * (f / maior)
-    const px = sx(s), py = y, qx = px - dx * comp, qy = py - dy * comp
+    // Na ponta tracionada a seta sai da peça; nos outros casos, chega nela.
+    const puxa = (s <= l * 1e-6 && dx < -0.35) || (s >= l * (1 - 1e-6) && dx > 0.35)
+    const px = sx(s) + (puxa ? dx * comp : 0), py = y + (puxa ? dy * comp : 0), qx = px - dx * comp, qy = py - dy * comp
+    return { dx, dy, px, py, qx, qy, fora: puxa ? px : qx, alto: puxa ? py : qy }
+  }
+  const seta = (s: number, fx: number, fy: number, cor: string, texto: string, chave: string) => {
+    const c = caminho(s, fx, fy)
+    if (!c) return null
+    const { dx, dy, px, py, qx, qy, fora, alto } = c
+    // O valor fica na extremidade de fora: ao lado da seta em pé; acima ou abaixo da deitada.
+    const rotulo = Math.abs(dx) <= 0.35
+      ? { x: fora + (dx > 0 ? -4 : 4), y: alto + (dy > 0 ? -3 : 11), textAnchor: dx > 0 ? "end" as const : "start" as const }
+      : { x: Math.min(Math.max(fora, 24), W - 24), y: alto + (alto < y ? -6 : 13), textAnchor: "middle" as const }
     return (
       <g key={chave}>
         <line x1={qx} y1={qy} x2={px - dx * 5} y2={py - dy * 5} stroke={cor} strokeWidth={2} />
         <polygon points={`${px},${py} ${px - dx * 9 - dy * 4},${py - dy * 9 + dx * 4} ${px - dx * 9 + dy * 4},${py - dy * 9 - dx * 4}`} fill={cor} />
-        <text x={qx + (dx > 0 ? -4 : 4)} y={qy + (dy > 0 ? -3 : 11)} fontSize={10} fill={cor} textAnchor={dx > 0 ? "end" : "start"}>{texto}</text>
+        <text {...rotulo} {...CONTORNO} fontSize={10} fill={cor} data-testid={`corpo-livre-${chave}`}>{texto}</text>
       </g>
     )
   }
@@ -394,8 +452,9 @@ function CorpoLivre({ portico, peca, resultado, caso }: { portico: Portico; peca
       {resultado.forcas_nas_ligacoes.map((f) => (
         <g key={f.no}>
           {seta(f.s, f.fx, f.fy, "#30a46c", `${kN(Math.hypot(f.fx, f.fy))} kN`, `l-${f.no}`)}
-          {Math.abs(f.mz) > 1 && <text x={sx(f.s)} y={y + 30} fontSize={10} fill="#30a46c" textAnchor="middle">↺ {kNm(f.mz)} kN·m</text>}
-          <text x={sx(f.s)} y={y - 46} fontSize={10} fill="var(--color-muted)" textAnchor="middle">{f.no}</text>
+          {Math.abs(f.mz) > 1 && <text x={sx(f.s)} y={y + 30} {...CONTORNO} fontSize={10} fill="#30a46c" textAnchor="middle" data-testid={`corpo-livre-m-${f.no}`}>↺ {kNm(f.mz)} kN·m</text>}
+          {/* o nome do nó, junto dele e do lado em que a seta não está */}
+          <text x={sx(f.s)} y={(caminho(f.s, f.fx, f.fy)?.alto ?? H) < y ? y + 15 : y - 8} {...CONTORNO} fontSize={10} fill="var(--color-muted)" textAnchor="middle">{f.no}</text>
         </g>
       ))}
       {cargas.map((k) => k.tipo === "forca"

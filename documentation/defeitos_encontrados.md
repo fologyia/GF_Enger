@@ -144,3 +144,13 @@ original: as correções só mudam os casos descritos abaixo.
     NBR 8800:2008, 5.5.2 (`core/torcao_barras.py`): momento resistente e interação nos tubos, tensões elásticas nos
     outros perfis, só informativa até 20 % da resistência. **Corrigido** em 26/12/2026, com autorização
     (`core/verificacao_barras.py`): só o texto das premissas e das referências mudou; nenhuma conta mudou.
+22. **Estruturas acusa mecanismo numa estrutura que não se mexe (defeito do Studio, não do original).** O motor
+    `backend/app/calculo/conjuntos/portico.py` divide cada peça em 20 trechos. Se um nó cai em cima de uma divisão, o
+    arredondamento pode deixar um ponto sem peça nenhuma e a matriz fica singular. Se cai a até cerca de 1 mm dela, sobra um trecho
+    minúsculo, e a razão entre o menor e o maior autovalor passa do limite de 1e-10 (`_fatorar`). Nos dois casos a tela diz
+    "O conjunto se mexe sem resistência" e não dá resultado. Medido em 28/12/2026 numa mesa com escora: deslizando a escora de
+    1 em 1 mm, de 800 a 1.159 mm, 26 das 360 posições dão o aviso falso. Nas outras 334 as reações são as mesmas (26,192 e
+    35,111 kN): o defeito tira o resultado, não dá resultado errado. **Não corrigido: espera autorização.** Ensaio em memória,
+    fora do projeto: sem a divisão que cai a menos de um décimo de trecho de um nó ou carga, sobram 6 posições (800 a 805, em
+    que a própria escora tem uns 15 mm) e as reações não mudam; a viga solta num pino só continua sendo mecanismo. Até lá,
+    afastar o nó 2 mm ou mais da divisão evita o aviso.

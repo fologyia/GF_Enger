@@ -17,7 +17,9 @@ export const MODOS_DA_SECAO = ["Geometria", "Propriedades", "Análise", "Memoria
 export type ModoDaSecao = (typeof MODOS_DA_SECAO)[number]
 export const MODOS_DO_CONJUNTO = ["Montar", "Forças", "Avançado"] as const
 export type ModoDoConjunto = (typeof MODOS_DO_CONJUNTO)[number]
-type Vista = { modo?: ModoDaFormula; modoDaSecao?: ModoDaSecao; modoDoConjunto?: ModoDoConjunto; abasDoPainel?: Partial<Record<ModoDaFormula, string>> }
+/** Quanto cada cota foi arrastada na tela, para fora da peça (n) e ao longo dela (t), em pixels. */
+export type CotasMovidas = Record<string, { n: number; t: number }>
+type Vista = { modo?: ModoDaFormula; modoDaSecao?: ModoDaSecao; modoDoConjunto?: ModoDoConjunto; cotas?: CotasMovidas; abasDoPainel?: Partial<Record<ModoDaFormula, string>> }
 
 /** Quem pediu a seção que está sendo desenhada (``volta_da_secao`` do original). */
 export interface VoltaDaSecao {
@@ -58,6 +60,7 @@ interface EstadoDaEstacao {
   definirModo: (id: string, modo: ModoDaFormula) => void
   definirModoDaSecao: (id: string, modo: ModoDaSecao) => void
   definirModoDoConjunto: (id: string, modo: ModoDoConjunto) => void
+  guardarCotas: (id: string, cotas: CotasMovidas) => void
   definirAbaDoPainel: (id: string, modo: ModoDaFormula, aba: string) => void
   definirTema: (tema: Tema) => void
   irPara: (modulo: Modulo) => void
@@ -113,6 +116,7 @@ export const useEstacao = create<EstadoDaEstacao>()(
         set((s) => ({ vistas: { ...s.vistas, [id]: { ...s.vistas[id], modoDaSecao } } })),
       definirModoDoConjunto: (id, modoDoConjunto) =>
         set((s) => ({ vistas: { ...s.vistas, [id]: { ...s.vistas[id], modoDoConjunto } } })),
+      guardarCotas: (id, cotas) => set((s) => ({ vistas: { ...s.vistas, [id]: { ...s.vistas[id], cotas } } })),
       definirAbaDoPainel: (id, modo, aba) => set((s) => ({
         vistas: { ...s.vistas, [id]: { ...s.vistas[id], abasDoPainel: { ...s.vistas[id]?.abasDoPainel, [modo]: aba } } },
       })),
