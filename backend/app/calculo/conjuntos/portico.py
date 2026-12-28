@@ -1,9 +1,10 @@
 """Pórtico plano do conjunto desenhado: rigidez direta com 3 graus por nó.
 
 Cada peça é uma barra reta subdividida em segmentos (nos nós que caem sobre ela, nos pontos de carga e
-em ``DIVISOES`` partes iguais). Ligação "pino" dá a cada peça a sua própria rotação no nó. Apoios entram
-por multiplicadores de Lagrange (o multiplicador é a reação), molas somam rigidez. Isostático e
-hiperestático saem do mesmo sistema; mecanismo é sistema singular, e o vetor nulo é o modo livre.
+em ``DIVISOES`` partes iguais, sem a divisão que cairia quase em cima de um deles). Ligação "pino" dá a
+cada peça a sua própria rotação no nó. Apoios entram por multiplicadores de Lagrange (o multiplicador é a
+reação), molas somam rigidez. Isostático e hiperestático saem do mesmo sistema; mecanismo é sistema
+singular, e o vetor nulo é o modo livre.
 
 O apoio distribuído é uma base elástica (Winkler): dentro do trecho cada segmento ganha a rigidez
 consistente ∫Nᵀ·k·N ds, perpendicular à peça e ao longo dela, e a reação r(s) = −k·v(s) entra na
@@ -13,6 +14,7 @@ integral de N, V e M como uma carga distribuída a mais.
 from __future__ import annotations
 
 import math
+from bisect import bisect_left
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -23,6 +25,9 @@ from scipy.sparse.linalg import splu
 from app.schemas import portico as p
 
 DIVISOES = 20
+#: Divisão a menos desta fração do trecho de um nó ou de uma carga não entra: o trecho minúsculo que sobraria deixa a
+#: matriz mal condicionada, e a estrutura estável passaria por mecanismo.
+FOLGA_DA_DIVISAO = 0.05
 #: Trechos por apoio distribuído, no máximo; a malha acompanha o comprimento característico da base.
 DIVISOES_DA_BASE = 200
 TOL_MM = 1e-6
@@ -288,16 +293,21 @@ def _montar(
             partes = _divisoes_da_base(ad.k_N_mm2, ad.kt_N_mm2, ea, ei, b_ - a_)
             for k in range(partes + 1):
                 marcas.setdefault(a_ + (b_ - a_) * k / partes, None)
+        firmes = sorted(marcas)
         for k in range(1, divisoes):
-            marcas.setdefault(comp * k / divisoes, None)
-        ordenadas: list[tuple[float, int]] = []
+            sv = comp * k / divisoes
+            i = bisect_left(firmes, sv)
+            if min(abs(sv - f) for f in firmes[max(i - 1, 0) : i + 1]) >= FOLGA_DA_DIVISAO * comp / divisoes:
+                marcas[sv] = None
+        juntas: list[tuple[float, int | None]] = []
         for sv in sorted(marcas):
-            if ordenadas and sv - ordenadas[-1][0] < tol:
-                if marcas[sv] is not None:  # o nó de estrutura vence o ponto de divisão
-                    ordenadas[-1] = (ordenadas[-1][0], marcas[sv])  # type: ignore[assignment]
+            if juntas and sv - juntas[-1][0] < tol:
+                if marcas[sv] is not None:  # o nó de estrutura vence o ponto de carga
+                    juntas[-1] = (juntas[-1][0], marcas[sv])
                 continue
-            no = marcas[sv]
-            ordenadas.append((sv, m.novo_no() if no is None else no))
+            juntas.append((sv, marcas[sv]))
+        # O nó de cálculo só nasce depois da junção: nascido antes e vencido, ficaria sem peça nenhuma (matriz singular).
+        ordenadas = [(sv, m.novo_no() if no is None else no) for sv, no in juntas]
         m.estacoes[pc.id] = ordenadas
         m.eixo[pc.id] = (c, s)
         padrao[pc.id] = pc.secao is None

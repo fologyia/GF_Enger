@@ -272,3 +272,89 @@ def test_leva_os_esforcos_ao_montador() -> None:
     assert "S_y" in retangular.valores  # o resto vem do padrão do modelo
     pino = opcoes(p.PedidoDeVerificacao(portico=portico, no="A"))
     assert pino[0].valores["F_lig"] == pytest.approx(35_000)
+
+
+def _mesa(escora: float) -> p.Portico:
+    """Tampo inclinado sobre dois pinos, com uma perna solta na ponta e a escora entre os dois, em ``x = escora``."""
+    def tampo(x: float) -> float:
+        return 370 + 30 * x / 1170
+
+    perna = tampo(770) * (1 - (escora - 770) / 830)
+    return p.Portico(
+        nos=_no(
+            ("N1", 0, 370, "rigida"), ("N2", 1170, 400, "rigida"), ("N3", 140, tampo(140), "rigida"),
+            ("N7", 530, tampo(530), "rigida"), ("N4", 770, tampo(770), "pino"), ("N8", 1600, 0, "rigida"),
+            ("N5", escora, tampo(escora), "rigida"), ("N6", escora, perna, "rigida"),
+        ),
+        pecas=[
+            p.Peca(id="P1", no_i="N1", no_j="N2"), p.Peca(id="P2", no_i="N4", no_j="N8"),
+            p.Peca(id="P3", no_i="N5", no_j="N6"),
+        ],
+        apoios=[p.Apoio(id="A1", no="N3", tipo="pino"), p.Apoio(id="A2", no="N7", tipo="pino")],
+        cargas=[p.Forca(id="F1", peca="P2", s=820, fx=5_000, fy=8_660)],
+    )
+
+
+@pytest.mark.parametrize(
+    "escora",
+    [819, 936, 877, 895, 1052, 1054, 1060, 1061, 1112, 1144, 1070],
+    ids=lambda x: f"escora em {x}",
+)
+def test_no_em_cima_ou_ao_lado_de_uma_divisao_nao_e_mecanismo(escora: float) -> None:
+    """Defeito 22: 819 e 936 caem numa das 20 divisões da peça; os outros, a até 1 mm de uma (1070 fica longe)."""
+    r = resolver(_mesa(escora))
+    assert (r.estado, r.grau) == ("hiperestatico", 3)
+    caso = r.casos[0]
+    # À mão: o tampo não estica entre os dois pinos, então A1 só empurra perpendicular a ele, e o valor sai dos
+    # momentos em torno de A2; A2 fica com o resto da força.
+    fx, fy, comp = 5_000, 8_660, math.hypot(1170, 30)
+    c, s, y4, y7 = 1170 / comp, 30 / comp, 370 + 30 * 770 / 1170, 370 + 30 * 530 / 1170
+    perna = math.hypot(830, y4)
+    x, y = 770 + 820 * 830 / perna, y4 - 820 * y4 / perna
+    r1 = ((x - 530) * fy - (y - y7) * fx) / (390 / c)
+    a1, a2 = _reacao(caso, "A1"), _reacao(caso, "A2")
+    assert (a1.rx, a1.ry) == pytest.approx((-r1 * s, r1 * c), rel=1e-6)
+    assert (a2.rx, a2.ry) == pytest.approx((-fx + r1 * s, -fy - r1 * c), rel=1e-6)
+    assert max(max(x.residuo_forca, x.residuo_momento) for x in caso.pecas) < 1e-5
+
+
+def test_carga_no_lugar_do_no_a_menos_do_arredondamento() -> None:
+    """A carga dada a 1e-7 mm do nó vale no nó, sem deixar um ponto de cálculo sem peça."""
+    def viga(s: float) -> p.Portico:
+        return p.Portico(
+            nos=_no(("A", 0, 0, "rigida"), ("B", 6000, 0, "rigida"), ("C", 2000, 0, "rigida")),
+            pecas=[p.Peca(id="v", no_i="A", no_j="B", secao=ACO)],
+            apoios=[p.Apoio(id=i, no=i, tipo="pino" if i == "A" else "rolete") for i in ("A", "B", "C")],
+            cargas=[p.Forca(id="F", peca="v", s=s, fy=-9_000), p.Forca(id="G", peca="v", s=4_000, fy=-9_000)],
+        )
+
+    certa, quase = resolver(viga(2000)), resolver(viga(2000 - 1e-7))
+    assert quase.estado == certa.estado == "hiperestatico"
+    for a in ("A", "B", "C"):
+        assert _reacao(quase.casos[0], a).ry == pytest.approx(_reacao(certa.casos[0], a).ry, rel=1e-6)
+
+
+def test_divisao_que_sai_nao_muda_os_maximos() -> None:
+    """Biapoiada com q uniforme e um nó a 1 mm do meio do vão: a divisão do meio sai, e M e a flecha ficam."""
+    q, comp = -10.0, 6000.0
+    viga = resolver(p.Portico(
+        nos=_no(("A", 0, 0, "rigida"), ("B", comp, 0, "rigida"), ("C", comp / 2 + 1, 0, "rigida")),
+        pecas=[p.Peca(id="v", no_i="A", no_j="B", secao=ACO)],
+        apoios=[p.Apoio(id="A", no="A", tipo="pino"), p.Apoio(id="B", no="B", tipo="rolete")],
+        cargas=[p.Distribuida(id="q", peca="v", wi=q)],
+    )).casos[0].pecas[0]
+    assert comp / 2 not in {pt.s for pt in viga.pontos}
+    assert viga.M_max == pytest.approx(-q * comp**2 / 8, rel=1e-6)
+    assert viga.flecha_max == pytest.approx(5 * q * comp**4 / (384 * 200_000.0 * ACO.inercia_mm4), rel=1e-3)
+
+
+def test_viga_num_pino_so_continua_mecanismo() -> None:
+    """Tirar a divisão ao lado do nó não esconde o mecanismo de verdade."""
+    for no in (3000.0, 3001.0):
+        r = resolver(p.Portico(
+            nos=_no(("A", 0, 0, "rigida"), ("B", 6000, 0, "rigida"), ("C", no, 0, "rigida")),
+            pecas=[p.Peca(id="v", no_i="A", no_j="B", secao=ACO)],
+            apoios=[p.Apoio(id="C", no="C", tipo="pino")],
+            cargas=[p.Forca(id="F", peca="v", s=1000, fy=-1_000)],
+        ))
+        assert r.estado == "mecanismo" and r.modo_livre

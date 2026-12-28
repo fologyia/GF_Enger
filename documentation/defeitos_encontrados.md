@@ -2,7 +2,7 @@
 
 Defeitos achados durante a migração, no programa original (fologyia/engenering@7d2e5b2). O usuário
 autorizou corrigir os defeitos 1 a 9 em **06/12/2026**, o 10 em **10/12/2026**, o 11 e o 12 em
-**15/12/2026**, o 13 a 17 em **22/12/2026**, o 18 a 20 em **23/12/2026** e o 21 em **26/12/2026**. Os arquivos de `backend/core` que mudaram estão em `migration/correcoes.json`, com o patch contra o original em `migration/correcoes/`
+**15/12/2026**, o 13 a 17 em **22/12/2026**, o 18 a 20 em **23/12/2026**, o 21 em **26/12/2026** e o 22 em **28/12/2026**. Os arquivos de `backend/core` que mudaram estão em `migration/correcoes.json`, com o patch contra o original em `migration/correcoes/`
 (`migration/registrar_correcoes.py` gera os dois; `migration/verificar_nucleo.py` só aceita esses
 arquivos com o sha corrigido). Os testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`.
 
@@ -144,13 +144,13 @@ original: as correções só mudam os casos descritos abaixo.
     NBR 8800:2008, 5.5.2 (`core/torcao_barras.py`): momento resistente e interação nos tubos, tensões elásticas nos
     outros perfis, só informativa até 20 % da resistência. **Corrigido** em 26/12/2026, com autorização
     (`core/verificacao_barras.py`): só o texto das premissas e das referências mudou; nenhuma conta mudou.
-22. **Estruturas acusa mecanismo numa estrutura que não se mexe (defeito do Studio, não do original).** O motor
-    `backend/app/calculo/conjuntos/portico.py` divide cada peça em 20 trechos. Se um nó cai em cima de uma divisão, o
-    arredondamento pode deixar um ponto sem peça nenhuma e a matriz fica singular. Se cai a até cerca de 1 mm dela, sobra um trecho
-    minúsculo, e a razão entre o menor e o maior autovalor passa do limite de 1e-10 (`_fatorar`). Nos dois casos a tela diz
-    "O conjunto se mexe sem resistência" e não dá resultado. Medido em 28/12/2026 numa mesa com escora: deslizando a escora de
-    1 em 1 mm, de 800 a 1.159 mm, 26 das 360 posições dão o aviso falso. Nas outras 334 as reações são as mesmas (26,192 e
-    35,111 kN): o defeito tira o resultado, não dá resultado errado. **Não corrigido: espera autorização.** Ensaio em memória,
-    fora do projeto: sem a divisão que cai a menos de um décimo de trecho de um nó ou carga, sobram 6 posições (800 a 805, em
-    que a própria escora tem uns 15 mm) e as reações não mudam; a viga solta num pino só continua sendo mecanismo. Até lá,
-    afastar o nó 2 mm ou mais da divisão evita o aviso.
+22. **Estruturas acusava mecanismo numa estrutura que não se mexe (defeito do Studio, não do original).** O motor
+    `backend/app/calculo/conjuntos/portico.py` divide cada peça em 20 trechos. Se um nó caía em cima de uma divisão, o
+    arredondamento podia deixar um ponto sem peça nenhuma e a matriz ficava singular. Se caía a até cerca de 1 mm dela, sobrava um
+    trecho minúsculo, e a razão entre o menor e o maior autovalor passava do limite de 1e-10 (`_fatorar`). Nos dois casos a tela
+    dizia "O conjunto se mexe sem resistência" e não dava resultado. **Corrigido** em 28/12/2026, com autorização: a divisão a menos
+    de 5 % do trecho de um nó ou de uma carga não entra, e o ponto de cálculo só nasce depois de juntados os que coincidem. Numa mesa
+    com a escora deslizando de 1 em 1 mm, os avisos falsos caem de 26 para 6 em 360 posições. O defeito tirava o resultado, não dava
+    resultado errado: em 1.190 estruturas sorteadas, os esforços e as reações mudam menos de 1 parte em 1 milhão, a flecha até
+    0,03 %, e todo mecanismo de verdade continua sendo visto. **O que sobra**, porque o limite de 1e-10 não mudou: carga digitada a
+    menos de uns 2 mm de um nó, peça de poucos milímetros (as 6 posições, com escora de uns 15 mm) e barra muito esbelta.

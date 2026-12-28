@@ -172,7 +172,7 @@ VIRTUAL_ENV=../legacy-venv uv pip install -r ../engenering/requirements.txt -r .
 - Gravar só posições não muda a assinatura (`rg.assinatura` ignora x e y). Então não refaça conta
   depois de salvar.
 
-## 7. Defeitos achados no original (corrigidos com autorização: 1 a 9 em 06/12/2026, 10 em 10/12/2026, 11 e 12 em 15/12/2026, 13 a 17 em 22/12/2026, 18 a 20 em 23/12/2026, 21 em 26/12/2026)
+## 7. Defeitos achados no original (corrigidos com autorização: 1 a 9 em 06/12/2026, 10 em 10/12/2026, 11 e 12 em 15/12/2026, 13 a 17 em 22/12/2026, 18 a 20 em 23/12/2026, 21 em 26/12/2026, 22 em 28/12/2026)
 
 Os 22 defeitos e onde cada correção está ficam em `documentation/defeitos_encontrados.md`. Os
 testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`. Resumo:
@@ -208,8 +208,8 @@ testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`. Resumo:
 19. `U 10" x 30,80` e `U 12" x 29,76` tinham a altura trocada no catálogo: agora `U 10" x 29,76` e `U 12" x 30,80`.
 20. W pesado escrito com aspas (`W 12" x 143`) saía sem perfil ou como a bitola de baixo: vale a altura nominal.
 21. O memorial das barras dizia "torção não verificada", mas ela é verificada pela NBR 8800:2008, 5.5.2: só o texto mudou.
-22. **Esperando autorização:** Estruturas acusa mecanismo falso quando um nó cai em cima, ou a cerca de 1 mm, de uma das 20
-    divisões da peça (`app/calculo/conjuntos/portico.py`, motor do Studio).
+22. Estruturas acusava mecanismo falso quando um nó caía em cima, ou a cerca de 1 mm, de uma das 20 divisões da peça: a divisão
+    colada num nó ou numa carga não entra mais (`app/calculo/conjuntos/portico.py`; testes em `test_portico.py`).
 
 Defeitos novos voltam à regra 3: registrar e esperar autorização.
 
@@ -2454,11 +2454,26 @@ Fora do pedido: sismo (NBR 15421) e as melhorias da 1.0.
 - **Decisão:** a posição das cotas arrastadas fica guardada no navegador (`workspace.ts`), e não no documento, para que mover uma
   cota não crie versão nova nem deixe desatualizado um registro já feito.
 - **Não mexido:** Desenhar seção e Análise sobre desenho também não ligam o Ctrl+S nem gravam sozinhas (visto no código, não
-  testado). O mecanismo falso é o defeito 22, à espera de autorização.
+  testado). O mecanismo falso é o defeito 22, corrigido na 11.60.
 - **Para quem testa:** servidor do Vite aberto há muito tempo, com arquivos trocados por baixo, pode servir duas cópias do mesmo
   módulo (`contexto.tsx` e `contexto.tsx?t=…`), e o vínculo com variáveis parece quebrado. Reinicie o servidor antes de
   procurar o defeito.
 - **Validação:** 171 testes de tela (6 novos, que falham no código anterior) e 627 de unidade passam; tipos conferidos; fotos em
   1920×1080 (claro, português) e 2560×1440 (escuro, inglês). Numa rodada anterior o teste da volta da seção falhou uma vez: a seção foi
   gravada no projeto, mas não entrou no catálogo, e a causa não foi achada. Não se repetiu nas 79 execuções seguintes, nem em
-  1.154 gravações seguidas no catálogo. Os testes do servidor não rodaram: nada dele mudou. **A VPS ainda não tem esta versão.**
+  1.154 gravações seguidas no catálogo. Os testes do servidor não rodaram: nada dele mudou.
+
+### 11.60. Mecanismo falso em Estruturas corrigido (defeito 22, 28/12/2026)
+
+- **Pedido:** o usuário autorizou a correção do defeito 22 e a publicação na VPS.
+- **O que mudou** (`app/calculo/conjuntos/portico.py`): a divisão da peça que cai a menos de 5 % do trecho de um nó ou de uma carga
+  não entra (`FOLGA_DA_DIVISAO`), e o ponto de cálculo só nasce depois de juntados os que coincidem. Nenhum critério mudou: o limite
+  que separa estrutura estável de mecanismo continua 1e-10.
+- **Medido:** na mesa com a escora deslizando, 26 avisos falsos viram 6. Em 1.190 estruturas sorteadas com nós e cargas de propósito
+  perto das divisões, 398 viram 16, nenhum mecanismo de verdade se perde, e os resultados que já saíam ficam iguais (esforços a
+  menos de 1 parte em 1 milhão, flecha até 0,03 %).
+- **O que sobra:** carga a menos de uns 2 mm de um nó, peça de poucos milímetros e barra muito esbelta. Resolver isso pede mudar o
+  limite de 1e-10, que é critério: só com nova autorização.
+- **Testes:** 14 novos em `test_portico.py`, com as reações da mesa conferidas por uma conta à mão; 12 falham no motor antigo.
+- **Validação:** servidor 2.117 e núcleo 5.882, sem falha; as 74 telas que usam o pórtico passam (a bateria
+  inteira, 171, tinha passado horas antes, sem esta correção); Ruff e mypy limpos.
