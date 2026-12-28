@@ -823,12 +823,7 @@ def figura_da_estrutura(portico: p.Portico, resultado: p.ResultadoDoCaso | None 
         nome = f"{ad.id} (rígido)" if ad.rigido else f"{ad.id} (k = {n(ad.k_N_mm2)} N/mm²)" if ad.k_N_mm2 else ad.id
         textos = [(nome, _FRACO)]
         if q := distribuidas.get(ad.id):
-            forca = math.hypot(q.rx, q.ry)
-            if not q.rigido:
-                fim = f", até {n(max(abs(q.q_max), abs(q.q_min)))} kN/m"
-            else:  # o momento é em relação ao meio do trecho
-                fim = f" e M = {n(q.mz / 1e6)} kN·m no meio do trecho" if abs(q.mz) > 1e-6 * forca * (q.b - q.a) else ""
-            textos.append((f"{ad.id} = {n(forca / 1e3)} kN{fim}", _REACAO))
+            textos.append((f"{ad.id} = {n(math.hypot(q.rx, q.ry) / 1e3)} kN, até {n(max(abs(q.q_max), abs(q.q_min)))} kN/m", _REACAO))
         for i, (texto, cor) in enumerate(textos):
             w, h = r.caixa(texto, 13)
             longe = abs(lado[0]) * w / 2 + abs(lado[1]) * h / 2 + (32 + 19 * i) * E

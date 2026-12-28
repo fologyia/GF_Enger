@@ -210,6 +210,10 @@ function InspetorDaBase({ portico, base, aoMudar, apagar }: {
   const peca = (portico.pecas ?? []).find((x) => x.id === base.peca)
   const l = peca ? comprimento(portico, peca) : 0
   const nome = `Apoio ${base.id}`
+  const largura = (
+    <Numero rotulo="Largura de contato" valor={base.largura_mm ?? null} unidade="mm" vazio placeholder="para a pressão" testId="base-largura"
+      chave={chaveDoCampo(base.id, "base_largura")} nomeNoVinculo={`${nome}: largura`} aoMudar={(v) => mudar({ largura_mm: v && v > 0 ? v : null })} />
+  )
   return (
     <Secao titulo={`Apoio distribuído ${base.id} — ${peca?.nome || base.peca}`}>
       <Numero rotulo="Começa a" valor={base.a ?? 0} unidade="mm" testId="base-de" chave={chaveDoCampo(base.id, "base_a")} nomeNoVinculo={`${nome}: começo`}
@@ -234,14 +238,14 @@ function InspetorDaBase({ portico, base, aoMudar, apagar }: {
             <option value="desliza">{t("structure.base.slides")}</option>
           </select>
         </label>
+        {largura}
         <p className="text-[11px] text-muted" data-testid="nota-da-base">{t("structure.base.rigidHelp")}</p>
       </> : <>
         <Numero rotulo="Rigidez k (perpendicular)" valor={base.k_N_mm2} unidade="N/mm²" testId="base-k" chave={chaveDoCampo(base.id, "base_k")}
           nomeNoVinculo={`${nome}: rigidez`} aoMudar={(v) => mudar(comRigidez(base, Math.max(0, v ?? 0)))} />
         <Numero rotulo="Rigidez kt (ao longo)" valor={base.kt_N_mm2} unidade="N/mm²" testId="base-kt" chave={chaveDoCampo(base.id, "base_kt")}
           nomeNoVinculo={`${nome}: rigidez ao longo`} aoMudar={(v) => mudar({ kt_N_mm2: Math.max(0, v ?? 0) })} />
-        <Numero rotulo="Largura de contato" valor={base.largura_mm ?? null} unidade="mm" vazio placeholder="para a pressão" testId="base-largura"
-          chave={chaveDoCampo(base.id, "base_largura")} nomeNoVinculo={`${nome}: largura`} aoMudar={(v) => mudar({ largura_mm: v && v > 0 ? v : null })} />
+        {largura}
         <p className="mb-1.5 text-[11px] text-muted">
           k: a força (N) que cada milímetro da peça recebe quando ela afunda 1 mm (N/mm por mm = N/mm²). kt = 0: a peça desliza livre sobre a base.
         </p>

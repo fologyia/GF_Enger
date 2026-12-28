@@ -235,14 +235,7 @@ def _somar_distribuidas(portico: p.Portico, pesos: list[tuple[float, p.Resultado
         ]
         rx, ry, mz = (_soma([(f, getattr(x, nome)) for f, x in partes]) for nome in ("rx", "ry", "mz"))
         c, sn = _direcao(portico, d.peca)
-        em_s: dict[float, dict[str, float]] = {}
-        for f, x in partes:
-            for r in x.concentradas:
-                soma = em_s.setdefault(r.s, {"f": 0.0, "ft": 0.0, "mz": 0.0})
-                for nome in soma:
-                    soma[nome] += f * getattr(r, nome)
-        concentradas = [p.ReacaoConcentrada(s=s, **soma) for s, soma in sorted(em_s.items())]
-        saida.append(fr.reacao_distribuida(apoios[d.apoio], d.a, d.b, rx, ry, mz, -rx * sn + ry * c, pontos, concentradas))
+        saida.append(fr.reacao_distribuida(apoios[d.apoio], d.a, d.b, rx, ry, mz, -rx * sn + ry * c, pontos))
     return saida
 
 
@@ -558,35 +551,6 @@ SELECAO = "__selecao"
 TRECHOS_DA_REACAO = 8
 
 
-def _cargas_do_rigido(d: p.ReacaoDistribuida, k: int, comprimento: float) -> list[p.Carga]:
-    """A reação do apoio distribuído rígido: as forças em pontos e as faixas em que devolve a carga distribuída."""
-    cargas: list[p.Carga] = []
-    for i, r in enumerate(d.concentradas):
-        if abs(r.s - comprimento) <= fr.TOL_MM:
-            continue  # o engaste da peça isolada faz este papel
-        cargas.append(p.Forca(id=f"base{k}f{i}", peca=d.peca, s=r.s, fx=r.ft, fy=r.f, direcao="local", caso=LIGACOES))
-        if r.mz:
-            cargas.append(p.Momento(id=f"base{k}m{i}", peca=d.peca, s=r.s, mz=r.mz, caso=LIGACOES))
-    segmentos = [d.pontos[i : i + 3] for i in range(0, len(d.pontos), 3)]
-    for letra, direcao in (("q", "local"), ("qt", "axial")):
-        faixas: list[list[float]] = []  # a, b, wi, wf
-        for seg in segmentos:
-            a, b_, wi, wf = seg[0].s, seg[2].s, getattr(seg[0], letra), getattr(seg[2], letra)
-            if faixas:
-                fa, fb, fi, ff = faixas[-1]
-                seguiria = ff + (ff - fi) / (fb - fa) * (b_ - fb)
-                tol = 1e-9 * max(abs(fi), abs(ff), abs(wi), abs(wf))
-                if abs(wi - ff) <= tol and abs(wf - seguiria) <= tol * max(1.0, (b_ - fb) / (fb - fa)):
-                    faixas[-1] = [fa, b_, fi, wf]
-                    continue
-            faixas.append([a, b_, wi, wf])
-        cargas += [
-            p.Distribuida(id=f"base{k}{letra}{i}", peca=d.peca, a=a, b=b_, wi=wi, wf=wf, direcao=direcao, caso=LIGACOES)  # type: ignore[arg-type]
-            for i, (a, b_, wi, wf) in enumerate(faixas) if wi or wf
-        ]
-    return cargas
-
-
 def _cargas_da_base(d: p.ReacaoDistribuida, k: int) -> list[p.Carga]:
     """A reação do apoio distribuído como poucas cargas lineares, no caso das ligações. Cada uma tem a mesma
     força e o mesmo momento da curva no trecho dela, e os trechos são mais curtos onde a reação é maior."""
@@ -638,7 +602,7 @@ def _isolada(
         if abs(lg.mz) > 0:
             cargas.append(p.Momento(id=f"ligM{k}", peca=peca.id, s=lg.s, mz=lg.mz, caso=LIGACOES))
     for k, d in enumerate(x for x in distribuidas if x.peca == peca.id):
-        cargas += _cargas_do_rigido(d, k, L) if d.rigido else _cargas_da_base(d, k)
+        cargas += _cargas_da_base(d, k)
     casos = list(preparado.casos or ["C1"])
     combinacao = next((c for c in _combinacoes(preparado) if c.nome == selecao), None)
     fatores = dict(combinacao.fatores) if combinacao else {selecao: 1.0}

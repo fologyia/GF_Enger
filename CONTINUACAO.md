@@ -2489,7 +2489,7 @@ Fora do pedido: sismo (NBR 15421) e as melhorias da 1.0.
   o documento num `TipoDeRascunho` e usar `useGravacao` e `AvisoDaGravacao`.
 - **Salvar e voltar:** a versão do vínculo e o desenho que vai para o catálogo são os da mesma gravação. Levar os números do
   Montador para a análise grava antes o que faltava nela, em vez de recusar.
-- **Apoio rígido** (`rigido` e `desliza` em `ApoioDistribuido`; documentos antigos continuam elásticos): o trecho não se desloca
+- **Apoio rígido, primeira versão (trocada na 11.62)** (`rigido` e `desliza` em `ApoioDistribuido`; documentos antigos continuam elásticos): o trecho não se desloca
   nem gira, por multiplicadores em todos os nós de cálculo dele, e não por um k enorme. Nó já preso por outro apoio não é preso de
   novo. A carga distribuída sobre o trecho volta ali mesmo, por metro; o resto entra em pontos (`concentradas`): nas bordas e sob
   as cargas de dentro. Entra na flambagem, na 2ª ordem, nas combinações, na consulta da seção, no memorial e nos desenhos.
@@ -2500,3 +2500,29 @@ Fora do pedido: sismo (NBR 15421) e as melhorias da 1.0.
 - **Baterias:** servidor 2.139, núcleo 5.882, unidade 627; nas telas, só os arquivos que usam o que mudou, não a bateria inteira.
 - **No ar** em 28/12/2026: VPS no commit `22e7684`, release `r1798476856982`; `main` com o mesmo código. Conferido no servidor: balanço
   de 2 m com 10 kN dá 10 kN e 20 kN·m na borda do apoio rígido; 2 projetos e 13 documentos no banco; sem erro no registro.
+
+### 11.62. Apoio rígido com a reação espalhada, alças do apoio e ortogonal na barra inclinada (28/12/2026)
+
+- **Pedido:** a reação do rígido "não está correta, o elástico está"; faltavam pontos para arrastar o apoio; a peça vertical até uma
+  barra inclinada não saía reta, nem com o ortogonal.
+- **Apoio rígido, critério novo:** a reação varia em linha reta no trecho, q = R/L ± 6·M/L² nas bordas. A primeira versão prendia
+  todos os pontos do trecho e juntava a reação na borda, em força e momento. Agora são três restrições por apoio (`_restricoes`):
+  ∫v ds = 0, ∫v·(s − meio) ds = 0 e, se não desliza, ∫u ds = 0; os multiplicadores são a própria reação por mm
+  (`reacao_dos_rigidos`). Sumiram `concentradas` e tudo que era especial do rígido em `estrutura.py`, no memorial e na tela; a
+  pressão com a largura de contato e o aviso de que a reação troca de sentido passam a valer também para ele.
+- **Conferido** no caso do usuário (365 mm, apoio de 5 a 145, 50 kN a 15° em 340): 3.573 e −4.263 kN/m, igual à conta à mão; o
+  elástico com k = 1.000 dá 3.557 e −4.288. Com a peça muito firme os dois coincidem (teste).
+- **Limite:** peça comprida e flexível no trecho junta a reação perto das cargas, e a reta não mostra isso: usar o elástico. Está no
+  painel e no memorial. Dois rígidos no mesmo trecho pedem para apagar um.
+- **Alças:** com o apoio escolhido, arrastar uma ponta muda o começo ou o fim, e arrastar o corpo leva o trecho inteiro
+  (`arrastarTrecho`: de 10 em 10 mm, com encaixe em nó, carga e ponta da peça). Vale para o elástico também.
+- **Ortogonal:** perto de uma peça, o encaixe é o ponto em que a vertical ou a horizontal a cruza (`cruzamentoPerto`), e o mesmo no
+  ângulo polar. Antes o ortogonal ignorava as peças, e sem ele o encaixe ia de 10 em 10 mm na barra. Sem o ortogonal, a reta do
+  início também vale quando está perto. O ortogonal passou a valer ao arrastar um nó, em relação à outra ponta da peça, e o nó
+  arrastado não encaixa mais na própria posição antiga (correção de menos de 12 px era impossível).
+- **Achado, não corrigido:** defeito 23, base elástica macia em peça curta e robusta acusada de mecanismo.
+- **Validação:** servidor 2.141, núcleo 5.882 e unidade 635; nas telas, os 37 testes dos arquivos que usam Estruturas (2 novos ou
+  refeitos), não a bateria inteira. Na primeira rodada do servidor falhou `test_forcas_nocionais_nos_esqueletos[es_v2]`, com os testes de
+  tela rodando ao mesmo tempo; a mensagem não foi guardada, ele não usa este motor e passou sozinho e na bateria repetida. Fotos em
+  1920×1080 e 2560×1440, em português.
+- **Não publicado:** VPS e `main` seguem com a primeira versão do rígido (11.61).

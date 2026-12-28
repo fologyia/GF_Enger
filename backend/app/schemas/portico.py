@@ -121,7 +121,8 @@ class ApoioDistribuido(BaseModel):
     perpendicular à peça e outra ao longo dela. A reação sai distribuída, em N/mm, e é maior onde a peça
     mais se desloca. A base segura nos dois sentidos: não descola quando a peça levanta.
 
-    ``rigido``: em vez das molas, o trecho não sai do lugar nem gira (as rigidezes não contam)."""
+    ``rigido``: em vez das molas, o trecho como um todo não sai do lugar nem gira (as rigidezes não contam), e a
+    reação varia em linha reta ao longo dele: a que equilibra a força e o momento que chegam."""
 
     id: str
     peca: str
@@ -341,15 +342,6 @@ class PontoDaReacao(BaseModel):
     qt: float  # ao longo da peça, + de i para j
 
 
-class ReacaoConcentrada(BaseModel):
-    """O que o apoio distribuído rígido faz sobre a peça num ponto: numa borda do trecho ou sob uma carga."""
-
-    s: float
-    f: float  # perpendicular à peça, + à esquerda do sentido i→j (N)
-    ft: float  # ao longo da peça, + de i para j (N)
-    mz: float  # anti-horário (N·mm)
-
-
 class ReacaoDistribuida(BaseModel):
     """O que o apoio distribuído faz sobre a peça: a resultante (globais, N) e a curva ao longo do trecho."""
 
@@ -366,9 +358,6 @@ class ReacaoDistribuida(BaseModel):
     q_max: float
     q_min: float
     pontos: list[PontoDaReacao]
-    #: No rígido, ``pontos`` só tem a reação à carga distribuída sobre o trecho; o resto entra em pontos.
-    rigido: bool = False
-    concentradas: list[ReacaoConcentrada] = []
 
 
 class UsoDaCapacidade(BaseModel):

@@ -179,8 +179,9 @@ class _Trechos:
 
 
 def _base_livre(linhas: list[tuple[str, np.ndarray, str]], n: int) -> sparse.csr_matrix:
-    """Z com C·Z = 0: os deslocamentos que os apoios deixam. Cada apoio só toca os graus de um nó, então
-    a base se monta grupo a grupo (o rolete inclinado deixa a direção do trilho)."""
+    """Z com C·Z = 0: os deslocamentos que os apoios deixam. Cada apoio só toca os graus de um nó
+    (o distribuído rígido, os do trecho dele), então a base se monta grupo a grupo (o rolete inclinado deixa a
+    direção do trilho)."""
     tocam = [(np.flatnonzero(np.abs(v) > 0), v) for _, v, _ in linhas]
     pai = list(range(n))
 
@@ -298,10 +299,11 @@ class SegundaOrdem:
         self.n = self.k.shape[0]
         self.c = sparse.csr_matrix(np.array([v for _, v, _ in self.linhas]).reshape(len(self.linhas), self.n))
         self.trechos = _Trechos(m)
+        self.portico, self.modelo = portico, m
         self.cargas: dict[str, tuple[np.ndarray, np.ndarray]] = {}
         for caso in portico.casos or ["C1"]:
             f = fr._carregar(portico, m, caso, comprimentos)
-            nos_trechos = np.array([s.carga_que_deforma() for s in m.segmentos]).reshape(-1, 4)
+            nos_trechos = np.array([(s.pxi, s.pxj, s.pyi, s.pyj) for s in m.segmentos]).reshape(-1, 4)
             self.cargas[caso] = (f, nos_trechos)
 
     def _engastamento(self, w: np.ndarray) -> np.ndarray:
@@ -336,11 +338,17 @@ class SegundaOrdem:
         except RuntimeError:
             return None
         lado = np.concatenate([np.asarray(forcas, dtype=float), np.zeros(linhas)])
-        u = (fator.solve(lado * d) * d)[: self.n]
-        if not np.all(np.isfinite(u)):
+        solucao = fator.solve(lado * d) * d
+        if not np.all(np.isfinite(solucao)):
             return None
+        u = solucao[: self.n]
+        # A reação dos apoios rígidos também é carga por mm nos trechos deles.
+        nos_trechos = np.array(nos_trechos, dtype=float)
+        for por_segmento in fr.reacao_dos_rigidos(self.portico, self.modelo, solucao[self.n:], self.linhas).values():
+            for i, q in por_segmento.items():
+                nos_trechos[i] += q
         ul = np.einsum("nij,nj->ni", tr.t, u[tr.graus])
-        fl = np.einsum("nij,nj->ni", tr.k + kg_local, ul) - self._engastamento(np.asarray(nos_trechos, dtype=float))
+        fl = np.einsum("nij,nj->ni", tr.k + kg_local, ul) - self._engastamento(nos_trechos)
         inicio, fim = np.abs(fl[:, 2]), np.abs(fl[:, 5])  # o momento nas duas pontas de cada trecho
         saida: dict[str, tuple[float, float]] = {}
         for peca, idx in tr.por_peca.items():

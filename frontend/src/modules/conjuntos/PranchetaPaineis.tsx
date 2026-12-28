@@ -67,7 +67,7 @@ export function BarraDaPrancheta({ exibicao, mudar, travado }: {
         <>
           <span className="mx-0.5 h-4 w-px bg-line" />
           <Alternar ligado={exibicao.ortogonal} aoAlternar={() => mudar({ ortogonal: !exibicao.ortogonal })} testId="ortogonal"
-            titulo="Ortogonal (O): a peça sai só na horizontal ou na vertical a partir do ponto inicial">Ortogonal</Alternar>
+            titulo="Ortogonal (O): a peça sai só na horizontal ou na vertical, também ao arrastar um nó, e encaixa onde cruza outra peça">Ortogonal</Alternar>
           <Alternar ligado={exibicao.polar} aoAlternar={() => mudar({ polar: !exibicao.polar })} testId="polar"
             titulo="Ângulo polar (L): a peça sai de 15 em 15° (0, 15, 30, 45…) e o comprimento anda na grade">Polar 15°</Alternar>
           <Alternar ligado={exibicao.grade} aoAlternar={() => mudar({ grade: !exibicao.grade })} testId="encaixe-na-grade"

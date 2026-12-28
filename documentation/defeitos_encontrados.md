@@ -2,7 +2,7 @@
 
 Defeitos achados durante a migração, no programa original (fologyia/engenering@7d2e5b2). O usuário
 autorizou corrigir os defeitos 1 a 9 em **06/12/2026**, o 10 em **10/12/2026**, o 11 e o 12 em
-**15/12/2026**, o 13 a 17 em **22/12/2026**, o 18 a 20 em **23/12/2026**, o 21 em **26/12/2026** e o 22 em **28/12/2026**. Os arquivos de `backend/core` que mudaram estão em `migration/correcoes.json`, com o patch contra o original em `migration/correcoes/`
+**15/12/2026**, o 13 a 17 em **22/12/2026**, o 18 a 20 em **23/12/2026**, o 21 em **26/12/2026** e o 22 em **28/12/2026** (o 23 está em aberto). Os arquivos de `backend/core` que mudaram estão em `migration/correcoes.json`, com o patch contra o original em `migration/correcoes/`
 (`migration/registrar_correcoes.py` gera os dois; `migration/verificar_nucleo.py` só aceita esses
 arquivos com o sha corrigido). Os testes estão em `backend/tests_studio/test_correcoes_do_nucleo.py`.
 
@@ -154,3 +154,8 @@ original: as correções só mudam os casos descritos abaixo.
     resultado errado: em 1.190 estruturas sorteadas, os esforços e as reações mudam menos de 1 parte em 1 milhão, a flecha até
     0,03 %, e todo mecanismo de verdade continua sendo visto. **O que sobra**, porque o limite de 1e-10 não mudou: carga digitada a
     menos de uns 2 mm de um nó, peça de poucos milímetros (as 6 posições, com escora de uns 15 mm) e barra muito esbelta.
+23. **Estruturas acusa mecanismo com base elástica macia em peça curta e robusta (defeito do Studio, em aberto).** Uma barra de
+    365 mm com seção 50 × 80, apoiada só num apoio distribuído de 140 mm, não dá resultado com k de 100 N/mm² ou menos (com 300 dá);
+    com seção 50 × 25, só abaixo de uns 10. É o mesmo limite de 1e-10 do defeito 22 (`_fatorar`): a base é tão mais mole que a peça que o
+    motor a confunde com falta de apoio. Um calço de borracha cai nessa faixa. Tira o resultado, não dá resultado errado. Achado em
+    28/12/2026. **Não corrigido:** o limite é critério de cálculo e pede autorização.

@@ -212,10 +212,8 @@ def _escalas(casos: Sequence[p.ResultadoDoCaso]) -> tuple[float, float]:
     """A maior força e o maior momento da estrutura (N, N·mm)."""
     pecas = [r for c in casos for r in c.pecas]
     reacoes = [r for c in casos for r in c.reacoes]
-    pontos = [r for c in casos for d in c.distribuidas for r in d.concentradas]
-    forca = max([abs(x) for r in pecas for x in (r.N_max, r.V_max)] + [abs(x) for r in reacoes for x in (r.rx, r.ry)]
-                + [abs(x) for r in pontos for x in (r.f, r.ft)], default=0.0)
-    momento = max([abs(r.M_max) for r in pecas] + [abs(r.mz) for r in reacoes] + [abs(r.mz) for r in pontos], default=0.0)
+    forca = max([abs(x) for r in pecas for x in (r.N_max, r.V_max)] + [abs(x) for r in reacoes for x in (r.rx, r.ry)], default=0.0)
+    momento = max([abs(r.M_max) for r in pecas] + [abs(r.mz) for r in reacoes], default=0.0)
     return forca, momento
 
 
@@ -690,27 +688,28 @@ def _apoios_distribuidos(calculo: Calculo) -> list[Bloco]:
     lista = calculo.original.apoios_distribuidos
     if not lista:
         return []
-    elasticos = [a for a in lista if not a.rigido]
-    com_largura = any(a.largura_mm for a in elasticos)
+    elastico, rigido = any(not a.rigido for a in lista), any(a.rigido for a in lista)
 
     def rigidez(a: p.ApoioDistribuido) -> tuple[str, str]:
         if a.rigido:
             return "rígido", "desliza livre" if a.desliza else "rígido"
         return f"{n(a.k_N_mm2)} N/mm²" if a.k_N_mm2 else "livre", f"{n(a.kt_N_mm2)} N/mm²" if a.kt_N_mm2 else "desliza livre"
 
-    blocos = tabela(
-        "Apoios distribuídos (rigidez por milímetro de peça)" if elasticos else "Apoios distribuídos",
+    notas = []
+    if elastico:
+        notas.append("A base elástica é contínua (Winkler): em cada milímetro do trecho ela reage na proporção do que a peça se desloca "
+                     "ali. Para um calço de módulo E, largura b e altura h, a rigidez é E·b/h.")
+    if rigido:
+        notas.append("No apoio rígido o trecho, como um todo, não sai do lugar nem gira, e a reação varia em linha reta ao longo dele: "
+                     "q = R/L ± 6·M/L² nas bordas, com R e M da reação no meio do trecho de comprimento L.")
+    if not any(a.largura_mm for a in lista):
+        notas.append("Sem a largura de contato, a pressão não é calculada.")
+    return [*tabela(
+        "Apoios distribuídos (rigidez por milímetro de peça)" if elastico else "Apoios distribuídos",
         (("Apoio", 0.8), ("Onde", 2.6), ("Perpendicular à peça", 1.7), ("Ao longo da peça", 1.7), ("Largura (mm)", 1)), [
-            (a.id, _trecho(a.peca, a.a, a.b, calculo.nomes), *rigidez(a), n(a.largura_mm) if a.largura_mm and not a.rigido else "")
-            for a in lista])
-    if elasticos:
-        blocos.append(nota(
-            "A base é contínua e elástica (Winkler): em cada milímetro do trecho ela reage na proporção do que a peça se desloca ali. "
-            "Para um calço de módulo E, largura b e altura h, a rigidez é E·b/h."
-            + ("" if com_largura else " Sem a largura de contato, a pressão não é calculada.")))
-    if len(elasticos) < len(lista):
-        blocos.append(nota("No apoio rígido a peça não sai do lugar nem gira em todo o trecho: a parte livre dela trabalha como engastada na borda."))
-    return blocos
+            (a.id, _trecho(a.peca, a.a, a.b, calculo.nomes), *rigidez(a), n(a.largura_mm) if a.largura_mm else "")
+            for a in lista]),
+        nota(" ".join(notas))]
 
 
 def _carga(k: p.Carga, nomes: Mapping[str, str]) -> tuple[str, str]:
@@ -877,11 +876,11 @@ def quadro_das_distribuidas(calculo: Calculo) -> list[Bloco]:
     if len(todos) * len(apoios) > LINHAS:
         todos = ordenados(calculo)[: max(1, LINHAS // len(apoios))]
     forca, _ = _escalas(todos)
-    com_largura = any(a.largura_mm and not a.rigido for a in apoios.values())
+    com_largura = any(a.largura_mm for a in apoios.values())
     linhas = []
     for c in todos:
         for d in c.distribuidas:
-            largura = None if d.rigido else apoios[d.apoio].largura_mm
+            largura = apoios[d.apoio].largura_mm
             pico = max(abs(d.q_max), abs(d.q_min))
             linhas.append((
                 c.caso if len(todos) > 1 else "", d.apoio, n(_limpo(d.rx, forca) / 1e3), n(_limpo(d.ry, forca) / 1e3),
@@ -891,30 +890,7 @@ def quadro_das_distribuidas(calculo: Calculo) -> list[Bloco]:
         ("Resultado", 1.4), ("Apoio", 0.8), ("Rx (kN)", 1), ("Ry (kN)", 1), ("Passa em s (mm)", 1.2), ("Por metro (kN/m)", 1.6),
         *((("Pressão máx. (MPa)", 1.2),) if com_largura else ())), linhas),
         nota("Por metro, positivo empurra a peça para o lado esquerdo de quem vai do nó i para o nó j (para cima, na peça desenhada da "
-             "esquerda para a direita)."), *_reacoes_em_pontos(todos)]
-
-
-def _reacoes_em_pontos(todos: list[p.ResultadoDoCaso]) -> list[Bloco]:
-    """Onde a reação dos apoios rígidos entra na peça: as bordas do trecho e o que está sobre ele."""
-    if not any(d.rigido for c in todos for d in c.distribuidas):
-        return []
-    forca, momento = _escalas(todos)
-    linhas = []
-    for c in todos:
-        for d in c.distribuidas:
-            for r in d.concentradas:
-                f, ft, mz = _limpo(r.f, forca), _limpo(r.ft, forca), _limpo(r.mz, momento)
-                if f or ft or mz:
-                    linhas.append((c.caso if len(todos) > 1 else "", d.apoio, n(r.s), n(f / 1e3), n(ft / 1e3), n(mz / 1e6)))
-    cortadas = len(linhas) - LINHAS
-    texto = ("No apoio rígido, a reação por metro do quadro anterior é só a da carga distribuída que está sobre o trecho. O resto entra em "
-             "pontos: nas bordas e sob as cargas e ligações de dentro dele. Como o contato de verdade se espalha perto da borda, "
-             "este modelo não dá a pressão.")
-    if cortadas > 0:
-        texto += f" Ficaram fora do quadro {cortadas} linhas."
-    return [*tabela("Apoios distribuídos rígidos: as forças em pontos sobre a peça", (
-        ("Resultado", 1.4), ("Apoio", 0.8), ("s (mm)", 1), ("Perpendicular (kN)", 1.4), ("Ao longo (kN)", 1.2), ("M (kN·m)", 1)),
-        linhas[:LINHAS]), nota(texto)]
+             "esquerda para a direita).")]
 
 
 def quadro_de_esforcos(calculo: Calculo, peca: str | None = None) -> list[Bloco]:
@@ -1009,7 +985,7 @@ def analise(calculo: Calculo) -> list[Bloco]:
 def figuras_das_distribuidas(calculo: Calculo, caso: p.ResultadoDoCaso) -> list[tuple[p.ReacaoDistribuida, desenho.Figura]]:
     """A curva da reação de cada apoio distribuído, nos primeiros."""
     return [(d, desenho.figura_da_reacao(d, calculo.nomes.get(d.peca, d.peca), caso.caso))
-            for d in [x for x in caso.distribuidas if not x.rigido][:BASES_COM_FIGURA] if max(abs(d.q_max), abs(d.q_min)) > 0]
+            for d in caso.distribuidas[:BASES_COM_FIGURA] if max(abs(d.q_max), abs(d.q_min)) > 0]
 
 
 def _barra_reta(calculo: Calculo) -> list[Bloco]:
@@ -1215,8 +1191,9 @@ def hipoteses(calculo: Calculo) -> tuple[list[str], list[str]]:
         postas.append("Ligação parafusada ou soldada entra como rígida.")
     postas += _travamentos(calculo)
     if any(a.rigido for a in calculo.original.apoios_distribuidos):
-        postas.append("Apoio distribuído rígido: a peça não se desloca nem gira no trecho, nos dois sentidos. Vale para peça bem presa "
-                      "(soldada, parafusada ou encaixada) numa base muito mais rígida que ela; a que só encosta levanta, e isso não entra.")
+        postas.append("Apoio distribuído rígido: a reação varia em linha reta ao longo do trecho, nos dois sentidos. Vale quando a peça é "
+                      "firme no trecho apoiado; na peça comprida e flexível a reação se junta perto das cargas, e o apoio elástico a "
+                      "representa melhor. O atrito e o descolamento da peça que só encosta não entram.")
     if any(not a.rigido for a in calculo.original.apoios_distribuidos):
         postas.append("Apoio distribuído: base elástica linear (Winkler), que reage perpendicular à peça e ao longo dela, nos dois "
                       "sentidos. O atrito e o descolamento da peça que só encosta não entram.")

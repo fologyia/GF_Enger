@@ -68,17 +68,15 @@ export function ReacoesDistribuidas({ portico, caso, selecionar, so }: {
   /** Só a deste apoio (o painel dele). */
   so?: string
 }) {
-  const { t } = useTranslation()
   const lista = (caso.distribuidas ?? []).filter((d) => !so || d.apoio === so)
   if (!lista.length) return null
-  const emPontos = lista.flatMap((d) => (d.concentradas ?? []).map((r) => ({ ...r, apoio: d.apoio })))
   return (
     <Secao titulo={so ? "Reação do apoio" : "Reações dos apoios distribuídos"}>
       <table className="w-full text-[12px]" aria-label="Reações dos apoios distribuídos" data-testid="tabela-de-reacoes-distribuidas">
         <thead><tr className="text-left text-muted"><th>Apoio</th><th>Rx kN</th><th>Ry kN</th><th>em s mm</th><th>kN/m</th><th>MPa</th></tr></thead>
         <tbody>
           {lista.map((d) => {
-            const largura = d.rigido ? null : (portico.apoios_distribuidos ?? []).find((a) => a.id === d.apoio)?.largura_mm
+            const largura = (portico.apoios_distribuidos ?? []).find((a) => a.id === d.apoio)?.largura_mm
             const pico = Math.max(Math.abs(d.q_max), Math.abs(d.q_min))
             const limpo = (q: number) => fmt(Math.abs(q) < 1e-6 * pico ? 0 : q)
             return (
@@ -87,7 +85,7 @@ export function ReacoesDistribuidas({ portico, caso, selecionar, so }: {
                 <td>{d.apoio}</td>
                 <td className="font-mono">{kN(d.rx)}</td><td className="font-mono">{kN(d.ry)}</td>
                 <td className="font-mono">{d.s_resultante == null ? "—" : fmt(d.s_resultante)}</td>
-                <td className="font-mono">{d.rigido && pico < 1e-6 ? "—" : `${limpo(d.q_min)} a ${limpo(d.q_max)}`}</td>
+                <td className="font-mono">{limpo(d.q_min)} a {limpo(d.q_max)}</td>
                 <td className="font-mono">{largura ? fmt(pico / largura) : "—"}</td>
               </tr>
             )
@@ -97,21 +95,6 @@ export function ReacoesDistribuidas({ portico, caso, selecionar, so }: {
       <p className="mt-1 text-[11px] text-muted">
         "em s": onde a resultante cruza a linha da peça, a partir do início dela. MPa: a maior pressão, com a largura informada no apoio.
       </p>
-      {emPontos.length > 0 && <>
-        <table className="mt-2 w-full text-[12px]" aria-label={t("structure.base.points")} data-testid="tabela-de-reacoes-em-pontos">
-          <caption className="text-left text-[12px] font-semibold">{t("structure.base.points")}</caption>
-          <thead><tr className="text-left text-muted"><th>Apoio</th><th>s mm</th><th>{t("structure.base.across")}</th><th>{t("structure.base.alongForce")}</th><th>M kN·m</th></tr></thead>
-          <tbody>
-            {emPontos.map((r) => (
-              <tr key={`${r.apoio}-${r.s}`} className={cx(selecionar && "cursor-pointer hover:bg-surface")} onClick={() => selecionar?.(r.apoio)}>
-                <td>{r.apoio}</td><td className="font-mono">{fmt(r.s)}</td><td className="font-mono">{kN(r.f)}</td>
-                <td className="font-mono">{kN(r.ft)}</td><td className="font-mono">{kNm(r.mz)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="mt-1 text-[11px] text-muted">{t("structure.base.pointsHelp")}</p>
-      </>}
     </Secao>
   )
 }

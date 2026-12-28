@@ -179,6 +179,44 @@ export function trechoDoApoio(p: Portico, ad: ApoioDistribuido): { peca: Peca; a
   return { peca, a: Math.min(Math.max(ad.a ?? 0, 0), l), b: Math.min(Math.max(ad.b ?? l, 0), l) }
 }
 
+/** O passo ao longo da peça ao arrastar o trecho de um apoio, mm. */
+const PASSO_DO_TRECHO = 10
+
+/** A posição na peça com encaixe: as pontas, os nós e as cargas dela; senão, de 10 em 10 mm. */
+function encaixarNaPeca(p: Portico, peca: Peca, s: number, tol: number): number {
+  const l = comprimento(p, peca)
+  const nos = (p.nos ?? []).map((n) => projetar(p, peca, n.x, n.y)).filter((q) => q.fora < 0.01).map((q) => q.s)
+  const cargas = (p.cargas ?? []).filter((c) => c.peca === peca.id)
+    .flatMap((c) => (c.tipo === "distribuida" ? [c.a ?? 0, c.b ?? l] : [c.s ?? 0]))
+  const perto = [0, l, ...nos, ...cargas].reduce((m, x) => (Math.abs(x - s) < Math.abs(m - s) ? x : m), Infinity)
+  return Math.abs(perto - s) <= tol ? perto : Math.min(l, Math.max(0, naGrade(s, PASSO_DO_TRECHO)))
+}
+
+/** O trecho do apoio com uma ponta, ou ele inteiro ("meio", pego em s0), levado para a posição s da peça. */
+export function arrastarTrecho(
+  p: Portico, ad: ApoioDistribuido, parte: "a" | "b" | "meio", s: number, s0: number, tol: number,
+): Pick<ApoioDistribuido, "a" | "b"> | null {
+  const t = trechoDoApoio(p, ad)
+  if (!t) return null
+  const l = comprimento(p, t.peca)
+  let a = Math.min(t.a, t.b), b = Math.max(t.a, t.b)
+  const menor = Math.min(PASSO_DO_TRECHO, b - a)
+  if (parte === "meio") {
+    const largura = b - a, para = a + s - s0
+    a = Math.max(0, Math.min(l - largura, l - (para + largura) < tol ? l - largura : encaixarNaPeca(p, t.peca, para, tol)))
+    b = a + largura
+  } else if (parte === "a") a = Math.min(b - menor, encaixarNaPeca(p, t.peca, s, tol))
+  else b = Math.max(a + menor, encaixarNaPeca(p, t.peca, s, tol))
+  return { a, b: l - b < 1e-6 ? null : b }
+}
+
+/** O pórtico sem o nó e sem as peças dele, e os nós das outras pontas delas. */
+export function semONo(p: Portico, id: string): [Portico, No[]] {
+  const dele = (x: Peca) => x.no_i === id || x.no_j === id
+  const vizinhos = (p.pecas ?? []).filter(dele).map((x) => noPorId(p, x.no_i === id ? x.no_j : x.no_i)).filter((n): n is No => !!n)
+  return [{ ...p, nos: (p.nos ?? []).filter((n) => n.id !== id), pecas: (p.pecas ?? []).filter((x) => !dele(x)) }, vizinhos]
+}
+
 /**
  * Para que lado da peça se desenha a base, na tela (y para baixo): embaixo dela ou, na vertical, à
  * direita. É só o desenho (a base segura nos dois sentidos) e o mesmo lado do memorial.

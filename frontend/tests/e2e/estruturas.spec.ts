@@ -278,7 +278,7 @@ test("apoio distribuído: dois cliques na peça, rigidez, reação no desenho e 
   expect(baixado.suggestedFilename()).toMatch(/\.docx$/)
 })
 
-test("apoio distribuído rígido: na caixa do valor, no painel, na reação em pontos e em inglês", async ({ page }) => {
+test("apoio distribuído rígido: reação espalhada no trecho e alças para arrastar", async ({ page }) => {
   await novoProjeto(page, "Apoio rígido")
   await abrirModulo(page, "estruturas")
   await page.getByTestId("novo-conjunto").click()
@@ -297,18 +297,41 @@ test("apoio distribuído rígido: na caixa do valor, no painel, na reação em p
   await expect(page.getByTestId("base-tipo")).toHaveValue("rigido")
   await expect(page.getByTestId("base-k")).toHaveCount(0)
 
-  // Balanço: isostático, e a borda do trecho segura os 10 kN com o momento do engaste.
+  // Balanço: a reação de 10 kN sai por metro ao longo do trecho, como no elástico.
   await page.getByTestId("ferramenta-forca").click()
   await page.mouse.click(b.x, b.y)
   await page.mouse.click(b.x, b.y + 80)
   await page.getByTestId("valor-da-carga-campo").press("Enter")
   await expect(page.getByTestId("estado-do-conjunto")).toContainText("Isostático")
-  await expect(page.getByTestId("reacao-em-ponto-D1-0")).toContainText("10 kN")
-  await expect(page.getByTestId("reacao-em-ponto-D1-0")).toContainText("kN·m")
+  const reacao = page.getByTestId("reacao-distribuida-D1")
+  await expect(reacao).toContainText(/10 kN · até .* kN\/m/)
 
-  // Deslizando, sem outro apoio, a peça corre; de volta ao elástico, a rigidez continua a de antes.
+  // As alças: a ponta puxada para a direita alonga o trecho, e puxar o meio leva ele inteiro.
   await page.getByTestId("ferramenta-selecionar").click()
   await page.getByTestId("apoio-distribuido-D1").click()
+  const ate = page.getByTestId("base-ate"), de = page.getByTestId("base-de")
+  const antes = Number((await ate.inputValue()).replace(/\./g, "").replace(",", "."))
+  const arrastar = async (alvo: string, dx: number) => {
+    const alca = alvo.startsWith("alca-")
+    const q = (await (alca ? page.getByTestId(alvo).locator("circle").last() : page.getByTestId(alvo)).boundingBox())!
+    const x = q.x + q.width / 2, y = alca ? q.y + q.height / 2 : q.y + q.height - 8
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + dx / 2, y, { steps: 4 })
+    await page.mouse.move(x + dx, y, { steps: 4 })
+    await page.mouse.up()
+  }
+  const lido = async (campo: typeof ate) => Number((await campo.inputValue()).replace(/\./g, "").replace(",", "."))
+  await arrastar("alca-D1-b", 100)
+  await expect.poll(() => lido(ate)).toBeGreaterThan(antes)
+  const largura = await lido(ate)
+  await arrastar("apoio-distribuido-D1", 60)
+  await expect.poll(() => lido(de)).toBeGreaterThan(0)
+  expect((await lido(ate)) - (await lido(de))).toBeCloseTo(largura, 6)
+  await page.keyboard.press("Control+z")
+  await expect.poll(() => lido(de)).toBe(0)
+
+  // Deslizando, sem outro apoio, a peça corre; de volta ao elástico, a rigidez continua a de antes.
   await page.getByTestId("base-ao-longo").selectOption("desliza")
   await expect(page.getByTestId("estado-do-conjunto")).toContainText("Mecanismo")
   await page.getByTestId("base-ao-longo").selectOption("preso")
@@ -318,10 +341,75 @@ test("apoio distribuído rígido: na caixa do valor, no painel, na reação em p
   await page.getByTestId("base-tipo").selectOption("rigido")
 
   await page.getByTestId("modo-Forças").click()
-  const linha = page.getByTestId("tabela-de-reacoes-em-pontos").locator("tbody tr")
-  await expect(linha).toHaveCount(1)
-  await expect(linha).toContainText("10")
+  await expect(page.getByTestId("linha-reacao-distribuida-D1")).toContainText(/ a /)
+  await expect(page.getByTestId("alca-D1-a")).toHaveCount(0)
   const memorial = page.waitForEvent("download")
   await page.getByTestId("memorial-do-conjunto").click()
   expect((await memorial).suggestedFilename()).toMatch(/\.docx$/)
+})
+
+test("ortogonal: a peça até uma barra inclinada sai na vertical, e o nó torto se endireita arrastando", async ({ page }) => {
+  await novoProjeto(page, "Ortogonal na inclinada")
+  const nos = [{ id: "N1", x: 0, y: 0 }, { id: "N2", x: 365, y: 0 }, { id: "N3", x: 180, y: 0 }, { id: "N4", x: 370, y: -90 }]
+  const peca = (id: string, no_i: string, no_j: string) => ({ id, nome: id, no_i, no_j })
+  const projeto = (await (await page.request.post("/api/v1/projects", { data: { nome: `Ortogonal ${Date.now()}` } })).json()) as { id: string }
+  const doc = (await (await page.request.post(`/api/v1/projects/${projeto.id}/documents`, { data: { tipo: "assembly", nome: "V", conteudo: { portico: {
+    formato: "gbenger-studio/conjunto/v2", nos, pecas: [peca("P1", "N1", "N2"), peca("P2", "N3", "N4")], apoios: [], cargas: [], casos: ["C1"] } } } })).json()) as { id: string }
+  await page.evaluate(([p, id]) => {
+    localStorage.setItem("gbenger-studio:estacao", JSON.stringify({ state: { modulo: "assembly", area: "estruturas_metalicas", projetoId: p, abaAtiva: id,
+      abas: [{ documentoId: id, projetoId: p, tipo: "assembly", nome: "V" }] }, version: 4 }))
+  }, [projeto.id, doc.id] as const)
+  await page.goto("about:blank")
+  await page.goto("/#assembly")
+  const centro = async (id: string) => {
+    const q = (await page.getByTestId(`no-${id}`).locator("circle").last().boundingBox())!
+    return { x: q.x + q.width / 2, y: q.y + q.height / 2 }
+  }
+  await expect(page.getByTestId("no-N4")).toBeVisible()
+  await page.waitForTimeout(500)  // o enquadramento da abertura
+  const [n1, n2, n3, n4] = [await centro("N1"), await centro("N2"), await centro("N3"), await centro("N4")]
+  const porMm = (n2.x - n1.x) / 365
+  const inclinada = (x: number) => n3.y + ((x - n3.x) * (n4.y - n3.y)) / (n4.x - n3.x)
+  type Gravado = { conteudo: { portico: { nos: { id: string; x: number; y: number }[]; pecas: { no_i: string; no_j: string }[] } } }
+  const terceira = async () => {
+    const { portico } = ((await (await page.request.get(`/api/v1/documents/${doc.id}`)).json()) as Gravado).conteudo
+    const p3 = portico.pecas[2]
+    if (!p3) return null
+    const [i, j] = [p3.no_i, p3.no_j].map((id) => portico.nos.find((n) => n.id === id)!)
+    return { fora: Math.abs(i!.x - j!.x), naBarra: Math.abs(j!.y + ((j!.x - 180) * 90) / 190), x: j!.x, no: p3.no_j }
+  }
+
+  // Sem ortogonal e longe da vertical: torta, como o usuário viu.
+  await page.getByTestId("ferramenta-peca").click()
+  const x0 = n1.x + 300 * porMm, torto = x0 - 30
+  await page.mouse.click(x0, n1.y)
+  await page.mouse.click(torto, inclinada(torto))
+  await page.keyboard.press("Escape")
+  await page.keyboard.press("Control+s")
+  await expect.poll(async () => (await terceira())?.fora ?? 0).toBeGreaterThan(3)
+
+  // Com o ortogonal, arrastar o nó de baixo endireita a peça sem soltá-la da barra inclinada.
+  await page.getByTestId("ferramenta-selecionar").click()
+  await page.getByTestId("ortogonal").click()
+  const de = await centro((await terceira())!.no)
+  await page.mouse.move(de.x, de.y)
+  await page.mouse.down()
+  await page.mouse.move(x0 - 2, inclinada(x0) + 3, { steps: 6 })
+  await expect(page.getByTestId("marca-do-encaixe")).toBeVisible()
+  await page.mouse.up()
+  await page.keyboard.press("Control+s")
+  await expect.poll(async () => (await terceira())!.fora).toBeLessThan(1e-9)
+  expect((await terceira())!.naBarra).toBeLessThan(1e-6)
+  await expect(page.getByTestId(`ligacao-em-t-${(await terceira())!.no}`)).toHaveCount(1)
+
+  // Desenhando de novo com o ortogonal ligado: já nasce na vertical, com o cursor fora dela.
+  await page.keyboard.press("Control+z")
+  await page.keyboard.press("Control+z")
+  await expect(page.getByTestId("no-N5")).toHaveCount(0)
+  await page.getByTestId("ferramenta-peca").click()
+  await page.mouse.click(x0, n1.y)
+  await page.mouse.click(x0 + 12, inclinada(x0 + 12))
+  await page.keyboard.press("Escape")
+  await page.keyboard.press("Control+s")
+  await expect.poll(async () => { const t = await terceira(); return t ? t.fora + t.naBarra : 1 }).toBeLessThan(1e-6)
 })

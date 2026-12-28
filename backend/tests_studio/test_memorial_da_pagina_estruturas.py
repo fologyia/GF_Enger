@@ -250,18 +250,12 @@ def test_memorial_com_apoio_distribuido_rigido(esboco: dict[str, Any]) -> None:
     dados = _na_base(_da_peca(esboco), rigido=True, b=100)
     doc = _gerar(dados)
     texto = _texto(doc)
-    assert "a peça não se desloca nem gira no trecho" in texto and "Winkler" not in texto and "muda de sentido" not in texto
+    assert "a reação varia em linha reta ao longo do trecho" in texto and "Winkler" not in texto
     tabelas = _tabelas(doc)
     onde = next(tb for tb in tabelas if "Perpendicular à peça" in tb[0])
-    assert onde[1][2:] == ["rígido", "rígido"]  # a largura não entra: não há pressão
+    assert onde[1][2:4] == ["rígido", "rígido"]
     assert next(tb for tb in tabelas if tb[0][-1] == "Soma")[1][-1] == "fecha"
-    pontos = next(tb for tb in tabelas if "Perpendicular (kN)" in tb[0])
-    [d] = memorial.calcular(p.Portico.model_validate(dados)).resultado.casos[0].distribuidas
-    assert _numero(pontos[-1][1]) == pytest.approx(100)
-    assert _numero(pontos[-1][-1]) == pytest.approx(d.concentradas[-1].mz / 1e6, rel=1e-3)
-    assert not any("Pressão máx. (MPa)" in tb[0] for tb in tabelas)
-    assert not any(x.text.startswith("Reação do apoio distribuído") for x in doc.paragraphs)
+    assert any("Por metro (kN/m)" in tb[0] for tb in tabelas)
+    assert any(x.text.startswith("Reação do apoio distribuído") for x in doc.paragraphs)
     assert "desliza livre" in _texto(_gerar({**dados, "apoios": [{"id": "A1", "no": "N2", "tipo": "rolete", "angulo_graus": 90}],
                                               "apoios_distribuidos": [{**dados["apoios_distribuidos"][0], "desliza": True}]}))
-    [(_, registro)] = registros_estruturais.registrar_portico(p.Portico.model_validate(dados), "Estrutura")
-    assert any(tb["legenda"].startswith("Apoios distribuídos rígidos") for tb in registro["resultados"]["tabelas_memorial"])
