@@ -2477,3 +2477,6 @@ Fora do pedido: sismo (NBR 15421) e as melhorias da 1.0.
 - **Testes:** 14 novos em `test_portico.py`, com as reações da mesa conferidas por uma conta à mão; 12 falham no motor antigo.
 - **Validação:** servidor 2.117 e núcleo 5.882, sem falha; as 74 telas que usam o pórtico passam (a bateria
   inteira, 171, tinha passado horas antes, sem esta correção); Ruff e mypy limpos.
+- **No ar** em 28/12/2026: VPS no commit `757f606`, release `r1798474554873`, com as seções 11.57 a 11.60 (a versão anterior era
+  `18c6c64`, de 25/12). A mesa resolvida no próprio servidor, em 819, 936, 1052, 1060 e 1070 mm, dá as mesmas reações; 2 projetos e
+  13 documentos no banco; sem erro no registro do serviço. O `main` continua em `de242f7`: a VPS está à frente dele.
