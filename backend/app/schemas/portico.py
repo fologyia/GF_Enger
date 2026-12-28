@@ -119,12 +119,17 @@ class Apoio(BaseModel):
 class ApoioDistribuido(BaseModel):
     """Apoio contínuo num trecho da peça (base elástica de Winkler): em cada mm do trecho, uma mola
     perpendicular à peça e outra ao longo dela. A reação sai distribuída, em N/mm, e é maior onde a peça
-    mais se desloca. A base segura nos dois sentidos: não descola quando a peça levanta."""
+    mais se desloca. A base segura nos dois sentidos: não descola quando a peça levanta.
+
+    ``rigido``: em vez das molas, o trecho não sai do lugar nem gira (as rigidezes não contam)."""
 
     id: str
     peca: str
     a: float = 0.0
     b: float | None = None  # vazio = até o fim da peça
+    rigido: bool = False
+    #: Só no rígido: a peça corre livre ao longo dela mesma.
+    desliza: bool = False
     #: Rigidez perpendicular à peça, por mm de peça: N/mm por mm.
     k_N_mm2: float = Field(default=1000.0, ge=0)
     #: Rigidez ao longo da peça, por mm de peça; 0 = desliza livre.
@@ -336,6 +341,15 @@ class PontoDaReacao(BaseModel):
     qt: float  # ao longo da peça, + de i para j
 
 
+class ReacaoConcentrada(BaseModel):
+    """O que o apoio distribuído rígido faz sobre a peça num ponto: numa borda do trecho ou sob uma carga."""
+
+    s: float
+    f: float  # perpendicular à peça, + à esquerda do sentido i→j (N)
+    ft: float  # ao longo da peça, + de i para j (N)
+    mz: float  # anti-horário (N·mm)
+
+
 class ReacaoDistribuida(BaseModel):
     """O que o apoio distribuído faz sobre a peça: a resultante (globais, N) e a curva ao longo do trecho."""
 
@@ -352,6 +366,9 @@ class ReacaoDistribuida(BaseModel):
     q_max: float
     q_min: float
     pontos: list[PontoDaReacao]
+    #: No rígido, ``pontos`` só tem a reação à carga distribuída sobre o trecho; o resto entra em pontos.
+    rigido: bool = False
+    concentradas: list[ReacaoConcentrada] = []
 
 
 class UsoDaCapacidade(BaseModel):

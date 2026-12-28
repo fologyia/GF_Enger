@@ -65,7 +65,7 @@ def _em_t(portico: p.Portico, no: str, alem: str) -> bool:
 
 def _nos_na_base(portico: p.Portico, peca: p.Peca) -> set[str]:
     """As pontas da peça em cima de um apoio distribuído."""
-    bases = [ad for ad in portico.apoios_distribuidos if ad.peca == peca.id and ad.k_N_mm2 > 0]
+    bases = [ad for ad in portico.apoios_distribuidos if ad.peca == peca.id and (ad.rigido or ad.k_N_mm2 > 0)]
     if not bases:
         return set()
     comp = fr._distancia(portico, peca)

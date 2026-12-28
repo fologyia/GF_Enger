@@ -2453,8 +2453,7 @@ Fora do pedido: sismo (NBR 15421) e as melhorias da 1.0.
 - **Seção desenhada:** voltava sem chegar à peça se a página fosse recarregada antes de "Salvar e voltar". Corrigido.
 - **Decisão:** a posição das cotas arrastadas fica guardada no navegador (`workspace.ts`), e não no documento, para que mover uma
   cota não crie versão nova nem deixe desatualizado um registro já feito.
-- **Não mexido:** Desenhar seção e Análise sobre desenho também não ligam o Ctrl+S nem gravam sozinhas (visto no código, não
-  testado). O mecanismo falso é o defeito 22, corrigido na 11.60.
+- **Não mexido aqui:** Desenhar seção e Análise sobre desenho, corrigidas na 11.61. O mecanismo falso é o defeito 22, corrigido na 11.60.
 - **Para quem testa:** servidor do Vite aberto há muito tempo, com arquivos trocados por baixo, pode servir duas cópias do mesmo
   módulo (`contexto.tsx` e `contexto.tsx?t=…`), e o vínculo com variáveis parece quebrado. Reinicie o servidor antes de
   procurar o defeito.
@@ -2480,3 +2479,21 @@ Fora do pedido: sismo (NBR 15421) e as melhorias da 1.0.
 - **No ar** em 28/12/2026: VPS no commit `757f606`, release `r1798474554873`, com as seções 11.57 a 11.60 (a versão anterior era
   `18c6c64`, de 25/12). A mesa resolvida no próprio servidor, em 819, 936, 1052, 1060 e 1070 mm, dá as mesmas reações; 2 projetos e
   13 documentos no banco; sem erro no registro do serviço. O `main` recebeu o mesmo código no mesmo dia.
+
+### 11.61. Gravação em Desenhar seção e Análise sobre desenho; apoio distribuído rígido (28/12/2026)
+
+- **Pedido:** corrigir a gravação nas duas telas e dar ao apoio distribuído a opção de ser rígido, e não só mola.
+- **Gravação comum às três telas** (`services/rascunho.ts` e `components/Gravacao.tsx`): o que era só de Estruturas virou uma peça
+  só. Desenhar seção e Análise sobre desenho agora gravam sozinhas, com Ctrl+S, pelo disquete e pelo menu, ao sair da tela, e
+  perguntam quando outra janela gravou antes. Só abrir o documento não grava nem cria versão. Tela nova com rascunho: descrever
+  o documento num `TipoDeRascunho` e usar `useGravacao` e `AvisoDaGravacao`.
+- **Salvar e voltar:** a versão do vínculo e o desenho que vai para o catálogo são os da mesma gravação. Levar os números do
+  Montador para a análise grava antes o que faltava nela, em vez de recusar.
+- **Apoio rígido** (`rigido` e `desliza` em `ApoioDistribuido`; documentos antigos continuam elásticos): o trecho não se desloca
+  nem gira, por multiplicadores em todos os nós de cálculo dele, e não por um k enorme. Nó já preso por outro apoio não é preso de
+  novo. A carga distribuída sobre o trecho volta ali mesmo, por metro; o resto entra em pontos (`concentradas`): nas bordas e sob
+  as cargas de dentro. Entra na flambagem, na 2ª ordem, nas combinações, na consulta da seção, no memorial e nos desenhos.
+- **Limites, ditos na tela e no memorial:** segura nos dois sentidos (não descola) e não dá pressão de contato, porque a reação do
+  modelo se concentra na borda.
+- **Validação:** 21 testes novos do motor por contas à mão (balanço, biengastada, coluna de Euler, 2ª ordem) e 1 do memorial;
+  6 de tela da gravação e 1 do apoio rígido. Fotos em 1920×1080 e 2560×1440 (escuro, português).

@@ -5111,6 +5111,8 @@ export interface components {
          * @description Apoio contínuo num trecho da peça (base elástica de Winkler): em cada mm do trecho, uma mola
          *     perpendicular à peça e outra ao longo dela. A reação sai distribuída, em N/mm, e é maior onde a peça
          *     mais se desloca. A base segura nos dois sentidos: não descola quando a peça levanta.
+         *
+         *     ``rigido``: em vez das molas, o trecho não sai do lugar nem gira (as rigidezes não contam).
          */
         ApoioDistribuido: {
             /** Id */
@@ -5124,6 +5126,16 @@ export interface components {
             a: number;
             /** B */
             b?: number | null;
+            /**
+             * Rigido
+             * @default false
+             */
+            rigido: boolean;
+            /**
+             * Desliza
+             * @default false
+             */
+            desliza: boolean;
             /**
              * K N Mm2
              * @default 1000
@@ -16672,6 +16684,20 @@ export interface components {
             /** Unidade */
             unidade: string;
         };
+        /**
+         * ReacaoConcentrada
+         * @description O que o apoio distribuído rígido faz sobre a peça num ponto: numa borda do trecho ou sob uma carga.
+         */
+        ReacaoConcentrada: {
+            /** S */
+            s: number;
+            /** F */
+            f: number;
+            /** Ft */
+            ft: number;
+            /** Mz */
+            mz: number;
+        };
         /** ReacaoDaViga */
         ReacaoDaViga: {
             /** Apoio */
@@ -16716,6 +16742,16 @@ export interface components {
             q_min: number;
             /** Pontos */
             pontos: components["schemas"]["PontoDaReacao"][];
+            /**
+             * Rigido
+             * @default false
+             */
+            rigido: boolean;
+            /**
+             * Concentradas
+             * @default []
+             */
+            concentradas: components["schemas"]["ReacaoConcentrada"][];
         };
         /** ReacaoDoApoio */
         ReacaoDoApoio: {

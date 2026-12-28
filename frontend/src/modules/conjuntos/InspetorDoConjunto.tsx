@@ -205,6 +205,7 @@ export function InspetorDoConjunto({ portico, selecao, aoMudar, selecionar, aoDe
 function InspetorDaBase({ portico, base, aoMudar, apagar }: {
   portico: Portico; base: ApoioDistribuido; aoMudar: (p: Portico) => void; apagar: React.ReactNode
 }) {
+  const { t } = useTranslation()
   const mudar = (parcial: Partial<ApoioDistribuido>) => aoMudar(trocar<ApoioDistribuido>(portico, "apoios_distribuidos", base.id, parcial))
   const peca = (portico.pecas ?? []).find((x) => x.id === base.peca)
   const l = peca ? comprimento(portico, peca) : 0
@@ -216,20 +217,40 @@ function InspetorDaBase({ portico, base, aoMudar, apagar }: {
       <Numero rotulo="Termina a" valor={base.b ?? null} unidade="mm" vazio placeholder={`fim (${fmt(l)})`} testId="base-ate"
         chave={chaveDoCampo(base.id, "base_b")} nomeNoVinculo={`${nome}: fim`} aoMudar={(v) => mudar({ b: v === null ? null : Math.max(0, v) })} />
       <p className="mb-1.5 text-[11px] text-muted">Medidos do início da peça. "Termina a" vazio = até o fim dela.</p>
-      <Numero rotulo="Rigidez k (perpendicular)" valor={base.k_N_mm2} unidade="N/mm²" testId="base-k" chave={chaveDoCampo(base.id, "base_k")}
-        nomeNoVinculo={`${nome}: rigidez`} aoMudar={(v) => mudar(comRigidez(base, Math.max(0, v ?? 0)))} />
-      <Numero rotulo="Rigidez kt (ao longo)" valor={base.kt_N_mm2} unidade="N/mm²" testId="base-kt" chave={chaveDoCampo(base.id, "base_kt")}
-        nomeNoVinculo={`${nome}: rigidez ao longo`} aoMudar={(v) => mudar({ kt_N_mm2: Math.max(0, v ?? 0) })} />
-      <Numero rotulo="Largura de contato" valor={base.largura_mm ?? null} unidade="mm" vazio placeholder="para a pressão" testId="base-largura"
-        chave={chaveDoCampo(base.id, "base_largura")} nomeNoVinculo={`${nome}: largura`} aoMudar={(v) => mudar({ largura_mm: v && v > 0 ? v : null })} />
-      <p className="mb-1.5 text-[11px] text-muted">
-        k: a força (N) que cada milímetro da peça recebe quando ela afunda 1 mm (N/mm por mm = N/mm²). kt = 0: a peça desliza livre sobre a base.
-      </p>
-      <RigidezDoCalco key={base.id} largura={base.largura_mm ?? null} aoUsar={(k) => mudar(comRigidez(base, k))} />
-      <p className="mt-1.5 text-[11px] text-muted" data-testid="nota-da-base">
-        A base segura a peça nos dois sentidos (não descola). Se a peça só encosta e a reação trocar de sentido, a estrutura avisa. As reações
-        e os esforços dependem de k: confira com ele maior e menor.
-      </p>
+      <label className="mb-1.5 grid grid-cols-[1fr_140px] items-center gap-1.5 text-[12px]">
+        <span className="text-muted">{t("structure.base.type")}</span>
+        <select className={CAMPO} value={base.rigido ? "rigido" : "elastico"} data-testid="base-tipo"
+          onChange={(e) => mudar({ rigido: e.target.value === "rigido" })}>
+          <option value="elastico">{t("structure.base.elastic")}</option>
+          <option value="rigido">{t("structure.base.rigid")}</option>
+        </select>
+      </label>
+      {base.rigido ? <>
+        <label className="mb-1.5 grid grid-cols-[1fr_140px] items-center gap-1.5 text-[12px]">
+          <span className="text-muted">{t("structure.base.along")}</span>
+          <select className={CAMPO} value={base.desliza ? "desliza" : "preso"} data-testid="base-ao-longo"
+            onChange={(e) => mudar({ desliza: e.target.value === "desliza" })}>
+            <option value="preso">{t("structure.base.held")}</option>
+            <option value="desliza">{t("structure.base.slides")}</option>
+          </select>
+        </label>
+        <p className="text-[11px] text-muted" data-testid="nota-da-base">{t("structure.base.rigidHelp")}</p>
+      </> : <>
+        <Numero rotulo="Rigidez k (perpendicular)" valor={base.k_N_mm2} unidade="N/mm²" testId="base-k" chave={chaveDoCampo(base.id, "base_k")}
+          nomeNoVinculo={`${nome}: rigidez`} aoMudar={(v) => mudar(comRigidez(base, Math.max(0, v ?? 0)))} />
+        <Numero rotulo="Rigidez kt (ao longo)" valor={base.kt_N_mm2} unidade="N/mm²" testId="base-kt" chave={chaveDoCampo(base.id, "base_kt")}
+          nomeNoVinculo={`${nome}: rigidez ao longo`} aoMudar={(v) => mudar({ kt_N_mm2: Math.max(0, v ?? 0) })} />
+        <Numero rotulo="Largura de contato" valor={base.largura_mm ?? null} unidade="mm" vazio placeholder="para a pressão" testId="base-largura"
+          chave={chaveDoCampo(base.id, "base_largura")} nomeNoVinculo={`${nome}: largura`} aoMudar={(v) => mudar({ largura_mm: v && v > 0 ? v : null })} />
+        <p className="mb-1.5 text-[11px] text-muted">
+          k: a força (N) que cada milímetro da peça recebe quando ela afunda 1 mm (N/mm por mm = N/mm²). kt = 0: a peça desliza livre sobre a base.
+        </p>
+        <RigidezDoCalco key={base.id} largura={base.largura_mm ?? null} aoUsar={(k) => mudar(comRigidez(base, k))} />
+        <p className="mt-1.5 text-[11px] text-muted" data-testid="nota-da-base">
+          A base segura a peça nos dois sentidos (não descola). Se a peça só encosta e a reação trocar de sentido, a estrutura avisa. As reações
+          e os esforços dependem de k: confira com ele maior e menor.
+        </p>
+      </>}
       {apagar}
     </Secao>
   )

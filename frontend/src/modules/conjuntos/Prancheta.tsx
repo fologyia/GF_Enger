@@ -1417,6 +1417,15 @@ export function Prancheta(props: Props) {
           <span className="text-muted">{valor.rotulo}</span>
           <CampoDoValor inicial={valor.inicial} aoGravar={(t) => void gravarValor(t)} aoDesistir={() => definirValor(null)} />
           <span className="text-muted">{valor.unidade}</span>
+          {(portico.apoios_distribuidos ?? []).some((x) => x.id === valor.id) && (
+            // No pointerdown: o clique tiraria o foco do campo, que gravaria a rigidez e fecharia a caixa antes.
+            <button type="button" className="rounded border border-line px-1.5 py-0.5 hover:bg-surface" title={traduzir("structure.base.rigidHint")}
+              onPointerDown={(e) => {
+                e.preventDefault()
+                definirValor(null)
+                aoMudar(trocar<ApoioDistribuido>(portico, "apoios_distribuidos", valor.id, { rigido: true }))
+              }} data-testid="base-rigida">{traduzir("structure.base.rigid")}</button>
+          )}
         </form>
       )}
       <button type="button" className="absolute right-2 bottom-1 rounded border border-line bg-panel px-2 text-[12px] hover:bg-surface"
@@ -1600,7 +1609,7 @@ function geometriaDaBase(p: Portico, ad: ApoioDistribuido, tela: (x: number, y: 
   return { a, b, comp: Math.hypot(b.x - a.x, b.y - a.y), u: { x: wa.c, y: -wa.sn }, lado: ladoDaBase(wa.c, wa.sn) }
 }
 
-/** O apoio distribuído: molas lado a lado ao longo do trecho, sobre o chão hachurado. */
+/** O apoio distribuído: molas lado a lado ao longo do trecho, sobre o chão hachurado; no rígido, o chão encosta na peça. */
 function BaseDistribuida({ apoio, portico, tela, sel, aoPegar }: {
   apoio: ApoioDistribuido; portico: Portico; tela: (x: number, y: number) => { x: number; y: number }; sel: boolean; aoPegar: (e: PE) => void
 }) {
@@ -1611,11 +1620,11 @@ function BaseDistribuida({ apoio, portico, tela, sel, aoPegar }: {
   const linha = (s0: number, f0: number, s1: number, f1: number) => `M${em(s0, f0)} L${em(s1, f1)}`
   const molas = Math.max(1, Math.min(60, Math.round(comp / 22)))
   const riscos = Math.max(1, Math.min(160, Math.round(comp / 8)))
-  const H = ALTURA_DA_BASE
+  const H = apoio.rigido ? 4 : ALTURA_DA_BASE
   return (
     <g onPointerDown={aoPegar} className="cursor-pointer" data-testid={`apoio-distribuido-${apoio.id}`}
       stroke={sel ? COR.sel : "var(--color-muted)"} fill="none" strokeLinejoin="round">
-      {Array.from({ length: molas + 1 }, (_, i) => (comp * i) / molas).map((s, i) => (
+      {!apoio.rigido && Array.from({ length: molas + 1 }, (_, i) => (comp * i) / molas).map((s, i) => (
         <path key={`m${i}`} strokeWidth={1.2} d={`M${em(s, 3)} L${em(s - 3.5, 6)} L${em(s + 3.5, 9)} L${em(s - 3.5, 12)} L${em(s + 3.5, 15)} L${em(s, H)}`} />
       ))}
       <path strokeWidth={2} d={linha(-5, H, comp + 5, H)} />
@@ -1635,7 +1644,7 @@ function ReacaoDaBase({ reacao, portico, tela, maior }: {
   const pontos = reacao.pontos
   if (!peca || pontos.length < 2) return null
   const pico = Math.max(Math.abs(reacao.q_max), Math.abs(reacao.q_min))
-  const fundo = ALTURA_DA_BASE + 9
+  const fundo = (reacao.rigido ? 4 : ALTURA_DA_BASE) + 9
   const { c, sn } = pontoNaPeca(portico, peca, 0)
   const lado = ladoDaBase(c, sn)
   // q positivo empurra para a esquerda da peça: na tela, (−sen, −cos).
@@ -1647,13 +1656,22 @@ function ReacaoDaBase({ reacao, portico, tela, maior }: {
   const altura = (q: number) => ALTURA_DA_REACAO * (Math.abs(q) / maior)
   const de = lugar(reacao.a, 0), ate = lugar(reacao.b, 0)
   const setas = Math.max(2, Math.min(24, Math.round(Math.hypot(ate.x - de.x, ate.y - de.y) / 28)))
-  const escolhidos = Array.from({ length: setas + 1 }, (_, i) => pontos[Math.round((i * (pontos.length - 1)) / setas)]!)
+  // No rígido os pontos vêm só da malha das cargas: as setas saem a passos iguais, entre um ponto e outro.
+  const escolhidos = Array.from({ length: setas + 1 }, (_, i) => {
+    if (!reacao.rigido) return pontos[Math.round((i * (pontos.length - 1)) / setas)]!
+    const s = reacao.a + ((reacao.b - reacao.a) * i) / setas
+    const k = Math.max(1, pontos.findIndex((p, j) => j > 0 && p.s >= s && p.s > pontos[j - 1]!.s))
+    const p0 = pontos[k - 1]!, p1 = pontos[k]!
+    return { s, q: p0.q + ((p1.q - p0.q) * (s - p0.s)) / (p1.s - p0.s || 1), qt: 0 }
+  })
+  const emPontos = reacao.concentradas ?? []
+  const maiorForca = Math.max(1e-9, ...emPontos.map((r) => Math.hypot(r.f, r.ft)))
   const contorno = pontos.map((q) => { const t = lugar(q.s, fundo + altura(q.q)); return `${t.x},${t.y}` })
   const texto = lugar((reacao.a + reacao.b) / 2, fundo + altura(pico) + 6)
   const deLado = Math.abs(lado.x) > 0.7
   return (
     <g pointerEvents="none" data-testid={`reacao-distribuida-${reacao.apoio}`}>
-      <polyline points={contorno.join(" ")} fill="none" stroke={COR.reacao} strokeWidth={1.4} />
+      {(!reacao.rigido || pico > 1e-6) && <polyline points={contorno.join(" ")} fill="none" stroke={COR.reacao} strokeWidth={1.4} />}
       {escolhidos.map((q) => {
         const h = altura(q.q)
         if (h < 9) return null  // pequena para uma seta: fica só a linha
@@ -1664,8 +1682,30 @@ function ReacaoDaBase({ reacao, portico, tela, maior }: {
       })}
       <text x={texto.x} y={texto.y + (deLado ? 4 : 9)} fontSize={12 * tx} fontWeight={600} textAnchor={deLado ? (lado.x > 0 ? "start" : "end") : "middle"}
         fill={COR.reacao} {...HALO}>
-        {kN(Math.hypot(reacao.rx, reacao.ry))} kN · até {fmt(pico)} kN/m
+        {reacao.rigido ? (pico > 1e-6 ? `${fmt(pico)} kN/m` : "") : `${kN(Math.hypot(reacao.rx, reacao.ry))} kN · até ${fmt(pico)} kN/m`}
       </text>
+      {/* No rígido, a reação entra em pontos: a força (seta) e o momento em cada um. */}
+      {emPontos.map((r, i) => {
+        const forca = Math.hypot(r.f, r.ft)
+        // Na tela: ao longo da peça é (c, −sen) e para a esquerda dela é (−sen, −c).
+        const dx = forca ? (r.ft * c - r.f * sn) / forca : 0, dy = forca ? (-r.ft * sn - r.f * c) / forca : 0
+        const comp = 14 + (ALTURA_DA_REACAO - 14) * (forca / maiorForca)
+        const paraFora = Math.max(0, dx * lado.x + dy * lado.y)  // a que puxa a peça sai da base: a ponta fica longe
+        const ponta = lugar(r.s, fundo + comp * paraFora)
+        const linhas = [forca > 1e-3 && `${kN(forca)} kN`, Math.abs(r.mz) > 1 && `M ${kNm(r.mz)} kN·m`].filter((x): x is string => !!x)
+        // Os textos ficam para fora do trecho nas duas bordas, sem um cobrir o outro.
+        const antes = i === 0 && emPontos.length > 1 ? c >= 0 : i > 0 && c < 0
+        const canto = lugar(r.s, fundo + ALTURA_DA_REACAO + 6)
+        return (
+          <g key={r.s} data-testid={`reacao-em-ponto-${reacao.apoio}-${i}`}>
+            {forca > 1e-3 && <Seta x={ponta.x} y={ponta.y} dx={dx} dy={dy} comp={comp} cor={COR.reacao} chegando />}
+            {linhas.map((l, j) => (
+              <text key={l} x={deLado ? canto.x : canto.x + (antes ? -8 : 8)} y={deLado ? canto.y + 14 * j * tx : canto.y - 14 + 14 * j * tx}
+                textAnchor={deLado ? (lado.x > 0 ? "start" : "end") : antes ? "end" : "start"} fontSize={12 * tx} fontWeight={600} fill={COR.reacao} {...HALO}>{l}</text>
+            ))}
+          </g>
+        )
+      })}
     </g>
   )
 }
@@ -1770,7 +1810,7 @@ function Previa({ pendente, cursor, bruto, portico, tela, direcao, trecho }: {
   }
   if (pendente.tipo === "distribuida" || pendente.tipo === "apoio-distribuido") {
     if (trecho && pendente.tipo === "apoio-distribuido") {
-      const apoio: ApoioDistribuido = { id: "previa", peca: trecho.peca.id, a: trecho.a, b: trecho.b, k_N_mm2: K_DA_BASE, kt_N_mm2: K_DA_BASE }
+      const apoio: ApoioDistribuido = { id: "previa", peca: trecho.peca.id, a: trecho.a, b: trecho.b, rigido: false, desliza: false, k_N_mm2: K_DA_BASE, kt_N_mm2: K_DA_BASE }
       return <g pointerEvents="none" opacity={0.6}><BaseDistribuida apoio={apoio} portico={portico} tela={tela} sel aoPegar={() => {}} /></g>
     }
     if (trecho) {

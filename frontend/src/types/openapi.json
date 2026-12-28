@@ -19549,6 +19549,16 @@
             ],
             "title": "B"
           },
+          "rigido": {
+            "type": "boolean",
+            "title": "Rigido",
+            "default": false
+          },
+          "desliza": {
+            "type": "boolean",
+            "title": "Desliza",
+            "default": false
+          },
           "k_N_mm2": {
             "type": "number",
             "minimum": 0.0,
@@ -19580,7 +19590,7 @@
           "peca"
         ],
         "title": "ApoioDistribuido",
-        "description": "Apoio contínuo num trecho da peça (base elástica de Winkler): em cada mm do trecho, uma mola\nperpendicular à peça e outra ao longo dela. A reação sai distribuída, em N/mm, e é maior onde a peça\nmais se desloca. A base segura nos dois sentidos: não descola quando a peça levanta."
+        "description": "Apoio contínuo num trecho da peça (base elástica de Winkler): em cada mm do trecho, uma mola\nperpendicular à peça e outra ao longo dela. A reação sai distribuída, em N/mm, e é maior onde a peça\nmais se desloca. A base segura nos dois sentidos: não descola quando a peça levanta.\n\n``rigido``: em vez das molas, o trecho não sai do lugar nem gira (as rigidezes não contam)."
       },
       "ApoioDoEstudo": {
         "properties": {
@@ -46515,6 +46525,35 @@
         "title": "Reacao",
         "description": "Um componente de reação numa interface, num caso, na base (N ou N·mm).\n\nSinal: é o esforço que o lado ``b`` (ou o solo) faz sobre o lado ``a``, nos eixos do\nreferencial da interface. ``coeficientes``: a parte que multiplica cada parâmetro variável\n(λ); o ``valor`` existe quando todos os parâmetros têm número."
       },
+      "ReacaoConcentrada": {
+        "properties": {
+          "s": {
+            "type": "number",
+            "title": "S"
+          },
+          "f": {
+            "type": "number",
+            "title": "F"
+          },
+          "ft": {
+            "type": "number",
+            "title": "Ft"
+          },
+          "mz": {
+            "type": "number",
+            "title": "Mz"
+          }
+        },
+        "type": "object",
+        "required": [
+          "s",
+          "f",
+          "ft",
+          "mz"
+        ],
+        "title": "ReacaoConcentrada",
+        "description": "O que o apoio distribuído rígido faz sobre a peça num ponto: numa borda do trecho ou sob uma carga."
+      },
       "ReacaoDaViga": {
         "properties": {
           "apoio": {
@@ -46613,6 +46652,19 @@
             },
             "type": "array",
             "title": "Pontos"
+          },
+          "rigido": {
+            "type": "boolean",
+            "title": "Rigido",
+            "default": false
+          },
+          "concentradas": {
+            "items": {
+              "$ref": "#/components/schemas/ReacaoConcentrada"
+            },
+            "type": "array",
+            "title": "Concentradas",
+            "default": []
           }
         },
         "type": "object",

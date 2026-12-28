@@ -12,15 +12,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { FileText, Network, PanelRightClose, PanelRightOpen, Plus, Save, Trash2, Undo2, Upload } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 
+import { AvisoDaGravacao, useGravacao } from "@/components/Gravacao"
 import { useLarguraDoPainel } from "@/components/LarguraDoPainel"
 import { Botao, BotaoIcone, cx, Secao, Vazio } from "@/components/ui"
 import { SemDocumento } from "@/modules/plataforma/SemDocumento"
 import { RegistrarNoProjeto } from "@/modules/documentacao/RegistrarNoProjeto"
 import {
-  baixarMemorialDoConjunto, conferirConjunto, criarDocumento, ErroDaApi, exemplosDeConjunto, mensagemDoErro,
+  baixarMemorialDoConjunto, conferirConjunto, criarDocumento, exemplosDeConjunto,
   resolverConjunto, resolverPortico, unidadesDoConjunto,
 } from "@/services/api"
-import { useComandos } from "@/stores/comandos"
 import { useMensagens } from "@/stores/mensagens"
 import { MODOS_DO_CONJUNTO, useEstacao, type ModoDoConjunto } from "@/stores/workspace"
 
@@ -37,7 +37,7 @@ import {
   adicionarCaso, cargasDoCaso, casosDo, porticoVazio, removerCaso, renomearCaso,
   type Peca, type Portico, type ResultadoDoPortico,
 } from "./lib/portico"
-import { chaveDoRascunho, consultaDoRascunho, ficarComEsta, gravarEstrutura, type Rascunho } from "./lib/rascunho"
+import { chaveDoRascunho, consultaDoRascunho, ESTRUTURA, type Rascunho } from "./lib/rascunho"
 import { ajustarParametros } from "./lib/parametrico"
 import { campoDaChave, gravarNaChave } from "./lib/variaveis"
 import type { VinculoDeVariavel } from "@/lib/variaveis"
@@ -52,8 +52,6 @@ const ENVOLTORIA = "__envoltoria"
 /** Um número sem unidade na variável criada na hora fica nesta: o desenho trabalha em mm. */
 const UNIDADES_DA_VARIAVEL = ["mm", "kN", "kN·m", "kN/m", "N/mm", "MPa", "°", ""] as const
 
-/** Quanto se espera, depois da última mudança, para gravar sozinho; e para tentar de novo quando não deu. */
-const ESPERA_DO_AUTOSALVAMENTO = 2500, ESPERA_DEPOIS_DA_FALHA = 8000
 const SEM_VINCULOS: Record<string, VinculoDeVariavel> = {}
 const CAMPO = "h-6 w-full min-w-0 rounded border border-line bg-surface px-1 text-[12px]"
 const SUBABAS = ["1. Peças", "2. Ligações", "3. Cargas e casos", "4. Parâmetros", "5. Verificações"] as const
@@ -182,57 +180,7 @@ function DocumentoDeConjunto({ documento, projetoId, importarEsqueleto }: {
     consultas.setQueryData<Rascunho>(chave, (atual) => atual && { ...atual, conjunto: novo, alterado: true })
   }
 
-  /** ``pedido``: o botão ou o Ctrl+S, que respondem na tela. A gravação automática só fala quando começa a falhar. */
-  const salvar = useCallback(async (pedido: boolean) => {
-    const gravacao = () => consultas.getQueryData<Rascunho>(chave)?.gravacao
-    const jaFalhava = gravacao() === "falhou"
-    try {
-      await gravarEstrutura(consultas, documento)
-      if (pedido) avisar("ok", t("structure.savedProject"))
-    } catch (erro) {
-      if (pedido || (!jaFalhava && gravacao() === "falhou")) avisar("erro", mensagemDoErro(erro))
-    }
-  }, [consultas, chave, documento, avisar, t])
-
-  const registrar = useComandos((s) => s.registrar)
-  useEffect(() => registrar({
-    salvar: () => {
-      // O campo que está sendo digitado só vale ao sair dele: sai, grava e volta.
-      const campo = document.activeElement
-      if (campo instanceof HTMLElement && campo.matches("input, textarea")) { campo.blur(); campo.focus() }
-      void salvar(true)
-    },
-  }), [registrar, salvar])
-
-  // Salvamento automático, como no Montador. No conflito para, até o usuário escolher.
-  const { alterado = false, gravacao, conjunto, variaveis } = rascunho.data ?? {}
-  const pendente = alterado && gravacao !== "salvando" && gravacao !== "conflito"
-  useEffect(() => {
-    if (!pendente) return
-    const espera = window.setTimeout(() => void salvar(false), gravacao === "falhou" ? ESPERA_DEPOIS_DA_FALHA : ESPERA_DO_AUTOSALVAMENTO)
-    return () => window.clearTimeout(espera)
-  }, [pendente, gravacao, portico, conjunto, variaveis, salvar])
-
-  // Ao trocar de tela ou esconder a janela, o que falta vai já; ao recarregar ou fechar, o navegador pergunta antes.
-  useEffect(() => {
-    const falta = () => consultas.getQueryData<Rascunho>(chave)?.alterado ?? false
-    const gravarJa = () => {
-      if (!falta() || consultas.getQueryData<Rascunho>(chave)?.gravacao === "conflito") return
-      gravarEstrutura(consultas, documento).catch((erro: unknown) => {
-        // 404: a tela saiu porque o documento foi excluído.
-        if (!(erro instanceof ErroDaApi && erro.status === 404)) avisar("erro", mensagemDoErro(erro))
-      })
-    }
-    const esconder = () => { if (document.visibilityState === "hidden") gravarJa() }
-    const segurar = (e: BeforeUnloadEvent) => { if (falta()) { gravarJa(); e.preventDefault() } }
-    document.addEventListener("visibilitychange", esconder)
-    window.addEventListener("beforeunload", segurar)
-    return () => {
-      document.removeEventListener("visibilitychange", esconder)
-      window.removeEventListener("beforeunload", segurar)
-      gravarJa()
-    }
-  }, [consultas, chave, documento, avisar])
+  const salvar = useGravacao(ESTRUTURA, documento, rascunho.data, t("structure.savedProject"))
 
   // O memorial é do que está na tela; sem salvar, sai como "versão não gravada".
   const memorial = useMutation({
@@ -366,20 +314,13 @@ function DocumentoDeConjunto({ documento, projetoId, importarEsqueleto }: {
             motivo={rascunho.data.alterado ? t("structure.saveBeforeRecord")
               : !res?.casos.length && !rascunho.data.conjunto.instancias.length
                 ? t("structure.solveBeforeRecord") : undefined} />
-          <Botao onClick={() => void salvar(true)} title={`${t("shell.save")} (Ctrl+S)`} data-testid="salvar-conjunto">
-            <Save size={14} /> {alterado ? t("structure.save") : t("structure.saved")}
+          <Botao onClick={salvar} title={`${t("shell.save")} (Ctrl+S)`} data-testid="salvar-conjunto">
+            <Save size={14} /> {rascunho.data.alterado ? t("structure.save") : t("structure.saved")}
           </Botao>
         </div>
       </div>
-      {(gravacao === "conflito" || gravacao === "falhou") && (
-        <div role="alert" data-testid="aviso-da-gravacao" className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-warn/10 px-3 py-1.5 text-[12.5px]">
-          <span className="mr-1">{t(gravacao === "conflito" ? "structure.conflict" : "structure.notSaved")}</span>
-          {gravacao === "conflito" && <>
-            <Botao onClick={() => { selecionar(null); void rascunho.refetch() }}>{t("calc.openTheirs")}</Botao>
-            <Botao onClick={() => void ficarComEsta(consultas, documento).catch((erro: unknown) => avisar("erro", mensagemDoErro(erro)))}>{t("calc.keepMine")}</Botao>
-          </>}
-        </div>
-      )}
+      <AvisoDaGravacao tipo={ESTRUTURA} documento={documento} gravacao={rascunho.data.gravacao} conflito={t("structure.conflict")}
+        naoSalvo={t("structure.notSaved")} abrirADeLa={() => { selecionar(null); void rascunho.refetch() }} />
       {dimensionando && <DimensionarGrupos portico={portico} aplicar={mudarPortico} fechar={() => definirDimensionando(false)} />}
 
       {modo === "Avançado" ? (

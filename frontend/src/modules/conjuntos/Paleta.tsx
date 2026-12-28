@@ -52,7 +52,7 @@ const GRUPOS: { titulo: string; itens: { f: Ferramenta; rotulo: string; tecla: s
     { f: "apoio:rolete", rotulo: "Rolete", tecla: "R", dica: "Trava só a direção perpendicular ao chão." },
     { f: "apoio:deslizante", rotulo: "Deslizante", tecla: "S", dica: "Engaste que corre num trilho: trava o giro e a direção perpendicular ao trilho. Ângulo no painel (90 = desce livre)." },
     { f: "apoio:mola", rotulo: "Mola", tecla: "K", dica: "Segura com rigidez (N/mm)." },
-    { f: "apoio-distribuido", rotulo: "Apoio distribuído", tecla: "B", dica: "A peça apoiada ao longo de um trecho (base, calço, solo). 1º clique: o início na peça; 2º: o fim na mesma peça (dois cliques no mesmo ponto = peça inteira). Depois digite a rigidez da base." },
+    { f: "apoio-distribuido", rotulo: "Apoio distribuído", tecla: "B", dica: "A peça apoiada ao longo de um trecho (base, calço, solo). 1º clique: o início na peça; 2º: o fim na mesma peça (dois cliques no mesmo ponto = peça inteira). Depois digite a rigidez da base ou escolha Rígido." },
   ] },
   { titulo: "Cargas", itens: [
     { f: "forca", rotulo: "Força", tecla: "F", dica: "1º clique: o ponto (nó ou peça). 2º: para onde ela aponta. Depois digite o valor." },

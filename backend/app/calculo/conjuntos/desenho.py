@@ -592,8 +592,13 @@ def _lado_da_base(c: float, sn: float) -> Ponto:
     return (sn, c) if c > 1e-9 or (abs(c) <= 1e-9 and sn > 0) else (-sn, -c)
 
 
-def _desenhar_base(d: ImageDraw.ImageDraw, a: Ponto, b: Ponto, lado: Ponto, altura: float = 17.0, cor: str = _LINHA) -> None:
-    """O apoio distribuído de ``a`` a ``b`` (pixels sobre a peça): molas lado a lado e o chão delas."""
+def _desenhar_base(
+    d: ImageDraw.ImageDraw, a: Ponto, b: Ponto, lado: Ponto, altura: float = 17.0, cor: str = _LINHA, rigido: bool = False,
+) -> None:
+    """O apoio distribuído de ``a`` a ``b`` (pixels sobre a peça): molas lado a lado e o chão delas. No rígido, o
+    chão encosta na peça."""
+    if rigido:
+        altura = 4.0
     comp = math.hypot(b[0] - a[0], b[1] - a[1])
     if comp < 1:
         return
@@ -603,7 +608,7 @@ def _desenhar_base(d: ImageDraw.ImageDraw, a: Ponto, b: Ponto, lado: Ponto, altu
         return a[0] + u[0] * ao_longo + lado[0] * fundo * E, a[1] + u[1] * ao_longo + lado[1] * fundo * E
 
     quantas = max(2, round(comp / (20 * E)) + 1)
-    for k in range(quantas):
+    for k in range(0 if rigido else quantas):
         x = comp * k / (quantas - 1)
         dentes = [pt(x, 3), *(pt(x + (4 if j % 2 else -4) * E, 5 + (altura - 7) * j / 3) for j in range(4)), pt(x, altura)]
         d.line(dentes, fill=cor, width=E)
@@ -796,8 +801,8 @@ def figura_da_estrutura(portico: p.Portico, resultado: p.ResultadoDoCaso | None 
         _desenhar_apoio(d, onde, ap, (rumo[0], rumo[1]))
         r.reservar(onde[0] - 18 * E, onde[1], onde[0] + 18 * E, onde[1] + 32 * E)
     bases = _bases(portico, nos, v.px)
-    for _, pa, pb, lado in bases:
-        _desenhar_base(d, pa, pb, lado)
+    for ad, pa, pb, lado in bases:
+        _desenhar_base(d, pa, pb, lado, rigido=ad.rigido)
         fundo = (lado[0] * 25 * E, lado[1] * 25 * E)
         cantos = [pa, pb, (pa[0] + fundo[0], pa[1] + fundo[1]), (pb[0] + fundo[0], pb[1] + fundo[1])]
         if min(abs(pb[0] - pa[0]), abs(pb[1] - pa[1])) < 4 * E:  # inclinado, a caixa cobriria a figura
@@ -815,10 +820,15 @@ def figura_da_estrutura(portico: p.Portico, resultado: p.ResultadoDoCaso | None 
         if ap.no in nos:
             _desenhar_reacao(r, v.px(nos[ap.no].x, nos[ap.no].y), ap.id, por_apoio.get(ap.id))
     for ad, pa, pb, lado in bases:
-        nome = f"{ad.id} (k = {n(ad.k_N_mm2)} N/mm²)" if ad.k_N_mm2 else ad.id
+        nome = f"{ad.id} (rígido)" if ad.rigido else f"{ad.id} (k = {n(ad.k_N_mm2)} N/mm²)" if ad.k_N_mm2 else ad.id
         textos = [(nome, _FRACO)]
         if q := distribuidas.get(ad.id):
-            textos.append((f"{ad.id} = {n(math.hypot(q.rx, q.ry) / 1e3)} kN, até {n(max(abs(q.q_max), abs(q.q_min)))} kN/m", _REACAO))
+            forca = math.hypot(q.rx, q.ry)
+            if not q.rigido:
+                fim = f", até {n(max(abs(q.q_max), abs(q.q_min)))} kN/m"
+            else:  # o momento é em relação ao meio do trecho
+                fim = f" e M = {n(q.mz / 1e6)} kN·m no meio do trecho" if abs(q.mz) > 1e-6 * forca * (q.b - q.a) else ""
+            textos.append((f"{ad.id} = {n(forca / 1e3)} kN{fim}", _REACAO))
         for i, (texto, cor) in enumerate(textos):
             w, h = r.caixa(texto, 13)
             longe = abs(lado[0]) * w / 2 + abs(lado[1]) * h / 2 + (32 + 19 * i) * E
@@ -952,8 +962,8 @@ def _painel(
         if ap.no in nos:
             x, y = v.px(nos[ap.no].x, nos[ap.no].y)
             d.polygon([(x, y + 2 * E), (x - 6 * E, y + 12 * E), (x + 6 * E, y + 12 * E)], outline=_LINHA, fill=_FUNDO, width=E)
-    for _, pa, pb, lado in _bases(portico, nos, v.px):
-        _desenhar_base(d, pa, pb, lado, 7.0, _FRACO)
+    for ad, pa, pb, lado in _bases(portico, nos, v.px):
+        _desenhar_base(d, pa, pb, lado, 7.0, _FRACO, ad.rigido)
         if min(abs(pb[0] - pa[0]), abs(pb[1] - pa[1])) < 4 * E:
             fx, fy = lado[0] * 14 * E, lado[1] * 14 * E
             r.reservar(min(pa[0], pa[0] + fx, pb[0]), min(pa[1], pa[1] + fy, pb[1]), max(pa[0], pa[0] + fx, pb[0]), max(pa[1], pa[1] + fy, pb[1]))

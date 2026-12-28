@@ -47,7 +47,7 @@ test("importa o desenho, analisa uma marca e reabre o documento do projeto", asy
   const download = page.waitForEvent("download")
   await page.getByRole("button", { name: "Word", exact: true }).click()
   expect((await download).suggestedFilename()).toBe("analise-sobre-desenho.docx")
-  await page.getByRole("button", { name: "Salvar análise" }).click()
+  await page.getByTestId("salvar-analise").click()
   await expect(page.getByText("Análise salva no projeto.")).toBeVisible()
   await page.reload()
   await expect(page.getByText("linha.png", { exact: true })).toBeVisible()
@@ -78,7 +78,7 @@ test("abre a marca no Montador numa montagem nova com os mesmos números", async
   await page.getByTestId("o-que-e-isto").getByRole("button", { name: "Fechar" }).click()
   await expect(page.getByTestId("resultado-da-marca")).toHaveText("F_lig ≤ 25,2 kN")
 
-  await page.getByRole("button", { name: "Salvar análise" }).click()
+  await page.getByTestId("salvar-analise").click()
   await expect(page.getByText("Análise salva no projeto.")).toBeVisible()
 
   await page.getByTestId("abrir-no-montador").click()

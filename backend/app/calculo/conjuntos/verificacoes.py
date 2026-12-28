@@ -301,7 +301,7 @@ class SegundaOrdem:
         self.cargas: dict[str, tuple[np.ndarray, np.ndarray]] = {}
         for caso in portico.casos or ["C1"]:
             f = fr._carregar(portico, m, caso, comprimentos)
-            nos_trechos = np.array([(s.pxi, s.pxj, s.pyi, s.pyj) for s in m.segmentos]).reshape(-1, 4)
+            nos_trechos = np.array([s.carga_que_deforma() for s in m.segmentos]).reshape(-1, 4)
             self.cargas[caso] = (f, nos_trechos)
 
     def _engastamento(self, w: np.ndarray) -> np.ndarray:

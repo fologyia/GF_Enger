@@ -277,3 +277,51 @@ test("apoio distribuído: dois cliques na peça, rigidez, reação no desenho e 
   const [baixado] = await Promise.all([page.waitForEvent("download"), page.getByTestId("memorial-do-conjunto").click()])
   expect(baixado.suggestedFilename()).toMatch(/\.docx$/)
 })
+
+test("apoio distribuído rígido: na caixa do valor, no painel, na reação em pontos e em inglês", async ({ page }) => {
+  await novoProjeto(page, "Apoio rígido")
+  await abrirModulo(page, "estruturas")
+  await page.getByTestId("novo-conjunto").click()
+  const caixa = (await page.getByTestId("prancheta-do-conjunto").boundingBox())!
+  const ponto = (fx: number, fy = 0.5) => ({ x: caixa.x + caixa.width * fx, y: caixa.y + caixa.height * fy })
+  const [a, b, c] = [ponto(0.25), ponto(0.7), ponto(0.45)]
+  await page.getByTestId("ferramenta-peca").click()
+  await page.mouse.click(a.x, a.y)
+  await page.mouse.click(b.x, b.y)
+  await page.keyboard.press("Escape")
+  await page.keyboard.press("b")
+  await page.mouse.click(a.x, a.y)
+  await page.mouse.click(c.x, c.y)
+  await page.getByTestId("base-rigida").click()
+  await expect(page.getByTestId("valor-da-carga")).toHaveCount(0)
+  await expect(page.getByTestId("base-tipo")).toHaveValue("rigido")
+  await expect(page.getByTestId("base-k")).toHaveCount(0)
+
+  // Balanço: isostático, e a borda do trecho segura os 10 kN com o momento do engaste.
+  await page.getByTestId("ferramenta-forca").click()
+  await page.mouse.click(b.x, b.y)
+  await page.mouse.click(b.x, b.y + 80)
+  await page.getByTestId("valor-da-carga-campo").press("Enter")
+  await expect(page.getByTestId("estado-do-conjunto")).toContainText("Isostático")
+  await expect(page.getByTestId("reacao-em-ponto-D1-0")).toContainText("10 kN")
+  await expect(page.getByTestId("reacao-em-ponto-D1-0")).toContainText("kN·m")
+
+  // Deslizando, sem outro apoio, a peça corre; de volta ao elástico, a rigidez continua a de antes.
+  await page.getByTestId("ferramenta-selecionar").click()
+  await page.getByTestId("apoio-distribuido-D1").click()
+  await page.getByTestId("base-ao-longo").selectOption("desliza")
+  await expect(page.getByTestId("estado-do-conjunto")).toContainText("Mecanismo")
+  await page.getByTestId("base-ao-longo").selectOption("preso")
+  await page.getByTestId("base-tipo").selectOption("elastico")
+  await expect(page.getByTestId("estado-do-conjunto")).toContainText("Hiperestático")
+  await expect(page.getByTestId("base-k")).toHaveValue("1000")
+  await page.getByTestId("base-tipo").selectOption("rigido")
+
+  await page.getByTestId("modo-Forças").click()
+  const linha = page.getByTestId("tabela-de-reacoes-em-pontos").locator("tbody tr")
+  await expect(linha).toHaveCount(1)
+  await expect(linha).toContainText("10")
+  const memorial = page.waitForEvent("download")
+  await page.getByTestId("memorial-do-conjunto").click()
+  expect((await memorial).suggestedFilename()).toMatch(/\.docx$/)
+})

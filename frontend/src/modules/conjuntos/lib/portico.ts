@@ -162,7 +162,7 @@ export const K_DA_BASE = 1000
 
 export function adicionarApoioDistribuido(p: Portico, peca: string, a: number, b: number | null): [Portico, string] {
   const id = novoId("D", todosOsIds(p))
-  const apoio: ApoioDistribuido = { id, peca, a, b, k_N_mm2: K_DA_BASE, kt_N_mm2: K_DA_BASE, largura_mm: null }
+  const apoio: ApoioDistribuido = { id, peca, a, b, rigido: false, desliza: false, k_N_mm2: K_DA_BASE, kt_N_mm2: K_DA_BASE, largura_mm: null }
   return [{ ...p, apoios_distribuidos: [...(p.apoios_distribuidos ?? []), apoio] }, id]
 }
 

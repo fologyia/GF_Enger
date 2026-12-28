@@ -41,7 +41,7 @@ test("abre Variáveis, Seção, Estruturas, Análise e Montador em inglês", asy
   await expect(page.getByRole("complementary", { name: "Analysis marks" })).toBeVisible()
   const prancheta = page.getByRole("toolbar", { name: "Drawing analysis tools" })
   await expect(prancheta.getByRole("button", { name: "Measure", exact: true })).toBeVisible()
-  await expect(page.getByRole("button", { name: "Save analysis" })).toBeDisabled()
+  await expect(page.getByTestId("salvar-analise")).toHaveText("Saved")
 
   await page.getByRole("button", { name: "New assembly", exact: true }).click()
   await page.getByRole("dialog", { name: "New assembly" }).getByRole("button", { name: /^Mechanical/ }).click()

@@ -3,13 +3,14 @@ import { Download, FilePlus, FolderOpen, PencilRuler, Ruler, Save, Shapes, Trash
 import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 
+import { AvisoDaGravacao, useGravacao } from "@/components/Gravacao"
 import { useLarguraDoPainel } from "@/components/LarguraDoPainel"
 import { Botao, Linha, Secao, Vazio } from "@/components/ui"
 import { SemDocumento } from "@/modules/plataforma/SemDocumento"
 import { CampoDeValor } from "@/modules/formula-studio/CampoDeValor"
 import {
   abrirFundoDeEsboco, avaliarDesenho, baixarRelatorioDoDesenho, colarFundo, criarDocumento,
-  camadasDoDxfNaAnalise, fontesDaAnalise, gravarDocumento, importarFundo, limiteDoEsboco, marcaNoMontador, obterDocumento,
+  camadasDoDxfNaAnalise, fontesDaAnalise, importarFundo, limiteDoEsboco, marcaNoMontador, obterDocumento,
 } from "@/services/api"
 import { useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
@@ -20,6 +21,7 @@ import { figurasDoWord } from "./figuraNoWord"
 import { DesenhoDaPeca } from "./figuras"
 import { marcasNoFundoNovo } from "./lib/fundo"
 import { comValor } from "./lib/marca"
+import { ANALISE, FORMATO, type Estado, type RascunhoDaAnalise } from "./lib/rascunho"
 import { acharVariante, type Familia, FichaDaPeca, OQueEIsto, PuxarDeEstruturas, type Variante, VinculosDaMarca } from "./PecaDaMarca"
 import { PranchetaDeAnalise } from "./Prancheta"
 import type { DadosDaPrancheta, EventosDaPrancheta } from "./prancheta/analise.js"
@@ -28,11 +30,8 @@ type Marca = components["schemas"]["Marca"]
 type Analisada = components["schemas"]["MarcaAnalisada"]
 type FundoImportado = components["schemas"]["FundoImportado"]
 type Pedido = components["schemas"]["PedidoDeAnalise"]
-type Estado = { fundo: Pedido["fundo"]; escala: number | null; marcas: Marca[] }
-type Rascunho = { versao: number; estado: Estado; alterado: boolean }
 
 const VAZIO: Estado = { fundo: null, escala: null, marcas: [] }
-const FORMATO = "gbenger-studio/analise-desenho/v1"
 /**
  * Correção do defeito 7 (parte 2): quem muda as marcas por fora (fundo novo, seleção pela lista,
  * exclusão) soma 1.000.000 à versão. A prancheta soma 1 a cada edição dela; com ``+ 1`` uma edição
@@ -73,10 +72,10 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
   const { t } = useTranslation()
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
-  const chave = ["rascunho-da-analise", documento]
+  const chave = ANALISE.chave(documento)
   const rascunho = useQuery({
     queryKey: chave, staleTime: Infinity, gcTime: Infinity,
-    queryFn: async (): Promise<Rascunho> => {
+    queryFn: async (): Promise<RascunhoDaAnalise> => {
       const doc = await obterDocumento(documento)
       const salvo = doc.conteudo as { formato?: string; estado?: Partial<Estado> }
       return { versao: doc.versao, estado: salvo.formato === FORMATO ? { ...VAZIO, ...salvo.estado } : VAZIO, alterado: false }
@@ -130,7 +129,7 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
     ? selecionadaCalculada : undefined
 
   function mudar(alterar: (atual: Estado) => Estado) {
-    consultas.setQueryData<Rascunho>(chave, (atual) => {
+    consultas.setQueryData<RascunhoDaAnalise>(chave, (atual) => {
       if (!atual) return atual
       const novo = alterar(atual.estado)
       const igual = novo.fundo === atual.estado.fundo && novo.escala === atual.estado.escala
@@ -139,18 +138,7 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
     })
   }
 
-  const salvar = useMutation({
-    mutationFn: async () => {
-      const atual = consultas.getQueryData<Rascunho>(chave)
-      if (!atual) throw new Error(t("drawing.openingError"))
-      const salvo = await gravarDocumento(documento, atual.versao, { formato: FORMATO, estado: atual.estado })
-      consultas.setQueryData<Rascunho>(chave, (depois) => depois && ({
-        ...depois, versao: salvo.versao, alterado: depois.estado !== atual.estado,
-      }))
-    },
-    onSuccess: () => avisar("ok", t("drawing.saved")),
-    onError: (erro) => avisar("erro", erro.message),
-  })
+  const salvar = useGravacao(ANALISE, documento, rascunho.data, t("drawing.saved"))
 
   function trocarFundo(importado: FundoImportado) {
     mudar((atual) => ({
@@ -313,8 +301,16 @@ function Analise({ documento, criando, aoCriar }: { documento: string; criando: 
           {fontes.data.esbocos.map((e) => <option key={e}>{e}</option>)}
         </select>}
         <Botao disabled={!marcas.length || word.isPending} onClick={() => word.mutate()}><Download size={14} /> Word</Botao>
-        <Botao className="ml-auto" disabled={!rascunho.data.alterado || salvar.isPending} onClick={() => salvar.mutate()}><Save size={14} /> {t("drawing.save")}</Botao>
+        <Botao className="ml-auto" onClick={salvar} title={`${t("shell.save")} (Ctrl+S)`} data-testid="salvar-analise">
+          <Save size={14} /> {rascunho.data.alterado ? t("drawing.save") : t("drawing.upToDate")}
+        </Botao>
       </div>
+      <AvisoDaGravacao tipo={ANALISE} documento={documento} gravacao={rascunho.data.gravacao} conflito={t("drawing.conflict")}
+        naoSalvo={t("drawing.notSaved")} abrirADeLa={() => void rascunho.refetch().then(() => {
+          selecionar(null)
+          definirVersaoDaVista((n) => n + POR_FORA)
+          definirAjuste((n) => n + 1)
+        })} />
       <div className="relative grid min-h-0 flex-1" style={{ gridTemplateColumns: `minmax(0,1fr) ${largura.largura}px` }}>
         <div className="flex min-h-0 min-w-0 flex-col p-2">
           <PranchetaDeAnalise aoEvento={aoEvento} dados={{

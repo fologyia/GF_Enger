@@ -1,4 +1,5 @@
 /** O inspetor do Montador: a resposta, a letra pedida, as unidades e o bloco selecionado. */
+import { ANALISE } from "@/modules/analise-desenho/lib/rascunho"
 import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query"
 import { Crosshair } from "lucide-react"
 import { useCallback } from "react"
@@ -7,6 +8,7 @@ import { Botao, cx, Linha, Secao, Vazio } from "@/components/ui"
 import { avaliarDesenho, criarDocumento, gravarDocumento, obterDocumento, salvarSecaoNoCatalogo } from "@/services/api"
 import { chaveDoCatalogo, useProjeto } from "@/services/consultas"
 import { useFormulas } from "@/stores/formulas"
+import { gravarRascunho } from "@/services/rascunho"
 import { useMensagens } from "@/stores/mensagens"
 import { useEstacao } from "@/stores/workspace"
 import type { Acao, Catalogo, EstadoDaMontagem, OrigemNaAnalise, Resultado } from "@/types/montador"
@@ -246,8 +248,8 @@ function VoltaParaODesenho({ origem, estado }: { origem: OrigemNaAnalise; estado
   const { abas, abrirAba } = useEstacao()
   const voltar = useMutation({
     mutationFn: async () => {
-      const aberta = consultas.getQueryData<{ alterado: boolean }>(["rascunho-da-analise", origem.analise])
-      if (aberta?.alterado) throw new Error("A análise tem alterações não salvas: salve-a antes de trazer os números.")
+      // O que ainda não foi gravado na análise vai antes: os números entram por cima.
+      await gravarRascunho(consultas, ANALISE, origem.analise)
       const fonte = await obterDocumento(origem.analise)
       const conteudo = fonte.conteudo as { estado?: { marcas?: { id: string }[]; fundo?: { tipo?: string } | null } }
       const marcas = conteudo.estado?.marcas ?? []
@@ -263,7 +265,7 @@ function VoltaParaODesenho({ origem, estado }: { origem: OrigemNaAnalise; estado
         valores: Object.fromEntries(Object.entries(estado.valores).filter((par): par is [string, number] => par[1] != null)), alvo: estado.alvo ?? null, adotado: estado.adotado ?? null,
       }) : m)
       await gravarDocumento(origem.analise, fonte.versao, { ...conteudo, estado: { ...conteudo.estado, marcas: novas } })
-      await consultas.resetQueries({ queryKey: ["rascunho-da-analise", origem.analise] })
+      await consultas.resetQueries({ queryKey: ANALISE.chave(origem.analise) })
       void consultas.invalidateQueries({ queryKey: ["projeto"] })
     },
     onSuccess: () => {

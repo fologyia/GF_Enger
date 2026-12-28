@@ -7,49 +7,40 @@ import { useTranslation } from "react-i18next"
  * tabela completa, propriedades exatas e partes). Cada valor diz de qual motor veio: "exato"
  * (contornos, teorema de Green) ou "malha" (elementos finitos), como na tela original.
  */
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { replaceEqualDeep, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Save, Shapes } from "lucide-react"
 import { useMemo, useState } from "react"
 
+import { AvisoDaGravacao, useGravacao } from "@/components/Gravacao"
 import { useLarguraDoPainel } from "@/components/LarguraDoPainel"
 import { Botao, cx, Linha, Secao, Vazio, EntradaDeArquivo } from "@/components/ui"
 import { SemDocumento } from "@/modules/plataforma/SemDocumento"
 import { CampoDeValor } from "@/modules/formula-studio/CampoDeValor"
 import {
   abrirDxfNaSecao, abrirSecaoSalva, avaliarSecao, camadasDoDxf, criarDocumento, esbocoDoModelo,
-  fontesDaSecao, gravarDocumento, obterDocumento, perfilNaSecao, salvarSecaoNoCatalogo,
+  fontesDaSecao, obterDocumento, perfilNaSecao, salvarSecaoNoCatalogo,
   type SecaoAvaliada,
 } from "@/services/api"
 import { noPeloCaminho } from "@/modules/formula-studio/lib/grafo"
 import { chaveDoCatalogo } from "@/services/consultas"
+import { gravarRascunho } from "@/services/rascunho"
 import { useMotivoDoModulo } from "@/services/liberacao"
 import { useFormulas } from "@/stores/formulas"
 import { useMensagens } from "@/stores/mensagens"
 import { MODOS_DA_SECAO, useEstacao } from "@/stores/workspace"
 
+import { FORMATO, SECAO, type Esboco, type RascunhoDaSecao } from "./lib/rascunho"
 import { MemorialDaSecao } from "./MemorialDaSecao"
 import { AnaliseDaSecao } from "./AnaliseDaSecao"
 import { PranchetaDaSecao } from "./PranchetaDaSecao"
 import { TesteDoDesenho } from "./TesteDoDesenho"
 import { levarSecaoAoConjunto } from "@/modules/conjuntos/lib/volta"
 
-const FORMATO = "gbenger-studio/secao/v1"
 /** Somado à versão quando o desenho é trocado por fora: o editor só aceita versão mais nova. */
 const POR_FORA = 1_000_000
 const MODOS = MODOS_DA_SECAO
-type Esboco = Record<string, unknown>
-
 /** Esboço em branco (igual a ``esboco_vazio`` do backend): a prancheta abre pronta para desenhar. */
 const esbocoEmBranco = (): Esboco => ({ versao: 1, pontos: { O: [0, 0] }, curvas: [], restricoes: [], cotas: [], variaveis: [] })
-type Rascunho = {
-  versao: number
-  esboco: Esboco | null
-  modelo: string | null
-  configuracoes: unknown[]
-  /** O nome com que a seção foi gravada no catálogo: liga os blocos do Montador a este documento. */
-  catalogo: string | null
-  alterado: boolean
-}
 const CAMPO = "h-7 w-full rounded border border-line bg-surface px-1.5 text-[12px]"
 
 export function CentroDaSecao() {
@@ -93,7 +84,7 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
   const { t } = useTranslation()
   const consultas = useQueryClient()
   const avisar = useMensagens((s) => s.avisar)
-  const chave = useMemo(() => ["rascunho-da-secao", documento], [documento])
+  const chave = useMemo(() => SECAO.chave(documento), [documento])
   const modo = useEstacao((s) => s.vistas[documento]?.modoDaSecao) ?? "Geometria"
   const trocarModo = useEstacao((s) => s.definirModoDaSecao)
   const definirModo = (m: (typeof MODOS)[number]) => trocarModo(documento, m)
@@ -104,7 +95,7 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
     queryKey: chave,
     staleTime: Infinity,
     gcTime: Infinity,
-    queryFn: async (): Promise<Rascunho> => {
+    queryFn: async (): Promise<RascunhoDaSecao> => {
       const doc = await obterDocumento(documento)
       const salvo = doc.conteudo as {
         formato?: string
@@ -136,11 +127,16 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
   const [medidas, definirMedidas] = useState<Record<string, number>>({})
   const modelo = fontes.data?.modelos.find((m) => m.id === (modeloEscolhido || rascunho.data?.modelo))
 
-  function mudar(parcial: Partial<Rascunho>) {
-    consultas.setQueryData<Rascunho>(chave, (atual) => atual && { ...atual, ...parcial, alterado: true })
+  function mudar(parcial: Partial<RascunhoDaSecao>) {
+    consultas.setQueryData<RascunhoDaSecao>(chave, (atual) => {
+      if (!atual) return atual
+      // O editor também avisa do que não mudou nada (abrir, clicar): isso não é mudança a gravar.
+      const igual = (Object.keys(parcial) as (keyof typeof parcial)[]).every((k) => replaceEqualDeep(atual[k], parcial[k]) === atual[k])
+      return igual ? atual : { ...atual, ...parcial, alterado: true }
+    })
   }
 
-  function trocarPorFora(novo: Esboco, extra: Partial<Rascunho> = {}, aviso = "") {
+  function trocarPorFora(novo: Esboco, extra: Partial<RascunhoDaSecao> = {}, aviso = "") {
     mudar({ esboco: novo, modelo: null, configuracoes: [], ...extra })
     definirVersao((v) => v + POR_FORA)
     definirAjuste((n) => n + 1)
@@ -176,7 +172,8 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
     mutationFn: async (nome: string) => {
       const r = await salvarSecaoNoCatalogo(nome, esboco!, rascunho.data?.configuracoes ?? [])
       mudar({ catalogo: nome })
-      await salvar.mutateAsync()
+      await gravarRascunho(consultas, SECAO, documento)
+      avisar("ok", t("sketch.savedProject"))
       return r
     },
     onSuccess: (r) => {
@@ -200,11 +197,15 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
     mutationFn: async (nome: string) => {
       if (motivoDaVolta) throw new Error(motivoDaVolta)
       // O vínculo guarda a versão do documento de seção: grava a seção no projeto antes.
-      if (consultas.getQueryData<Rascunho>(chave)?.catalogo !== nome) mudar({ catalogo: nome })
-      if (consultas.getQueryData<Rascunho>(chave)?.alterado) await salvar.mutateAsync()
-      return salvarSecaoNoCatalogo(nome, esboco!, rascunho.data?.configuracoes ?? [])
+      mudar({ catalogo: nome })
+      await gravarRascunho(consultas, SECAO, documento)
+      // Vai para o catálogo o mesmo desenho dessa versão, ainda que ele mude enquanto isto corre.
+      const { versao: versaoDaSecao, esboco: gravado, configuracoes } = consultas.getQueryData<RascunhoDaSecao>(chave)!
+      const salva = await salvarSecaoNoCatalogo(nome, gravado!, configuracoes)
+      return { nome: salva.nome, versaoDaSecao }
     },
     onSuccess: async (r, pedido) => {
+      const { versaoDaSecao } = r
       const nome = r.nome ?? pedido
       void consultasGerais.invalidateQueries({ queryKey: ["fontes-da-secao"] })
       if (motivoDoMontador) {
@@ -213,7 +214,6 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
         await consultasGerais.refetchQueries({ queryKey: chaveDoCatalogo })
       }
       if (volta?.origem === "conjunto") {
-        const versaoDaSecao = consultas.getQueryData<Rascunho>(chave)?.versao ?? 0
         const vinculo = versaoDaSecao > 0 ? { documento, versao: versaoDaSecao } : null
         const ok = await levarSecaoAoConjunto(consultasGerais, volta.montagem, volta.no, nome, vinculo)
         avisar(ok ? "ok" : "alerta", ok ? `A seção ${nome} já está na peça do conjunto.` : `A seção ${nome} foi salva, mas a peça não está mais no conjunto.`)
@@ -227,7 +227,6 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
           "escolha-a na lista do bloco Seção desenhada.")
       } else {
         await useFormulas.getState().executar(volta.montagem, [{ acao: "opcao", no: volta.no, chave: "desenho", texto: nome }])
-        const versaoDaSecao = consultas.getQueryData<Rascunho>(chave)?.versao ?? 0
         useFormulas.getState().vincular(volta.montagem, volta.no, { documento, nome, versao: versaoDaSecao })
         avisar("ok", `A seção ${nome}, que você acabou de desenhar, já está no bloco.`)
       }
@@ -246,27 +245,7 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
     onError: (erro) => avisar("erro", erro.message),
   })
 
-  const salvar = useMutation({
-    mutationFn: async () => {
-      const atual = consultas.getQueryData<Rascunho>(chave)
-      if (!atual?.esboco) throw new Error("Desenhe ou abra uma seção antes de salvar.")
-      const gravado = await gravarDocumento(documento, atual.versao, {
-        formato: FORMATO,
-        esboco: atual.esboco,
-        modelo: atual.modelo,
-        configuracoes: atual.configuracoes,
-        catalogo: atual.catalogo,
-      })
-      consultas.setQueryData<Rascunho>(chave, (depois) =>
-        depois && { ...depois, versao: gravado.versao, alterado: depois.esboco !== atual.esboco },
-      )
-    },
-    onSuccess: async () => {
-      await consultas.invalidateQueries({ queryKey: ["projeto", projetoId] })
-      avisar("ok", t("sketch.savedProject"))
-    },
-    onError: (erro) => avisar("erro", erro.message),
-  })
+  const salvar = useGravacao(SECAO, documento, rascunho.data, t("sketch.savedProject"))
 
   if (!rascunho.data) {
     return <Vazio titulo={rascunho.isError ? t("sketch.openError") : t("sketch.opening")}>{rascunho.error?.message}</Vazio>
@@ -295,13 +274,18 @@ function DocumentoDeSecao({ documento, projetoId }: { documento: string; projeto
         </div>
         <Botao
           className="ml-auto"
-          disabled={!rascunho.data.alterado || salvar.isPending}
-          onClick={() => salvar.mutate()}
+          onClick={salvar}
+          title={`${t("shell.save")} (Ctrl+S)`}
           data-testid="salvar-secao"
         >
           <Save size={14} /> {rascunho.data.alterado ? t("sketch.save") : t("sketch.saved")}
         </Botao>
       </div>
+      <AvisoDaGravacao tipo={SECAO} documento={documento} gravacao={rascunho.data.gravacao} conflito={t("sketch.conflict")}
+        naoSalvo={t("sketch.notSaved")} abrirADeLa={() => void rascunho.refetch().then(() => {
+          definirVersao((v) => v + POR_FORA)
+          definirAjuste((n) => n + 1)
+        })} />
       {modo === "Geometria" ? (
         <div className="relative grid min-h-0 flex-1" style={{ gridTemplateColumns: `minmax(0,1fr) ${largura.largura}px` }}>
           <div className="flex min-h-0 min-w-0 flex-col p-2">
