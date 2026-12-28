@@ -2525,4 +2525,5 @@ Fora do pedido: sismo (NBR 15421) e as melhorias da 1.0.
   refeitos), não a bateria inteira. Na primeira rodada do servidor falhou `test_forcas_nocionais_nos_esqueletos[es_v2]`, com os testes de
   tela rodando ao mesmo tempo; a mensagem não foi guardada, ele não usa este motor e passou sozinho e na bateria repetida. Fotos em
   1920×1080 e 2560×1440, em português.
-- **Não publicado:** VPS e `main` seguem com a primeira versão do rígido (11.61).
+- **No ar** em 28/12/2026, com o ok do usuário: VPS no commit `0ee8367`, release `r1798480211809`; `main` com o mesmo código.
+  Conferido no servidor: o caso do usuário dá 3.573 e −4.263 kN/m; 2 projetos e 13 documentos no banco; sem erro no registro.
