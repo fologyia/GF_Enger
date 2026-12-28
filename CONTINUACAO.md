@@ -2497,3 +2497,6 @@ Fora do pedido: sismo (NBR 15421) e as melhorias da 1.0.
   modelo se concentra na borda.
 - **Validação:** 21 testes novos do motor por contas à mão (balanço, biengastada, coluna de Euler, 2ª ordem) e 1 do memorial;
   6 de tela da gravação e 1 do apoio rígido. Fotos em 1920×1080 e 2560×1440 (escuro, português).
+- **Baterias:** servidor 2.139, núcleo 5.882, unidade 627; nas telas, só os arquivos que usam o que mudou, não a bateria inteira.
+- **No ar** em 28/12/2026: VPS no commit `22e7684`, release `r1798476856982`; `main` com o mesmo código. Conferido no servidor: balanço
+  de 2 m com 10 kN dá 10 kN e 20 kN·m na borda do apoio rígido; 2 projetos e 13 documentos no banco; sem erro no registro.
