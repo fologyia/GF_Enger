@@ -10,7 +10,9 @@ const api = process.env.GBENGER_API ?? "http://127.0.0.1:8000"
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   // O Word carrega este módulo sob demanda. Pré-otimize para o Vite não recarregar as telas abertas no primeiro uso.
-  optimizeDeps: { include: ["react-dom/server"] },
+  // O motor de desenho 3D carrega o `.wasm` ao lado dele: pré-otimizado, perderia o caminho.
+  optimizeDeps: { include: ["react-dom/server"], exclude: ["occt-wasm"] },
+  worker: { format: "es" },
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   server: { port: 5173, proxy: { "/api": { target: api, changeOrigin: true } } },
   preview: { port: 4173, proxy: { "/api": { target: api, changeOrigin: true } } },

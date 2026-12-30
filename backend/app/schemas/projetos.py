@@ -20,6 +20,7 @@ TipoDeDocumento = Literal[
     "steel_brace_joint", "steel_base_plate",
     "steel_fatigue", "steel_fire", "machine_part", "machine_fit", "bolted_joint",
     "static_check", "mohr_check", "fatigue_check", "sensitivity_check", "fea_study", "fea_file", "fea_template",
+    "gbcad_part", "gbcad_file",
     "steel_frame_bracing",
     "steel_grating_stair",
     "steel_fixed_ladder",

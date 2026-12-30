@@ -2544,5 +2544,14 @@ Fora do pedido: sismo (NBR 15421) e as melhorias da 1.0.
   96 peças. **Falta** comparar com o SolidWorks: depende de um STEP do usuário com o estudo linear.
 - **Prova 3 (tamanho):** só começada, em [`experimentos/gbcad/prova3/RELATORIO.md`](experimentos/gbcad/prova3/RELATORIO.md). O PC estava
   em uso, com 2,4 GB livres.
-- **Ponto de parada:** seguir a prova 3 no PC com pelo menos 10 GB livres. Do usuário: o STEP com estudo linear (prova 2) e os núcleos e a
+- **Seção GB CAD (passo 3):** área própria na tela de entrada, com a lista das peças em cartões com foto, e a tela de desenho
+  (esboço, extrusão, corte e importar STEP, com gravação).
+  - Servidor: `backend/app/modules/gbcad/` (rotas em `/api/v1/gbcad`), `app/calculo/gbcad/` e `app/schemas/gbcad.py`. Guarda só as
+    operações, a foto e as medidas; o STEP importado fica no projeto como arquivo, até 20 MB.
+  - Tela: `frontend/src/modules/gbcad/`. A peça se refaz no navegador, num Worker (`motor/trabalhador.ts`), com o `.wasm` separado e as
+    licenças em `frontend/public/licencas/occt-wasm/`. `Desenho.tsx` é a tela, `Operacoes.tsx` a coluna da esquerda.
+  - Nome de operação nunca se repete (`proxima` só cresce, mesmo no desfazer): o nome das faces depende dele.
+  - **Pendente:** o editor de esboço (`secao/prancheta/esboco.js`, gerado do original) só existe em português, aqui e em Desenhar
+    seção. Trocar o STEP por uma revisão, com a sugestão de pares da prova 1, fica para o passo 5.
+- **Ponto de parada:** o usuário testa a seção; depois, passo 4 (primeira simulação) e a prova 3 no PC com pelo menos 10 GB livres. Do usuário: o STEP com estudo linear (prova 2) e os núcleos e a
   memória da VPS (prova 3).

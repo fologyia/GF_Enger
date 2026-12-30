@@ -28,3 +28,21 @@ export default function atualizar(component: {
 }): void
 
 export function desmontar(raiz: ShadowRoot): void
+
+/** As contas do editor, sem a tela: usadas também pelo desenho 3D do GB CAD. */
+interface EsbocoDaConta {
+  pontos: Record<string, [number, number]>
+  curvas: { id: string; tipo: string; pontos: string[]; raio?: number; construcao?: boolean }[]
+}
+export interface SistemaDoEsboco {
+  colunas: Map<string, number>
+  raios: Map<string, number>
+}
+export function esContornos(esboco: EsbocoDaConta): {
+  lacos: { curva: string; sentido: 1 | -1 }[][]
+  circulos: string[]
+  soltas: string[]
+  bifurcacoes: string[]
+}
+export function esSistema(esboco: EsbocoDaConta): SistemaDoEsboco
+export function esResolver(s: SistemaDoEsboco, valores?: Record<string, number>): { q: Float64Array; erro: number; convergiu: boolean }

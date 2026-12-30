@@ -54,6 +54,7 @@ export const vistasProjeto: Partial<Record<ResumoDeDocumento["tipo"], Modulo>> =
   fatigue_check: "ferramenta:analises/analise_fadiga",
   sensitivity_check: "ferramenta:analises/analise_sensibilidade",
   fea_study: "ferramenta:pecas/resultados_solidworks",
+  gbcad_part: "ferramenta:gbcad/desenho_de_pecas",
   machine_fit: "ferramenta:maquinas/ajustes_e_tolerancias",
   bolted_joint: "ferramenta:maquinas/juntas_aparafusadas",
   pipe_network: "ferramenta:fluidos/rede_de_tubos",

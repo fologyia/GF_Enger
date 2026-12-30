@@ -208,6 +208,20 @@ const GRANDES = {
       {cada([...forca].reverse(), (k, i) => <Caixa x={262} y={22 + i * 24} w={14} h={24} cor={COR} e={1} quanto={k} brilho={null} />)}{cada(serie(6), (i) => <Reta de={[280, 22 + i * 24]} ate={[290, 22 + i * 24]} cor={FINO} e={i ? 1.4 : 2.6} />)}
     </>
   },
+  /** O esboço cotado, à esquerda, e o sólido com o furo que sai dele. */
+  gbcad: () => {
+    const [topo, frente, lado] = ["M150,58L206,30L282,56L226,86Z", "M150,58L226,86V140L150,110Z", "M226,86L282,56V108L226,140Z"]
+    return <>
+      <Traco d="M22,64H104V128H22Z" cor={AZUL} e={2.2} /><Circ c={[63, 96]} r={15} cor={AZUL} e={2.2} />{cada([[22, 64], [104, 64], [104, 128], [22, 128]] as const, (c) => <Circ c={c} r={2.6} cor={AZUL} e={1.6} cheio={PAPEL} />)}
+      <Reta de={[63, 74]} ate={[63, 118]} cor={EIXO} e={1} traco="8 3 2 3" /><Reta de={[41, 96]} ate={[85, 96]} cor={EIXO} e={1} traco="8 3 2 3" />
+      {cada([22, 104], (x) => <Reta de={[x, 58]} ate={[x, 38]} cor={FINO} e={1} />)}<Reta de={[24, 44]} ate={[102, 44]} cor={FINO} e={1.2} />{cada([[22, 1], [104, -1]] as const, ([x, s]) => <polygon points={`${x},44 ${x + 7 * s},41.4 ${x + 7 * s},46.6`} fill={FINO} />)}
+      <Seta de={[114, 96]} ate={[140, 96]} cor={COR} e={3} t={7} />
+      <Corpo d={frente} cor={COR} e={0} quanto={34} brilho={null} /><Corpo d={lado} cor={COR} e={0} quanto={56} brilho={null} /><Corpo d={topo} cor={COR} e={0} quanto={16} brilho={null} />
+      <ellipse cx={216} cy={58} rx={23} ry={10.5} fill={fundo(COR, 72)} stroke={COR} strokeWidth={2} /><path d="M195,62C198,52 208,49.5 216,49.5S234,52 237,62C230,56 202,56 195,62Z" fill={fundo(COR, 40)} />
+      {cada([topo, frente, lado], (d) => <Traco d={d} cor={COR} e={2.6} />)}
+      <Reta de={[290, 58]} ate={[290, 108]} cor={FINO} e={1.2} />{cada([[56, 1], [108, -1]] as const, ([y, s]) => <polygon points={`290,${y} 287.4,${y + 7 * s} 292.6,${y + 7 * s}`} fill={FINO} />)}
+    </>
+  },
   /** Atrás da fórmula: a curva que ela dá. */
   formulas: () => <>
     {cada([40, 70, 100], (y) => <Reta de={[30, y]} ate={[280, y]} cor={FINO} e={0.8} />)}{cada([80, 130, 180, 230], (x) => <Reta de={[x, 16]} ate={[x, 140]} cor={FINO} e={0.8} />)}<path d="M30,136C120,132 196,104 272,22V140H30Z" fill={fundo(COR, 14)} /><Traco d="M30,12V140H286" cor={FINO} e={1.8} /><Traco d="M30,136C120,132 196,104 272,22" cor={COR} e={3} />

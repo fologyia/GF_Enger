@@ -10,6 +10,7 @@ import { tituloNoIdioma } from "@/idioma"
 import { mensagemDoErro, type ModuloDoCatalogo } from "@/services/api"
 import { useModulos, useProjetos } from "@/services/consultas"
 import { motivoDeBloqueio } from "@/services/liberacao"
+import { cx } from "@/components/ui"
 import { useEstacao, type Modulo } from "@/stores/workspace"
 
 import { AREAS, ehRecebidas, modulosDaArea, vistaDaArea, type AreaDoPrograma } from "./areas"
@@ -78,7 +79,7 @@ export function Inicio({ abrirBusca }: { abrirBusca: () => void }) {
   const projetos = useProjetos()
   const modulos = catalogo.data ?? []
   const areas = AREAS.filter((a) => modulos.some((m) => m.areas.includes(a.id)))
-  // O lugar da próxima área só aparece quando ele fecha a última linha de três.
+  // O lugar da próxima área fecha a última linha de três.
   const sobra = areas.length % 3
   return <div className="mx-auto flex min-h-full max-w-[2200px] flex-col gap-5 px-[clamp(1.25rem,4.7vw,5.7rem)] py-7">
     <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
@@ -94,7 +95,7 @@ export function Inicio({ abrirBusca }: { abrirBusca: () => void }) {
     {catalogo.isError ? <p role="alert" className="text-err">{mensagemDoErro(catalogo.error)}</p>
       : <div className="grid flex-1 auto-rows-fr gap-4 md:grid-cols-2 xl:grid-cols-3" aria-busy={catalogo.isPending}>
         {areas.map((area) => <Retangulo key={area.id} area={area} modulos={modulos} />)}
-        {sobra > 0 && <div className="hidden min-h-[230px] flex-col items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line text-[13px] text-muted xl:flex">
+        {sobra > 0 && <div className={cx("hidden min-h-[230px] flex-col items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line text-[13px] text-muted xl:flex", sobra === 1 && "xl:col-span-2")}>
           <Plus size={24} aria-hidden />{t("area.spare")}
         </div>}
       </div>}

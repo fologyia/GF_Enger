@@ -19,8 +19,13 @@ const APLICACAO = `
   .es-area { flex: 1; min-height: 0; height: auto; }
 `
 
-export function PranchetaDaSecao({ dados, aoEditar }: {
+/** A dica das letras que manda a cota para o Montador. */
+const SEM_MONTADOR = ".es-nova + .es-ajuda { display: none; }"
+
+export function PranchetaDaSecao({ dados, aoEditar, semMontador = false }: {
   dados: DadosDoEsboco
+  /** Para o esboço que não vai ao Montador. */
+  semMontador?: boolean
   aoEditar: (evento: EventosDoEsboco["edicao"]) => void
 }) {
   const elemento = useRef<HTMLDivElement>(null)
@@ -32,13 +37,13 @@ export function PranchetaDaSecao({ dados, aoEditar }: {
     const host = elemento.current
     if (!host) return
     const sombra = host.shadowRoot ?? host.attachShadow({ mode: "open" })
-    sombra.innerHTML = `<style>${estilos}\n${APLICACAO}</style>${html}`
+    sombra.innerHTML = `<style>${estilos}\n${APLICACAO}${semMontador ? SEM_MONTADOR : ""}</style>${html}`
     raiz.current = sombra
     return () => {
       desmontar(sombra)
       raiz.current = null
     }
-  }, [])
+  }, [semMontador])
 
   useEffect(() => {
     if (!raiz.current) return

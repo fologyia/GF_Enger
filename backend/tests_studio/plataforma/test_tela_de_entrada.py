@@ -56,10 +56,11 @@ def test_todo_modulo_de_engenharia_esta_num_retangulo(cliente: TestClient) -> No
     # O Montador serve às peças e às fórmulas; as análises, à estrutura e às peças.
     assert modulos["calculo"] == ["maquinas", "formulas"]
     assert modulos["analises"] == ["estruturas_metalicas", "maquinas"]
-    # A análise de peças tem o retângulo só dela.
+    # A análise de peças e o GB CAD têm cada um o retângulo só dele.
     assert modulos["pecas"] == ["pecas"]
+    assert modulos["gbcad"] == ["gbcad"]
     assert {a for areas in modulos.values() for a in areas} == {
-        "estruturas_metalicas", "maquinas", "pecas", "fluidos_termica", "formulas", "calculos"}
+        "estruturas_metalicas", "maquinas", "pecas", "gbcad", "fluidos_termica", "formulas", "calculos"}
 
 
 def test_recentes_saem_do_ultimo_para_o_primeiro_e_por_area(cliente: TestClient) -> None:

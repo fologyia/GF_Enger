@@ -11,17 +11,18 @@ import { Calculos } from "./casas/Calculos"
 import { Estruturas } from "./casas/Estruturas"
 import { Fluidos } from "./casas/Fluidos"
 import { Formulas } from "./casas/Formulas"
+import { GbCad } from "./casas/GbCad"
 import { Maquinas } from "./casas/Maquinas"
 import { Pecas } from "./casas/Pecas"
 import type { Casa } from "./casas/tipos"
 import { Cabeca, Continuar, corDaArea } from "./pecas"
 
 const CASAS: Partial<Record<AreaDeTrabalho, Casa>> = {
-  estruturas_metalicas: Estruturas, maquinas: Maquinas, pecas: Pecas, fluidos_termica: Fluidos, formulas: Formulas, calculos: Calculos,
+  estruturas_metalicas: Estruturas, maquinas: Maquinas, pecas: Pecas, gbcad: GbCad, fluidos_termica: Fluidos, formulas: Formulas, calculos: Calculos,
 }
 
 /** As que listam os trabalhos guardados com a foto, do último que mudou para o primeiro. */
-const COM_A_LISTA_DELA = new Set<AreaDeTrabalho>(["pecas", "estruturas_metalicas"])
+const COM_A_LISTA_DELA = new Set<AreaDeTrabalho>(["pecas", "gbcad", "estruturas_metalicas"])
 
 export function CasaDaArea({ area }: { area: AreaDoPrograma }) {
   const { t } = useTranslation()

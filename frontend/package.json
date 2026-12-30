@@ -21,6 +21,7 @@
     "i18next": "27.2.11",
     "katex": "0.16.47",
     "lucide-react": "0.577.0",
+    "occt-wasm": "5.31.0",
     "openapi-fetch": "0.17.0",
     "plotly.js-basic-dist-min": "4.3.1",
     "react": "19.1.10",

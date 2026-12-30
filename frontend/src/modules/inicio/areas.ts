@@ -1,5 +1,5 @@
 /** As áreas de trabalho: os retângulos da tela de entrada, com os módulos que cada uma junta. */
-import { Building2, Cog, Droplet, ScanSearch, Table2, Variable, type LucideIcon } from "lucide-react"
+import { Box, Building2, Cog, Droplet, ScanSearch, Table2, Variable, type LucideIcon } from "lucide-react"
 
 import type { AreaDeTrabalho, FerramentaDoModulo, ModuloDoCatalogo } from "@/services/api"
 import type { Modulo } from "@/stores/workspace"
@@ -31,6 +31,10 @@ export const AREAS: readonly AreaDoPrograma[] = [
   {
     id: "pecas", Icone: ScanSearch, cor: "var(--rose)", modulos: ["pecas"], etiquetas: [], semMenus: true,
     dizeres: ["area.does.part3d", "area.does.partChecks", "area.does.partMesh", "area.does.partReport"],
+  },
+  {
+    id: "gbcad", Icone: Box, cor: "var(--orange)", modulos: ["gbcad"], etiquetas: [], semMenus: true,
+    dizeres: ["area.does.cadSketch", "area.does.cadSolid", "area.does.cadStep"],
   },
   { id: "fluidos_termica", Icone: Droplet, cor: "var(--teal)", modulos: ["fluidos", "termica"], etiquetas: ["fluidos", "termica"] },
   {

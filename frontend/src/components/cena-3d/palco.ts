@@ -18,6 +18,8 @@ export interface Palco {
   redesenhar: () => void
   /** Olha na direção dada; com `alvo` e `alcance`, aproxima daquele ponto. */
   olhar: (direcao: Vector3, alvo?: Vector3, alcance?: number) => void
+  /** A cena mudou de tamanho: o que está na tela fica como está, sem saltar. */
+  limitar: (limites: Box3) => void
   /** Os controles sobre a cena mudaram de tamanho: a vista se ajusta ao que sobrou. */
   margear: (margens: Margens) => void
   /** Cursor em coordenadas da câmera, já posto no raio. */
@@ -53,7 +55,8 @@ export async function montarPalco(o: Opcoes, cancelado: () => boolean): Promise<
   const { canvas } = renderer
   const { painel } = o
   const centro = o.limites.getCenter(new Vector3())
-  const raio = Math.max(o.limites.getSize(new Vector3()).length() / 2, o.raioMinimo ?? 0.4)
+  const raioDe = (limites: Box3) => Math.max(limites.getSize(new Vector3()).length() / 2, o.raioMinimo ?? 0.4)
+  let raio = raioDe(o.limites)
   const camera = new OrthographicCamera(-raio, raio, raio, -raio, raio * 0.001, raio * 30)
   camera.up.copy(o.acima)
   canvas.className = "absolute inset-0 block h-full w-full touch-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
@@ -134,6 +137,23 @@ export async function montarPalco(o: Opcoes, cancelado: () => boolean): Promise<
       controles.target.copy(alvo ?? centro)
       camera.position.copy(direcao).normalize().multiplyScalar(raio * 4).add(controles.target)
       camera.zoom = alcance ? Math.min(controles.maxZoom, meia / alcance) : 1
+      camera.updateProjectionMatrix()
+      controles.update()
+      palco.redesenhar()
+    },
+    limitar: (limites) => {
+      const antes = camera.top
+      limites.getCenter(centro)
+      palco.raio = raio = raioDe(limites)
+      camera.near = raio * 0.001
+      camera.far = raio * 30
+      enquadrar()
+      if (antes) camera.zoom *= camera.top / antes
+      // Longe o bastante para a peça nova caber entre a câmera e o fundo; na vista paralela isso não muda o desenho.
+      const direcao = camera.position.clone().sub(controles.target).normalize()
+      camera.position.copy(controles.target).addScaledVector(direcao, raio * 4 + controles.target.distanceTo(centro))
+      controles.minZoom = Math.min(0.18, camera.zoom)
+      controles.maxZoom = Math.max(80, camera.zoom)
       camera.updateProjectionMatrix()
       controles.update()
       palco.redesenhar()

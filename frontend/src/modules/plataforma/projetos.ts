@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next"
 import type { NomeDoDesenho } from "@/modules/inicio/desenhos"
 import { DESENHOS as DAS_ESTRUTURAS } from "@/modules/inicio/casas/Estruturas"
 import { DESENHOS as DOS_FLUIDOS } from "@/modules/inicio/casas/Fluidos"
+import { rota as rotaDoGbCad, type PecaNaLista } from "@/modules/gbcad/modelo"
 import { rota as rotaDasPecas, type EstudoNaLista } from "@/modules/pecas/modelo"
 import { criarProjeto, exportarProjeto, importarProjeto, mensagemDoErro, renomearProjeto, type Projeto, type ResumoDeDocumento } from "@/services/api"
 import { useProjetos } from "@/services/consultas"
@@ -65,16 +66,25 @@ export const useEstruturas = () => useQuery({
   queryFn: () => pedido<Projetos["EstruturaNaLista"][]>("/api/v1/modelo/structures", "GET"),
 })
 
-/** A foto de cada projeto: o 3D da estrutura dele ou, sem estrutura, a figura do último estudo de peça. */
+/** A foto de cada projeto: o 3D da estrutura dele ou, sem estrutura, a figura do último estudo de peça ou da última peça desenhada. */
 export function useFotos(): (projetoId: string) => string | undefined {
   const estruturas = useEstruturas()
   const estudos = useQuery({
     queryKey: ["projetos", "figuras-das-pecas"], enabled: useMotivoDoModulo("pecas") === null, refetchOnMount: "always",
     queryFn: () => pedido<EstudoNaLista[]>(`${rotaDasPecas}/studies`, "GET"),
   })
+  const desenhadas = useQuery({
+    queryKey: ["projetos", "fotos-do-gbcad"], enabled: useMotivoDoModulo("gbcad") === null, refetchOnMount: "always",
+    queryFn: () => pedido<PecaNaLista[]>(`${rotaDoGbCad}/parts`, "GET"),
+  })
   const fotos = new Map<string, string>()
+  for (const p of desenhadas.data ?? []) {
+    if (p.tem_foto && p.resumo.lados_mm && !fotos.has(p.documento.projeto_id)) fotos.set(p.documento.projeto_id, `${rotaDoGbCad}/parts/${p.documento.id}/picture?v=${p.documento.versao}`)
+  }
+  const dosEstudos = new Set<string>()
   for (const { documento: d, figura } of estudos.data ?? []) {
-    if (figura && !fotos.has(d.projeto_id)) fotos.set(d.projeto_id, `${rotaDasPecas}/projects/${d.projeto_id}/${d.id}/picture?v=${d.versao}`)
+    if (figura && !dosEstudos.has(d.projeto_id)) fotos.set(d.projeto_id, `${rotaDasPecas}/projects/${d.projeto_id}/${d.id}/picture?v=${d.versao}`)
+    if (figura) dosEstudos.add(d.projeto_id)
   }
   for (const e of estruturas.data ?? []) if (e.foto) fotos.set(e.projeto_id, `/api/v1/modelo/structures/${e.projeto_id}/picture?v=${e.foto}`)
   return (id) => fotos.get(id)

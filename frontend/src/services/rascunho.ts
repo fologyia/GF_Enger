@@ -20,6 +20,9 @@ export type TipoDeRascunho<R extends Rascunho> = {
   conteudo: (rascunho: R) => Record<string, unknown>
   /** As partes que o usuário muda: trocada qualquer uma delas durante a gravação, falta gravar de novo. */
   partes: readonly (keyof R)[]
+  /** Os documentos com rota própria: sem elas, valem as de qualquer documento do projeto. */
+  gravar?: (documento: string, versao: number, conteudo: Record<string, unknown>) => Promise<{ versao: number }>
+  ler?: (documento: string) => Promise<{ versao: number }>
 }
 
 const emCurso = new Map<string, Promise<void>>()
@@ -41,7 +44,7 @@ async function enviar<R extends Rascunho>(consultas: QueryClient, tipo: TipoDeRa
   const situacao = (gravacao: Rascunho["gravacao"]) => consultas.setQueryData<R>(chave, (r) => r && { ...r, gravacao })
   situacao("salvando")
   try {
-    const { versao } = await gravarDocumento(documento, atual.versao, tipo.conteudo(atual))
+    const { versao } = await (tipo.gravar ?? gravarDocumento)(documento, atual.versao, tipo.conteudo(atual))
     consultas.setQueryData<R>(chave, (depois) => depois && {
       ...depois, versao, gravacao: undefined, alterado: tipo.partes.some((parte) => depois[parte] !== atual[parte]),
     })
@@ -54,7 +57,7 @@ async function enviar<R extends Rascunho>(consultas: QueryClient, tipo: TipoDeRa
 
 /** Outra janela gravou antes: fica o que está nesta tela, por cima da versão de lá. */
 export async function ficarComEste<R extends Rascunho>(consultas: QueryClient, tipo: TipoDeRascunho<R>, documento: string): Promise<void> {
-  const { versao } = await obterDocumento(documento)
+  const { versao } = await (tipo.ler ?? obterDocumento)(documento)
   consultas.setQueryData<R>(tipo.chave(documento), (r) => r && { ...r, versao, alterado: true, gravacao: undefined })
   await gravarRascunho(consultas, tipo, documento)
 }

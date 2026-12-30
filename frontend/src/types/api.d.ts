@@ -4254,6 +4254,113 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/gbcad/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pecas
+         * @description As peças de todos os projetos que a conta enxerga, da última mexida para a primeira.
+         */
+        get: operations["pecas_api_v1_gbcad_parts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gbcad/projects/{projeto_id}/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Criar */
+        post: operations["criar_api_v1_gbcad_projects__projeto_id__parts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gbcad/parts/{doc_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Abrir */
+        get: operations["abrir_api_v1_gbcad_parts__doc_id__get"];
+        /** Gravar */
+        put: operations["gravar_api_v1_gbcad_parts__doc_id__put"];
+        post?: never;
+        /** Apagar */
+        delete: operations["apagar_api_v1_gbcad_parts__doc_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gbcad/parts/{doc_id}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Foto */
+        get: operations["foto_api_v1_gbcad_parts__doc_id__picture_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gbcad/projects/{projeto_id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enviar */
+        post: operations["enviar_api_v1_gbcad_projects__projeto_id__files_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gbcad/projects/{projeto_id}/files/{sha}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Arquivo */
+        get: operations["arquivo_api_v1_gbcad_projects__projeto_id__files__sha__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analysis/sensitivity/models": {
         parameters: {
             query?: never;
@@ -5206,7 +5313,7 @@ export interface components {
             quantas: number;
         };
         /** @enum {string} */
-        AreaDeTrabalho: "estruturas_metalicas" | "maquinas" | "pecas" | "fluidos_termica" | "formulas" | "calculos";
+        AreaDeTrabalho: "estruturas_metalicas" | "maquinas" | "pecas" | "gbcad" | "fluidos_termica" | "formulas" | "calculos";
         /** ArquivoDeNorma */
         ArquivoDeNorma: {
             /** Id */
@@ -5248,6 +5355,15 @@ export interface components {
             etapa?: number | null;
             /** Tempo S */
             tempo_s?: number | null;
+        };
+        /** ArquivoDoGbCad */
+        ArquivoDoGbCad: {
+            /** Sha256 */
+            sha256: string;
+            /** Nome */
+            nome: string;
+            /** Tamanho */
+            tamanho: number;
         };
         /**
          * ArquivoFea
@@ -5570,6 +5686,11 @@ export interface components {
             arquivos: string[];
             /** Nome */
             nome: string;
+        };
+        /** Body_enviar_api_v1_gbcad_projects__projeto_id__files_post */
+        Body_enviar_api_v1_gbcad_projects__projeto_id__files_post: {
+            /** Arquivo */
+            arquivo: string;
         };
         /** Body_enviar_api_v1_part_analysis_files_post */
         Body_enviar_api_v1_part_analysis_files_post: {
@@ -8603,7 +8724,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "fea_template" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "fea_template" | "gbcad_part" | "gbcad_file" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Nome */
             nome: string;
             /** Versao */
@@ -8676,7 +8797,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "fea_template" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "fea_template" | "gbcad_part" | "gbcad_file" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Nome */
             nome: string;
             /**
@@ -8703,7 +8824,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "fea_template" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "fea_template" | "gbcad_part" | "gbcad_file" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Nome */
             nome: string;
             /**
@@ -8727,7 +8848,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "fea_template" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "fea_template" | "gbcad_part" | "gbcad_file" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Nome */
             nome: string;
             /** Versao */
@@ -10992,6 +11113,104 @@ export interface components {
             /** X M */
             x_m: number;
         };
+        /** Extrusao */
+        "Extrusao-Input": {
+            /** Id */
+            id: string;
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /**
+             * Suprimida
+             * @default false
+             */
+            suprimida: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "extrusao";
+            /**
+             * Corta
+             * @default false
+             */
+            corta: boolean;
+            /** Plano */
+            plano: components["schemas"]["PlanoBase-Input"] | components["schemas"]["PlanoNaFace-Input"];
+            /** Esboco */
+            esboco: {
+                [key: string]: unknown;
+            };
+            /**
+             * Referencias
+             * @default []
+             */
+            referencias: components["schemas"]["app__schemas__gbcad__Referencia"][];
+            /**
+             * Fim
+             * @default distancia
+             * @enum {string}
+             */
+            fim: "distancia" | "meio" | "tudo";
+            /** @default 10 */
+            distancia: components["schemas"]["Medida-Input"];
+            /**
+             * Inverter
+             * @default false
+             */
+            inverter: boolean;
+        };
+        /** Extrusao */
+        "Extrusao-Output": {
+            /** Id */
+            id: string;
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /**
+             * Suprimida
+             * @default false
+             */
+            suprimida: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "extrusao";
+            /**
+             * Corta
+             * @default false
+             */
+            corta: boolean;
+            /** Plano */
+            plano: components["schemas"]["PlanoBase-Output"] | components["schemas"]["PlanoNaFace-Output"];
+            /** Esboco */
+            esboco: {
+                [key: string]: unknown;
+            };
+            /**
+             * Referencias
+             * @default []
+             */
+            referencias: components["schemas"]["app__schemas__gbcad__Referencia"][];
+            /**
+             * Fim
+             * @default distancia
+             * @enum {string}
+             */
+            fim: "distancia" | "meio" | "tudo";
+            /** @default 10 */
+            distancia: components["schemas"]["app__schemas__gbcad__Medida"];
+            /**
+             * Inverter
+             * @default false
+             */
+            inverter: boolean;
+        };
         /**
          * FaceDoCalor
          * @description ``_face`` da página: o que encosta na face e os valores de cada tipo.
@@ -11529,7 +11748,7 @@ export interface components {
             /** Instancia */
             instancia: string;
             ponto: components["schemas"]["app__schemas__conjuntos__Ponto"];
-            vetor: components["schemas"]["Vetor"];
+            vetor: components["schemas"]["app__schemas__conjuntos__Vetor"];
             /** Variavel */
             variavel?: string | null;
             /**
@@ -12417,6 +12636,29 @@ export interface components {
         };
         /** @enum {string} */
         Idioma: "pt-BR" | "en";
+        /** Importada */
+        Importada: {
+            /** Id */
+            id: string;
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /**
+             * Suprimida
+             * @default false
+             */
+            suprimida: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "step";
+            arquivo: components["schemas"]["Sha256"];
+            /** Nome Do Arquivo */
+            nome_do_arquivo: string;
+        };
         /** IncognitaPedida */
         IncognitaPedida: {
             /** Nome */
@@ -13657,27 +13899,7 @@ export interface components {
              */
             fonte: string;
         };
-        /**
-         * Medida
-         * @description Distância entre duas faces planas paralelas ou envoltória num eixo.
-         */
-        Medida: {
-            /** Nome */
-            nome: string;
-            /**
-             * Tipo
-             * @enum {string}
-             */
-            tipo: "planos" | "envoltoria";
-            /** Eixo */
-            eixo: string;
-            /** De Mm */
-            de_mm: number;
-            /** Ate Mm */
-            ate_mm: number;
-            /** Valor Mm */
-            valor_mm: number;
-        };
+        "Medida-Input": number;
         /** MedidaDoFundo */
         MedidaDoFundo: {
             /** Nome */
@@ -14583,6 +14805,8 @@ export interface components {
             /** Tem Modelo */
             tem_modelo: boolean;
         };
+        "Operacao-Input": components["schemas"]["Extrusao-Input"] | components["schemas"]["Importada"];
+        "Operacao-Output": components["schemas"]["Extrusao-Output"] | components["schemas"]["Importada"];
         /**
          * OrigemDaCarga
          * @description De onde veio o esforço: sem isso a carga importada não é rastreável.
@@ -14956,7 +15180,7 @@ export interface components {
              * @default
              */
             origem: string;
-            referencia?: components["schemas"]["Referencia"] | null;
+            referencia?: components["schemas"]["app__schemas__conjuntos__Referencia"] | null;
             /** De */
             de?: string | null;
         };
@@ -15132,6 +15356,16 @@ export interface components {
             /** Travada A Cada Mm */
             travada_a_cada_mm?: number | null;
         };
+        /** PecaAberta */
+        PecaAberta: {
+            documento: components["schemas"]["ResumoDeDocumento"];
+            /** Versao */
+            versao: number;
+            peca: components["schemas"]["PecaGbCad-Output"];
+            resumo: components["schemas"]["ResumoDaPeca"];
+            /** Tem Foto */
+            tem_foto: boolean;
+        };
         /**
          * PecaDaRodada
          * @description Peça da montagem, com o material dela. A que não é verificada continua no 3D e nos gráficos.
@@ -15163,6 +15397,69 @@ export interface components {
              * @default
              */
             justificativa: string;
+        };
+        /** PecaGbCad */
+        "PecaGbCad-Input": {
+            /**
+             * Formato
+             * @default gbcad/peca/v1
+             * @constant
+             */
+            formato: "gbcad/peca/v1";
+            /**
+             * Operacoes
+             * @default []
+             */
+            operacoes: components["schemas"]["Operacao-Input"][];
+            /**
+             * Proxima
+             * @default 1
+             */
+            proxima: number;
+        };
+        /** PecaGbCad */
+        "PecaGbCad-Output": {
+            /**
+             * Formato
+             * @default gbcad/peca/v1
+             * @constant
+             */
+            formato: "gbcad/peca/v1";
+            /**
+             * Operacoes
+             * @default []
+             */
+            operacoes: components["schemas"]["Operacao-Output"][];
+            /**
+             * Proxima
+             * @default 1
+             */
+            proxima: number;
+        };
+        /**
+         * PecaGravada
+         * @description Gravação com controle de concorrência: ``versao`` é a que a tela leu.
+         */
+        PecaGravada: {
+            /** Versao */
+            versao: number;
+            /** Nome */
+            nome: string;
+            peca: components["schemas"]["PecaGbCad-Input"];
+            /**
+             * @default {
+             *       "volume_mm3": 0,
+             *       "faces": 0,
+             *       "corpos": 0,
+             *       "falhas": 0
+             *     }
+             */
+            resumo: components["schemas"]["ResumoDaPeca"];
+            /**
+             * Foto
+             * @default
+             */
+            foto: string;
         };
         /**
          * PecaLida
@@ -15205,6 +15502,30 @@ export interface components {
              * @default false
              */
             escoou_antes: boolean;
+        };
+        /** PecaNaLista */
+        PecaNaLista: {
+            documento: components["schemas"]["ResumoDeDocumento"];
+            /** Projeto */
+            projeto: string;
+            resumo: components["schemas"]["ResumoDaPeca"];
+            /** Operacoes */
+            operacoes: number;
+            /** Tem Foto */
+            tem_foto: boolean;
+        };
+        /** PecaNova */
+        PecaNova: {
+            /** Nome */
+            nome: string;
+            /**
+             * @default {
+             *       "formato": "gbcad/peca/v1",
+             *       "operacoes": [],
+             *       "proxima": 1
+             *     }
+             */
+            peca: components["schemas"]["PecaGbCad-Input"];
         };
         /** PedidoAnalise */
         PedidoAnalise: {
@@ -16128,6 +16449,36 @@ export interface components {
             /** Nomes */
             nomes: components["schemas"]["NomeDaPlanilha"][];
         };
+        /** PlanoBase */
+        "PlanoBase-Input": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "base";
+            /**
+             * Base
+             * @enum {string}
+             */
+            base: "frente" | "topo" | "direita";
+            /** @default 0 */
+            afastamento: components["schemas"]["Medida-Input"];
+        };
+        /** PlanoBase */
+        "PlanoBase-Output": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "base";
+            /**
+             * Base
+             * @enum {string}
+             */
+            base: "frente" | "topo" | "direita";
+            /** @default 0 */
+            afastamento: components["schemas"]["app__schemas__gbcad__Medida"];
+        };
         /**
          * PlanoDeSigma
          * @description σ = a + b·(x − xc) + c·(y − yc), em MPa (exato, da flexão).
@@ -16155,6 +16506,30 @@ export interface components {
             cota_mm: number;
             /** Barras */
             barras: number;
+        };
+        /** PlanoNaFace */
+        "PlanoNaFace-Input": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "face";
+            face: components["schemas"]["RefDeFace"];
+            x: components["schemas"]["app__schemas__gbcad__Vetor"];
+            /** @default 0 */
+            afastamento: components["schemas"]["Medida-Input"];
+        };
+        /** PlanoNaFace */
+        "PlanoNaFace-Output": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            tipo: "face";
+            face: components["schemas"]["RefDeFace"];
+            x: components["schemas"]["app__schemas__gbcad__Vetor"];
+            /** @default 0 */
+            afastamento: components["schemas"]["app__schemas__gbcad__Medida"];
         };
         /** @enum {string} */
         Politica: "todos" | "por_conta";
@@ -16795,18 +17170,22 @@ export interface components {
             redes: components["schemas"]["RedeGravada"][];
         };
         /**
-         * Referencia
-         * @description De onde vem um dado: documento do projeto, item de catálogo ou conjunto da biblioteca.
+         * RefDeFace
+         * @description Uma face guardada pela origem: a operação e a curva do esboço que a criaram.
          */
-        Referencia: {
-            /** Documento */
-            documento?: string | null;
+        RefDeFace: {
             /** Nome */
             nome: string;
-            /** Versao */
-            versao?: number | null;
-            /** @default vinculo */
-            politica: components["schemas"]["PoliticaDeReferencia"];
+            /** Origem */
+            origem: string[];
+            /** Quantas */
+            quantas: number;
+            /** Vizinhos */
+            vizinhos: string;
+            /** Lugar */
+            lugar: (number | null)[];
+            /** Principal */
+            principal?: number | null;
         };
         /** ReferenciaDeCampo */
         ReferenciaDeCampo: {
@@ -16915,7 +17294,7 @@ export interface components {
             /** Id */
             id: string;
             posicao: components["schemas"]["app__schemas__conjuntos__Ponto"];
-            secao?: components["schemas"]["Referencia"] | null;
+            secao?: components["schemas"]["app__schemas__conjuntos__Referencia"] | null;
             /**
              * Material
              * @default
@@ -17548,7 +17927,7 @@ export interface components {
              * Medidas
              * @default []
              */
-            medidas: components["schemas"]["Medida"][];
+            medidas: components["schemas"]["app__schemas__resultados_fea__Medida"][];
             /**
              * Decaimento
              * @default []
@@ -18463,6 +18842,33 @@ export interface components {
             /** Aproveitamento Maximo */
             aproveitamento_maximo: number | null;
         };
+        /**
+         * ResumoDaPeca
+         * @description O que a lista mostra, medido no desenho quando a peça foi gravada.
+         */
+        ResumoDaPeca: {
+            lados_mm?: components["schemas"]["app__schemas__gbcad__Vetor"] | null;
+            /**
+             * Volume Mm3
+             * @default 0
+             */
+            volume_mm3: number;
+            /**
+             * Faces
+             * @default 0
+             */
+            faces: number;
+            /**
+             * Corpos
+             * @default 0
+             */
+            corpos: number;
+            /**
+             * Falhas
+             * @default 0
+             */
+            falhas: number;
+        };
         /** ResumoDaRede */
         ResumoDaRede: {
             /** Nos */
@@ -18493,7 +18899,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "fea_template" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "fea_template" | "gbcad_part" | "gbcad_file" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Nome */
             nome: string;
             /** Versao */
@@ -19099,6 +19505,7 @@ export interface components {
             /** Local */
             local: boolean;
         };
+        Sha256: string;
         /** Simetria */
         Simetria: {
             /**
@@ -19560,7 +19967,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "fea_template" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
+            tipo: "formula" | "drawing" | "section" | "assembly" | "beam" | "variables" | "project_data" | "design_basis" | "external_calc" | "document_links" | "linked_check" | "project_materials" | "frame_loads" | "open_wind" | "building_wind" | "load_plan" | "load_cases" | "structural_model" | "model_forces" | "model_reactions" | "model_columns" | "model_sensors" | "model_view" | "model_bom" | "steel_connection" | "steel_bolts" | "steel_splice" | "steel_moment_joint" | "steel_tubular_joint" | "steel_brace_joint" | "steel_base_plate" | "steel_fatigue" | "steel_fire" | "machine_part" | "machine_fit" | "bolted_joint" | "static_check" | "mohr_check" | "fatigue_check" | "sensitivity_check" | "fea_study" | "fea_file" | "fea_template" | "gbcad_part" | "gbcad_file" | "steel_frame_bracing" | "steel_grating_stair" | "steel_fixed_ladder" | "steel_member" | "steel_web_forces" | "steel_monorail" | "steel_composite" | "steel_web_openings" | "steel_purlins" | "floor_beam" | "column_check" | "lateral_restraint" | "pipe_network" | "closed_circuit" | "transient_heat" | "tanks_and_lines";
             /** Chave */
             chave: string;
             /** Rotulo */
@@ -19960,27 +20367,6 @@ export interface components {
             /** Versao */
             versao: number;
         };
-        /**
-         * Vetor
-         * @description Componentes num referencial, com unidade e dimensão (força, momento, deslocamento...).
-         */
-        Vetor: {
-            /** Componentes */
-            componentes: [
-                number,
-                number,
-                number
-            ];
-            /** Unidade */
-            unidade: string;
-            /** Dimensao */
-            dimensao: string;
-            /**
-             * Referencial
-             * @default global
-             */
-            referencial: string;
-        };
         /** VibracaoAnglo */
         VibracaoAnglo: {
             /** Ne Hz */
@@ -20317,6 +20703,41 @@ export interface components {
              */
             referencial: string;
         };
+        /**
+         * Referencia
+         * @description De onde vem um dado: documento do projeto, item de catálogo ou conjunto da biblioteca.
+         */
+        app__schemas__conjuntos__Referencia: {
+            /** Documento */
+            documento?: string | null;
+            /** Nome */
+            nome: string;
+            /** Versao */
+            versao?: number | null;
+            /** @default vinculo */
+            politica: components["schemas"]["PoliticaDeReferencia"];
+        };
+        /**
+         * Vetor
+         * @description Componentes num referencial, com unidade e dimensão (força, momento, deslocamento...).
+         */
+        app__schemas__conjuntos__Vetor: {
+            /** Componentes */
+            componentes: [
+                number,
+                number,
+                number
+            ];
+            /** Unidade */
+            unidade: string;
+            /** Dimensao */
+            dimensao: string;
+            /**
+             * Referencial
+             * @default global
+             */
+            referencial: string;
+        };
         /** Ponto */
         app__schemas__fluidos__Ponto: {
             /** Nome */
@@ -20334,6 +20755,26 @@ export interface components {
             /** Linhas */
             linhas: (number | string | boolean | null)[][];
         };
+        app__schemas__gbcad__Medida: number;
+        /**
+         * Referencia
+         * @description Uma curva de construção do esboço que acompanha a aresta que a face divide com ``outra``.
+         */
+        app__schemas__gbcad__Referencia: {
+            /** Curva */
+            curva: string;
+            /** Outra */
+            outra: string;
+            /** I */
+            i: number;
+            /** N */
+            n: number;
+        };
+        app__schemas__gbcad__Vetor: [
+            number,
+            number,
+            number
+        ];
         /**
          * CasoDeCarga
          * @description Esforços sobre a junta no sistema local: Z normal ao plano das chapas (tração positiva).
@@ -20390,6 +20831,27 @@ export interface components {
              */
             ponto_z_mm: number;
             origem?: components["schemas"]["OrigemDaCarga"] | null;
+        };
+        /**
+         * Medida
+         * @description Distância entre duas faces planas paralelas ou envoltória num eixo.
+         */
+        app__schemas__resultados_fea__Medida: {
+            /** Nome */
+            nome: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "planos" | "envoltoria";
+            /** Eixo */
+            eixo: string;
+            /** De Mm */
+            de_mm: number;
+            /** Ate Mm */
+            ate_mm: number;
+            /** Valor Mm */
+            valor_mm: number;
         };
     };
     responses: never;
@@ -30917,6 +31379,339 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    pecas_api_v1_gbcad_parts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PecaNaLista"][];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    criar_api_v1_gbcad_projects__projeto_id__parts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PecaNova"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PecaAberta"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    abrir_api_v1_gbcad_parts__doc_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PecaAberta"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    gravar_api_v1_gbcad_parts__doc_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PecaGravada"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PecaAberta"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    apagar_api_v1_gbcad_parts__doc_id__delete: {
+        parameters: {
+            query: {
+                versao: number;
+            };
+            header?: never;
+            path: {
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    foto_api_v1_gbcad_parts__doc_id__picture_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                    "image/jpeg": unknown;
+                    "image/webp": unknown;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    enviar_api_v1_gbcad_projects__projeto_id__files_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_enviar_api_v1_gbcad_projects__projeto_id__files_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArquivoDoGbCad"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    arquivo_api_v1_gbcad_projects__projeto_id__files__sha__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projeto_id: string;
+                sha: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
+                };
             };
             /** @description Módulo não liberado para esta conta. */
             403: {

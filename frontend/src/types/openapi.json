@@ -16068,6 +16068,488 @@
         }
       }
     },
+    "/api/v1/gbcad/parts": {
+      "get": {
+        "tags": [
+          "GB CAD"
+        ],
+        "summary": "Pecas",
+        "description": "As peças de todos os projetos que a conta enxerga, da última mexida para a primeira.",
+        "operationId": "pecas_api_v1_gbcad_parts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PecaNaLista"
+                  },
+                  "type": "array",
+                  "title": "Response Pecas Api V1 Gbcad Parts Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/gbcad/projects/{projeto_id}/parts": {
+      "post": {
+        "tags": [
+          "GB CAD"
+        ],
+        "summary": "Criar",
+        "operationId": "criar_api_v1_gbcad_projects__projeto_id__parts_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PecaNova"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PecaAberta"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gbcad/parts/{doc_id}": {
+      "get": {
+        "tags": [
+          "GB CAD"
+        ],
+        "summary": "Abrir",
+        "operationId": "abrir_api_v1_gbcad_parts__doc_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PecaAberta"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "GB CAD"
+        ],
+        "summary": "Gravar",
+        "operationId": "gravar_api_v1_gbcad_parts__doc_id__put",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PecaGravada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PecaAberta"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "GB CAD"
+        ],
+        "summary": "Apagar",
+        "operationId": "apagar_api_v1_gbcad_parts__doc_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          },
+          {
+            "name": "versao",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Versao"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gbcad/parts/{doc_id}/picture": {
+      "get": {
+        "tags": [
+          "GB CAD"
+        ],
+        "summary": "Foto",
+        "operationId": "foto_api_v1_gbcad_parts__doc_id__picture_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/png": {},
+              "image/jpeg": {},
+              "image/webp": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gbcad/projects/{projeto_id}/files": {
+      "post": {
+        "tags": [
+          "GB CAD"
+        ],
+        "summary": "Enviar",
+        "operationId": "enviar_api_v1_gbcad_projects__projeto_id__files_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_enviar_api_v1_gbcad_projects__projeto_id__files_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArquivoDoGbCad"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gbcad/projects/{projeto_id}/files/{sha}": {
+      "get": {
+        "tags": [
+          "GB CAD"
+        ],
+        "summary": "Arquivo",
+        "operationId": "arquivo_api_v1_gbcad_projects__projeto_id__files__sha__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projeto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Projeto Id"
+            }
+          },
+          {
+            "name": "sha",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Sha"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/analysis/sensitivity/models": {
       "get": {
         "tags": [
@@ -19746,6 +20228,7 @@
           "estruturas_metalicas",
           "maquinas",
           "pecas",
+          "gbcad",
           "fluidos_termica",
           "formulas",
           "calculos"
@@ -19907,6 +20390,29 @@
         ],
         "title": "ArquivoDoEstudo",
         "description": "Arquivo usado pelo estudo, com o que o usuário corrigiu na tela."
+      },
+      "ArquivoDoGbCad": {
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "tamanho": {
+            "type": "integer",
+            "title": "Tamanho"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sha256",
+          "nome",
+          "tamanho"
+        ],
+        "title": "ArquivoDoGbCad"
       },
       "ArquivoFea": {
         "properties": {
@@ -20626,6 +21132,20 @@
           "nome"
         ],
         "title": "Body_comecar_api_v1_modelo_structures_post"
+      },
+      "Body_enviar_api_v1_gbcad_projects__projeto_id__files_post": {
+        "properties": {
+          "arquivo": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Arquivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arquivo"
+        ],
+        "title": "Body_enviar_api_v1_gbcad_projects__projeto_id__files_post"
       },
       "Body_enviar_api_v1_part_analysis_files_post": {
         "properties": {
@@ -28501,6 +29021,8 @@
               "fea_study",
               "fea_file",
               "fea_template",
+              "gbcad_part",
+              "gbcad_file",
               "steel_frame_bracing",
               "steel_grating_stair",
               "steel_fixed_ladder",
@@ -28724,6 +29246,8 @@
               "fea_study",
               "fea_file",
               "fea_template",
+              "gbcad_part",
+              "gbcad_file",
               "steel_frame_bracing",
               "steel_grating_stair",
               "steel_fixed_ladder",
@@ -28826,6 +29350,8 @@
               "fea_study",
               "fea_file",
               "fea_template",
+              "gbcad_part",
+              "gbcad_file",
               "steel_frame_bracing",
               "steel_grating_stair",
               "steel_fixed_ladder",
@@ -28921,6 +29447,8 @@
               "fea_study",
               "fea_file",
               "fea_template",
+              "gbcad_part",
+              "gbcad_file",
               "steel_frame_bracing",
               "steel_grating_stair",
               "steel_fixed_ladder",
@@ -32998,6 +33526,186 @@
         ],
         "title": "ExtremoDaViga"
       },
+      "Extrusao-Input": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][0-9]{1,6}$",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Nome",
+            "default": ""
+          },
+          "suprimida": {
+            "type": "boolean",
+            "title": "Suprimida",
+            "default": false
+          },
+          "tipo": {
+            "type": "string",
+            "const": "extrusao",
+            "title": "Tipo",
+            "default": "extrusao"
+          },
+          "corta": {
+            "type": "boolean",
+            "title": "Corta",
+            "default": false
+          },
+          "plano": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PlanoBase-Input"
+              },
+              {
+                "$ref": "#/components/schemas/PlanoNaFace-Input"
+              }
+            ],
+            "title": "Plano",
+            "discriminator": {
+              "propertyName": "tipo",
+              "mapping": {
+                "base": "#/components/schemas/PlanoBase-Input",
+                "face": "#/components/schemas/PlanoNaFace-Input"
+              }
+            }
+          },
+          "esboco": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Esboco"
+          },
+          "referencias": {
+            "items": {
+              "$ref": "#/components/schemas/app__schemas__gbcad__Referencia"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "title": "Referencias",
+            "default": []
+          },
+          "fim": {
+            "type": "string",
+            "enum": [
+              "distancia",
+              "meio",
+              "tudo"
+            ],
+            "title": "Fim",
+            "default": "distancia"
+          },
+          "distancia": {
+            "$ref": "#/components/schemas/Medida-Input",
+            "default": 10
+          },
+          "inverter": {
+            "type": "boolean",
+            "title": "Inverter",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "plano",
+          "esboco"
+        ],
+        "title": "Extrusao"
+      },
+      "Extrusao-Output": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][0-9]{1,6}$",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Nome",
+            "default": ""
+          },
+          "suprimida": {
+            "type": "boolean",
+            "title": "Suprimida",
+            "default": false
+          },
+          "tipo": {
+            "type": "string",
+            "const": "extrusao",
+            "title": "Tipo",
+            "default": "extrusao"
+          },
+          "corta": {
+            "type": "boolean",
+            "title": "Corta",
+            "default": false
+          },
+          "plano": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PlanoBase-Output"
+              },
+              {
+                "$ref": "#/components/schemas/PlanoNaFace-Output"
+              }
+            ],
+            "title": "Plano",
+            "discriminator": {
+              "propertyName": "tipo",
+              "mapping": {
+                "base": "#/components/schemas/PlanoBase-Output",
+                "face": "#/components/schemas/PlanoNaFace-Output"
+              }
+            }
+          },
+          "esboco": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Esboco"
+          },
+          "referencias": {
+            "items": {
+              "$ref": "#/components/schemas/app__schemas__gbcad__Referencia"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "title": "Referencias",
+            "default": []
+          },
+          "fim": {
+            "type": "string",
+            "enum": [
+              "distancia",
+              "meio",
+              "tudo"
+            ],
+            "title": "Fim",
+            "default": "distancia"
+          },
+          "distancia": {
+            "$ref": "#/components/schemas/app__schemas__gbcad__Medida",
+            "default": 10
+          },
+          "inverter": {
+            "type": "boolean",
+            "title": "Inverter",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "plano",
+          "esboco"
+        ],
+        "title": "Extrusao"
+      },
       "FaceDoCalor": {
         "properties": {
           "tipo": {
@@ -34377,7 +35085,7 @@
             "$ref": "#/components/schemas/app__schemas__conjuntos__Ponto"
           },
           "vetor": {
-            "$ref": "#/components/schemas/Vetor"
+            "$ref": "#/components/schemas/app__schemas__conjuntos__Vetor"
           },
           "variavel": {
             "anyOf": [
@@ -36421,6 +37129,48 @@
           "pt-BR",
           "en"
         ]
+      },
+      "Importada": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][0-9]{1,6}$",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Nome",
+            "default": ""
+          },
+          "suprimida": {
+            "type": "boolean",
+            "title": "Suprimida",
+            "default": false
+          },
+          "tipo": {
+            "type": "string",
+            "const": "step",
+            "title": "Tipo",
+            "default": "step"
+          },
+          "arquivo": {
+            "$ref": "#/components/schemas/Sha256"
+          },
+          "nome_do_arquivo": {
+            "type": "string",
+            "maxLength": 260,
+            "title": "Nome Do Arquivo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "arquivo",
+          "nome_do_arquivo"
+        ],
+        "title": "Importada"
       },
       "IncognitaPedida": {
         "properties": {
@@ -39360,48 +40110,10 @@
         ],
         "title": "MaterialUsado"
       },
-      "Medida": {
-        "properties": {
-          "nome": {
-            "type": "string",
-            "title": "Nome"
-          },
-          "tipo": {
-            "type": "string",
-            "enum": [
-              "planos",
-              "envoltoria"
-            ],
-            "title": "Tipo"
-          },
-          "eixo": {
-            "type": "string",
-            "title": "Eixo"
-          },
-          "de_mm": {
-            "type": "number",
-            "title": "De Mm"
-          },
-          "ate_mm": {
-            "type": "number",
-            "title": "Ate Mm"
-          },
-          "valor_mm": {
-            "type": "number",
-            "title": "Valor Mm"
-          }
-        },
-        "type": "object",
-        "required": [
-          "nome",
-          "tipo",
-          "eixo",
-          "de_mm",
-          "ate_mm",
-          "valor_mm"
-        ],
-        "title": "Medida",
-        "description": "Distância entre duas faces planas paralelas ou envoltória num eixo."
+      "Medida-Input": {
+        "type": "number",
+        "maximum": 1000000.0,
+        "minimum": -1000000.0
       },
       "MedidaDoFundo": {
         "properties": {
@@ -41513,6 +42225,40 @@
         ],
         "title": "OpcoesDoMemorial"
       },
+      "Operacao-Input": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Extrusao-Input"
+          },
+          {
+            "$ref": "#/components/schemas/Importada"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "tipo",
+          "mapping": {
+            "extrusao": "#/components/schemas/Extrusao-Input",
+            "step": "#/components/schemas/Importada"
+          }
+        }
+      },
+      "Operacao-Output": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Extrusao-Output"
+          },
+          {
+            "$ref": "#/components/schemas/Importada"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "tipo",
+          "mapping": {
+            "extrusao": "#/components/schemas/Extrusao-Output",
+            "step": "#/components/schemas/Importada"
+          }
+        }
+      },
       "OrigemDaCarga": {
         "properties": {
           "modulo": {
@@ -42225,7 +42971,7 @@
           "referencia": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Referencia"
+                "$ref": "#/components/schemas/app__schemas__conjuntos__Referencia"
               },
               {
                 "type": "null"
@@ -42604,6 +43350,36 @@
         ],
         "title": "Peca"
       },
+      "PecaAberta": {
+        "properties": {
+          "documento": {
+            "$ref": "#/components/schemas/ResumoDeDocumento"
+          },
+          "versao": {
+            "type": "integer",
+            "title": "Versao"
+          },
+          "peca": {
+            "$ref": "#/components/schemas/PecaGbCad-Output"
+          },
+          "resumo": {
+            "$ref": "#/components/schemas/ResumoDaPeca"
+          },
+          "tem_foto": {
+            "type": "boolean",
+            "title": "Tem Foto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "versao",
+          "peca",
+          "resumo",
+          "tem_foto"
+        ],
+        "title": "PecaAberta"
+      },
       "PecaDaRodada": {
         "properties": {
           "nome": {
@@ -42644,6 +43420,105 @@
         ],
         "title": "PecaDaRodada",
         "description": "Peça da montagem, com o material dela. A que não é verificada continua no 3D e nos gráficos."
+      },
+      "PecaGbCad-Input": {
+        "properties": {
+          "formato": {
+            "type": "string",
+            "const": "gbcad/peca/v1",
+            "title": "Formato",
+            "default": "gbcad/peca/v1"
+          },
+          "operacoes": {
+            "items": {
+              "$ref": "#/components/schemas/Operacao-Input"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Operacoes",
+            "default": []
+          },
+          "proxima": {
+            "type": "integer",
+            "maximum": 999999.0,
+            "minimum": 1.0,
+            "title": "Proxima",
+            "default": 1
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PecaGbCad"
+      },
+      "PecaGbCad-Output": {
+        "properties": {
+          "formato": {
+            "type": "string",
+            "const": "gbcad/peca/v1",
+            "title": "Formato",
+            "default": "gbcad/peca/v1"
+          },
+          "operacoes": {
+            "items": {
+              "$ref": "#/components/schemas/Operacao-Output"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Operacoes",
+            "default": []
+          },
+          "proxima": {
+            "type": "integer",
+            "maximum": 999999.0,
+            "minimum": 1.0,
+            "title": "Proxima",
+            "default": 1
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PecaGbCad"
+      },
+      "PecaGravada": {
+        "properties": {
+          "versao": {
+            "type": "integer",
+            "title": "Versao"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "peca": {
+            "$ref": "#/components/schemas/PecaGbCad-Input"
+          },
+          "resumo": {
+            "$ref": "#/components/schemas/ResumoDaPeca",
+            "default": {
+              "volume_mm3": 0.0,
+              "faces": 0,
+              "corpos": 0,
+              "falhas": 0
+            }
+          },
+          "foto": {
+            "type": "string",
+            "maxLength": 600000,
+            "title": "Foto",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "versao",
+          "nome",
+          "peca"
+        ],
+        "title": "PecaGravada",
+        "description": "Gravação com controle de concorrência: ``versao`` é a que a tela leu."
       },
       "PecaLida": {
         "properties": {
@@ -42801,6 +43676,61 @@
         ],
         "title": "PecaLida",
         "description": "Resultado de uma peça: o pior valor de cada etapa e o que se tira da subida e dos ciclos."
+      },
+      "PecaNaLista": {
+        "properties": {
+          "documento": {
+            "$ref": "#/components/schemas/ResumoDeDocumento"
+          },
+          "projeto": {
+            "type": "string",
+            "title": "Projeto"
+          },
+          "resumo": {
+            "$ref": "#/components/schemas/ResumoDaPeca"
+          },
+          "operacoes": {
+            "type": "integer",
+            "title": "Operacoes"
+          },
+          "tem_foto": {
+            "type": "boolean",
+            "title": "Tem Foto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "documento",
+          "projeto",
+          "resumo",
+          "operacoes",
+          "tem_foto"
+        ],
+        "title": "PecaNaLista"
+      },
+      "PecaNova": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "peca": {
+            "$ref": "#/components/schemas/PecaGbCad-Input",
+            "default": {
+              "formato": "gbcad/peca/v1",
+              "operacoes": [],
+              "proxima": 1
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nome"
+        ],
+        "title": "PecaNova"
       },
       "PedidoAnalise": {
         "properties": {
@@ -45090,6 +46020,64 @@
         ],
         "title": "PlanilhaLida"
       },
+      "PlanoBase-Input": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "const": "base",
+            "title": "Tipo",
+            "default": "base"
+          },
+          "base": {
+            "type": "string",
+            "enum": [
+              "frente",
+              "topo",
+              "direita"
+            ],
+            "title": "Base"
+          },
+          "afastamento": {
+            "$ref": "#/components/schemas/Medida-Input",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "base"
+        ],
+        "title": "PlanoBase"
+      },
+      "PlanoBase-Output": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "const": "base",
+            "title": "Tipo",
+            "default": "base"
+          },
+          "base": {
+            "type": "string",
+            "enum": [
+              "frente",
+              "topo",
+              "direita"
+            ],
+            "title": "Base"
+          },
+          "afastamento": {
+            "$ref": "#/components/schemas/app__schemas__gbcad__Medida",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "base"
+        ],
+        "title": "PlanoBase"
+      },
       "PlanoDeSigma": {
         "properties": {
           "a": {
@@ -45150,6 +46138,60 @@
           "barras"
         ],
         "title": "PlanoDoEsqueleto"
+      },
+      "PlanoNaFace-Input": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "const": "face",
+            "title": "Tipo",
+            "default": "face"
+          },
+          "face": {
+            "$ref": "#/components/schemas/RefDeFace"
+          },
+          "x": {
+            "$ref": "#/components/schemas/app__schemas__gbcad__Vetor"
+          },
+          "afastamento": {
+            "$ref": "#/components/schemas/Medida-Input",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "face",
+          "x"
+        ],
+        "title": "PlanoNaFace"
+      },
+      "PlanoNaFace-Output": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "const": "face",
+            "title": "Tipo",
+            "default": "face"
+          },
+          "face": {
+            "$ref": "#/components/schemas/RefDeFace"
+          },
+          "x": {
+            "$ref": "#/components/schemas/app__schemas__gbcad__Vetor"
+          },
+          "afastamento": {
+            "$ref": "#/components/schemas/app__schemas__gbcad__Medida",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "face",
+          "x"
+        ],
+        "title": "PlanoNaFace"
       },
       "Politica": {
         "type": "string",
@@ -46810,47 +47852,74 @@
         ],
         "title": "RedesDoProjeto"
       },
-      "Referencia": {
+      "RefDeFace": {
         "properties": {
-          "documento": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Documento"
-          },
           "nome": {
             "type": "string",
+            "maxLength": 20000,
+            "minLength": 1,
             "title": "Nome"
           },
-          "versao": {
+          "origem": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Origem"
+          },
+          "quantas": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Quantas"
+          },
+          "vizinhos": {
+            "type": "string",
+            "maxLength": 200000,
+            "title": "Vizinhos"
+          },
+          "lugar": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Lugar"
+          },
+          "principal": {
             "anyOf": [
               {
                 "type": "integer",
-                "minimum": 1.0
+                "maximum": 2.0,
+                "minimum": 0.0
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Versao"
-          },
-          "politica": {
-            "$ref": "#/components/schemas/PoliticaDeReferencia",
-            "default": "vinculo"
+            "title": "Principal"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "nome"
+          "nome",
+          "origem",
+          "quantas",
+          "vizinhos",
+          "lugar"
         ],
-        "title": "Referencia",
-        "description": "De onde vem um dado: documento do projeto, item de catálogo ou conjunto da biblioteca."
+        "title": "RefDeFace",
+        "description": "Uma face guardada pela origem: a operação e a curva do esboço que a criaram."
       },
       "ReferenciaDeCampo": {
         "properties": {
@@ -47101,7 +48170,7 @@
           "secao": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/Referencia"
+                "$ref": "#/components/schemas/app__schemas__conjuntos__Referencia"
               },
               {
                 "type": "null"
@@ -48730,7 +49799,7 @@
           },
           "medidas": {
             "items": {
-              "$ref": "#/components/schemas/Medida"
+              "$ref": "#/components/schemas/app__schemas__resultados_fea__Medida"
             },
             "type": "array",
             "title": "Medidas",
@@ -51063,6 +52132,48 @@
         ],
         "title": "ResumoDaColuna"
       },
+      "ResumoDaPeca": {
+        "properties": {
+          "lados_mm": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__gbcad__Vetor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "volume_mm3": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Volume Mm3",
+            "default": 0
+          },
+          "faces": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Faces",
+            "default": 0
+          },
+          "corpos": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Corpos",
+            "default": 0
+          },
+          "falhas": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Falhas",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ResumoDaPeca",
+        "description": "O que a lista mostra, medido no desenho quando a peça foi gravada."
+      },
       "ResumoDaRede": {
         "properties": {
           "nos": {
@@ -51177,6 +52288,8 @@
               "fea_study",
               "fea_file",
               "fea_template",
+              "gbcad_part",
+              "gbcad_file",
               "steel_frame_bracing",
               "steel_grating_stair",
               "steel_fixed_ladder",
@@ -52820,6 +53933,10 @@
         ],
         "title": "SessaoPublica"
       },
+      "Sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
       "Simetria": {
         "properties": {
           "eixo": {
@@ -53909,6 +55026,8 @@
               "fea_study",
               "fea_file",
               "fea_template",
+              "gbcad_part",
+              "gbcad_file",
               "steel_frame_bracing",
               "steel_grating_stair",
               "steel_fixed_ladder",
@@ -54853,50 +55972,6 @@
         ],
         "title": "VersaoDeConjunto"
       },
-      "Vetor": {
-        "properties": {
-          "componentes": {
-            "prefixItems": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "number"
-              },
-              {
-                "type": "number"
-              }
-            ],
-            "type": "array",
-            "maxItems": 3,
-            "minItems": 3,
-            "title": "Componentes"
-          },
-          "unidade": {
-            "type": "string",
-            "title": "Unidade"
-          },
-          "dimensao": {
-            "type": "string",
-            "title": "Dimensao"
-          },
-          "referencial": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
-            "title": "Referencial",
-            "default": "global"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "componentes",
-          "unidade",
-          "dimensao"
-        ],
-        "title": "Vetor",
-        "description": "Componentes num referencial, com unidade e dimensão (força, momento, deslocamento...)."
-      },
       "VibracaoAnglo": {
         "properties": {
           "ne_hz": {
@@ -55651,6 +56726,92 @@
         "title": "Ponto",
         "description": "Uma posição em mm num referencial."
       },
+      "app__schemas__conjuntos__Referencia": {
+        "properties": {
+          "documento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documento"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "versao": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versao"
+          },
+          "politica": {
+            "$ref": "#/components/schemas/PoliticaDeReferencia",
+            "default": "vinculo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nome"
+        ],
+        "title": "Referencia",
+        "description": "De onde vem um dado: documento do projeto, item de catálogo ou conjunto da biblioteca."
+      },
+      "app__schemas__conjuntos__Vetor": {
+        "properties": {
+          "componentes": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Componentes"
+          },
+          "unidade": {
+            "type": "string",
+            "title": "Unidade"
+          },
+          "dimensao": {
+            "type": "string",
+            "title": "Dimensao"
+          },
+          "referencial": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,64}$",
+            "title": "Referencial",
+            "default": "global"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "componentes",
+          "unidade",
+          "dimensao"
+        ],
+        "title": "Vetor",
+        "description": "Componentes num referencial, com unidade e dimensão (força, momento, deslocamento...)."
+      },
       "app__schemas__fluidos__Ponto": {
         "properties": {
           "nome": {
@@ -55709,6 +56870,61 @@
         ],
         "title": "Tabela",
         "description": "Uma tabela do motor, com as colunas do original (os números já nas casas de lá)."
+      },
+      "app__schemas__gbcad__Medida": {
+        "type": "number",
+        "maximum": 1000000.0,
+        "minimum": -1000000.0
+      },
+      "app__schemas__gbcad__Referencia": {
+        "properties": {
+          "curva": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Curva"
+          },
+          "outra": {
+            "type": "string",
+            "maxLength": 20000,
+            "title": "Outra"
+          },
+          "i": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "I"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "curva",
+          "outra",
+          "i",
+          "n"
+        ],
+        "title": "Referencia",
+        "description": "Uma curva de construção do esboço que acompanha a aresta que a face divide com ``outra``."
+      },
+      "app__schemas__gbcad__Vetor": {
+        "prefixItems": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          }
+        ],
+        "type": "array",
+        "maxItems": 3,
+        "minItems": 3
       },
       "app__schemas__juntas__CasoDeCarga": {
         "properties": {
@@ -55778,6 +56994,49 @@
         "type": "object",
         "title": "CasoDeCarga",
         "description": "Esforços sobre a junta no sistema local: Z normal ao plano das chapas (tração positiva)."
+      },
+      "app__schemas__resultados_fea__Medida": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "planos",
+              "envoltoria"
+            ],
+            "title": "Tipo"
+          },
+          "eixo": {
+            "type": "string",
+            "title": "Eixo"
+          },
+          "de_mm": {
+            "type": "number",
+            "title": "De Mm"
+          },
+          "ate_mm": {
+            "type": "number",
+            "title": "Ate Mm"
+          },
+          "valor_mm": {
+            "type": "number",
+            "title": "Valor Mm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "tipo",
+          "eixo",
+          "de_mm",
+          "ate_mm",
+          "valor_mm"
+        ],
+        "title": "Medida",
+        "description": "Distância entre duas faces planas paralelas ou envoltória num eixo."
       }
     },
     "securitySchemes": {
