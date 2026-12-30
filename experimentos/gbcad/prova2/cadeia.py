@@ -151,8 +151,8 @@ def _linhas(rotulo: str, valores, por_linha: int = 8) -> str:
     return f"{rotulo}\n" + "".join(", ".join(v[i:i + por_linha]) + ",\n" for i in range(0, len(v), por_linha))
 
 
-def calcular(peca: str, malha: dict, presos: list[tuple[np.ndarray, int]], forcas: np.ndarray, solver: str = "SPOOLES", nucleos: int = 4, limite_s: int = 50) -> dict:
-    pasta = TMP / f"ccx_{peca}"
+def calcular_entrada(pasta: Path, malha: dict, presos: list[tuple[np.ndarray, int]], forcas: np.ndarray, solver: str = "SPOOLES") -> list[tuple[int, int]]:
+    """Grava o arquivo de entrada do CalculiX e devolve os graus de liberdade travados."""
     pasta.mkdir(parents=True, exist_ok=True)
     for velho in pasta.glob("m.*"):
         velho.unlink()
@@ -166,6 +166,12 @@ def calcular(peca: str, malha: dict, presos: list[tuple[np.ndarray, int]], forca
         a.write("*BOUNDARY\n" + "".join(f"{n + 1}, {d}, {d}\n" for n, d in travados))
         a.write(f"*STEP\n*STATIC, SOLVER={solver}\n*CLOAD\n" + "".join(f"{i + 1}, {d + 1}, {forcas[i, d]:.12g}\n" for i, d in zip(*np.nonzero(forcas))))
         a.write("*NODE FILE\nU\n*EL FILE\nS\n*NODE PRINT, NSET=PRESOS, TOTALS=ONLY\nRF\n*END STEP\n")
+    return travados
+
+
+def calcular(peca: str, malha: dict, presos: list[tuple[np.ndarray, int]], forcas: np.ndarray, solver: str = "SPOOLES", nucleos: int = 4, limite_s: int = 50) -> dict:
+    pasta, nos = TMP / f"ccx_{peca}", malha["nos"]
+    travados = calcular_entrada(pasta, malha, presos, forcas, solver)
     t0 = time.perf_counter()
     with open(pasta / "m.log", "w") as log:
         p = subprocess.Popen([str(CCX), "m"], cwd=pasta, stdout=log, stderr=subprocess.STDOUT, env={"OMP_NUM_THREADS": str(nucleos), "SYSTEMROOT": "C:\\Windows", "TEMP": str(TMP)})

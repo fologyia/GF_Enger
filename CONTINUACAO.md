@@ -2542,4 +2542,7 @@ Fora do pedido: sismo (NBR 15421) e as melhorias da 1.0.
 - **Prova 2 (cadeia):** relatório em [`experimentos/gbcad/prova2/RELATORIO.md`](experimentos/gbcad/prova2/RELATORIO.md). STEP → Netgen →
   CalculiX → Bancada funciona e bate com a conta fechada (deslocamento até 0,8 %, tensão até 2,6 %), e o nome da face chega à malha nas
   96 peças. **Falta** comparar com o SolidWorks: depende de um STEP do usuário com o estudo linear.
-- **Ponto de parada:** a seguir, a prova 3 no PC (tamanho, tempo e pico de memória por solucionador).
+- **Prova 3 (tamanho):** só começada, em [`experimentos/gbcad/prova3/RELATORIO.md`](experimentos/gbcad/prova3/RELATORIO.md). O PC estava
+  em uso, com 2,4 GB livres.
+- **Ponto de parada:** seguir a prova 3 no PC com pelo menos 10 GB livres. Do usuário: o STEP com estudo linear (prova 2) e os núcleos e a
+  memória da VPS (prova 3).
