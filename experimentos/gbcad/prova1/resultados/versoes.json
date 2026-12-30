@@ -1,0 +1,22 @@
+{
+ "pecas": 96,
+ "conta": {
+  "certas": 255,
+  "perguntasCertas": 13,
+  "perguntas": 10,
+  "caladas": 0
+ },
+ "diferentes": [],
+ "detalhes": [
+  "perguntas: Rasgo que divide o topo {\"x\":-5} / topo à direita: eram 2 faces com essa origem e agora são 1",
+  "perguntas: Ressalto que fica rente à lateral {\"x\":70} / lateral da base: a face mudou de formação: agora é E1/lado(b) + E2/lado(b)",
+  "perguntas: Ressalto que fica rente à lateral {\"x\":70} / lateral do ressalto: a face mudou de formação: agora é E1/lado(b) + E2/lado(b)",
+  "perguntas: Eixo escalonado {\"d2\":40} / assento do meio: a face mudou de formação: agora é E1/lado(c) + E2/lado(c)",
+  "perguntas: Tubo com furo atravessado {\"de\":0} / furo do lado +x: eram 2 faces com essa origem e agora são 1",
+  "perguntas: OBRIGATÓRIO 2: filete que muda o vértice {\"r\":8} / faixa do topo: a face se divide de outro jeito agora",
+  "perguntas: OBRIGATÓRIO 2: filete que muda o vértice {\"r\":8.1} / faixa do topo: a face se divide de outro jeito agora",
+  "perguntas: OBRIGATÓRIO 2: filete que muda o vértice {\"r\":12} / faixa do topo: a face se divide de outro jeito agora",
+  "perguntas: Nervuras em padrão {\"n\":5} / chapa entre a 1ª e a 2ª: eram 4 faces com essa origem e agora são 6",
+  "perguntas: Nervuras em padrão {\"n\":5} / chapa depois da última: eram 4 faces com essa origem e agora são 6"
+ ]
+}

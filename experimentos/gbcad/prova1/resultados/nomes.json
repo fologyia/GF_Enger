@@ -1,0 +1,1928 @@
+{
+ "nosso": {
+  "certas": 189,
+  "perguntasCertas": 13,
+  "perguntasPorTopologia": 10,
+  "perguntasATroco": 0,
+  "caladas": 0
+ },
+ "whittle": {
+  "certas": 144,
+  "perguntasCertas": 7,
+  "perguntasPorTopologia": 9,
+  "perguntasATroco": 38,
+  "caladas": 14
+ },
+ "semExplicacao": 0,
+ "problemas": [],
+ "linhas": [
+  {
+   "peca": "Bloco simples",
+   "muda": "{\"L\":40}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Bloco simples",
+   "muda": "{\"L\":40}",
+   "face": "direita",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Bloco simples",
+   "muda": "{\"L\":40}",
+   "face": "fundo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Bloco simples",
+   "muda": "{\"W\":200,\"H\":5}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Bloco simples",
+   "muda": "{\"W\":200,\"H\":5}",
+   "face": "direita",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Bloco simples",
+   "muda": "{\"W\":200,\"H\":5}",
+   "face": "fundo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Bloco simples",
+   "muda": "{\"L\":60,\"W\":60,\"H\":60}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Bloco simples",
+   "muda": "{\"L\":60,\"W\":60,\"H\":60}",
+   "face": "direita",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Bloco simples",
+   "muda": "{\"L\":60,\"W\":60,\"H\":60}",
+   "face": "fundo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Placa com furo",
+   "muda": "{\"d\":40}",
+   "face": "furo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Placa com furo",
+   "muda": "{\"d\":40}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Placa com furo",
+   "muda": "{\"x\":20,\"d\":8}",
+   "face": "furo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Placa com furo",
+   "muda": "{\"x\":20,\"d\":8}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Placa com furo",
+   "muda": "{\"L\":200,\"H\":6,\"x\":170}",
+   "face": "furo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Placa com furo",
+   "muda": "{\"L\":200,\"H\":6,\"x\":170}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Furos em padrão",
+   "muda": "{\"passo\":40}",
+   "face": "terceiro",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "caladas",
+   "falha": ""
+  },
+  {
+   "peca": "Furos em padrão",
+   "muda": "{\"passo\":40}",
+   "face": "segundo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "caladas",
+   "falha": ""
+  },
+  {
+   "peca": "Furos em padrão",
+   "muda": "{\"passo\":21}",
+   "face": "terceiro",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Furos em padrão",
+   "muda": "{\"passo\":21}",
+   "face": "segundo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Furos em padrão",
+   "muda": "{\"n\":6}",
+   "face": "terceiro",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Furos em padrão",
+   "muda": "{\"n\":6}",
+   "face": "segundo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Furos em padrão",
+   "muda": "{\"n\":2}",
+   "face": "terceiro",
+   "nosso": "perguntasCertas",
+   "motivo": "a face não existe mais",
+   "whittle": "caladas",
+   "falha": ""
+  },
+  {
+   "peca": "Furos em padrão",
+   "muda": "{\"n\":2}",
+   "face": "segundo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Rasgo que divide o topo",
+   "muda": "{\"x\":5}",
+   "face": "topo à esquerda",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Rasgo que divide o topo",
+   "muda": "{\"x\":5}",
+   "face": "topo à direita",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Rasgo que divide o topo",
+   "muda": "{\"x\":5}",
+   "face": "fundo do rasgo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "caladas",
+   "falha": ""
+  },
+  {
+   "peca": "Rasgo que divide o topo",
+   "muda": "{\"x\":70,\"l\":25}",
+   "face": "topo à esquerda",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Rasgo que divide o topo",
+   "muda": "{\"x\":70,\"l\":25}",
+   "face": "topo à direita",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Rasgo que divide o topo",
+   "muda": "{\"x\":70,\"l\":25}",
+   "face": "fundo do rasgo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Rasgo que divide o topo",
+   "muda": "{\"l\":2}",
+   "face": "topo à esquerda",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Rasgo que divide o topo",
+   "muda": "{\"l\":2}",
+   "face": "topo à direita",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Rasgo que divide o topo",
+   "muda": "{\"l\":2}",
+   "face": "fundo do rasgo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Rasgo que divide o topo",
+   "muda": "{\"x\":-5}",
+   "face": "topo à esquerda",
+   "nosso": "perguntasCertas",
+   "motivo": "eram 2 faces com essa origem e agora são 1",
+   "whittle": "caladas",
+   "falha": ""
+  },
+  {
+   "peca": "Rasgo que divide o topo",
+   "muda": "{\"x\":-5}",
+   "face": "topo à direita",
+   "nosso": "perguntasPorTopologia",
+   "motivo": "eram 2 faces com essa origem e agora são 1",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Rasgo que divide o topo",
+   "muda": "{\"x\":-5}",
+   "face": "fundo do rasgo",
+   "nosso": "certas",
+   "motivo": "a vizinhança mudou",
+   "whittle": "perguntasPorTopologia",
+   "falha": ""
+  },
+  {
+   "peca": "Dois rasgos, e um passa pelo outro",
+   "muda": "{\"x1\":5}",
+   "face": "topo do meio",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Dois rasgos, e um passa pelo outro",
+   "muda": "{\"x1\":5}",
+   "face": "parede do primeiro",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Dois rasgos, e um passa pelo outro",
+   "muda": "{\"x2\":80}",
+   "face": "topo do meio",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Dois rasgos, e um passa pelo outro",
+   "muda": "{\"x2\":80}",
+   "face": "parede do primeiro",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Dois rasgos, e um passa pelo outro",
+   "muda": "{\"x1\":75}",
+   "face": "topo do meio",
+   "nosso": "perguntasCertas",
+   "motivo": "a face se divide de outro jeito agora",
+   "whittle": "perguntasCertas",
+   "falha": ""
+  },
+  {
+   "peca": "Dois rasgos, e um passa pelo outro",
+   "muda": "{\"x1\":75}",
+   "face": "parede do primeiro",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasPorTopologia",
+   "falha": ""
+  },
+  {
+   "peca": "Dois rasgos, e um passa pelo outro",
+   "muda": "{\"x1\":50,\"x2\":60}",
+   "face": "topo do meio",
+   "nosso": "perguntasCertas",
+   "motivo": "eram 3 faces com essa origem e agora são 2",
+   "whittle": "perguntasCertas",
+   "falha": ""
+  },
+  {
+   "peca": "Dois rasgos, e um passa pelo outro",
+   "muda": "{\"x1\":50,\"x2\":60}",
+   "face": "parede do primeiro",
+   "nosso": "certas",
+   "motivo": "a vizinhança mudou",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Cantoneira de um esboço só",
+   "muda": "{\"t1\":25}",
+   "face": "face de dentro da aba",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Cantoneira de um esboço só",
+   "muda": "{\"t1\":25}",
+   "face": "face de dentro da alma",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Cantoneira de um esboço só",
+   "muda": "{\"t1\":25}",
+   "face": "costas",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Cantoneira de um esboço só",
+   "muda": "{\"t1\":4,\"t2\":30}",
+   "face": "face de dentro da aba",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Cantoneira de um esboço só",
+   "muda": "{\"t1\":4,\"t2\":30}",
+   "face": "face de dentro da alma",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Cantoneira de um esboço só",
+   "muda": "{\"t1\":4,\"t2\":30}",
+   "face": "costas",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Cantoneira de um esboço só",
+   "muda": "{\"a\":200,\"b\":35}",
+   "face": "face de dentro da aba",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Cantoneira de um esboço só",
+   "muda": "{\"a\":200,\"b\":35}",
+   "face": "face de dentro da alma",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Cantoneira de um esboço só",
+   "muda": "{\"a\":200,\"b\":35}",
+   "face": "costas",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Ressalto que fica rente à lateral",
+   "muda": "{\"x\":10}",
+   "face": "lateral da base",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Ressalto que fica rente à lateral",
+   "muda": "{\"x\":10}",
+   "face": "topo do ressalto",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Ressalto que fica rente à lateral",
+   "muda": "{\"x\":10}",
+   "face": "topo da base",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Ressalto que fica rente à lateral",
+   "muda": "{\"x\":10}",
+   "face": "lateral do ressalto",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Ressalto que fica rente à lateral",
+   "muda": "{\"x\":69}",
+   "face": "lateral da base",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Ressalto que fica rente à lateral",
+   "muda": "{\"x\":69}",
+   "face": "topo do ressalto",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Ressalto que fica rente à lateral",
+   "muda": "{\"x\":69}",
+   "face": "topo da base",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Ressalto que fica rente à lateral",
+   "muda": "{\"x\":69}",
+   "face": "lateral do ressalto",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Ressalto que fica rente à lateral",
+   "muda": "{\"x\":70}",
+   "face": "lateral da base",
+   "nosso": "perguntasPorTopologia",
+   "motivo": "a face mudou de formação: agora é E1/lado(b) + E2/lado(b)",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Ressalto que fica rente à lateral",
+   "muda": "{\"x\":70}",
+   "face": "topo do ressalto",
+   "nosso": "certas",
+   "motivo": "a vizinhança mudou",
+   "whittle": "perguntasPorTopologia",
+   "falha": ""
+  },
+  {
+   "peca": "Ressalto que fica rente à lateral",
+   "muda": "{\"x\":70}",
+   "face": "topo da base",
+   "nosso": "certas",
+   "motivo": "a vizinhança mudou",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Ressalto que fica rente à lateral",
+   "muda": "{\"x\":70}",
+   "face": "lateral do ressalto",
+   "nosso": "perguntasPorTopologia",
+   "motivo": "a face mudou de formação: agora é E1/lado(b) + E2/lado(b)",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Eixo escalonado",
+   "muda": "{\"d1\":60}",
+   "face": "primeiro encosto",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Eixo escalonado",
+   "muda": "{\"d1\":60}",
+   "face": "assento do meio",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Eixo escalonado",
+   "muda": "{\"d1\":60}",
+   "face": "ponta",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Eixo escalonado",
+   "muda": "{\"d2\":22,\"d3\":12}",
+   "face": "primeiro encosto",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Eixo escalonado",
+   "muda": "{\"d2\":22,\"d3\":12}",
+   "face": "assento do meio",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "caladas",
+   "falha": ""
+  },
+  {
+   "peca": "Eixo escalonado",
+   "muda": "{\"d2\":22,\"d3\":12}",
+   "face": "ponta",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Eixo escalonado",
+   "muda": "{\"d2\":40}",
+   "face": "primeiro encosto",
+   "nosso": "perguntasCertas",
+   "motivo": "a face não existe mais",
+   "whittle": "caladas",
+   "falha": ""
+  },
+  {
+   "peca": "Eixo escalonado",
+   "muda": "{\"d2\":40}",
+   "face": "assento do meio",
+   "nosso": "perguntasPorTopologia",
+   "motivo": "a face mudou de formação: agora é E1/lado(c) + E2/lado(c)",
+   "whittle": "perguntasPorTopologia",
+   "falha": ""
+  },
+  {
+   "peca": "Eixo escalonado",
+   "muda": "{\"d2\":40}",
+   "face": "ponta",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Tubo com furo atravessado",
+   "muda": "{\"d\":20}",
+   "face": "furo do lado +x",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Tubo com furo atravessado",
+   "muda": "{\"d\":20}",
+   "face": "furo do lado -x",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Tubo com furo atravessado",
+   "muda": "{\"d\":20}",
+   "face": "parede de dentro",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Tubo com furo atravessado",
+   "muda": "{\"z\":20,\"d\":6}",
+   "face": "furo do lado +x",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Tubo com furo atravessado",
+   "muda": "{\"z\":20,\"d\":6}",
+   "face": "furo do lado -x",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Tubo com furo atravessado",
+   "muda": "{\"z\":20,\"d\":6}",
+   "face": "parede de dentro",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Tubo com furo atravessado",
+   "muda": "{\"R\":36,\"r\":32}",
+   "face": "furo do lado +x",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Tubo com furo atravessado",
+   "muda": "{\"R\":36,\"r\":32}",
+   "face": "furo do lado -x",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Tubo com furo atravessado",
+   "muda": "{\"R\":36,\"r\":32}",
+   "face": "parede de dentro",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Tubo com furo atravessado",
+   "muda": "{\"de\":0}",
+   "face": "furo do lado +x",
+   "nosso": "perguntasPorTopologia",
+   "motivo": "eram 2 faces com essa origem e agora são 1",
+   "whittle": "perguntasPorTopologia",
+   "falha": ""
+  },
+  {
+   "peca": "Tubo com furo atravessado",
+   "muda": "{\"de\":0}",
+   "face": "furo do lado -x",
+   "nosso": "perguntasCertas",
+   "motivo": "eram 2 faces com essa origem e agora são 1",
+   "whittle": "perguntasCertas",
+   "falha": ""
+  },
+  {
+   "peca": "Tubo com furo atravessado",
+   "muda": "{\"de\":0}",
+   "face": "parede de dentro",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasPorTopologia",
+   "falha": ""
+  },
+  {
+   "peca": "Filete numa aresta",
+   "muda": "{\"r\":1}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Filete numa aresta",
+   "muda": "{\"r\":1}",
+   "face": "direita",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Filete numa aresta",
+   "muda": "{\"r\":1}",
+   "face": "filete",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Filete numa aresta",
+   "muda": "{\"r\":18}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Filete numa aresta",
+   "muda": "{\"r\":18}",
+   "face": "direita",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Filete numa aresta",
+   "muda": "{\"r\":18}",
+   "face": "filete",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Filete numa aresta",
+   "muda": "{\"L\":30,\"r\":10}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Filete numa aresta",
+   "muda": "{\"L\":30,\"r\":10}",
+   "face": "direita",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Filete numa aresta",
+   "muda": "{\"L\":30,\"r\":10}",
+   "face": "filete",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Filetes em volta e no topo",
+   "muda": "{\"rv\":20}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Filetes em volta e no topo",
+   "muda": "{\"rv\":20}",
+   "face": "quina vertical",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Filetes em volta e no topo",
+   "muda": "{\"rv\":20}",
+   "face": "filete do topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Filetes em volta e no topo",
+   "muda": "{\"rt\":8}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Filetes em volta e no topo",
+   "muda": "{\"rt\":8}",
+   "face": "quina vertical",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Filetes em volta e no topo",
+   "muda": "{\"rt\":8}",
+   "face": "filete do topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Filetes em volta e no topo",
+   "muda": "{\"rv\":5,\"rt\":4}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Filetes em volta e no topo",
+   "muda": "{\"rv\":5,\"rt\":4}",
+   "face": "quina vertical",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Filetes em volta e no topo",
+   "muda": "{\"rv\":5,\"rt\":4}",
+   "face": "filete do topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Filetes em volta e no topo",
+   "muda": "{\"rv\":4,\"rt\":6}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "a vizinhança mudou",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Filetes em volta e no topo",
+   "muda": "{\"rv\":4,\"rt\":6}",
+   "face": "quina vertical",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Filetes em volta e no topo",
+   "muda": "{\"rv\":4,\"rt\":6}",
+   "face": "filete do topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Canto de três filetes",
+   "muda": "{\"r\":2}",
+   "face": "canto",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Canto de três filetes",
+   "muda": "{\"r\":2}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Canto de três filetes",
+   "muda": "{\"r\":9}",
+   "face": "canto",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Canto de três filetes",
+   "muda": "{\"r\":9}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":2}",
+   "face": "parede do rasgo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":2}",
+   "face": "piso do rasgo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":2}",
+   "face": "topo do outro lado",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":2}",
+   "face": "frente",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":2}",
+   "face": "faixa do topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":7.9}",
+   "face": "parede do rasgo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":7.9}",
+   "face": "piso do rasgo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":7.9}",
+   "face": "topo do outro lado",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":7.9}",
+   "face": "frente",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":7.9}",
+   "face": "faixa do topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":8}",
+   "face": "parede do rasgo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":8}",
+   "face": "piso do rasgo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":8}",
+   "face": "topo do outro lado",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":8}",
+   "face": "frente",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":8}",
+   "face": "faixa do topo",
+   "nosso": "perguntasPorTopologia",
+   "motivo": "a face se divide de outro jeito agora",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":8.1}",
+   "face": "parede do rasgo",
+   "nosso": "certas",
+   "motivo": "a vizinhança mudou",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":8.1}",
+   "face": "piso do rasgo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":8.1}",
+   "face": "topo do outro lado",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":8.1}",
+   "face": "frente",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":8.1}",
+   "face": "faixa do topo",
+   "nosso": "perguntasPorTopologia",
+   "motivo": "a face se divide de outro jeito agora",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":12}",
+   "face": "parede do rasgo",
+   "nosso": "certas",
+   "motivo": "a vizinhança mudou",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":12}",
+   "face": "piso do rasgo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":12}",
+   "face": "topo do outro lado",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":12}",
+   "face": "frente",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 2: filete que muda o vértice",
+   "muda": "{\"r\":12}",
+   "face": "faixa do topo",
+   "nosso": "perguntasPorTopologia",
+   "motivo": "a face se divide de outro jeito agora",
+   "whittle": "perguntasPorTopologia",
+   "falha": ""
+  },
+  {
+   "peca": "Chanfro e filete em sequência",
+   "muda": "{\"c\":9}",
+   "face": "chanfro",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Chanfro e filete em sequência",
+   "muda": "{\"c\":9}",
+   "face": "filete",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Chanfro e filete em sequência",
+   "muda": "{\"c\":9}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Chanfro e filete em sequência",
+   "muda": "{\"r\":6}",
+   "face": "chanfro",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Chanfro e filete em sequência",
+   "muda": "{\"r\":6}",
+   "face": "filete",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Chanfro e filete em sequência",
+   "muda": "{\"r\":6}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Chanfro e filete em sequência",
+   "muda": "{\"c\":1,\"r\":1}",
+   "face": "chanfro",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Chanfro e filete em sequência",
+   "muda": "{\"c\":1,\"r\":1}",
+   "face": "filete",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Chanfro e filete em sequência",
+   "muda": "{\"c\":1,\"r\":1}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Bolso com cantos arredondados",
+   "muda": "{\"prof\":3}",
+   "face": "piso",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Bolso com cantos arredondados",
+   "muda": "{\"prof\":3}",
+   "face": "canto do bolso",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Bolso com cantos arredondados",
+   "muda": "{\"prof\":3}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Bolso com cantos arredondados",
+   "muda": "{\"r\":12,\"prof\":18}",
+   "face": "piso",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Bolso com cantos arredondados",
+   "muda": "{\"r\":12,\"prof\":18}",
+   "face": "canto do bolso",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Bolso com cantos arredondados",
+   "muda": "{\"r\":12,\"prof\":18}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Bolso com cantos arredondados",
+   "muda": "{\"prof\":25}",
+   "face": "piso",
+   "nosso": "perguntasCertas",
+   "motivo": "a face não existe mais",
+   "whittle": "caladas",
+   "falha": ""
+  },
+  {
+   "peca": "Bolso com cantos arredondados",
+   "muda": "{\"prof\":25}",
+   "face": "canto do bolso",
+   "nosso": "certas",
+   "motivo": "a vizinhança mudou",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Bolso com cantos arredondados",
+   "muda": "{\"prof\":25}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 1: corte coplanar à face com carga",
+   "muda": "{\"sobra\":5}",
+   "face": "face com carga",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 1: corte coplanar à face com carga",
+   "muda": "{\"sobra\":5}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 1: corte coplanar à face com carga",
+   "muda": "{\"sobra\":5}",
+   "face": "piso do corte",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 1: corte coplanar à face com carga",
+   "muda": "{\"sobra\":-5}",
+   "face": "face com carga",
+   "nosso": "certas",
+   "motivo": "a vizinhança mudou",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 1: corte coplanar à face com carga",
+   "muda": "{\"sobra\":-5}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "a vizinhança mudou",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 1: corte coplanar à face com carga",
+   "muda": "{\"sobra\":-5}",
+   "face": "piso do corte",
+   "nosso": "certas",
+   "motivo": "a vizinhança mudou",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 1: corte coplanar à face com carga",
+   "muda": "{\"y\":10}",
+   "face": "face com carga",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 1: corte coplanar à face com carga",
+   "muda": "{\"y\":10}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 1: corte coplanar à face com carga",
+   "muda": "{\"y\":10}",
+   "face": "piso do corte",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 1: corte coplanar à face com carga",
+   "muda": "{\"sobra\":0,\"y\":30}",
+   "face": "face com carga",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 1: corte coplanar à face com carga",
+   "muda": "{\"sobra\":0,\"y\":30}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "OBRIGATÓRIO 1: corte coplanar à face com carga",
+   "muda": "{\"sobra\":0,\"y\":30}",
+   "face": "piso do corte",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Corte que chega na borda",
+   "muda": "{\"sobra\":-1}",
+   "face": "face com carga",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Corte que chega na borda",
+   "muda": "{\"sobra\":-1}",
+   "face": "parede do lado da borda",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Corte que chega na borda",
+   "muda": "{\"sobra\":0}",
+   "face": "face com carga",
+   "nosso": "certas",
+   "motivo": "a vizinhança mudou",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Corte que chega na borda",
+   "muda": "{\"sobra\":0}",
+   "face": "parede do lado da borda",
+   "nosso": "perguntasCertas",
+   "motivo": "a face não existe mais",
+   "whittle": "perguntasCertas",
+   "falha": ""
+  },
+  {
+   "peca": "Corte que chega na borda",
+   "muda": "{\"sobra\":3}",
+   "face": "face com carga",
+   "nosso": "certas",
+   "motivo": "a vizinhança mudou",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Corte que chega na borda",
+   "muda": "{\"sobra\":3}",
+   "face": "parede do lado da borda",
+   "nosso": "perguntasCertas",
+   "motivo": "a face não existe mais",
+   "whittle": "perguntasCertas",
+   "falha": ""
+  },
+  {
+   "peca": "Nervuras em padrão",
+   "muda": "{\"e\":14}",
+   "face": "chapa entre a 1ª e a 2ª",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Nervuras em padrão",
+   "muda": "{\"e\":14}",
+   "face": "chapa depois da última",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Nervuras em padrão",
+   "muda": "{\"e\":14}",
+   "face": "lado da 2ª nervura",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Nervuras em padrão",
+   "muda": "{\"e\":2}",
+   "face": "chapa entre a 1ª e a 2ª",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Nervuras em padrão",
+   "muda": "{\"e\":2}",
+   "face": "chapa depois da última",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Nervuras em padrão",
+   "muda": "{\"e\":2}",
+   "face": "lado da 2ª nervura",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Nervuras em padrão",
+   "muda": "{\"n\":5}",
+   "face": "chapa entre a 1ª e a 2ª",
+   "nosso": "perguntasPorTopologia",
+   "motivo": "eram 4 faces com essa origem e agora são 6",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Nervuras em padrão",
+   "muda": "{\"n\":5}",
+   "face": "chapa depois da última",
+   "nosso": "perguntasPorTopologia",
+   "motivo": "eram 4 faces com essa origem e agora são 6",
+   "whittle": "perguntasPorTopologia",
+   "falha": ""
+  },
+  {
+   "peca": "Nervuras em padrão",
+   "muda": "{\"n\":5}",
+   "face": "lado da 2ª nervura",
+   "nosso": "certas",
+   "motivo": "a vizinhança mudou",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Barras em cruz",
+   "muda": "{\"l\":35}",
+   "face": "topo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Barras em cruz",
+   "muda": "{\"l\":35}",
+   "face": "ponta da primeira",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Barras em cruz",
+   "muda": "{\"l\":35}",
+   "face": "ponta da segunda",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Barras em cruz",
+   "muda": "{\"h2\":12}",
+   "face": "topo",
+   "nosso": "perguntasCertas",
+   "motivo": "a face mudou de formação: agora é E2/topo",
+   "whittle": "caladas",
+   "falha": ""
+  },
+  {
+   "peca": "Barras em cruz",
+   "muda": "{\"h2\":12}",
+   "face": "ponta da primeira",
+   "nosso": "certas",
+   "motivo": "a vizinhança mudou",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Barras em cruz",
+   "muda": "{\"h2\":12}",
+   "face": "ponta da segunda",
+   "nosso": "certas",
+   "motivo": "a vizinhança mudou",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "ARTIGO A: chanfro que entra na união",
+   "muda": "{\"h1\":60}",
+   "face": "chanfro",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "ARTIGO A: chanfro que entra na união",
+   "muda": "{\"h1\":60}",
+   "face": "topo da travessa",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "ARTIGO A: chanfro que entra na união",
+   "muda": "{\"h2\":200}",
+   "face": "chanfro",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "ARTIGO A: chanfro que entra na união",
+   "muda": "{\"h2\":200}",
+   "face": "topo da travessa",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "ARTIGO A: chanfro que entra na união",
+   "muda": "{\"h1\":100,\"h2\":70}",
+   "face": "chanfro",
+   "nosso": "perguntasCertas",
+   "motivo": "a face não existe mais",
+   "whittle": "perguntasCertas",
+   "falha": "Q1: pergunta: esperava 1 aresta(s) entre R2/lado(c) + R3/lado(c) + R4/lado(c) e R2/lado(d) + R3/lado(d) e achei 0"
+  },
+  {
+   "peca": "ARTIGO A: chanfro que entra na união",
+   "muda": "{\"h1\":100,\"h2\":70}",
+   "face": "topo da travessa",
+   "nosso": "certas",
+   "motivo": "a vizinhança mudou",
+   "whittle": "perguntasPorTopologia",
+   "falha": "Q1: pergunta: esperava 1 aresta(s) entre R2/lado(c) + R3/lado(c) + R4/lado(c) e R2/lado(d) + R3/lado(d) e achei 0"
+  },
+  {
+   "peca": "ARTIGO B: canto que troca de dono",
+   "muda": "{\"y\":20}",
+   "face": "chanfro",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "ARTIGO B: canto que troca de dono",
+   "muda": "{\"y\":20}",
+   "face": "parede de baixo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "ARTIGO B: canto que troca de dono",
+   "muda": "{\"y\":20}",
+   "face": "fundo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "ARTIGO B: canto que troca de dono",
+   "muda": "{\"y\":50}",
+   "face": "chanfro",
+   "nosso": "perguntasCertas",
+   "motivo": "a face não existe mais",
+   "whittle": "perguntasCertas",
+   "falha": "Q1: pergunta: esperava 1 aresta(s) entre R/lado(b) e L2/lado(a) e achei 0"
+  },
+  {
+   "peca": "ARTIGO B: canto que troca de dono",
+   "muda": "{\"y\":50}",
+   "face": "parede de baixo",
+   "nosso": "perguntasCertas",
+   "motivo": "a face não existe mais",
+   "whittle": "caladas",
+   "falha": "Q1: pergunta: esperava 1 aresta(s) entre R/lado(b) e L2/lado(a) e achei 0"
+  },
+  {
+   "peca": "ARTIGO B: canto que troca de dono",
+   "muda": "{\"y\":50}",
+   "face": "fundo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": "Q1: pergunta: esperava 1 aresta(s) entre R/lado(b) e L2/lado(a) e achei 0"
+  },
+  {
+   "peca": "Furos que trocam de lugar",
+   "muda": "{\"xa\":70,\"xb\":30}",
+   "face": "furo A",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "caladas",
+   "falha": ""
+  },
+  {
+   "peca": "Furos que trocam de lugar",
+   "muda": "{\"xa\":70,\"xb\":30}",
+   "face": "furo B",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "caladas",
+   "falha": ""
+  },
+  {
+   "peca": "Furos que trocam de lugar",
+   "muda": "{\"xa\":72,\"xb\":25}",
+   "face": "furo A",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Furos que trocam de lugar",
+   "muda": "{\"xa\":72,\"xb\":25}",
+   "face": "furo B",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "caladas",
+   "falha": ""
+  },
+  {
+   "peca": "Furos que trocam de lugar",
+   "muda": "{\"xa\":50,\"xb\":20}",
+   "face": "furo A",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Furos que trocam de lugar",
+   "muda": "{\"xa\":50,\"xb\":20}",
+   "face": "furo B",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "caladas",
+   "falha": ""
+  },
+  {
+   "peca": "Esboço sobre a face de outra operação",
+   "muda": "{\"H\":45}",
+   "face": "topo do ressalto",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Esboço sobre a face de outra operação",
+   "muda": "{\"H\":45}",
+   "face": "furo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Esboço sobre a face de outra operação",
+   "muda": "{\"H\":45}",
+   "face": "topo da base",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Esboço sobre a face de outra operação",
+   "muda": "{\"H\":45}",
+   "face": "piso do furo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Esboço sobre a face de outra operação",
+   "muda": "{\"H\":8,\"h\":40}",
+   "face": "topo do ressalto",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "certas",
+   "falha": ""
+  },
+  {
+   "peca": "Esboço sobre a face de outra operação",
+   "muda": "{\"H\":8,\"h\":40}",
+   "face": "furo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Esboço sobre a face de outra operação",
+   "muda": "{\"H\":8,\"h\":40}",
+   "face": "topo da base",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  },
+  {
+   "peca": "Esboço sobre a face de outra operação",
+   "muda": "{\"H\":8,\"h\":40}",
+   "face": "piso do furo",
+   "nosso": "certas",
+   "motivo": "",
+   "whittle": "perguntasATroco",
+   "falha": ""
+  }
+ ]
+}

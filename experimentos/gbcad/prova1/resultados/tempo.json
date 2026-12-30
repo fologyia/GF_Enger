@@ -1,0 +1,28 @@
+{
+ "operacoes": 50,
+ "node": "v22.22.0",
+ "processador": "AMD Ryzen 7 4800H with Radeon Graphics",
+ "faces": 90,
+ "valida": true,
+ "volume": 1637112.678776983,
+ "refazer tudo, com nomes (ms)": {
+  "mediana": 695,
+  "pior": 722
+ },
+ "refazer da 26ª em diante (ms)": {
+  "mediana": 497,
+  "pior": 498
+ },
+ "malha da tela (ms)": {
+  "mediana": 117,
+  "pior": 147
+ },
+ "replicad": {
+  "volume": 1637112.678776983,
+  "faces": 90,
+  "refazer tudo, sem nomes (ms)": {
+   "mediana": 1030,
+   "pior": 1045
+  }
+ }
+}

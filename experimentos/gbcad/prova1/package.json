@@ -1,0 +1,13 @@
+{
+  "name": "gbcad-prova1",
+  "private": true,
+  "type": "module",
+  "description": "Prova 1 do GB CAD: motor de desenho no navegador e nome de face que sobrevive à mudança de cota",
+  "scripts": { "prova": "node prova.mjs" },
+  "dependencies": {
+    "brepjs": "20.33.18",
+    "occt-wasm": "5.31.0",
+    "replicad": "1.2.2",
+    "replicad-opencascadejs": "1.2.1"
+  }
+}

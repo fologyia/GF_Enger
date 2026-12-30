@@ -1,0 +1,57 @@
+{
+ "mesmaOrdemAoReabrir": true,
+ "comFuroNovo": {
+  "certas": 10,
+  "erradas": 0,
+  "perguntas": 0
+ },
+ "furoNovoTemNome": [
+  "N1/lado(c)"
+ ],
+ "revisoes": [
+  {
+   "nome": "só mais comprida",
+   "resolvidasSemPerguntar": 0,
+   "propostasCertas": 10,
+   "propostasErradas": [],
+   "semProposta": []
+  },
+  {
+   "nome": "furos deslocados",
+   "resolvidasSemPerguntar": 0,
+   "propostasCertas": 10,
+   "propostasErradas": [],
+   "semProposta": []
+  },
+  {
+   "nome": "furo a mais",
+   "resolvidasSemPerguntar": 0,
+   "propostasCertas": 10,
+   "propostasErradas": [],
+   "semProposta": []
+  },
+  {
+   "nome": "aba bem mais alta e chapa curta",
+   "resolvidasSemPerguntar": 0,
+   "propostasCertas": 9,
+   "propostasErradas": [],
+   "semProposta": [
+    "topo da aba"
+   ]
+  },
+  {
+   "nome": "furo a mais entre os dois",
+   "resolvidasSemPerguntar": 0,
+   "propostasCertas": 10,
+   "propostasErradas": [],
+   "semProposta": []
+  },
+  {
+   "nome": "só regravada",
+   "resolvidasSemPerguntar": 0,
+   "propostasCertas": 10,
+   "propostasErradas": [],
+   "semProposta": []
+  }
+ ]
+}
