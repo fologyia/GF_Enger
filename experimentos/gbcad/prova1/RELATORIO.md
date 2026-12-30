@@ -2,18 +2,18 @@
 
 30/12/2026. PC: AMD Ryzen 7 4800H, Node 22.22.0.
 
-**Situação: indica o occt-wasm, mas ainda não está fechada.** As provas de nomes (partes 1 a 3) rodaram antes do último ajuste de
-velocidade em `peca.mjs`. Falta repeti-las com o código como está agora.
+**Situação: fechada. Motor escolhido: occt-wasm.** As provas de nomes foram repetidas depois do ajuste de velocidade em `peca.mjs`, com
+os mesmos números.
 
 ## Resultado
 
 | Critério do plano | Medido | Passou |
 |---|---|---|
-| Nenhuma troca de face em silêncio | 0 em 212 faces conferidas (23 peças, 73 mudanças de cota) | Sim, antes do ajuste |
-| Nenhuma pergunta quando só a medida mudou | 0. As 10 perguntas a mais foram lidas uma a uma, e em todas a forma mudou de fato | Sim, antes do ajuste |
-| Mesmos nomes no OpenCASCADE 7.8.1 e no 8.0.1 | Iguais nas 96 peças | Sim, antes do ajuste |
-| STEP com furo novo e trocado por revisão | Furo novo: 10 de 10 faces certas. Revisão: sempre pergunta | Sim, antes do ajuste |
-| 50 operações refeitas em até 1 s | 0,70 s com nomes (pior: 0,72 s) | Sim, depois do ajuste |
+| Nenhuma troca de face em silêncio | 0 em 212 faces conferidas (23 peças, 73 mudanças de cota) | Sim |
+| Nenhuma pergunta quando só a medida mudou | 0. As 10 perguntas a mais foram lidas uma a uma, e em todas a forma mudou de fato | Sim |
+| Mesmos nomes no OpenCASCADE 7.8.1 e no 8.0.1 | Iguais nas 96 peças | Sim |
+| STEP com furo novo e trocado por revisão | Furo novo: 10 de 10 faces certas. Revisão: sempre pergunta | Sim |
+| 50 operações refeitas em até 1 s | 0,70 s com nomes (pior: 0,72 s) | Sim |
 
 ## O que foi comparado
 
@@ -68,13 +68,13 @@ A primeira medição deu 1,36 s e reprovava. O ajuste foi calcular o centro da f
 vez, no fim. Se a peça sair inválida, ela é refeita conferindo cada operação, para apontar a culpada. Esse segundo caminho ainda não tem
 teste próprio.
 
-## Indicação
+## Escolha
 
 Usar o **occt-wasm direto, com a nossa árvore e a nossa tela**: já entrega o histórico das operações e foi o mais rápido. O Whittle
 continua como referência de tela, sem entrar código dele. O replicad também dá acesso ao histórico do OpenCASCADE, então serve de
 reserva.
 
-O arquivo `occt-wasm.wasm` tem licença LGPL-2.1, segundo o próprio projeto. Fica separado e trocável, como no plano.
+O arquivo `occt-wasm.wasm` tem licença LGPL-2.1 com a exceção do OpenCASCADE, segundo o próprio projeto. Fica separado e trocável, como no plano.
 
 ## Para repetir
 

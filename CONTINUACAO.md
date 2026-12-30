@@ -2537,7 +2537,6 @@ Fora do pedido: sismo (NBR 15421) e as melhorias da 1.0.
 - **Ramo:** `claude/gb-cad`, a partir de `a013855`. A VPS só com o "sim" dele em cada publicação.
 - **Pausado enquanto isso:** o pedido de engenharia de 26/12 (11.58).
 - **Prova 1 (motor de desenho):** relatório em [`experimentos/gbcad/prova1/RELATORIO.md`](experimentos/gbcad/prova1/RELATORIO.md).
-  Indica o **occt-wasm** direto, com a nossa árvore: nenhuma face trocada em silêncio em 212, nomes iguais no OpenCASCADE 7.8.1 e no
+  Fechada: motor **occt-wasm** direto, com a nossa árvore: nenhuma face trocada em silêncio em 212, nomes iguais no OpenCASCADE 7.8.1 e no
   8.0.1, e 50 operações refeitas em 0,70 s.
-- **Ponto de parada:** falta repetir `prova.mjs`, `caso3.mjs` e `caso4.mjs`, que rodaram antes do ajuste de velocidade em `peca.mjs`.
-  Se continuarem limpos, a prova 1 fecha e começa a prova 2 (STEP → malha → CalculiX → Bancada).
+- **Ponto de parada:** prova 1 fechada; a seguir, a prova 2 (STEP → malha → CalculiX → Bancada).
