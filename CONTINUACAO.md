@@ -2539,4 +2539,7 @@ Fora do pedido: sismo (NBR 15421) e as melhorias da 1.0.
 - **Prova 1 (motor de desenho):** relatório em [`experimentos/gbcad/prova1/RELATORIO.md`](experimentos/gbcad/prova1/RELATORIO.md).
   Fechada: motor **occt-wasm** direto, com a nossa árvore: nenhuma face trocada em silêncio em 212, nomes iguais no OpenCASCADE 7.8.1 e no
   8.0.1, e 50 operações refeitas em 0,70 s.
-- **Ponto de parada:** prova 1 fechada; a seguir, a prova 2 (STEP → malha → CalculiX → Bancada).
+- **Prova 2 (cadeia):** relatório em [`experimentos/gbcad/prova2/RELATORIO.md`](experimentos/gbcad/prova2/RELATORIO.md). STEP → Netgen →
+  CalculiX → Bancada funciona e bate com a conta fechada (deslocamento até 0,8 %, tensão até 2,6 %), e o nome da face chega à malha nas
+  96 peças. **Falta** comparar com o SolidWorks: depende de um STEP do usuário com o estudo linear.
+- **Ponto de parada:** a seguir, a prova 3 no PC (tamanho, tempo e pico de memória por solucionador).

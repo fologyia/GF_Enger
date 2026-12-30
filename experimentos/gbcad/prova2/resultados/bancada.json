@@ -1,0 +1,89 @@
+[
+ {
+  "pasta": "placa",
+  "nome": "Placa de 100 mm com furo de 20 mm, 100 MPa",
+  "origem": "sintetico",
+  "descricao": "",
+  "referencia": "Conta fechada",
+  "itens": [
+   {
+    "o_que": "Pico na malha mais fina",
+    "conta": "Heywood: Kt = (2 + (1 − d/W)³)/(1 − d/W)",
+    "esperado": "314,0000 MPa",
+    "obtido": "318,2792 MPa",
+    "desvio_pct": 1.3628025477707015,
+    "tolerancia": "± 5,00 %",
+    "atende": true
+   },
+   {
+    "o_que": "Raio do ponto de pico",
+    "conta": "borda do furo",
+    "esperado": "10,0000 mm",
+    "obtido": "10,0000 mm",
+    "desvio_pct": 0.0,
+    "tolerancia": "± 1,00 %",
+    "atende": true
+   },
+   {
+    "o_que": "Convergência de malha",
+    "conta": "",
+    "esperado": "converge",
+    "obtido": "oscila",
+    "desvio_pct": null,
+    "tolerancia": "",
+    "atende": false
+   }
+  ],
+  "atende": false,
+  "erro": ""
+ },
+ {
+  "pasta": "tubo",
+  "nome": "Tubo de raios 20 e 40 mm, 100 MPa por dentro",
+  "origem": "sintetico",
+  "descricao": "",
+  "referencia": "Conta fechada",
+  "itens": [
+   {
+    "o_que": "Pico na malha mais fina",
+    "conta": "Lamé: σθ = 166,67 e σr = −100 → σvM",
+    "esperado": "233,3300 MPa",
+    "obtido": "234,2726 MPa",
+    "desvio_pct": 0.40397719967428053,
+    "tolerancia": "± 5,00 %",
+    "atende": true
+   },
+   {
+    "o_que": "Raio do ponto de pico",
+    "conta": "parede de dentro",
+    "esperado": "20,0000 mm",
+    "obtido": "20,0000 mm",
+    "desvio_pct": -8.873878936555002e-05,
+    "tolerancia": "± 1,00 %",
+    "atende": true
+   }
+  ],
+  "atende": true,
+  "erro": ""
+ },
+ {
+  "pasta": "viga",
+  "nome": "Viga em balanço 20 × 20 × 200 mm, 1000 N na ponta",
+  "origem": "sintetico",
+  "descricao": "",
+  "referencia": "Conta fechada",
+  "itens": [
+   {
+    "o_que": "Deslocamento máximo, na ponta",
+    "conta": "√(δ² + (c·θ)²), com δ = P·L³/(3EI) + P·L/(κGA) e θ = P·L²/(2EI)",
+    "esperado": "1,0106 mm",
+    "obtido": "1,0032 mm",
+    "desvio_pct": -0.7354047100732123,
+    "tolerancia": "± 2,00 %",
+    "atende": true
+   }
+  ],
+  "atende": true,
+  "erro": ""
+ }
+]

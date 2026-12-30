@@ -1,0 +1,228 @@
+[
+ {
+  "peca": "viga",
+  "formato": "step",
+  "solver": "SPOOLES",
+  "nos": 5560,
+  "elementos": 2938,
+  "equacoes": 16425,
+  "faces": 6,
+  "faces_que_faltam": [],
+  "mesma_ordem_de_faces": true,
+  "maior_erro_de_area_%": 4.440892098500626e-14,
+  "erro_de_volume_%": 3.3306690738754696e-14,
+  "reacao_menos_carga_%": 7.598756999999998e-11,
+  "malha_s": 0.37,
+  "calculix_s": 0.6,
+  "pico_mb": 676,
+  "mises_max": 158.96,
+  "comparacao": {
+   "flecha na ponta (mm)": {
+    "programa": 0.99945,
+    "conta": 1.0078,
+    "diferenca_%": -0.83
+   },
+   "tensão a meio vão (MPa)": {
+    "programa": 74.9887,
+    "conta": 75.00008,
+    "diferenca_%": -0.02
+   }
+  }
+ },
+ {
+  "peca": "viga",
+  "formato": "brep",
+  "solver": "SPOOLES",
+  "nos": 5564,
+  "elementos": 2916,
+  "equacoes": 16377,
+  "faces": 6,
+  "faces_que_faltam": [],
+  "mesma_ordem_de_faces": true,
+  "maior_erro_de_area_%": 5.551115123125783e-14,
+  "erro_de_volume_%": 2.220446049250313e-14,
+  "reacao_menos_carga_%": 5.489801999999999e-10,
+  "malha_s": 0.37,
+  "calculix_s": 0.59,
+  "pico_mb": 676,
+  "mises_max": 158.8,
+  "comparacao": {
+   "flecha na ponta (mm)": {
+    "programa": 0.99949,
+    "conta": 1.0078,
+    "diferenca_%": -0.82
+   },
+   "tensão a meio vão (MPa)": {
+    "programa": 74.9424,
+    "conta": 75.00008,
+    "diferenca_%": -0.08
+   }
+  }
+ },
+ {
+  "peca": "placa",
+  "formato": "step",
+  "solver": "SPOOLES",
+  "nos": 6494,
+  "elementos": 3227,
+  "equacoes": 17422,
+  "faces": 7,
+  "faces_que_faltam": [],
+  "mesma_ordem_de_faces": true,
+  "maior_erro_de_area_%": 1.4526363556477406e-06,
+  "erro_de_volume_%": 5.22804688429801e-08,
+  "reacao_menos_carga_%": 1.3333333306945853e-05,
+  "malha_s": 0.49,
+  "calculix_s": 0.65,
+  "pico_mb": 676,
+  "mises_max": 316.8,
+  "comparacao": {
+   "tensão na borda do furo (MPa)": {
+    "programa": 322.122,
+    "conta": 314.0,
+    "diferenca_%": 2.59
+   },
+   "tensão longe do furo (MPa)": {
+    "programa": 99.9989,
+    "conta": 100.0,
+    "diferenca_%": -0.0
+   }
+  }
+ },
+ {
+  "peca": "placa",
+  "formato": "brep",
+  "solver": "SPOOLES",
+  "nos": 6328,
+  "elementos": 3150,
+  "equacoes": 17032,
+  "faces": 7,
+  "faces_que_faltam": [],
+  "mesma_ordem_de_faces": true,
+  "maior_erro_de_area_%": 1.4497676836811024e-06,
+  "erro_de_volume_%": 5.2175308518087604e-08,
+  "reacao_menos_carga_%": 1.3333333292393937e-05,
+  "malha_s": 0.48,
+  "calculix_s": 0.64,
+  "pico_mb": 676,
+  "mises_max": 316.86,
+  "comparacao": {
+   "tensão na borda do furo (MPa)": {
+    "programa": 323.083,
+    "conta": 314.0,
+    "diferenca_%": 2.89
+   },
+   "tensão longe do furo (MPa)": {
+    "programa": 99.9989,
+    "conta": 100.0,
+    "diferenca_%": -0.0
+   }
+  }
+ },
+ {
+  "peca": "tubo",
+  "formato": "step",
+  "solver": "SPOOLES",
+  "nos": 4918,
+  "elementos": 2670,
+  "equacoes": 13761,
+  "faces": 6,
+  "faces_que_faltam": [],
+  "mesma_ordem_de_faces": true,
+  "maior_erro_de_area_%": 3.167959299332779e-05,
+  "erro_de_volume_%": 2.3164553875076876e-05,
+  "reacao_menos_carga_%": 2.8977044708164984e-06,
+  "malha_s": 0.38,
+  "calculix_s": 0.68,
+  "pico_mb": 675,
+  "mises_max": 234.95,
+  "comparacao": {
+   "tensão circunferencial dentro (MPa)": {
+    "programa": 166.681,
+    "conta": 166.66667,
+    "diferenca_%": 0.01
+   },
+   "tensão circunferencial fora (MPa)": {
+    "programa": 66.6138,
+    "conta": 66.66667,
+    "diferenca_%": -0.08
+   },
+   "deslocamento radial dentro (mm)": {
+    "programa": 0.01967,
+    "conta": 0.01967,
+    "diferenca_%": 0.02
+   }
+  }
+ },
+ {
+  "peca": "tubo",
+  "formato": "brep",
+  "solver": "SPOOLES",
+  "nos": 4845,
+  "elementos": 2645,
+  "equacoes": 13538,
+  "faces": 6,
+  "faces_que_faltam": [],
+  "mesma_ordem_de_faces": true,
+  "maior_erro_de_area_%": 3.167959303773671e-05,
+  "erro_de_volume_%": 2.1637798419682497e-05,
+  "reacao_menos_carga_%": 2.8977044587101923e-06,
+  "malha_s": 0.36,
+  "calculix_s": 0.64,
+  "pico_mb": 675,
+  "mises_max": 234.68,
+  "comparacao": {
+   "tensão circunferencial dentro (MPa)": {
+    "programa": 167.496,
+    "conta": 166.66667,
+    "diferenca_%": 0.5
+   },
+   "tensão circunferencial fora (MPa)": {
+    "programa": 66.6276,
+    "conta": 66.66667,
+    "diferenca_%": -0.06
+   },
+   "deslocamento radial dentro (mm)": {
+    "programa": 0.01967,
+    "conta": 0.01967,
+    "diferenca_%": 0.03
+   }
+  }
+ },
+ {
+  "peca": "suporte",
+  "formato": "step",
+  "solver": "SPOOLES",
+  "nos": 8102,
+  "elementos": 4715,
+  "equacoes": 22008,
+  "faces": 11,
+  "faces_que_faltam": [],
+  "mesma_ordem_de_faces": true,
+  "maior_erro_de_area_%": 0.004140276107478247,
+  "erro_de_volume_%": 0.00034210119208566425,
+  "reacao_menos_carga_%": 7.442937499999997e-12,
+  "malha_s": 0.61,
+  "calculix_s": 0.95,
+  "pico_mb": 681,
+  "mises_max": 73.34
+ },
+ {
+  "peca": "suporte",
+  "formato": "brep",
+  "solver": "SPOOLES",
+  "nos": 8007,
+  "elementos": 4663,
+  "equacoes": 21744,
+  "faces": 11,
+  "faces_que_faltam": [],
+  "mesma_ordem_de_faces": true,
+  "maior_erro_de_area_%": 0.004152385623312771,
+  "erro_de_volume_%": 0.00033265265921844644,
+  "reacao_menos_carga_%": 2.102201388888888e-11,
+  "malha_s": 0.56,
+  "calculix_s": 0.98,
+  "pico_mb": 680,
+  "mises_max": 73.24
+ }
+]
