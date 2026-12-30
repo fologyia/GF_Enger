@@ -2527,3 +2527,13 @@ Fora do pedido: sismo (NBR 15421) e as melhorias da 1.0.
   1920×1080 e 2560×1440, em português.
 - **No ar** em 28/12/2026, com o ok do usuário: VPS no commit `0ee8367`, release `r1798480211809`; `main` com o mesmo código.
   Conferido no servidor: o caso do usuário dá 3.573 e −4.263 kN/m; 2 projetos e 13 documentos no banco; sem erro no registro.
+
+### 11.63. GB CAD: desenho 3D paramétrico e simulação, começo (30/12/2026)
+
+- **Pedido:** fazer o projeto inteiro numa seção nova do programa, chamada **GB CAD**. O plano aprovado, com a pesquisa, as provas,
+  as etapas e a ordem de execução, está em [`documentation/plano_gb_cad.md`](documentation/plano_gb_cad.md).
+- **É 3D por decisão do usuário** (exceção à regra 9 do §1). O Montador e Estruturas continuam 2D, e a Análise de peças continua
+  para os estudos do SolidWorks.
+- **Ramo:** `claude/gb-cad`, a partir de `a013855`. A VPS só com o "sim" dele em cada publicação.
+- **Pausado enquanto isso:** o pedido de engenharia de 26/12 (11.58).
+- **Ponto de parada:** plano registrado; a seguir, a prova 1 (Whittle × brepjs, com o nosso nome de face), em `experimentos/gbcad/`.
