@@ -1229,10 +1229,23 @@ def capitulos(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar
             _p("A conclusão segue regras fixas aplicadas aos dados enviados. A aprovação é do responsável técnico."),
         ]),
         ("Aceite e revisões", _aceite(aceite, revisao, anteriores or [])),
-        ("Verificação do programa", _verificacao_do_programa()),
+        ("Verificação do programa", _casos_do_gbcad() if rodada.programa == "gbcad" else _verificacao_do_programa()),
         ("Referências", [{"tipo": "bullets", "itens": resultado.referencias}]),
     ]
     return [(titulo, blocos) for titulo, blocos in lista if blocos]
+
+
+def _casos_do_gbcad() -> list[Bloco]:
+    """As peças com conta fechada calculadas pela cadeia inteira do GB CAD: conferem a malha e o cálculo, e não só a leitura."""
+    from app.calculo.gbcad import parecer as do_gbcad
+
+    c = do_gbcad.casos_do_motor()
+    return [
+        _p(f"O cálculo do GB CAD foi conferido em {len(c['casos'])} peças com conta fechada, do desenho à tensão, com o Netgen "
+           f"{c['programas']['netgen']} e o CalculiX {c['programas']['calculix']}. O teste automático do programa repete estes casos."),
+        _tabela("Peças com conta fechada", ["Peça", "O que se confere", "Conta fechada", "GB CAD", "Diferença"],
+                do_gbcad.linhas_dos_casos(), [2700, 2700, 1300, 1300, 960], 7.5),
+    ]
 
 
 def _verificacao_do_programa() -> list[Bloco]:
@@ -1277,9 +1290,10 @@ def word(estudo: s.EstudoFea, resultado: s.ResultadoFea, carregar: Carregar, *, 
     r = next(x for x in resultado.rodadas if x.chave == resultado.principal)
     i, m = estudo.identificacao, estudo.material
     fy = m.fy_MPa or r.fy_deduzido_MPa
+    do_gbcad = next(x for x in estudo.rodadas if x.chave == r.chave).programa == "gbcad"
     titulo = i.componente or estudo.nome or "Resultados do SolidWorks"
     metadata = {
-        "titulo": titulo, "subtitulo": "Verificação dos resultados do SolidWorks Simulation", "projeto": i.equipamento or estudo.nome,
+        "titulo": titulo, "subtitulo": "Análise por elementos finitos no GB CAD" if do_gbcad else "Verificação dos resultados do SolidWorks Simulation", "projeto": i.equipamento or estudo.nome,
         "codigo": i.desenho or "MC-FEA", "revisao": i.revisao or f"{revisao:02d}",
         "situacao": f"Aceito ({resultado.conclusao.lower()})" if aceite else resultado.conclusao.capitalize(),
         "emissao": (aceite.em.date() if aceite else date.today()).strftime("%d/%m/%Y"),

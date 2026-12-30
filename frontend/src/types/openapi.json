@@ -16550,6 +16550,541 @@
         }
       }
     },
+    "/api/v1/gbcad/simulator": {
+      "get": {
+        "tags": [
+          "GB CAD"
+        ],
+        "summary": "Simulador",
+        "description": "Se o malhador e o CalculiX estão instalados neste computador, e quanta memória há para eles.",
+        "operationId": "simulador_api_v1_gbcad_simulator_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SituacaoDoSimulador"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/gbcad/parts/{doc_id}/simulations": {
+      "post": {
+        "tags": [
+          "GB CAD"
+        ],
+        "summary": "Simular",
+        "description": "Calcula o estudo gravado na peça, na forma que a tela manda em STEP.",
+        "operationId": "simular_api_v1_gbcad_parts__doc_id__simulations_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_simular_api_v1_gbcad_parts__doc_id__simulations_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulacaoEmAndamento"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gbcad/parts/{doc_id}/simulation": {
+      "get": {
+        "tags": [
+          "GB CAD"
+        ],
+        "summary": "Simulacao Aberta",
+        "description": "A conta que ainda roda nesta peça, para a tela que foi recarregada no meio.",
+        "operationId": "simulacao_aberta_api_v1_gbcad_parts__doc_id__simulation_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SimulacaoEmAndamento"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Simulacao Aberta Api V1 Gbcad Parts  Doc Id  Simulation Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gbcad/simulations/{simulacao_id}": {
+      "get": {
+        "tags": [
+          "GB CAD"
+        ],
+        "summary": "Acompanhar",
+        "operationId": "acompanhar_api_v1_gbcad_simulations__simulacao_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "simulacao_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Simulacao Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulacaoEmAndamento"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "GB CAD"
+        ],
+        "summary": "Cancelar",
+        "operationId": "cancelar_api_v1_gbcad_simulations__simulacao_id__delete",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "simulacao_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Simulacao Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulacaoEmAndamento"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gbcad/simulations/{simulacao_id}/mesh": {
+      "get": {
+        "tags": [
+          "GB CAD"
+        ],
+        "summary": "Malha",
+        "operationId": "malha_api_v1_gbcad_simulations__simulacao_id__mesh_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "simulacao_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Simulacao Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MalhaNaTela"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gbcad/parts/{doc_id}/result": {
+      "get": {
+        "tags": [
+          "GB CAD"
+        ],
+        "summary": "Resultado",
+        "operationId": "resultado_api_v1_gbcad_parts__doc_id__result_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultadoDaSimulacao"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Resultado Api V1 Gbcad Parts  Doc Id  Result Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gbcad/parts/{doc_id}/result/field": {
+      "post": {
+        "tags": [
+          "GB CAD"
+        ],
+        "summary": "Campo",
+        "operationId": "campo_api_v1_gbcad_parts__doc_id__result_field_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDoCampo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampoNaPeca"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/gbcad/parts/{doc_id}/report": {
+      "get": {
+        "tags": [
+          "GB CAD"
+        ],
+        "summary": "Memorial",
+        "operationId": "memorial_api_v1_gbcad_parts__doc_id__report_get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}
+            }
+          },
+          "4XX": {
+            "description": "Falha da API com código e mensagem em português.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDaApi"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Módulo não liberado para esta conta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroDeLiberacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/analysis/sensitivity/models": {
       "get": {
         "tags": [
@@ -19950,6 +20485,69 @@
         ],
         "title": "ApoioDaColuna"
       },
+      "ApoioDaPeca": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^A[0-9]{1,4}$",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Nome",
+            "default": ""
+          },
+          "faces": {
+            "items": {
+              "$ref": "#/components/schemas/RefDeFace"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Faces",
+            "default": []
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "fixo",
+              "deslizante",
+              "direcoes"
+            ],
+            "title": "Tipo",
+            "default": "fixo"
+          },
+          "direcoes": {
+            "prefixItems": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Direcoes",
+            "default": [
+              true,
+              true,
+              true
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "ApoioDaPeca",
+        "description": "``fixo`` prende tudo; ``deslizante`` só impede sair da face ou entrar nela; ``direcoes`` prende X, Y e Z à escolha."
+      },
       "ApoioDaViga": {
         "properties": {
           "id": {
@@ -21302,6 +21900,26 @@
           "plano"
         ],
         "title": "Body_preencher_solidworks_api_v1_loads_solidworks_fill_post"
+      },
+      "Body_simular_api_v1_gbcad_parts__doc_id__simulations_post": {
+        "properties": {
+          "pedido": {
+            "type": "string",
+            "maxLength": 20000000,
+            "title": "Pedido"
+          },
+          "forma": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Forma"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pedido",
+          "forma"
+        ],
+        "title": "Body_simular_api_v1_gbcad_parts__doc_id__simulations_post"
       },
       "BuscaEmAndamento": {
         "properties": {
@@ -22882,6 +23500,72 @@
           "titulo"
         ],
         "title": "CapituloExterno"
+      },
+      "Carga": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^C[0-9]{1,4}$",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Nome",
+            "default": ""
+          },
+          "faces": {
+            "items": {
+              "$ref": "#/components/schemas/RefDeFace"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Faces",
+            "default": []
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "forca",
+              "pressao"
+            ],
+            "title": "Tipo",
+            "default": "forca"
+          },
+          "forca_N": {
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/Finito"
+              },
+              {
+                "$ref": "#/components/schemas/Finito"
+              },
+              {
+                "$ref": "#/components/schemas/Finito"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Forca N",
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "pressao_MPa": {
+            "$ref": "#/components/schemas/Finito",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "Carga",
+        "description": "``forca``: o total em N, repartido pela área das faces. ``pressao``: em MPa, positiva contra a face."
       },
       "CargaDaColuna": {
         "properties": {
@@ -32986,6 +33670,61 @@
         "type": "object",
         "title": "EstudoFea"
       },
+      "EstudoGbCad": {
+        "properties": {
+          "material": {
+            "$ref": "#/components/schemas/MaterialDaPeca",
+            "default": {
+              "nome": "",
+              "E_MPa": 200000.0,
+              "nu": 0.3,
+              "densidade_kg_m3": 7850.0,
+              "origem": ""
+            }
+          },
+          "apoios": {
+            "items": {
+              "$ref": "#/components/schemas/ApoioDaPeca"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Apoios",
+            "default": []
+          },
+          "cargas": {
+            "items": {
+              "$ref": "#/components/schemas/Carga"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Cargas",
+            "default": []
+          },
+          "peso_proprio": {
+            "$ref": "#/components/schemas/PesoProprio",
+            "default": "nao"
+          },
+          "malha": {
+            "$ref": "#/components/schemas/MalhaDoEstudo",
+            "default": {
+              "refinos": []
+            }
+          },
+          "verificacao": {
+            "$ref": "#/components/schemas/VerificacaoDoEstudo",
+            "default": {
+              "uso": "",
+              "combinacoes": "",
+              "fs_requerido": 1.5,
+              "responsavel": ""
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "EstudoGbCad",
+        "description": "Estática linear de um corpo só. As faces são guardadas pela origem, como nos esboços."
+      },
       "EstudoMaquina": {
         "properties": {
           "texto": {
@@ -34538,6 +35277,17 @@
         ],
         "title": "FamiliaDePeca"
       },
+      "FaseDaSimulacao": {
+        "type": "string",
+        "enum": [
+          "malha",
+          "cargas",
+          "calculo",
+          "leitura",
+          "guardando",
+          "pronta"
+        ]
+      },
       "FeaGravado": {
         "properties": {
           "documento": {
@@ -34759,6 +35509,11 @@
           "svg"
         ],
         "title": "FiguraDaPagina"
+      },
+      "Finito": {
+        "type": "number",
+        "maximum": 1000000000000.0,
+        "minimum": -1000000000000.0
       },
       "Fixador": {
         "properties": {
@@ -36456,6 +37211,18 @@
         ],
         "title": "GraficoMaquina"
       },
+      "GrandezaDaPeca": {
+        "type": "string",
+        "enum": [
+          "tensao_vm",
+          "tensao_p1",
+          "tensao_p3",
+          "ures",
+          "ux",
+          "uy",
+          "uz"
+        ]
+      },
       "GrandezaVinculada": {
         "properties": {
           "tipo": {
@@ -37732,6 +38499,51 @@
           "Ar_mm2"
         ],
         "title": "ItemDoCatalogoDeRoscas"
+      },
+      "ItemDoParecer": {
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL",
+              "NOT_APPLICABLE",
+              "NOT_EVALUATED"
+            ],
+            "title": "Status"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "utilizacao": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utilizacao"
+          },
+          "obrigatoria": {
+            "type": "boolean",
+            "title": "Obrigatoria",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "titulo",
+          "status",
+          "texto"
+        ],
+        "title": "ItemDoParecer"
       },
       "JsonValue": {},
       "Junta": {
@@ -39307,6 +40119,56 @@
         ],
         "title": "MalhaComparada"
       },
+      "MalhaDoEstudo": {
+        "properties": {
+          "tamanho_mm": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Positivo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refinos": {
+            "items": {
+              "$ref": "#/components/schemas/Refino"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Refinos",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MalhaDoEstudo"
+      },
+      "MalhaNaTela": {
+        "properties": {
+          "vertices": {
+            "type": "string",
+            "title": "Vertices"
+          },
+          "triangulos": {
+            "type": "string",
+            "title": "Triangulos"
+          },
+          "razao": {
+            "type": "string",
+            "title": "Razao"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vertices",
+          "triangulos",
+          "razao"
+        ],
+        "title": "MalhaNaTela",
+        "description": "A casca da malha em base64 (float32 e uint32), com a razão de aspecto do elemento de cada triângulo."
+      },
       "MaoFrancesaDaColuna": {
         "properties": {
           "forca_kN": {
@@ -39818,6 +40680,60 @@
         ],
         "title": "MaterialDaColuna",
         "description": "Uma opção de “Material de referência”: o valor que a página guarda e o f_y de referência."
+      },
+      "MaterialDaPeca": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 160,
+            "title": "Nome",
+            "default": ""
+          },
+          "E_MPa": {
+            "$ref": "#/components/schemas/Positivo",
+            "default": 200000
+          },
+          "nu": {
+            "type": "number",
+            "exclusiveMaximum": 0.5,
+            "minimum": 0.0,
+            "title": "Nu",
+            "default": 0.3
+          },
+          "fy_MPa": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Positivo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fu_MPa": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Positivo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "densidade_kg_m3": {
+            "$ref": "#/components/schemas/Positivo",
+            "default": 7850
+          },
+          "origem": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Origem",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MaterialDaPeca"
       },
       "MaterialDaTabela": {
         "properties": {
@@ -41072,6 +41988,35 @@
           "id"
         ],
         "title": "Momento"
+      },
+      "Motivo": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "dados": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Dados",
+            "default": {}
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo"
+        ],
+        "title": "Motivo",
+        "description": "Por que parou. O texto sai da tela, nos dois idiomas."
       },
       "Motor": {
         "properties": {
@@ -43444,6 +44389,30 @@
             "minimum": 1.0,
             "title": "Proxima",
             "default": 1
+          },
+          "estudo": {
+            "$ref": "#/components/schemas/EstudoGbCad",
+            "default": {
+              "material": {
+                "E_MPa": 200000.0,
+                "densidade_kg_m3": 7850.0,
+                "nome": "",
+                "nu": 0.3,
+                "origem": ""
+              },
+              "apoios": [],
+              "cargas": [],
+              "peso_proprio": "nao",
+              "malha": {
+                "refinos": []
+              },
+              "verificacao": {
+                "combinacoes": "",
+                "fs_requerido": 1.5,
+                "responsavel": "",
+                "uso": ""
+              }
+            }
           }
         },
         "additionalProperties": false,
@@ -43473,6 +44442,30 @@
             "minimum": 1.0,
             "title": "Proxima",
             "default": 1
+          },
+          "estudo": {
+            "$ref": "#/components/schemas/EstudoGbCad",
+            "default": {
+              "material": {
+                "E_MPa": 200000.0,
+                "densidade_kg_m3": 7850.0,
+                "nome": "",
+                "nu": 0.3,
+                "origem": ""
+              },
+              "apoios": [],
+              "cargas": [],
+              "peso_proprio": "nao",
+              "malha": {
+                "refinos": []
+              },
+              "verificacao": {
+                "combinacoes": "",
+                "fs_requerido": 1.5,
+                "responsavel": "",
+                "uso": ""
+              }
+            }
           }
         },
         "additionalProperties": false,
@@ -43721,7 +44714,28 @@
             "default": {
               "formato": "gbcad/peca/v1",
               "operacoes": [],
-              "proxima": 1
+              "proxima": 1,
+              "estudo": {
+                "apoios": [],
+                "cargas": [],
+                "malha": {
+                  "refinos": []
+                },
+                "material": {
+                  "E_MPa": 200000.0,
+                  "densidade_kg_m3": 7850.0,
+                  "nome": "",
+                  "nu": 0.3,
+                  "origem": ""
+                },
+                "peso_proprio": "nao",
+                "verificacao": {
+                  "combinacoes": "",
+                  "fs_requerido": 1.5,
+                  "responsavel": "",
+                  "uso": ""
+                }
+              }
             }
           }
         },
@@ -45380,6 +46394,17 @@
         ],
         "title": "PedidoDimensionamento"
       },
+      "PedidoDoCampo": {
+        "properties": {
+          "grandeza": {
+            "$ref": "#/components/schemas/GrandezaDaPeca",
+            "default": "tensao_vm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PedidoDoCampo"
+      },
       "PedidoDoMemorial": {
         "properties": {
           "perfil": {
@@ -45837,6 +46862,18 @@
           "manda_depois"
         ],
         "title": "PesoNaResposta"
+      },
+      "PesoProprio": {
+        "type": "string",
+        "enum": [
+          "nao",
+          "-x",
+          "+x",
+          "-y",
+          "+y",
+          "-z",
+          "+z"
+        ]
       },
       "PinoNaEtapa": {
         "properties": {
@@ -46696,6 +47733,11 @@
         },
         "type": "object",
         "title": "Portico"
+      },
+      "Positivo": {
+        "type": "number",
+        "maximum": 1000000000000.0,
+        "exclusiveMinimum": 0.0
       },
       "PreferenciaDeIdioma": {
         "properties": {
@@ -47809,6 +48851,23 @@
         "title": "ReacaoDoEstudo",
         "description": "Reação do modelo inteiro numa etapa, em N e N·m."
       },
+      "ReacaoNoApoio": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "forca_N": {
+            "$ref": "#/components/schemas/app__schemas__gbcad__Vetor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "forca_N"
+        ],
+        "title": "ReacaoNoApoio"
+      },
       "RedeGravada": {
         "properties": {
           "documento": {
@@ -48156,6 +49215,34 @@
         ],
         "title": "Referencial",
         "description": "Origem (mm) e eixos (linhas ortonormais) em relação ao referencial pai."
+      },
+      "Refino": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^R[0-9]{1,4}$",
+            "title": "Id"
+          },
+          "faces": {
+            "items": {
+              "$ref": "#/components/schemas/RefDeFace"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Faces",
+            "default": []
+          },
+          "tamanho_mm": {
+            "$ref": "#/components/schemas/Positivo",
+            "default": 5
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "Refino"
       },
       "Regiao": {
         "properties": {
@@ -50099,6 +51186,89 @@
           "analise"
         ],
         "title": "ResultadoDaRodada"
+      },
+      "ResultadoDaSimulacao": {
+        "properties": {
+          "atual": {
+            "type": "boolean",
+            "title": "Atual"
+          },
+          "versao_da_peca": {
+            "type": "integer",
+            "title": "Versao Da Peca"
+          },
+          "em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Em"
+          },
+          "resumo": {
+            "$ref": "#/components/schemas/ResumoDaSimulacao"
+          },
+          "estudo": {
+            "$ref": "#/components/schemas/EstudoGbCad"
+          },
+          "conclusao": {
+            "type": "string",
+            "enum": [
+              "APROVADO",
+              "REPROVADO",
+              "INCOMPLETO",
+              "BLOQUEADO"
+            ],
+            "title": "Conclusao"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "fator_de_seguranca": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fator De Seguranca"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemDoParecer"
+            },
+            "type": "array",
+            "title": "Itens"
+          },
+          "hipoteses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hipoteses"
+          },
+          "programas": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Programas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "atual",
+          "versao_da_peca",
+          "em",
+          "resumo",
+          "estudo",
+          "conclusao",
+          "texto",
+          "itens",
+          "hipoteses",
+          "programas"
+        ],
+        "title": "ResultadoDaSimulacao"
       },
       "ResultadoDaVerificacaoMetalica": {
         "properties": {
@@ -52132,6 +53302,78 @@
         ],
         "title": "ResumoDaColuna"
       },
+      "ResumoDaMalha": {
+        "properties": {
+          "nos": {
+            "type": "integer",
+            "title": "Nos"
+          },
+          "elementos": {
+            "type": "integer",
+            "title": "Elementos"
+          },
+          "equacoes": {
+            "type": "integer",
+            "title": "Equacoes"
+          },
+          "tamanho_mm": {
+            "type": "number",
+            "title": "Tamanho Mm"
+          },
+          "ate_3_pct": {
+            "type": "number",
+            "title": "Ate 3 Pct"
+          },
+          "acima_de_10_pct": {
+            "type": "number",
+            "title": "Acima De 10 Pct"
+          },
+          "pior_razao": {
+            "type": "number",
+            "title": "Pior Razao"
+          },
+          "pior_ponto": {
+            "$ref": "#/components/schemas/app__schemas__gbcad__Vetor"
+          },
+          "pior_jacobiano": {
+            "type": "number",
+            "title": "Pior Jacobiano"
+          },
+          "endireitados": {
+            "type": "integer",
+            "title": "Endireitados",
+            "default": 0
+          },
+          "volume_pct": {
+            "type": "number",
+            "title": "Volume Pct"
+          },
+          "memoria_prevista_MB": {
+            "type": "number",
+            "title": "Memoria Prevista Mb"
+          },
+          "tempo_s": {
+            "type": "number",
+            "title": "Tempo S"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nos",
+          "elementos",
+          "equacoes",
+          "tamanho_mm",
+          "ate_3_pct",
+          "acima_de_10_pct",
+          "pior_razao",
+          "pior_ponto",
+          "pior_jacobiano",
+          "volume_pct",
+          "memoria_prevista_MB",
+          "tempo_s"
+        ],
+        "title": "ResumoDaMalha"
+      },
       "ResumoDaPeca": {
         "properties": {
           "lados_mm": {
@@ -52203,6 +53445,78 @@
           "status"
         ],
         "title": "ResumoDaRede"
+      },
+      "ResumoDaSimulacao": {
+        "properties": {
+          "malha": {
+            "$ref": "#/components/schemas/ResumoDaMalha"
+          },
+          "tensao_maxima_MPa": {
+            "type": "number",
+            "title": "Tensao Maxima Mpa"
+          },
+          "ponto_da_tensao": {
+            "$ref": "#/components/schemas/app__schemas__gbcad__Vetor"
+          },
+          "deslocamento_maximo_mm": {
+            "type": "number",
+            "title": "Deslocamento Maximo Mm"
+          },
+          "carga_N": {
+            "$ref": "#/components/schemas/app__schemas__gbcad__Vetor"
+          },
+          "reacao_N": {
+            "$ref": "#/components/schemas/app__schemas__gbcad__Vetor"
+          },
+          "desequilibrio_pct": {
+            "type": "number",
+            "title": "Desequilibrio Pct"
+          },
+          "energia_pct": {
+            "type": "number",
+            "title": "Energia Pct"
+          },
+          "forcas_pct": {
+            "type": "number",
+            "title": "Forcas Pct"
+          },
+          "tensoes_pct": {
+            "type": "number",
+            "title": "Tensoes Pct"
+          },
+          "apoios": {
+            "items": {
+              "$ref": "#/components/schemas/ReacaoNoApoio"
+            },
+            "type": "array",
+            "title": "Apoios"
+          },
+          "memoria_MB": {
+            "type": "number",
+            "title": "Memoria Mb"
+          },
+          "tempo_s": {
+            "type": "number",
+            "title": "Tempo S"
+          }
+        },
+        "type": "object",
+        "required": [
+          "malha",
+          "tensao_maxima_MPa",
+          "ponto_da_tensao",
+          "deslocamento_maximo_mm",
+          "carga_N",
+          "reacao_N",
+          "desequilibrio_pct",
+          "energia_pct",
+          "forcas_pct",
+          "tensoes_pct",
+          "apoios",
+          "memoria_MB",
+          "tempo_s"
+        ],
+        "title": "ResumoDaSimulacao"
       },
       "ResumoDaVigaDePiso": {
         "properties": {
@@ -52807,6 +54121,15 @@
             "maxLength": 40,
             "minLength": 1,
             "title": "Chave"
+          },
+          "programa": {
+            "type": "string",
+            "enum": [
+              "solidworks",
+              "gbcad"
+            ],
+            "title": "Programa",
+            "default": "solidworks"
           },
           "nome": {
             "type": "string",
@@ -53975,6 +55298,65 @@
         ],
         "title": "Simetria"
       },
+      "SimulacaoEmAndamento": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "peca": {
+            "type": "string",
+            "title": "Peca"
+          },
+          "so_malha": {
+            "type": "boolean",
+            "title": "So Malha"
+          },
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "executando",
+              "cancelando",
+              "cancelada",
+              "concluida",
+              "falhou"
+            ],
+            "title": "Situacao"
+          },
+          "fase": {
+            "$ref": "#/components/schemas/FaseDaSimulacao",
+            "default": "malha"
+          },
+          "falha": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Motivo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "malha": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumoDaMalha"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "peca",
+          "so_malha",
+          "situacao"
+        ],
+        "title": "SimulacaoEmAndamento"
+      },
       "SituacaoDaFerramenta": {
         "type": "string",
         "enum": [
@@ -53982,6 +55364,34 @@
           "em_migracao",
           "planejado"
         ]
+      },
+      "SituacaoDoSimulador": {
+        "properties": {
+          "disponivel": {
+            "type": "boolean",
+            "title": "Disponivel"
+          },
+          "malhador": {
+            "type": "string",
+            "title": "Malhador",
+            "default": ""
+          },
+          "calculix": {
+            "type": "string",
+            "title": "Calculix",
+            "default": ""
+          },
+          "memoria_MB": {
+            "type": "number",
+            "title": "Memoria Mb"
+          }
+        },
+        "type": "object",
+        "required": [
+          "disponivel",
+          "memoria_MB"
+        ],
+        "title": "SituacaoDoSimulador"
       },
       "Solicitacao": {
         "properties": {
@@ -55691,6 +57101,46 @@
         ],
         "title": "VerificacaoDaPeca",
         "description": "Uma verificação da peça além da tensão e da flecha: U = S/R, 1 é o limite.\n\ncisalhamento: τ e Sy/√3 (MPa). flambagem: a compressão e a carga crítica (N), com o plano que governa,\no comprimento efetivo e o fator de flambagem do conjunto. flambagem_lateral: o momento e o momento\nresistente com a FLT (N·mm), o trecho destravado L_b (no comprimento efetivo), o C_b, o momento crítico\nelástico e o regime; só aparece onde a FLT reduz a resistência. normal_e_momento: U = N/N_R + B·M/M_R, com\nas duas parcelas e B (a amplificação do momento pela compressão)."
+      },
+      "VerificacaoDoEstudo": {
+        "properties": {
+          "uso": {
+            "type": "string",
+            "maxLength": 600,
+            "title": "Uso",
+            "default": ""
+          },
+          "combinacoes": {
+            "type": "string",
+            "maxLength": 600,
+            "title": "Combinacoes",
+            "default": ""
+          },
+          "fs_requerido": {
+            "$ref": "#/components/schemas/Positivo",
+            "default": 1.5
+          },
+          "limite_deslocamento_mm": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Positivo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "responsavel": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Responsavel",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "VerificacaoDoEstudo",
+        "description": "O que o memorial precisa além da conta."
       },
       "VerificacaoDoPrograma": {
         "properties": {

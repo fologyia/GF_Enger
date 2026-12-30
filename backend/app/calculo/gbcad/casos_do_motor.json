@@ -1,0 +1,88 @@
+{
+ "programas": {
+  "calculix": "2.24",
+  "netgen": "6.2.2608",
+  "opencascade": "7.8.1"
+ },
+ "casos": [
+  {
+   "caso": "Viga em balanço de 20 × 20 × 200 mm, 1.000 N na ponta",
+   "itens": [
+    {
+     "o_que": "flecha na ponta",
+     "unidade": "mm",
+     "programa": 0.998681,
+     "conta": 1.0078
+    },
+    {
+     "o_que": "tensão a meio vão",
+     "unidade": "MPa",
+     "programa": 75.0264,
+     "conta": 75.0
+    }
+   ]
+  },
+  {
+   "caso": "Placa de 100 mm com furo de 20 mm, 100 MPa",
+   "itens": [
+    {
+     "o_que": "tensão na borda do furo",
+     "unidade": "MPa",
+     "programa": 325.73,
+     "conta": 314.0
+    }
+   ]
+  },
+  {
+   "caso": "Tubo de raios 20 e 40 mm, 100 MPa por dentro",
+   "itens": [
+    {
+     "o_que": "tensão circunferencial por dentro",
+     "unidade": "MPa",
+     "programa": 167.939,
+     "conta": 166.667
+    },
+    {
+     "o_que": "tensão circunferencial por fora",
+     "unidade": "MPa",
+     "programa": 66.7424,
+     "conta": 66.6667
+    },
+    {
+     "o_que": "deslocamento do raio de dentro",
+     "unidade": "mm",
+     "programa": 0.0196898,
+     "conta": 0.0196667
+    }
+   ]
+  },
+  {
+   "caso": "O mesmo tubo dentro de um furo rígido",
+   "itens": [
+    {
+     "o_que": "deslocamento do raio de dentro",
+     "unidade": "mm",
+     "programa": 0.00667171,
+     "conta": 0.00665854
+    },
+    {
+     "o_que": "tensão radial por fora",
+     "unidade": "MPa",
+     "programa": -48.7453,
+     "conta": -48.7805
+    }
+   ]
+  },
+  {
+   "caso": "Barra de 200 mm pendurada, só com o peso",
+   "itens": [
+    {
+     "o_que": "alongamento na ponta",
+     "unidade": "mm",
+     "programa": 7.6431e-06,
+     "conta": 7.69822e-06
+    }
+   ]
+  }
+ ]
+}

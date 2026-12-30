@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from app import registro
 from app.calculo import nucleo
 from app.calculo.formulas.executor_busca import ExecutorDeBuscas
+from app.calculo.gbcad.fila import FilaDeSimulacoes
 from app.config import settings
 from app.erros import registrar_erros
 from app.modules import contas
@@ -40,10 +41,13 @@ async def _ciclo(app: FastAPI) -> AsyncIterator[None]:
     app.state.limite_de_login = contas.LimiteDeLogin()
     executor = ExecutorDeBuscas()
     app.state.executor_de_buscas = executor
+    simulacoes = FilaDeSimulacoes()
+    app.state.fila_de_simulacoes = simulacoes
     try:
         yield
     finally:
         executor.fechar()
+        simulacoes.fechar()
 
 
 def criar_app(*, servir_tela: bool = True) -> FastAPI:

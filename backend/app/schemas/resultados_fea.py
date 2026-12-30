@@ -153,6 +153,8 @@ class Rodada(_Modelo):
     """Uma rodada do Simulation: um modelo e um estudo, em uma ou mais etapas."""
 
     chave: str = Field(min_length=1, max_length=40)
+    #: Quem calculou: muda o que o parecer e o memorial dizem da origem dos números.
+    programa: Literal["solidworks", "gbcad"] = "solidworks"
     nome: str = Field(default="", max_length=200)
     modelo: str = Field(default="", max_length=260)
     estudo: str = Field(default="", max_length=260)

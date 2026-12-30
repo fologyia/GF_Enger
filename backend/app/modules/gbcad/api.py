@@ -1,25 +1,31 @@
-"""GB CAD: as peças desenhadas em 3D, a foto de cada uma e os arquivos STEP que elas usam."""
+"""GB CAD: as peças desenhadas em 3D, os arquivos STEP que elas usam e a simulação de cada uma."""
 
 from __future__ import annotations
 
 import binascii
-from base64 import b64decode
+import json
+from base64 import b64decode, b64encode
 from pathlib import PurePath
 from typing import Annotated
 
-from fastapi import APIRouter, File, Response, UploadFile, status
+import numpy as np
+from fastapi import APIRouter, File, Form, Request, Response, UploadFile, status
+from pydantic import ValidationError
 from sqlalchemy import select
 
 from app.api.v1.projetos import _documento, _projeto, _visivel
 from app.calculo.gbcad import peca as calculo
+from app.calculo.gbcad import programas
+from app.calculo.gbcad.fila import FilaDeSimulacoes, FilaOcupada, SemMemoria
 from app.dependencias_de_conta import UsuarioAtual
 from app.erros import FalhaDaApi
 from app.models import tabelas as t
-from app.modules.gbcad import arquivos
+from app.modules.gbcad import arquivos, resultados
 from app.modules.plataforma import documentos_projeto as dp
 from app.repositories.banco import Banco
 from app.schemas import gbcad as s
 from app.schemas.projetos import ResumoDeDocumento
+from app.schemas.resultados_fea import CampoNaPeca
 
 router = APIRouter(prefix="/gbcad", tags=["GB CAD"])
 
@@ -113,6 +119,8 @@ def apagar(doc_id: str, versao: int, banco: Banco, conta: UsuarioAtual) -> None:
     doc = _peca(banco, doc_id, conta)
     dp.conferir_versao(doc, versao)
     projeto = doc.projeto
+    if (resultado := resultados.documento(banco, doc)) is not None:
+        banco.delete(resultado)
     banco.delete(doc)
     banco.flush()
     arquivos.soltar(banco, projeto)
@@ -145,3 +153,101 @@ def arquivo(projeto_id: str, sha: s.Sha256, banco: Banco, conta: UsuarioAtual) -
     # O conteúdo é o próprio nome: nunca muda.
     return Response(arquivos.ler(banco, _projeto(banco, projeto_id, conta), sha), media_type="application/octet-stream",
                     headers={"Cache-Control": "private, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff"})
+
+
+# --------------------------------------------------------------------------- simulação
+
+
+def _fila(request: Request) -> FilaDeSimulacoes:
+    fila: FilaDeSimulacoes = request.app.state.fila_de_simulacoes
+    return fila
+
+
+@router.get("/simulator")
+def simulador() -> s.SituacaoDoSimulador:
+    """Se o malhador e o CalculiX estão instalados neste computador, e quanta memória há para eles."""
+    prog = programas.achar()
+    return s.SituacaoDoSimulador(
+        disponivel=prog is not None, malhador=prog.versoes["netgen"] if prog else "", calculix=prog.versoes["calculix"] if prog else "",
+        memoria_MB=programas.limite_de_memoria_mb())
+
+
+@router.post("/parts/{doc_id}/simulations", status_code=status.HTTP_202_ACCEPTED)
+def simular(request: Request, doc_id: str, banco: Banco, conta: UsuarioAtual, pedido: Annotated[str, Form(max_length=20_000_000)],
+            forma: Annotated[UploadFile, File()]) -> s.SimulacaoEmAndamento:
+    """Calcula o estudo gravado na peça, na forma que a tela manda em STEP."""
+    doc = _peca(banco, doc_id, conta)
+    try:
+        lido = s.PedidoDeSimulacao.model_validate(json.loads(pedido))
+    except (ValidationError, ValueError) as erro:
+        raise FalhaDaApi(422, "simulacao_invalida", "O pedido de simulação não pôde ser lido.") from erro
+    dp.conferir_versao(doc, lido.versao)
+    step = forma.file.read(arquivos.LIMITE_DO_ENVIO + 1)
+    if len(step) > arquivos.LIMITE_DO_ENVIO:
+        raise FalhaDaApi(413, "arquivo_grande", "O arquivo STEP pode ter até 20 MB.")
+    if (prog := programas.achar()) is None:
+        raise FalhaDaApi(409, "sem_simulador", "Os programas da simulação não estão instalados neste computador.")
+    peca, versao, versoes = s.PecaGbCad.model_validate(doc.conteudo["peca"]), doc.versao, prog.versoes
+    try:
+        return _fila(request).iniciar(
+            dono_id=conta.id, peca_id=doc.id, nome=doc.nome, step=step, estudo=peca.estudo, pedido=lido,
+            guardar=lambda pasta, pico: resultados.guardar(doc_id, versao, peca, versoes, pasta, pico))
+    except FilaOcupada as erro:
+        raise FalhaDaApi(429, "simulacao_ocupada", "Já há uma simulação rodando. Espere terminar ou cancele a que está aberta.") from erro
+    except SemMemoria as erro:
+        raise FalhaDaApi(409, "sem_memoria", "Não há memória livre para simular agora. Feche outros programas e tente de novo.") from erro
+
+
+@router.get("/parts/{doc_id}/simulation")
+def simulacao_aberta(request: Request, doc_id: str, banco: Banco, conta: UsuarioAtual) -> s.SimulacaoEmAndamento | None:
+    """A conta que ainda roda nesta peça, para a tela que foi recarregada no meio."""
+    return _fila(request).em_andamento(_peca(banco, doc_id, conta).id, dono_id=conta.id)
+
+
+def _achada[T](valor: T | None) -> T:
+    if valor is None:
+        raise FalhaDaApi(404, "simulacao_nao_encontrada", "Esta simulação não existe mais.")
+    return valor
+
+
+@router.get("/simulations/{simulacao_id}")
+def acompanhar(request: Request, simulacao_id: str, conta: UsuarioAtual) -> s.SimulacaoEmAndamento:
+    return _achada(_fila(request).consultar(simulacao_id, dono_id=conta.id))
+
+
+@router.delete("/simulations/{simulacao_id}")
+def cancelar(request: Request, simulacao_id: str, conta: UsuarioAtual) -> s.SimulacaoEmAndamento:
+    return _achada(_fila(request).cancelar(simulacao_id, dono_id=conta.id))
+
+
+@router.get("/simulations/{simulacao_id}/mesh")
+def malha(request: Request, simulacao_id: str, conta: UsuarioAtual) -> s.MalhaNaTela:
+    pasta = _achada(_fila(request).pasta(simulacao_id, dono_id=conta.id))
+    with np.load(pasta / "malha_na_tela.npz", allow_pickle=False) as z:
+        return s.MalhaNaTela(**{nome: b64encode(z[nome].tobytes()).decode("ascii") for nome in ("vertices", "triangulos", "razao")})
+
+
+def _resultado(banco: Banco, doc_id: str, conta: t.Usuario) -> resultados.Aberto:
+    peca = _peca(banco, doc_id, conta)
+    if (doc := resultados.documento(banco, peca)) is None:
+        raise FalhaDaApi(404, "sem_resultado", "Esta peça ainda não foi calculada.")
+    return resultados.Aberto(banco, peca, doc)
+
+
+@router.get("/parts/{doc_id}/result")
+def resultado(doc_id: str, banco: Banco, conta: UsuarioAtual) -> s.ResultadoDaSimulacao | None:
+    peca = _peca(banco, doc_id, conta)
+    doc = resultados.documento(banco, peca)
+    return resultados.Aberto(banco, peca, doc).vista() if doc is not None else None
+
+
+@router.post("/parts/{doc_id}/result/field")
+def campo(doc_id: str, pedido: s.PedidoDoCampo, banco: Banco, conta: UsuarioAtual) -> CampoNaPeca:
+    return _resultado(banco, doc_id, conta).campo(pedido.grandeza)
+
+
+@router.get("/parts/{doc_id}/report", response_class=Response,
+            responses={200: {"content": {"application/vnd.openxmlformats-officedocument.wordprocessingml.document": {}}}})
+def memorial(doc_id: str, banco: Banco, conta: UsuarioAtual) -> Response:
+    return Response(_resultado(banco, doc_id, conta).word(), headers={"Content-Disposition": 'attachment; filename="memorial_gbcad.docx"'},
+                    media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document")

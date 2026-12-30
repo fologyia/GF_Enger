@@ -4361,6 +4361,152 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/gbcad/simulator": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Simulador
+         * @description Se o malhador e o CalculiX estão instalados neste computador, e quanta memória há para eles.
+         */
+        get: operations["simulador_api_v1_gbcad_simulator_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gbcad/parts/{doc_id}/simulations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Simular
+         * @description Calcula o estudo gravado na peça, na forma que a tela manda em STEP.
+         */
+        post: operations["simular_api_v1_gbcad_parts__doc_id__simulations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gbcad/parts/{doc_id}/simulation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Simulacao Aberta
+         * @description A conta que ainda roda nesta peça, para a tela que foi recarregada no meio.
+         */
+        get: operations["simulacao_aberta_api_v1_gbcad_parts__doc_id__simulation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gbcad/simulations/{simulacao_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Acompanhar */
+        get: operations["acompanhar_api_v1_gbcad_simulations__simulacao_id__get"];
+        put?: never;
+        post?: never;
+        /** Cancelar */
+        delete: operations["cancelar_api_v1_gbcad_simulations__simulacao_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gbcad/simulations/{simulacao_id}/mesh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Malha */
+        get: operations["malha_api_v1_gbcad_simulations__simulacao_id__mesh_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gbcad/parts/{doc_id}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resultado */
+        get: operations["resultado_api_v1_gbcad_parts__doc_id__result_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gbcad/parts/{doc_id}/result/field": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Campo */
+        post: operations["campo_api_v1_gbcad_parts__doc_id__result_field_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gbcad/parts/{doc_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Memorial */
+        get: operations["memorial_api_v1_gbcad_parts__doc_id__report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analysis/sensitivity/models": {
         parameters: {
             query?: never;
@@ -5196,6 +5342,43 @@ export interface components {
             /** Vinculo Da Mao Francesa */
             vinculo_da_mao_francesa: string | null;
         };
+        /**
+         * ApoioDaPeca
+         * @description ``fixo`` prende tudo; ``deslizante`` só impede sair da face ou entrar nela; ``direcoes`` prende X, Y e Z à escolha.
+         */
+        ApoioDaPeca: {
+            /** Id */
+            id: string;
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /**
+             * Faces
+             * @default []
+             */
+            faces: components["schemas"]["RefDeFace"][];
+            /**
+             * Tipo
+             * @default fixo
+             * @enum {string}
+             */
+            tipo: "fixo" | "deslizante" | "direcoes";
+            /**
+             * Direcoes
+             * @default [
+             *       true,
+             *       true,
+             *       true
+             *     ]
+             */
+            direcoes: [
+                boolean,
+                boolean,
+                boolean
+            ];
+        };
         /** ApoioDaViga */
         ApoioDaViga: {
             /** Id */
@@ -5765,6 +5948,13 @@ export interface components {
             arquivo: string;
             /** Plano */
             plano: string;
+        };
+        /** Body_simular_api_v1_gbcad_parts__doc_id__simulations_post */
+        Body_simular_api_v1_gbcad_parts__doc_id__simulations_post: {
+            /** Pedido */
+            pedido: string;
+            /** Forma */
+            forma: string;
         };
         /** BuscaEmAndamento */
         BuscaEmAndamento: {
@@ -6458,6 +6648,45 @@ export interface components {
             entradas?: components["schemas"]["app__modules__plataforma__projeto_schemas__Grandeza"][];
             /** Resultados */
             resultados?: components["schemas"]["app__modules__plataforma__projeto_schemas__Grandeza"][];
+        };
+        /**
+         * Carga
+         * @description ``forca``: o total em N, repartido pela área das faces. ``pressao``: em MPa, positiva contra a face.
+         */
+        Carga: {
+            /** Id */
+            id: string;
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /**
+             * Faces
+             * @default []
+             */
+            faces: components["schemas"]["RefDeFace"][];
+            /**
+             * Tipo
+             * @default forca
+             * @enum {string}
+             */
+            tipo: "forca" | "pressao";
+            /**
+             * Forca N
+             * @default [
+             *       0,
+             *       0,
+             *       0
+             *     ]
+             */
+            forca_N: [
+                components["schemas"]["Finito"],
+                components["schemas"]["Finito"],
+                components["schemas"]["Finito"]
+            ];
+            /** @default 0 */
+            pressao_MPa: components["schemas"]["Finito"];
         };
         /** CargaDaColuna */
         CargaDaColuna: {
@@ -10894,6 +11123,49 @@ export interface components {
             };
             modelo?: components["schemas"]["ModeloAplicado"] | null;
         };
+        /**
+         * EstudoGbCad
+         * @description Estática linear de um corpo só. As faces são guardadas pela origem, como nos esboços.
+         */
+        EstudoGbCad: {
+            /**
+             * @default {
+             *       "nome": "",
+             *       "E_MPa": 200000,
+             *       "nu": 0.3,
+             *       "densidade_kg_m3": 7850,
+             *       "origem": ""
+             *     }
+             */
+            material: components["schemas"]["MaterialDaPeca"];
+            /**
+             * Apoios
+             * @default []
+             */
+            apoios: components["schemas"]["ApoioDaPeca"][];
+            /**
+             * Cargas
+             * @default []
+             */
+            cargas: components["schemas"]["Carga"][];
+            /** @default nao */
+            peso_proprio: components["schemas"]["PesoProprio"];
+            /**
+             * @default {
+             *       "refinos": []
+             *     }
+             */
+            malha: components["schemas"]["MalhaDoEstudo"];
+            /**
+             * @default {
+             *       "uso": "",
+             *       "combinacoes": "",
+             *       "fs_requerido": 1.5,
+             *       "responsavel": ""
+             *     }
+             */
+            verificacao: components["schemas"]["VerificacaoDoEstudo"];
+        };
         /** EstudoMaquina */
         EstudoMaquina: {
             /** Texto */
@@ -11559,6 +11831,8 @@ export interface components {
             /** Variantes */
             variantes: components["schemas"]["VarianteDaPeca"][];
         };
+        /** @enum {string} */
+        FaseDaSimulacao: "malha" | "cargas" | "calculo" | "leitura" | "guardando" | "pronta";
         /** FeaGravado */
         FeaGravado: {
             documento: components["schemas"]["ResumoDeDocumento"];
@@ -11657,6 +11931,7 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        Finito: number;
         /** Fixador */
         Fixador: {
             /**
@@ -12323,6 +12598,8 @@ export interface components {
                 string
             ][];
         };
+        /** @enum {string} */
+        GrandezaDaPeca: "tensao_vm" | "tensao_p1" | "tensao_p3" | "ures" | "ux" | "uy" | "uz";
         /** GrandezaVinculada */
         GrandezaVinculada: {
             /**
@@ -12876,6 +13153,25 @@ export interface components {
             At_mm2: number;
             /** Ar Mm2 */
             Ar_mm2: number;
+        };
+        /** ItemDoParecer */
+        ItemDoParecer: {
+            /** Titulo */
+            titulo: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "PASS" | "FAIL" | "NOT_APPLICABLE" | "NOT_EVALUATED";
+            /** Texto */
+            texto: string;
+            /** Utilizacao */
+            utilizacao?: number | null;
+            /**
+             * Obrigatoria
+             * @default true
+             */
+            obrigatoria: boolean;
         };
         JsonValue: unknown;
         /** Junta */
@@ -13535,6 +13831,27 @@ export interface components {
              */
             n: number;
         };
+        /** MalhaDoEstudo */
+        MalhaDoEstudo: {
+            tamanho_mm?: components["schemas"]["Positivo"] | null;
+            /**
+             * Refinos
+             * @default []
+             */
+            refinos: components["schemas"]["Refino"][];
+        };
+        /**
+         * MalhaNaTela
+         * @description A casca da malha em base64 (float32 e uint32), com a razão de aspecto do elemento de cada triângulo.
+         */
+        MalhaNaTela: {
+            /** Vertices */
+            vertices: string;
+            /** Triangulos */
+            triangulos: string;
+            /** Razao */
+            razao: string;
+        };
         /** MaoFrancesaDaColuna */
         MaoFrancesaDaColuna: {
             /** Forca Kn */
@@ -13736,6 +14053,30 @@ export interface components {
             observacao: string | null;
             /** Nivel */
             nivel?: string | null;
+        };
+        /** MaterialDaPeca */
+        MaterialDaPeca: {
+            /**
+             * Nome
+             * @default
+             */
+            nome: string;
+            /** @default 200000 */
+            E_MPa: components["schemas"]["Positivo"];
+            /**
+             * Nu
+             * @default 0.3
+             */
+            nu: number;
+            fy_MPa?: components["schemas"]["Positivo"] | null;
+            fu_MPa?: components["schemas"]["Positivo"] | null;
+            /** @default 7850 */
+            densidade_kg_m3: components["schemas"]["Positivo"];
+            /**
+             * Origem
+             * @default
+             */
+            origem: string;
         };
         /** MaterialDaTabela */
         MaterialDaTabela: {
@@ -14384,6 +14725,21 @@ export interface components {
              * @default C1
              */
             caso: string;
+        };
+        /**
+         * Motivo
+         * @description Por que parou. O texto sai da tela, nos dois idiomas.
+         */
+        Motivo: {
+            /** Codigo */
+            codigo: string;
+            /**
+             * Dados
+             * @default {}
+             */
+            dados: {
+                [key: string]: string | number;
+            };
         };
         /** Motor */
         Motor: {
@@ -15416,6 +15772,30 @@ export interface components {
              * @default 1
              */
             proxima: number;
+            /**
+             * @default {
+             *       "material": {
+             *         "E_MPa": 200000,
+             *         "densidade_kg_m3": 7850,
+             *         "nome": "",
+             *         "nu": 0.3,
+             *         "origem": ""
+             *       },
+             *       "apoios": [],
+             *       "cargas": [],
+             *       "peso_proprio": "nao",
+             *       "malha": {
+             *         "refinos": []
+             *       },
+             *       "verificacao": {
+             *         "combinacoes": "",
+             *         "fs_requerido": 1.5,
+             *         "responsavel": "",
+             *         "uso": ""
+             *       }
+             *     }
+             */
+            estudo: components["schemas"]["EstudoGbCad"];
         };
         /** PecaGbCad */
         "PecaGbCad-Output": {
@@ -15435,6 +15815,30 @@ export interface components {
              * @default 1
              */
             proxima: number;
+            /**
+             * @default {
+             *       "material": {
+             *         "E_MPa": 200000,
+             *         "densidade_kg_m3": 7850,
+             *         "nome": "",
+             *         "nu": 0.3,
+             *         "origem": ""
+             *       },
+             *       "apoios": [],
+             *       "cargas": [],
+             *       "peso_proprio": "nao",
+             *       "malha": {
+             *         "refinos": []
+             *       },
+             *       "verificacao": {
+             *         "combinacoes": "",
+             *         "fs_requerido": 1.5,
+             *         "responsavel": "",
+             *         "uso": ""
+             *       }
+             *     }
+             */
+            estudo: components["schemas"]["EstudoGbCad"];
         };
         /**
          * PecaGravada
@@ -15522,7 +15926,28 @@ export interface components {
              * @default {
              *       "formato": "gbcad/peca/v1",
              *       "operacoes": [],
-             *       "proxima": 1
+             *       "proxima": 1,
+             *       "estudo": {
+             *         "apoios": [],
+             *         "cargas": [],
+             *         "malha": {
+             *           "refinos": []
+             *         },
+             *         "material": {
+             *           "E_MPa": 200000,
+             *           "densidade_kg_m3": 7850,
+             *           "nome": "",
+             *           "nu": 0.3,
+             *           "origem": ""
+             *         },
+             *         "peso_proprio": "nao",
+             *         "verificacao": {
+             *           "combinacoes": "",
+             *           "fs_requerido": 1.5,
+             *           "responsavel": "",
+             *           "uso": ""
+             *         }
+             *       }
              *     }
              */
             peca: components["schemas"]["PecaGbCad-Input"];
@@ -16214,6 +16639,11 @@ export interface components {
             /** Custo Por Parafuso */
             custo_por_parafuso?: number | null;
         };
+        /** PedidoDoCampo */
+        PedidoDoCampo: {
+            /** @default tensao_vm */
+            grandeza: components["schemas"]["GrandezaDaPeca"];
+        };
         /** PedidoDoMemorial */
         PedidoDoMemorial: {
             /**
@@ -16370,6 +16800,8 @@ export interface components {
             /** Manda Depois */
             manda_depois: string | null;
         };
+        /** @enum {string} */
+        PesoProprio: "nao" | "-x" | "+x" | "-y" | "+y" | "-z" | "+z";
         /**
          * PinoNaEtapa
          * @description Esforços de cálculo de um conector de pino num pico e as taxas da triagem do C4.
@@ -16754,6 +17186,7 @@ export interface components {
             limite_flecha: number;
             origem_esqueleto?: components["schemas"]["OrigemDoEsqueleto"] | null;
         };
+        Positivo: number;
         /** PreferenciaDeIdioma */
         PreferenciaDeIdioma: {
             idioma: components["schemas"]["Idioma"] | null;
@@ -17156,6 +17589,12 @@ export interface components {
             /** Na Carga */
             na_carga?: number | null;
         };
+        /** ReacaoNoApoio */
+        ReacaoNoApoio: {
+            /** Id */
+            id: string;
+            forca_N: components["schemas"]["app__schemas__gbcad__Vetor"];
+        };
         /** RedeGravada */
         RedeGravada: {
             documento: components["schemas"]["ResumoDeDocumento"];
@@ -17285,6 +17724,18 @@ export interface components {
                     number
                 ]
             ];
+        };
+        /** Refino */
+        Refino: {
+            /** Id */
+            id: string;
+            /**
+             * Faces
+             * @default []
+             */
+            faces: components["schemas"]["RefDeFace"][];
+            /** @default 5 */
+            tamanho_mm: components["schemas"]["Positivo"];
         };
         /**
          * Regiao
@@ -18074,6 +18525,37 @@ export interface components {
             inventario: components["schemas"]["LinhaDoInventario"][];
             cobertura?: components["schemas"]["CoberturaDaRodada"] | null;
         };
+        /** ResultadoDaSimulacao */
+        ResultadoDaSimulacao: {
+            /** Atual */
+            atual: boolean;
+            /** Versao Da Peca */
+            versao_da_peca: number;
+            /**
+             * Em
+             * Format: date-time
+             */
+            em: string;
+            resumo: components["schemas"]["ResumoDaSimulacao"];
+            estudo: components["schemas"]["EstudoGbCad"];
+            /**
+             * Conclusao
+             * @enum {string}
+             */
+            conclusao: "APROVADO" | "REPROVADO" | "INCOMPLETO" | "BLOQUEADO";
+            /** Texto */
+            texto: string;
+            /** Fator De Seguranca */
+            fator_de_seguranca?: number | null;
+            /** Itens */
+            itens: components["schemas"]["ItemDoParecer"][];
+            /** Hipoteses */
+            hipoteses: string[];
+            /** Programas */
+            programas: {
+                [key: string]: string;
+            };
+        };
         /** ResultadoDaVerificacaoMetalica */
         ResultadoDaVerificacaoMetalica: {
             /** Status */
@@ -18842,6 +19324,37 @@ export interface components {
             /** Aproveitamento Maximo */
             aproveitamento_maximo: number | null;
         };
+        /** ResumoDaMalha */
+        ResumoDaMalha: {
+            /** Nos */
+            nos: number;
+            /** Elementos */
+            elementos: number;
+            /** Equacoes */
+            equacoes: number;
+            /** Tamanho Mm */
+            tamanho_mm: number;
+            /** Ate 3 Pct */
+            ate_3_pct: number;
+            /** Acima De 10 Pct */
+            acima_de_10_pct: number;
+            /** Pior Razao */
+            pior_razao: number;
+            pior_ponto: components["schemas"]["app__schemas__gbcad__Vetor"];
+            /** Pior Jacobiano */
+            pior_jacobiano: number;
+            /**
+             * Endireitados
+             * @default 0
+             */
+            endireitados: number;
+            /** Volume Pct */
+            volume_pct: number;
+            /** Memoria Prevista Mb */
+            memoria_prevista_MB: number;
+            /** Tempo S */
+            tempo_s: number;
+        };
         /**
          * ResumoDaPeca
          * @description O que a lista mostra, medido no desenho quando a peça foi gravada.
@@ -18877,6 +19390,31 @@ export interface components {
             trechos: number;
             /** Status */
             status: string | null;
+        };
+        /** ResumoDaSimulacao */
+        ResumoDaSimulacao: {
+            malha: components["schemas"]["ResumoDaMalha"];
+            /** Tensao Maxima Mpa */
+            tensao_maxima_MPa: number;
+            ponto_da_tensao: components["schemas"]["app__schemas__gbcad__Vetor"];
+            /** Deslocamento Maximo Mm */
+            deslocamento_maximo_mm: number;
+            carga_N: components["schemas"]["app__schemas__gbcad__Vetor"];
+            reacao_N: components["schemas"]["app__schemas__gbcad__Vetor"];
+            /** Desequilibrio Pct */
+            desequilibrio_pct: number;
+            /** Energia Pct */
+            energia_pct: number;
+            /** Forcas Pct */
+            forcas_pct: number;
+            /** Tensoes Pct */
+            tensoes_pct: number;
+            /** Apoios */
+            apoios: components["schemas"]["ReacaoNoApoio"][];
+            /** Memoria Mb */
+            memoria_MB: number;
+            /** Tempo S */
+            tempo_s: number;
         };
         /** ResumoDaVigaDePiso */
         ResumoDaVigaDePiso: {
@@ -19099,6 +19637,12 @@ export interface components {
         Rodada: {
             /** Chave */
             chave: string;
+            /**
+             * Programa
+             * @default solidworks
+             * @enum {string}
+             */
+            programa: "solidworks" | "gbcad";
             /**
              * Nome
              * @default
@@ -19522,8 +20066,43 @@ export interface components {
             /** Diferenca P90 Pct */
             diferenca_p90_pct: number;
         };
+        /** SimulacaoEmAndamento */
+        SimulacaoEmAndamento: {
+            /** Id */
+            id: string;
+            /** Peca */
+            peca: string;
+            /** So Malha */
+            so_malha: boolean;
+            /**
+             * Situacao
+             * @enum {string}
+             */
+            situacao: "executando" | "cancelando" | "cancelada" | "concluida" | "falhou";
+            /** @default malha */
+            fase: components["schemas"]["FaseDaSimulacao"];
+            falha?: components["schemas"]["Motivo"] | null;
+            malha?: components["schemas"]["ResumoDaMalha"] | null;
+        };
         /** @enum {string} */
         SituacaoDaFerramenta: "disponivel" | "em_migracao" | "planejado";
+        /** SituacaoDoSimulador */
+        SituacaoDoSimulador: {
+            /** Disponivel */
+            disponivel: boolean;
+            /**
+             * Malhador
+             * @default
+             */
+            malhador: string;
+            /**
+             * Calculix
+             * @default
+             */
+            calculix: string;
+            /** Memoria Mb */
+            memoria_MB: number;
+        };
         /**
          * Solicitacao
          * @description O que o critério mede no conjunto (S em U = S/R).
@@ -20218,6 +20797,30 @@ export interface components {
             momento_critico_Nmm?: number | null;
             /** Regime */
             regime?: ("inelastico" | "elastico") | null;
+        };
+        /**
+         * VerificacaoDoEstudo
+         * @description O que o memorial precisa além da conta.
+         */
+        VerificacaoDoEstudo: {
+            /**
+             * Uso
+             * @default
+             */
+            uso: string;
+            /**
+             * Combinacoes
+             * @default
+             */
+            combinacoes: string;
+            /** @default 1.5 */
+            fs_requerido: components["schemas"]["Positivo"];
+            limite_deslocamento_mm?: components["schemas"]["Positivo"] | null;
+            /**
+             * Responsavel
+             * @default
+             */
+            responsavel: string;
         };
         /**
          * VerificacaoDoPrograma
@@ -31711,6 +32314,372 @@ export interface operations {
                 };
                 content: {
                     "application/octet-stream": unknown;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    simulador_api_v1_gbcad_simulator_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SituacaoDoSimulador"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    simular_api_v1_gbcad_parts__doc_id__simulations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_simular_api_v1_gbcad_parts__doc_id__simulations_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulacaoEmAndamento"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    simulacao_aberta_api_v1_gbcad_parts__doc_id__simulation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulacaoEmAndamento"] | null;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    acompanhar_api_v1_gbcad_simulations__simulacao_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                simulacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulacaoEmAndamento"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    cancelar_api_v1_gbcad_simulations__simulacao_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                simulacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulacaoEmAndamento"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    malha_api_v1_gbcad_simulations__simulacao_id__mesh_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                simulacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MalhaNaTela"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    resultado_api_v1_gbcad_parts__doc_id__result_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoDaSimulacao"] | null;
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    campo_api_v1_gbcad_parts__doc_id__result_field_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoDoCampo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampoNaPeca"];
+                };
+            };
+            /** @description Módulo não liberado para esta conta. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDeLiberacao"];
+                };
+            };
+            /** @description Falha da API com código e mensagem em português. */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErroDaApi"];
+                };
+            };
+        };
+    };
+    memorial_api_v1_gbcad_parts__doc_id__report_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                doc_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
                 };
             };
             /** @description Módulo não liberado para esta conta. */

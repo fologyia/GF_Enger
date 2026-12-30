@@ -625,6 +625,10 @@ def ler(nome: str, dados: bytes) -> Lido:
             n=len(superficie.triangulos),
         ))
     if dados[:4] == b"PK\x03\x04":
+        from app.calculo.gbcad import resultado
+
+        if resultado.e_do_gbcad(dados):
+            return resultado.ler(nome, dados)
         raise ArquivoIlegivel("Planilha do Excel ou pacote compactado não é lido aqui. Salve como CSV ou envie um .zip só com CSV e STL.")
     if b"\x00" in dados[:4000] and dados[:2] not in (b"\xff\xfe", b"\xfe\xff"):
         raise ArquivoIlegivel("O arquivo não é texto nem STL.")

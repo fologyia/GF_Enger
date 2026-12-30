@@ -118,9 +118,9 @@ def test_modulo_bloqueado_responde_403_em_todas_as_rotas(cliente: TestClient, mo
     monkeypatch.setenv("GBENGER_POLITICA_DE_MODULOS", "por_conta")
     settings.obter.cache_clear()
     rotas = {c: r for c, r in cliente.get("/api/openapi.json").json()["paths"].items() if c.startswith(ROTA)}
-    assert len(rotas) == 6
+    assert len(rotas) == 14
     for caminho, metodos in rotas.items():
-        url = caminho.replace("{projeto_id}", "p").replace("{doc_id}", "d").replace("{sha}", "a" * 64)
+        url = caminho.replace("{projeto_id}", "p").replace("{doc_id}", "d").replace("{sha}", "a" * 64).replace("{simulacao_id}", "s")
         for metodo in metodos:
             resposta = cliente.request(metodo, url)
             assert (resposta.status_code, resposta.json()["codigo"]) == (403, "modulo_bloqueado"), (metodo, url)
