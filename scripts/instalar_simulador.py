@@ -64,7 +64,7 @@ def instalar_calculix(pasta: Path, pacote: Path | None) -> str:
     with tempfile.TemporaryDirectory(dir=pasta) as tmp:
         if pacote is None:
             pacote = Path(tmp) / "calculix.zip"
-            with urllib.request.urlopen(CALCULIX["endereco"], timeout=60) as resposta, pacote.open("wb") as saida:  # noqa: S310
+            with urllib.request.urlopen(CALCULIX["endereco"], timeout=60) as resposta, pacote.open("wb") as saida:
                 shutil.copyfileobj(resposta, saida)
         if _sha(pacote) != CALCULIX["sha256_do_pacote"]:
             raise SystemExit("O pacote do CalculiX não é o esperado (sha256 diferente). Nada foi instalado.")
