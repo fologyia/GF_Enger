@@ -16,6 +16,9 @@ frontend/test-results/
 frontend/playwright-report/
 *.tsbuildinfo
 
+# Programas de simulação (scripts/instalar_simulador.py)
+/programas/
+
 # Sistema
 .DS_Store
 Thumbs.db
